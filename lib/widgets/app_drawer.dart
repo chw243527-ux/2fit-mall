@@ -263,13 +263,13 @@ class _AppDrawerState extends State<AppDrawer> {
 
   Widget _nikeRule() => Container(
         height: 1,
-        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         color: AppColors.border,
       );
 
   Widget _sectionLabel(String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 16, 6),
+      padding: const EdgeInsets.fromLTRB(20, 20, 16, 8),
       child: Text(
         title,
         style: const TextStyle(
@@ -596,7 +596,7 @@ class _AppDrawerState extends State<AppDrawer> {
         );
       },
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -658,7 +658,7 @@ class _AppDrawerState extends State<AppDrawer> {
                   SizedBox(
                     height: 36,
                     child: Image.asset(
-                      'assets/images/nextr_logo_white.png',
+                      'assets/images/nextr_logo_sidebar.png',
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -671,7 +671,6 @@ class _AppDrawerState extends State<AppDrawer> {
                 ],
               ),
               const SizedBox(height: 20),
-              const SizedBox(height: 16),
               GestureDetector(
                 onTap: () {
                   Navigator.pop(context);
@@ -679,7 +678,7 @@ class _AppDrawerState extends State<AppDrawer> {
                 },
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(8),
@@ -710,6 +709,7 @@ class _AppDrawerState extends State<AppDrawer> {
                 ),
               ),
               if (user != null) ...[
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Container(

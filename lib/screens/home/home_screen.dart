@@ -5347,7 +5347,7 @@ class _HomeScreenState extends State<HomeScreen>
         children: [
           // 브랜드 로고
           Image.asset(
-            'assets/images/nextr_logo_white.png',
+            'assets/images/nextr_logo_footer.png',
             width: r.w(150),
             height: r.h(32),
             fit: BoxFit.contain,
@@ -5475,7 +5475,7 @@ class _HomeScreenState extends State<HomeScreen>
                           GestureDetector(
                             onTap: () => widget.onNavigate?.call(0),
                             child: Image.asset(
-                              'assets/images/nextr_logo_white.png',
+                              'assets/images/nextr_logo_footer.png',
                               width: r.w(190),
                               height: r.h(40),
                               fit: BoxFit.contain,
