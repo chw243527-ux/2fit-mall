@@ -8218,19 +8218,26 @@ class _AdminScreenState extends State<AdminScreen>
     final allProducts = context.watch<ProductProvider>().adminProducts;
     final isAdminLoading = context.watch<ProductProvider>().isAdminLoading;
 
-    // 검색 + 카테고리 필터 적용
+    // 검색 + 공개 상태 + 카테고리 필터 적용
     final bottomSubCats = ['타이즈', '남성 5부', '여성 2.5부', '트레이닝바지', '숏츠'];
+    bool isCategoryHidden(ProductModel product) {
+      return product.category.trim().isNotEmpty &&
+          !CategoryService.isCategoryPathVisible(
+            product.category,
+            product.middleCategory,
+            product.subCategory,
+          );
+    }
+
     bool matchesCategory(p, String filter) {
       if (filter == '숨김 카테고리') {
         // 분류가 비어 있는 상품은 미분류 상품이므로 숨김 카테고리로
         // 잘못 집계하지 않습니다.
-        return p.category.trim().isNotEmpty &&
-            !CategoryService.isCategoryPathVisible(
-              p.category,
-              p.middleCategory,
-              p.subCategory,
-            );
+        return isCategoryHidden(p);
       }
+      if (filter == '숨김 상품') return !p.isActive;
+      // 전체와 개별 카테고리에서는 고객에게 표시되는 상품만 보여줍니다.
+      if (!p.isActive || isCategoryHidden(p)) return false;
       if (filter == '전체') return true;
       if (p.category == filter) return true;
       // 하의 탭: category가 '단체주문'으로 저장됐어도 하의 서브카테고리면 포함
@@ -8241,11 +8248,9 @@ class _AdminScreenState extends State<AdminScreen>
       return false;
     }
 
-    var filtered = _productCategoryFilter == '전체'
-        ? List<ProductModel>.from(allProducts)
-        : allProducts
-            .where((p) => matchesCategory(p, _productCategoryFilter))
-            .toList();
+    var filtered = allProducts
+        .where((p) => matchesCategory(p, _productCategoryFilter))
+        .toList();
     if (_productSearchQuery.isNotEmpty) {
       final q = _productSearchQuery.toLowerCase();
       filtered =
@@ -8346,6 +8351,7 @@ class _AdminScreenState extends State<AdminScreen>
             child: Row(
               children: [
                 '전체',
+                '숨김 상품',
                 '숨김 카테고리',
                 '상의',
                 '하의',
