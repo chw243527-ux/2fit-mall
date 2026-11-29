@@ -1579,7 +1579,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final date = DateTime.now();
     final dateText =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-    final fileName = '${dateText}_NEXTR_${label}_주문서_${quantity}장.xlsx';
+    final fileName = '${dateText}_NEXTR_${label}_주문서_$quantity장.xlsx';
 
     try {
       final data = await rootBundle.load(assetPath);
