@@ -1,7 +1,7 @@
 from pathlib import Path
 from copy import copy
 from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill, Border, Side, Alignment
+from openpyxl.styles import Font, PatternFill, Border, Side, Alignment, Protection
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.utils import get_column_letter
 
@@ -236,6 +236,19 @@ def finish(ws):
         for cell in row:
             if cell.value is not None and cell.border == Border():
                 cell.border = BORDER
+            fill_rgb = cell.fill.fgColor.rgb or ""
+            if fill_rgb.endswith(YELLOW):
+                cell.protection = Protection(locked=False, hidden=False)
+    ws.protection.sheet = True
+    ws.protection.selectLockedCells = False
+    ws.protection.selectUnlockedCells = True
+    ws.protection.formatCells = False
+    ws.protection.formatColumns = False
+    ws.protection.formatRows = False
+    ws.protection.insertColumns = False
+    ws.protection.insertRows = False
+    ws.protection.deleteColumns = False
+    ws.protection.deleteRows = False
 
 
 def build_singlet(path, quantity_label, allow_names):
