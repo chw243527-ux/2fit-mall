@@ -15779,7 +15779,9 @@ class _GroupOrderRequestSheetState extends State<_GroupOrderRequestSheet> {
         text.contains('타이즈') ||
         text.contains('레깅스') ||
         text.contains('팬츠') ||
-        text.contains('숏츠')) return 'bottom';
+        text.contains('숏츠')) {
+      return 'bottom';
+    }
     if (text.contains('싱글렛') || text.contains('스킨슈트')) return 'top';
     return 'other';
   }
@@ -15825,7 +15827,9 @@ class _GroupOrderRequestSheetState extends State<_GroupOrderRequestSheet> {
 
   @override
   void dispose() {
-    for (final controller in _controllers.values) controller.dispose();
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
