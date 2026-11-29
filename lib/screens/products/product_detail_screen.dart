@@ -23,6 +23,8 @@ import '../../services/storage_service.dart';
 import '../../utils/navigation_helper.dart';
 import '../../utils/web_refresh_state.dart'
     if (dart.library.html) '../../utils/web_refresh_state_html.dart';
+import '../../utils/web_utils.dart'
+    if (dart.library.html) '../../utils/web_utils_html.dart';
 import '../main_screen.dart';
 import '../chat/chat_screen.dart';
 import '../../utils/responsive.dart';
@@ -1519,31 +1521,102 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     );
   }
 
-  /// 구매자가 카테고리별 주문 정보를 작성한 뒤 카카오채널로 전달합니다.
+  /// 주문 상담 항목을 안내한 뒤 카카오채널과 카테고리별 엑셀 주문서를 연결합니다.
   Future<void> _openGroupOrderForm(ProductModel product) async {
-    final result = await showModalBottomSheet<Map<String, String>>(
+    final quantity = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _GroupOrderRequestSheet(product: product),
+      builder: (_) => _GroupOrderGuideSheet(product: product),
     );
-    if (!mounted || result == null) return;
-    final quantity = int.tryParse(result['quantity'] ?? '') ?? 0;
-    final details = result.entries
-        .where(
-            (entry) => entry.key != 'quantity' && entry.value.trim().isNotEmpty)
-        .map((entry) => '${entry.key}: ${entry.value.trim()}')
-        .join('\n');
-    await _openKakaoGroupOrderConsult(
-      product,
-      quantity: quantity,
-      orderDetails: details,
-    );
+    if (!mounted || quantity == null) return;
+
+    await _openKakaoGroupOrderConsult(product, quantity: quantity);
+    if (!mounted) return;
+    await _shareGroupOrderWorkbook(product, quantity);
+  }
+
+  String _groupOrderWorkbookAsset(ProductModel product, int quantity) {
+    final text =
+        '${product.name} ${product.category} ${product.middleCategory} '
+                '${product.subCategory}'
+            .toLowerCase();
+    final group = quantity >= 10 ? '10' : '5';
+    if (text.contains('바람막이') ||
+        text.contains('아우터') ||
+        text.contains('패딩') ||
+        text.contains('자켓')) {
+      return 'assets/group_order_forms/nextr_outer_order_form_${group}_plus.xlsx';
+    }
+    if (text.contains('유니폼') || text.contains('트레이닝') || text.contains('세트')) {
+      return 'assets/group_order_forms/nextr_uniform_set_order_form_${group}_plus.xlsx';
+    }
+    return 'assets/group_order_forms/nextr_singlet_order_form_${group}_plus.xlsx';
+  }
+
+  String _groupOrderWorkbookLabel(ProductModel product) {
+    final text =
+        '${product.name} ${product.category} ${product.middleCategory} '
+                '${product.subCategory}'
+            .toLowerCase();
+    if (text.contains('바람막이') ||
+        text.contains('아우터') ||
+        text.contains('패딩') ||
+        text.contains('자켓')) {
+      return '아우터';
+    }
+    if (text.contains('유니폼') || text.contains('트레이닝') || text.contains('세트')) {
+      return '유니폼 세트';
+    }
+    return '단체주문';
+  }
+
+  Future<void> _shareGroupOrderWorkbook(
+    ProductModel product,
+    int quantity,
+  ) async {
+    final assetPath = _groupOrderWorkbookAsset(product, quantity);
+    final label = _groupOrderWorkbookLabel(product);
+    final date = DateTime.now();
+    final dateText =
+        '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    final fileName = '${dateText}_NEXTR_${label}_주문서_${quantity}장.xlsx';
+
+    try {
+      final data = await rootBundle.load(assetPath);
+      final bytes = data.buffer.asUint8List(
+        data.offsetInBytes,
+        data.lengthInBytes,
+      );
+      const mimeType =
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      if (kIsWeb) {
+        downloadFileWeb(bytes, fileName, mimeType);
+      } else {
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile.fromData(bytes, mimeType: mimeType, name: fileName)],
+            subject: 'NEXTR $label 주문서 $quantity장',
+            text: '엑셀 주문서를 작성한 뒤 카카오채널 채팅창에 파일로 첨부해 주세요.',
+          ),
+        );
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('주문서를 작성한 뒤 카카오채널에 파일로 보내 주세요.'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('주문서를 준비하는 중 오류가 발생했습니다: $e')),
+      );
+    }
   }
 
   Future<void> _openKakaoGroupOrderConsult(
     ProductModel product, {
     required int quantity,
-    required String orderDetails,
   }) async {
     final productType = product.middleCategory.isNotEmpty
         ? product.middleCategory
@@ -1557,8 +1630,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       '상품 유형: $productType',
       '상담 수량: $quantity장',
       '',
-      '쇼핑몰에서 작성한 주문 정보',
-      orderDetails,
+      '주문서 파일은 작성 후 이 카카오채널 채팅창에 첨부하겠습니다.',
+      '디자인 확정 후 제작 기간 2~3주 안내를 확인했습니다.',
     ].join('\n');
     await Clipboard.setData(ClipboardData(text: message));
     final appUrl = Uri.parse('kakaoplus://plusfriend/home/@2fit-mall');
@@ -1571,15 +1644,15 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(opened
-              ? '주문 정보를 복사했습니다. 카카오채널 채팅창에 붙여넣어 보내 주세요.'
-              : '카카오채널을 열 수 없습니다. 복사한 주문 정보를 잠시 후 이용해 주세요.'),
+              ? '상담 안내를 복사했습니다. 카카오채널에 붙여넣은 뒤 주문서를 첨부해 주세요.'
+              : '카카오채널을 열 수 없습니다. 복사한 안내를 잠시 후 이용해 주세요.'),
         ),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('카카오채널을 열 수 없습니다. 복사한 주문 정보를 잠시 후 이용해 주세요.'),
+          content: Text('카카오채널을 열 수 없습니다. 복사한 안내를 잠시 후 이용해 주세요.'),
         ),
       );
     }
@@ -15745,211 +15818,155 @@ void showWriteReviewSheet(
   );
 }
 
-class _GroupOrderRequestSheet extends StatefulWidget {
+class _GroupOrderGuideSheet extends StatefulWidget {
   final ProductModel product;
 
-  const _GroupOrderRequestSheet({required this.product});
+  const _GroupOrderGuideSheet({required this.product});
 
   @override
-  State<_GroupOrderRequestSheet> createState() =>
-      _GroupOrderRequestSheetState();
+  State<_GroupOrderGuideSheet> createState() => _GroupOrderGuideSheetState();
 }
 
-class _GroupOrderRequestSheetState extends State<_GroupOrderRequestSheet> {
+class _GroupOrderGuideSheetState extends State<_GroupOrderGuideSheet> {
   final _formKey = GlobalKey<FormState>();
-  final _controllers = <String, TextEditingController>{};
+  final _quantityController = TextEditingController(text: '5');
 
-  TextEditingController _controller(String key, {String text = ''}) {
-    return _controllers.putIfAbsent(
-        key, () => TextEditingController(text: text));
-  }
-
-  String get _categoryText => [
-        widget.product.category,
-        widget.product.middleCategory,
-        widget.product.subCategory,
-      ].where((value) => value.trim().isNotEmpty && value != '일반').join(' · ');
-
-  String get _categoryKind {
+  String get _categoryLabel {
     final text = '${widget.product.name} ${widget.product.category} '
             '${widget.product.middleCategory} ${widget.product.subCategory}'
         .toLowerCase();
-    if (text.contains('세트') || text.contains('트레이닝')) return 'set';
-    if (text.contains('하의') ||
-        text.contains('타이즈') ||
-        text.contains('레깅스') ||
-        text.contains('팬츠') ||
-        text.contains('숏츠')) {
-      return 'bottom';
+    if (text.contains('바람막이') ||
+        text.contains('아우터') ||
+        text.contains('패딩') ||
+        text.contains('자켓')) {
+      return '아우터';
     }
-    if (text.contains('싱글렛') || text.contains('스킨슈트')) return 'top';
-    return 'other';
+    if (text.contains('유니폼') || text.contains('트레이닝') || text.contains('세트')) {
+      return '유니폼 세트';
+    }
+    return '싱글렛·기타 단체주문';
   }
 
-  String get _categoryGuidance {
-    switch (_categoryKind) {
-      case 'top':
-        return '상의 색상·디자인 방향과 사이즈별 수량을 알려 주세요.';
-      case 'bottom':
-        return '하의 길이·핏, 색상과 사이즈별 수량을 알려 주세요.';
-      case 'set':
-        return '상의·하의 구성, 색상과 사이즈별 수량을 알려 주세요.';
-      default:
-        return '원하시는 사양, 색상·디자인과 사이즈별 수량을 알려 주세요.';
-    }
-  }
-
-  String get _categoryFieldLabel {
-    switch (_categoryKind) {
-      case 'top':
-        return '상의 색상·디자인 방향 *';
-      case 'bottom':
-        return '하의 길이·핏·색상 *';
-      case 'set':
-        return '상의·하의 구성 및 색상 *';
-      default:
-        return '원하는 사양·색상·디자인 *';
-    }
-  }
-
-  String get _categoryFieldHint {
-    switch (_categoryKind) {
-      case 'top':
-        return '예: 네이비 바탕, 팀 로고 정면·후면, 목 부분 배색';
-      case 'bottom':
-        return '예: 5부, 허리 밴드 블랙, 양쪽 로고 인쇄';
-      case 'set':
-        return '예: 상의 화이트/하의 블랙, 세트 동일 로고 적용';
-      default:
-        return '원하는 색상, 디자인, 인쇄·자수 위치를 적어 주세요.';
-    }
-  }
+  bool get _isOuter => _categoryLabel == '아우터';
 
   @override
   void dispose() {
-    for (final controller in _controllers.values) {
-      controller.dispose();
-    }
+    _quantityController.dispose();
     super.dispose();
-  }
-
-  String? _required(String? value, String label) {
-    if (value == null || value.trim().isEmpty) return '$label을(를) 입력해 주세요.';
-    return null;
-  }
-
-  String? _quantityValidator(String? value) {
-    final quantity = int.tryParse(value?.trim() ?? '');
-    if (quantity == null || quantity < 5) return '단체주문은 5장 이상 입력해 주세요.';
-    return null;
-  }
-
-  InputDecoration _decoration(String label, {String? hint}) => InputDecoration(
-        labelText: label,
-        hintText: hint,
-        alignLabelWithHint: hint != null,
-        border: const OutlineInputBorder(),
-        filled: true,
-        fillColor: Colors.white,
-      );
-
-  Widget _field(String key, String label,
-      {String? hint,
-      TextInputType? keyboardType,
-      String? Function(String?)? validator,
-      int maxLines = 1}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: TextFormField(
-        controller: _controller(key),
-        keyboardType: keyboardType,
-        maxLines: maxLines,
-        textInputAction:
-            maxLines > 1 ? TextInputAction.newline : TextInputAction.next,
-        validator: validator,
-        decoration: _decoration(label, hint: hint),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    _controller('quantity', text: '5');
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-            20, 16, 20, 16 + MediaQuery.of(context).viewInsets.bottom),
+          20,
+          18,
+          20,
+          18 + MediaQuery.of(context).viewInsets.bottom,
+        ),
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
             child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(children: [
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
                     const Expanded(
-                        child: Text('단체주문 상담 신청',
-                            style: TextStyle(
-                                fontSize: 19, fontWeight: FontWeight.w800))),
+                      child: Text(
+                        '단체주문 상담 안내',
+                        style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
                     IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close)),
-                  ]),
-                  Text(widget.product.name,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text(
-                      _categoryText.isEmpty ? '상품 유형을 확인해 주세요.' : _categoryText,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
-                  const SizedBox(height: 8),
-                  const Text('작성 후 카카오채널이 열립니다. 주문 내용을 붙여넣어 판매자에게 보내 주세요.',
-                      style: TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
-                  const SizedBox(height: 16),
-                  _field('teamName', '팀명 또는 단체명 *',
-                      validator: (v) => _required(v, '팀명 또는 단체명')),
-                  _field('contactName', '담당자명 *',
-                      validator: (v) => _required(v, '담당자명')),
-                  _field('phone', '연락처 *',
-                      keyboardType: TextInputType.phone,
-                      validator: (v) => _required(v, '연락처')),
-                  _field('email', '이메일',
-                      keyboardType: TextInputType.emailAddress,
-                      hint: '로고·디자인 파일 전달 시 사용합니다.'),
-                  _field('quantity', '총 주문 수량 *',
-                      keyboardType: TextInputType.number,
-                      validator: _quantityValidator),
-                  _field('sizeDistribution', '사이즈별 수량 *',
-                      hint: '예: S 3장 / M 8장 / L 4장 또는 명단 별도 전달',
-                      maxLines: 2,
-                      validator: (v) => _required(v, '사이즈별 수량')),
-                  _field('categoryDetails', _categoryFieldLabel,
-                      hint: _categoryFieldHint,
-                      maxLines: 3,
-                      validator: (v) => _required(v, '카테고리별 주문 내용')),
-                  _field('logo', '로고·디자인 파일 전달 방법',
-                      hint: '예: 카카오채널에 파일 첨부 / 이메일로 전달', maxLines: 2),
-                  _field('deliveryDate', '희망 납기일', hint: '예: 2027년 2월 10일 전까지'),
-                  _field('address', '배송지', maxLines: 2),
-                  _field('notes', '추가 요청사항', maxLines: 3),
-                  const SizedBox(height: 4),
-                  Text(_categoryGuidance,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
-                  const SizedBox(height: 14),
-                  FilledButton.icon(
-                    onPressed: () {
-                      if (!_formKey.currentState!.validate()) return;
-                      final values = <String, String>{
-                        for (final entry in _controllers.entries)
-                          entry.key: entry.value.text.trim(),
-                      };
-                      Navigator.pop(context, values);
-                    },
-                    icon: const Icon(Icons.send_rounded),
-                    label: const Text('작성 내용 복사하고 카카오채널 열기'),
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+                Text(
+                  widget.product.name,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  _categoryLabel,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
                   ),
-                ]),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  '진행 방법',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  '① 수량 선택 → ② 카카오채널 상담 연결 → ③ 아래 항목을 확인하고 엑셀 주문서 작성 → ④ 작성한 엑셀 파일과 로고·디자인 파일을 카카오채널에 첨부해 주세요.',
+                  style: TextStyle(fontSize: 13, height: 1.55),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  '엑셀 주문서 작성 항목',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 5),
+                const Text(
+                  '상품번호, 팀명, 담당자명, 연락처, 이메일, 배송지, 사이즈별 수량, 색상·디자인 방향, 로고 파일 정보를 작성합니다.',
+                  style: TextStyle(fontSize: 13, height: 1.5),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  '꼭 확인해 주세요',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  [
+                    '• 희망 납기일은 주문서에 입력하지 않습니다.',
+                    '• 디자인 확정 후 제작 기간은 약 2~3주입니다.',
+                    '• 등판 개인 이름·번호 마킹은 10장 이상부터 가능합니다.',
+                    '• 사이즈표에 없는 사이즈는 평소 착용 사이즈와 키·몸무게를 주문서에 작성해 주세요.',
+                    if (_isOuter)
+                      '• 아우터는 5장 이상 구매 시 실리콘 전사 규격 가로 10cm × 세로 5cm가 가능합니다.',
+                  ].join('\n'),
+                  style: const TextStyle(fontSize: 13, height: 1.6),
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _quantityController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: '주문 수량 *',
+                    suffixText: '장',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    final quantity = int.tryParse(value?.trim() ?? '');
+                    if (quantity == null || quantity < 5) {
+                      return '단체주문은 5장 이상부터 가능합니다.';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: () {
+                    if (!_formKey.currentState!.validate()) return;
+                    Navigator.pop(
+                      context,
+                      int.parse(_quantityController.text.trim()),
+                    );
+                  },
+                  icon: const Icon(Icons.chat_rounded),
+                  label: const Text('카카오채널 연결 및 주문서 받기'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
