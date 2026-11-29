@@ -1545,12 +1545,18 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         text.contains('아우터') ||
         text.contains('패딩') ||
         text.contains('자켓')) {
-      return 'assets/group_order_forms/nextr_outer_order_form_${group}_plus.xlsx';
+      return 'assets/group_order_forms/nextr_outer_${group}_plus.xlsx';
+    }
+    if (text.contains('타이즈') || text.contains('레깅스')) {
+      return 'assets/group_order_forms/nextr_tights_order_form.xlsx';
+    }
+    if (text.contains('싱글렛') && text.contains('세트')) {
+      return 'assets/group_order_forms/nextr_singlet_set_${group}_plus.xlsx';
     }
     if (text.contains('유니폼') || text.contains('트레이닝') || text.contains('세트')) {
-      return 'assets/group_order_forms/nextr_uniform_set_order_form_${group}_plus.xlsx';
+      return 'assets/group_order_forms/nextr_singlet_set_${group}_plus.xlsx';
     }
-    return 'assets/group_order_forms/nextr_singlet_order_form_${group}_plus.xlsx';
+    return 'assets/group_order_forms/nextr_singlet_${group}_plus.xlsx';
   }
 
   String _groupOrderWorkbookLabel(ProductModel product) {
@@ -1564,10 +1570,16 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         text.contains('자켓')) {
       return '아우터';
     }
+    if (text.contains('타이즈') || text.contains('레깅스')) {
+      return '타이즈';
+    }
+    if (text.contains('싱글렛') && text.contains('세트')) {
+      return '싱글렛 세트';
+    }
     if (text.contains('유니폼') || text.contains('트레이닝') || text.contains('세트')) {
       return '유니폼 세트';
     }
-    return '단체주문';
+    return '싱글렛';
   }
 
   Future<void> _shareGroupOrderWorkbook(
@@ -1576,10 +1588,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   ) async {
     final assetPath = _groupOrderWorkbookAsset(product, quantity);
     final label = _groupOrderWorkbookLabel(product);
-    final date = DateTime.now();
-    final dateText =
-        '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-    final fileName = '${dateText}_NEXTR_${label}_주문서_$quantity장.xlsx';
+    final fileName =
+        'NEXTR_${label}_${quantity >= 10 ? '10장 이상' : '5장 이상'}_주문서_팀명입력.xlsx';
 
     try {
       final data = await rootBundle.load(assetPath);
@@ -1596,14 +1606,15 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           ShareParams(
             files: [XFile.fromData(bytes, mimeType: mimeType, name: fileName)],
             subject: 'NEXTR $label 주문서 $quantity장',
-            text: '엑셀 주문서를 작성한 뒤 카카오채널 채팅창에 파일로 첨부해 주세요.',
+            text:
+                '엑셀 주문서를 작성한 뒤 팀명_카테고리_주문서.xlsx 형식으로 저장하고 카카오채널 채팅창에 파일로 첨부해 주세요.',
           ),
         );
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('주문서를 작성한 뒤 카카오채널에 파일로 보내 주세요.'),
+          content: Text('팀명으로 파일명을 저장한 뒤 주문서와 로고·디자인 파일을 카카오채널에 보내 주세요.'),
         ),
       );
     } catch (e) {
