@@ -306,9 +306,9 @@ class _HomeScreenState extends State<HomeScreen>
   Widget _buildPcGroupOrderSectionV2(AppLocalizations loc) {
     final groupProds = _orderedGroupProducts();
 
-    // _buildProductSection 재사용 — 단체주문 전용 accent 색상
+    // _buildProductSection 재사용 — 단체주문 상품 accent 색상
     return _buildProductSection(
-      title: context.loc.t('단체주문_전용', '단체주문 전용'),
+      title: context.loc.t('단체주문_상품', '단체주문 상품'),
       englishTitle: 'GROUP ORDER',
       accentColor: AppColors.primary,
       products: groupProds.take(10).toList(),
@@ -2380,7 +2380,7 @@ class _HomeScreenState extends State<HomeScreen>
                           fontSize: r.sp(9),
                           fontWeight: FontWeight.w800,
                           letterSpacing: 2.0)),
-                  Text(context.loc.t('단체주문_전용', '단체주문 전용'),
+                  Text(context.loc.t('단체주문_상품', '단체주문 상품'),
                       style: TextStyle(
                           color: Colors.white,
                           fontSize: r.sp(20),
@@ -3090,11 +3090,14 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  // ── 단체주문 전용 상품 섹션 헤더 ──
+  // ── 단체주문 상품 섹션 헤더 ──
   Widget _buildGroupSectionHeader(AppLocalizations loc, int count) {
     final r = Responsive.of(context);
     return Container(
-      color: Colors.white,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: AppColors.surfaceGray)),
+      ),
       padding: EdgeInsets.fromLTRB(r.w(16), r.h(18), r.w(16), r.h(12)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -3111,7 +3114,7 @@ class _HomeScreenState extends State<HomeScreen>
                       color: AppColors.primary,
                       borderRadius: BorderRadius.circular(3),
                     ),
-                    child: Text('GROUP ORDER ONLY',
+                    child: Text('GROUP ORDER',
                         style: TextStyle(
                             color: Colors.white,
                             fontSize: r.sp(9),
@@ -3121,7 +3124,7 @@ class _HomeScreenState extends State<HomeScreen>
                 ],
               ),
               SizedBox(height: r.h(6)),
-              Text(context.loc.t('단체주문 전용 상품', '단체주문 전용 상품'),
+              Text(context.loc.t('단체주문_상품', '단체주문 상품'),
                   style: TextStyle(
                       fontSize: r.sp(20),
                       fontWeight: FontWeight.w900,
@@ -3219,7 +3222,7 @@ class _HomeScreenState extends State<HomeScreen>
   String _fmtGroupPrice(double v) => v.toInt().toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
 
-  // ── 단체주문 전용 상품 카드 (공통 카드 사용) ──
+  // ── 단체주문 상품 카드 (공통 카드 사용) ──
   // ignore: unused_element
   Widget _buildGroupProductCard(ProductModel p) {
     return ProductCard(
@@ -3257,7 +3260,7 @@ class _HomeScreenState extends State<HomeScreen>
           SizedBox(height: r.h(6)),
           Text(
               context.loc
-                  .t('새로운 단체주문 전용 상품이 곧 업데이트됩니다', '새로운 단체주문 전용 상품이 곧 업데이트됩니다.'),
+                  .t('새로운 단체주문 상품이 곧 업데이트됩니다', '새로운 단체주문 상품이 곧 업데이트됩니다.'),
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: r.sp(12),
@@ -3422,7 +3425,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   // ── 사이드바 + 배너 가로 배치 (모바일) ──
 
-  // ── 단체주문전용 상품 섹션 ──
+  // ── 단체주문 상품 섹션 ──
   // ignore: unused_element
   Widget _buildGroupOrderSection(AppLocalizations loc) {
     final r = Responsive.of(context);
@@ -3451,7 +3454,7 @@ class _HomeScreenState extends State<HomeScreen>
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    'GROUP ONLY',
+                    'GROUP ORDER',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: r.sp(9),
@@ -3474,7 +3477,7 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                     ),
                     Text(
-                      context.loc.t('단체주문_전용', '단체주문 전용'),
+                      context.loc.t('단체주문_상품', '단체주문 상품'),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: r.sp(20),

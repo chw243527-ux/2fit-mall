@@ -1160,7 +1160,8 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                 Text(item.product.localizedName(lang),
                     style: const TextStyle(
                         fontSize: 13, fontWeight: FontWeight.w600),
-                    softWrap: true),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis),
                 Text(
                   '${item.selectedSize} / ${item.selectedColor} × ${item.quantity}',
                   style: const TextStyle(

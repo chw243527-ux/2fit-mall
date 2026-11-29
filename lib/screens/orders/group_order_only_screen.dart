@@ -281,7 +281,7 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                   onPressed: () => goBackOrHome(context),
                 )
               : null,
-          title: Text(context.loc.t('단체주문_전용_상품', '단체주문 전용 상품'),
+          title: Text(context.loc.t('단체주문_상품', '단체주문 상품'),
               style: const TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 17,
@@ -513,7 +513,7 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                                     letterSpacing: 1.8)),
                           ),
                           const SizedBox(height: 10),
-                          Text(context.loc.t('단체주문_전용_상품', '단체주문 전용 상품'),
+                          Text(context.loc.t('단체주문_상품', '단체주문 상품'),
                               style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 32,

@@ -18,7 +18,7 @@ const double kProductCardImageAspectRatio = 4 / 5;
 /// · 이미지 4:5 비율 / BoxFit.cover (이미지 꽉 채움)
 /// · 좌상단: NEW / SALE / GROUP 배지
 /// · 우상단: 할인율 배지 (있을 때만)
-/// · 하단: [단체주문 전용 뱃지] → 상품명 → 가격
+/// · 하단: [단체주문 상품 뱃지] → 상품명 → 가격
 class ProductCard extends StatelessWidget {
   final ProductModel product;
 
@@ -26,14 +26,14 @@ class ProductCard extends StatelessWidget {
   /// false = GridView 셀 크기에 맞게 채움 (기본)
   final bool isHorizontal;
 
-  /// false로 넘기면 _buildInfo()의 "단체주문 전용" 텍스트 배지를 숨김
-  /// (홈화면 단체주문 전용 섹션 카드에서 중복 표시 방지)
+  /// false로 넘기면 _buildInfo()의 "단체주문 상품" 텍스트 배지를 숨김
+  /// (홈화면 단체주문 상품 섹션 카드에서 중복 표시 방지)
   final bool showGroupBadge;
 
   /// 화면별 이동이 필요할 때 사용합니다. 없으면 일반 상품 상세로 이동합니다.
   final VoidCallback? onTap;
 
-  /// 단체주문 전용 목록에서 진입한 상세 화면인지 여부입니다.
+  /// 단체주문 상품 목록에서 진입한 상세 화면인지 여부입니다.
   /// 이 경우 상품의 일반 장바구니·구매하기 대신 단체주문하기를 표시합니다.
   final bool groupOrderContext;
 
@@ -256,7 +256,7 @@ class ProductCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // ── 단체주문 전용 / 기성품 뱃지 (showGroupBadge=false 이면 숨김) ──
+          // ── 단체주문 상품 / 기성품 뱃지 (showGroupBadge=false 이면 숨김) ──
           if ((hasGroupOrder || product.isReadyMade) && showGroupBadge) ...[
             Row(children: [
               if (hasGroupOrder)
@@ -270,7 +270,7 @@ class ProductCard extends StatelessWidget {
                   ),
                   child: Text(
                     product.isGroupOnly
-                        ? context.loc.t('단체주문_전용', '단체주문 전용')
+                        ? context.loc.t('단체주문_상품', '단체주문 상품')
                         : context.loc.t('단체주문', '단체주문'),
                     style: const TextStyle(
                       color: Colors.white,

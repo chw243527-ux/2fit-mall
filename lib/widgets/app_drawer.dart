@@ -293,7 +293,7 @@ class _AppDrawerState extends State<AppDrawer> {
             _expandedIndex = isExpanded ? null : index;
           }),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
             child: Row(
               children: [
                 Icon(
@@ -306,7 +306,7 @@ class _AppDrawerState extends State<AppDrawer> {
                   child: Text(
                     cat.name,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight:
                           isExpanded ? FontWeight.w800 : FontWeight.w500,
                       color: isExpanded
@@ -398,7 +398,7 @@ class _AppDrawerState extends State<AppDrawer> {
         splashColor: const Color(0x0F111111),
         onTap: () => openCategory(tabIndex),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(88, 11, 20, 11),
+          padding: const EdgeInsets.fromLTRB(88, 8, 20, 8),
           child: Row(
             children: [
               Container(width: 2, height: 14, color: AppColors.border),
@@ -409,7 +409,7 @@ class _AppDrawerState extends State<AppDrawer> {
                       ? sub.name
                       : loc.t(sub.rawName!, sub.rawName!),
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.w500,
                     color: AppColors.textSecondary,
                     letterSpacing: 0.2,
@@ -449,7 +449,7 @@ class _AppDrawerState extends State<AppDrawer> {
               });
             },
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(52, 13, 20, 13),
+              padding: const EdgeInsets.fromLTRB(52, 10, 20, 10),
               child: Row(
                 children: [
                   Icon(
@@ -462,7 +462,7 @@ class _AppDrawerState extends State<AppDrawer> {
                     child: Text(
                       translatedMiddle,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         fontWeight:
                             isExpanded ? FontWeight.w800 : FontWeight.w600,
                         color: AppColors.textPrimary,
@@ -511,7 +511,7 @@ class _AppDrawerState extends State<AppDrawer> {
             splashColor: const Color(0x0F111111),
             onTap: () => openCategory(0),
             child: const Padding(
-              padding: EdgeInsets.fromLTRB(52, 13, 20, 13),
+              padding: EdgeInsets.fromLTRB(52, 10, 20, 10),
               child: Row(
                 children: [
                   Icon(Icons.apps_rounded, size: 17, color: AppColors.accent),
@@ -519,7 +519,7 @@ class _AppDrawerState extends State<AppDrawer> {
                   Text(
                     '전체 보기',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textPrimary,
                     ),

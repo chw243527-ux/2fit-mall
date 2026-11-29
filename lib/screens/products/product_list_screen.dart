@@ -1168,7 +1168,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                             color: AppColors.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(3),
                           ),
-                          child: Text(context.loc.t('단체주문 전용', '단체주문 전용'),
+                          child: Text(context.loc.t('단체주문_상품', '단체주문 상품'),
                               style: const TextStyle(
                                   color: AppColors.primary,
                                   fontSize: 8,
@@ -1177,13 +1177,13 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         ),
                       ],
                       SizedBox(
-                        height: 10 * 1.3 * 2,
+                        height: 11 * 1.3 * 2 + 4,
                         child: Text(
                           p.localizedName(_lang),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary,
                               height: 1.3),

@@ -3261,7 +3261,9 @@ void _showReceiptDialog(BuildContext context, OrderModel o) {
                           children: [
                             Text(item.productName,
                                 style: const TextStyle(
-                                    fontSize: 13, fontWeight: FontWeight.w700)),
+                                    fontSize: 13, fontWeight: FontWeight.w700),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis),
                             if (option.isNotEmpty)
                               Text(option,
                                   style: const TextStyle(
@@ -7490,7 +7492,9 @@ Future<void> _showUserOrderDetail(
                                         Text(item.productName,
                                             style: const TextStyle(
                                                 fontSize: 13,
-                                                fontWeight: FontWeight.w700)),
+                                                fontWeight: FontWeight.w700),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis),
                                         const SizedBox(height: 4),
                                         Row(children: [
                                           miniTag(typeLabel, typeColor),
@@ -10340,7 +10344,9 @@ void _showWriteReviewFromOrder(BuildContext context, OrderModel order) async {
                       ),
                       title: Text(item.productName,
                           style: const TextStyle(
-                              fontSize: 13, fontWeight: FontWeight.w600)),
+                              fontSize: 13, fontWeight: FontWeight.w600),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis),
                       subtitle: Text(
                           '${item.size} · ${item.color} · ${item.quantity}개',
                           style: const TextStyle(
