@@ -136,46 +136,36 @@ def add_common_size_section(ws, row, allow_names, label="사이즈별 주문 수
     row = add_size_reference_table(ws, row)
     row += 1
     ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=10)
-    set_cell(ws, f"A{row}", label, fill=NAVY, bold=True, color=WHITE)
-    headers = ["사이즈", "남", "여", "총수량", "개인 이름", "개인 번호", "평소 착용 사이즈", "키(cm)", "몸무게(kg)", "비고"]
+    set_cell(ws, f"A{row}", "주문자별 사이즈 직접 입력", fill=NAVY, bold=True, color=WHITE)
+    headers = ["No.", "성별 (남/여)", "사이즈 직접입력", "수량", "개인 이름", "개인 번호", "평소 착용 사이즈", "키(cm)", "몸무게(kg)", "비고"]
     for col, h in enumerate(headers, 1):
         set_cell(ws, f"{get_column_letter(col)}{row+1}", h, fill=BLUE, bold=True, align="center")
     start = row + 2
-    for idx, size in enumerate(SIZES):
+    entry_rows = 20
+    for idx in range(entry_rows):
         r = start + idx
-        set_cell(ws, f"A{r}", size, fill=GRAY)
+        set_cell(ws, f"A{r}", idx + 1, fill=GRAY, align="center")
         set_cell(ws, f"B{r}", "", fill=YELLOW, align="center")
-        set_cell(ws, f"C{r}", "", fill=YELLOW, align="center")
-        set_cell(ws, f"D{r}", f"=SUM(B{r}:C{r})", fill=BLUE, align="center")
+        set_cell(ws, f"C{r}", "", fill=YELLOW)
+        set_cell(ws, f"D{r}", "", fill=YELLOW, align="center")
         set_cell(ws, f"E{r}", "", fill=YELLOW if allow_names else GRAY)
         set_cell(ws, f"F{r}", "", fill=YELLOW if allow_names else GRAY)
         set_cell(ws, f"G{r}", "", fill=YELLOW)
         set_cell(ws, f"H{r}", "", fill=YELLOW)
         set_cell(ws, f"I{r}", "", fill=YELLOW)
         set_cell(ws, f"J{r}", "", fill=YELLOW)
-    custom = start + len(SIZES) + 1
-    custom_headers = ["사이즈표 외", "남", "여", "총수량", "평소 착용 사이즈", "키(cm)", "몸무게(kg)", "개인 이름", "개인 번호", "비고"]
-    for col, h in enumerate(custom_headers, 1):
-        set_cell(ws, f"{get_column_letter(col)}{custom}", h, fill=YELLOW, bold=True, align="center")
-    custom_input = custom + 1
-    custom_last = custom_input + 4
-    for input_index in range(custom_input, custom_last + 1):
-        set_cell(ws, f"A{input_index}", f"직접 입력 {input_index - custom_input + 1}", fill=YELLOW)
-        set_cell(ws, f"B{input_index}", "", fill=YELLOW)
-        set_cell(ws, f"C{input_index}", "", fill=YELLOW)
-        set_cell(ws, f"D{input_index}", f"=SUM(B{input_index}:C{input_index})", fill=BLUE, align="center")
-        for col in range(5, 11):
-            set_cell(ws, f"{get_column_letter(col)}{input_index}", "", fill=YELLOW)
-    note = custom_last + 1
+    end = start + entry_rows - 1
+    add_dropdown(ws, f"B{start}:B{end}", ["남", "여"], "성별")
+    note = end + 1
     ws.merge_cells(start_row=note, start_column=1, end_row=note, end_column=10)
-    set_cell(ws, f"A{note}", "사이즈표에 없는 사이즈는 별도 입력하고 평소 입는 사이즈·키·몸무게를 작성하세요.", fill=YELLOW, bold=True)
+    set_cell(ws, f"A{note}", "사이즈표에 없는 사이즈는 사이즈 직접입력란에 작성하고 평소 입는 사이즈·키·몸무게를 반드시 입력하세요.", fill=YELLOW, bold=True)
     ws.row_dimensions[note].height = 28
     total = note + 2
-    set_cell(ws, f"A{total}", "사이즈별 총수량", fill=GRAY, bold=True)
+    set_cell(ws, f"A{total}", "전체 주문 수량", fill=GRAY, bold=True)
     ws.merge_cells(start_row=total, start_column=2, end_row=total, end_column=3)
-    set_cell(ws, f"B{total}", f"=SUM(D{start}:D{custom_last})", fill=BLUE, bold=True, align="center")
+    set_cell(ws, f"B{total}", f"=SUM(D{start}:D{end})", fill=BLUE, bold=True, align="center")
     ws.merge_cells(start_row=total, start_column=4, end_row=total, end_column=10)
-    set_cell(ws, f"D{total}", "남·녀 수량과 사이즈표 외 직접 입력 수량을 자동 합산합니다.", fill=SKY)
+    set_cell(ws, f"D{total}", "주문자별 직접 입력 수량을 자동 합산합니다.", fill=SKY)
     return total + 2, f"B{total}"
 
 
