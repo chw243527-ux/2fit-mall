@@ -1635,7 +1635,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final message = [
       '단체주문 상담을 요청합니다.',
       '상품명: ${product.name}',
-      '상담번호: 엑셀 주문서 열 때 자동 생성됩니다.',
+      '주문번호: 엑셀 주문서를 열 때 자동 생성됩니다.',
       '상품 ID: ${product.id}',
       '상품 유형: $productType',
       '상담 수량: $quantity장',
@@ -15926,7 +15926,7 @@ class _GroupOrderGuideSheetState extends State<_GroupOrderGuideSheet> {
                 ),
                 const SizedBox(height: 5),
                 const Text(
-                  '상담번호(엑셀 자동생성), 팀명, 담당자명, 연락처, 이메일, 배송지, 주문자별 사이즈, 색상·디자인 요구사항, 로고 파일 정보를 작성합니다.',
+                  '주문번호(엑셀 자동생성), 팀명, 담당자명, 연락처, 이메일, 배송지, 주문자별 사이즈, 색상·디자인 요구사항, 로고 파일 정보를 작성합니다.',
                   style: TextStyle(fontSize: 13, height: 1.5),
                 ),
                 const SizedBox(height: 12),

@@ -79,14 +79,14 @@ def setup_ws(ws, title, subtitle):
 
 
 def add_basic(ws, row=4):
-    pairs = [("상품명", "상담번호(자동)"), ("팀명", "담당자"), ("연락처", "이메일")]
+    pairs = [("상품명", "주문번호"), ("팀명", "담당자"), ("연락처", "이메일")]
     for offset, (left, right) in enumerate(pairs):
         r = row + offset
         set_cell(ws, f"A{r}", left, fill=GRAY, bold=True)
         set_cell(ws, f"B{r}", "", fill=YELLOW)
         set_cell(ws, f"D{r}", right, fill=GRAY, bold=True)
-        if right == "상담번호(자동)":
-            set_cell(ws, f"E{r}", '=CONCATENATE("상담-",TEXT(NOW(),"yyyymmddhhmmss"))', fill=BLUE, bold=True, align="center")
+        if right == "주문번호":
+            set_cell(ws, f"E{r}", '=CONCATENATE("주문-",TEXT(NOW(),"yyyymmddhhmmss"))', fill=BLUE, bold=True, align="center")
         else:
             set_cell(ws, f"E{r}", "", fill=YELLOW)
     address_row = row + 3
