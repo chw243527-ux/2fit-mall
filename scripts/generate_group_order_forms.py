@@ -158,20 +158,22 @@ def add_common_size_section(ws, row, allow_names, label="사이즈별 주문 수
     for col, h in enumerate(custom_headers, 1):
         set_cell(ws, f"{get_column_letter(col)}{custom}", h, fill=YELLOW, bold=True, align="center")
     custom_input = custom + 1
-    set_cell(ws, f"A{custom_input}", "직접 입력", fill=YELLOW)
-    set_cell(ws, f"B{custom_input}", "", fill=YELLOW)
-    set_cell(ws, f"C{custom_input}", "", fill=YELLOW)
-    set_cell(ws, f"D{custom_input}", f"=SUM(B{custom_input}:C{custom_input})", fill=BLUE, align="center")
-    for col in range(5, 11):
-        set_cell(ws, f"{get_column_letter(col)}{custom_input}", "", fill=YELLOW)
-    note = custom_input + 1
+    custom_last = custom_input + 4
+    for input_index in range(custom_input, custom_last + 1):
+        set_cell(ws, f"A{input_index}", f"직접 입력 {input_index - custom_input + 1}", fill=YELLOW)
+        set_cell(ws, f"B{input_index}", "", fill=YELLOW)
+        set_cell(ws, f"C{input_index}", "", fill=YELLOW)
+        set_cell(ws, f"D{input_index}", f"=SUM(B{input_index}:C{input_index})", fill=BLUE, align="center")
+        for col in range(5, 11):
+            set_cell(ws, f"{get_column_letter(col)}{input_index}", "", fill=YELLOW)
+    note = custom_last + 1
     ws.merge_cells(start_row=note, start_column=1, end_row=note, end_column=10)
     set_cell(ws, f"A{note}", "사이즈표에 없는 사이즈는 별도 입력하고 평소 입는 사이즈·키·몸무게를 작성하세요.", fill=YELLOW, bold=True)
     ws.row_dimensions[note].height = 28
     total = note + 2
     set_cell(ws, f"A{total}", "사이즈별 총수량", fill=GRAY, bold=True)
     ws.merge_cells(start_row=total, start_column=2, end_row=total, end_column=3)
-    set_cell(ws, f"B{total}", f"=SUM(D{start}:D{custom_input})", fill=BLUE, bold=True, align="center")
+    set_cell(ws, f"B{total}", f"=SUM(D{start}:D{custom_last})", fill=BLUE, bold=True, align="center")
     ws.merge_cells(start_row=total, start_column=4, end_row=total, end_column=10)
     set_cell(ws, f"D{total}", "남·녀 수량과 사이즈표 외 직접 입력 수량을 자동 합산합니다.", fill=SKY)
     return total + 2, f"B{total}"
