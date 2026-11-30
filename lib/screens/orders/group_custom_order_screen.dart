@@ -28,7 +28,6 @@ class GroupCustomOrderScreen extends StatefulWidget {
 
 class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   AppLocalizations get loc => context.watch<LanguageProvider>().loc;
-  AppLanguage get _lang => context.watch<LanguageProvider>().language;
   // ── 색상 ──
   String?
       _selectedColor; //// 색상 이름 (예: context.loc.t('k_블랙', 'K (블랙)') 또는 context.loc.t('커스텀_ff3366', '커스텀 (#FF3366)'))
@@ -214,6 +213,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       setState(() => _isSubmitting = false);
       final orderNumber = result['orderNumber'] as String? ?? '-';
       await Clipboard.setData(ClipboardData(text: orderNumber));
+      if (!mounted) return;
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
@@ -237,24 +237,6 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       );
     }
   }
-
-  Widget _dialogRow(String label, String value) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-                width: 70,
-                child: Text(label,
-                    style: const TextStyle(
-                        fontSize: 12, color: AppColors.textSecondary))),
-            Expanded(
-                child: Text(value,
-                    style: const TextStyle(
-                        fontSize: 12, fontWeight: FontWeight.w600))),
-          ],
-        ),
-      );
 
   @override
   Widget build(BuildContext context) {
