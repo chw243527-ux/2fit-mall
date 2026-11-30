@@ -25,6 +25,7 @@ import '../../services/chat_service.dart';
 import '../../services/translation_service.dart';
 import '../../services/banner_service.dart';
 import '../../services/category_service.dart';
+import '../../services/wishlist_coupon_service.dart';
 import '../../services/inventory_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
