@@ -23,8 +23,6 @@ import '../../services/storage_service.dart';
 import '../../utils/navigation_helper.dart';
 import '../../utils/web_refresh_state.dart'
     if (dart.library.html) '../../utils/web_refresh_state_html.dart';
-import '../../utils/web_utils.dart'
-    if (dart.library.html) '../../utils/web_utils_html.dart';
 import '../main_screen.dart';
 import '../chat/chat_screen.dart';
 import '../orders/group_custom_order_screen.dart';
