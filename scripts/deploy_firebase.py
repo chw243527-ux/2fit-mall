@@ -37,7 +37,7 @@ flutter build web --release && firebase deploy --only hosting
   https://fit-mall.web.app
   https://fit-mall.firebaseapp.com
 
-■ 커스텀 도메인 연결 (2fit-mall.co.kr)
+■ 커스텀 도메인 연결 (nextr.co.kr)
 ──────────────────────────────────────────
 1. Firebase Console → Hosting → "사용자 지정 도메인 추가"
 2. 도메인 소유권 확인 (TXT 레코드 추가)

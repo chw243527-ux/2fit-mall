@@ -129,9 +129,9 @@ class PaymentService {
       paymentMethod != null &&
       !['무통장입금', 'VIRTUAL_ACCOUNT'].contains(paymentMethod);
   static String buildSuccessUrl(String orderId, int amount) =>
-      'https://2fit-mall.co.kr/payment/success?orderId=$orderId&amount=$amount';
+      'https://nextr.co.kr/payment/success?orderId=$orderId&amount=$amount';
   static String buildFailUrl(String orderId) =>
-      'https://2fit-mall.co.kr/payment/fail?orderId=$orderId';
+      'https://nextr.co.kr/payment/fail?orderId=$orderId';
 }
 
 class PaymentResult {

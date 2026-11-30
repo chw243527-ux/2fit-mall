@@ -60,13 +60,13 @@ echo -e "${YELLOW}다음 단계: 아래 가이드에 따라 커스텀 도메인�
 echo ""
 cat <<'DOMAIN_GUIDE'
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  커스텀 도메인 연결: 2fit-mall.co.kr
+  커스텀 도메인 연결: nextr.co.kr
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ■ Firebase Console에서:
   1. https://console.firebase.google.com/project/fit-mall/hosting
   2. "사용자 지정 도메인 추가" 클릭
-  3. 도메인 입력: 2fit-mall.co.kr
+  3. 도메인 입력: nextr.co.kr
   4. TXT 레코드 확인 후 → DNS에 추가
 
 ■ DNS 설정 (도메인 등록업체에서):
@@ -75,7 +75,7 @@ cat <<'DOMAIN_GUIDE'
   ├──────────────────────────────────────────────┤
   │ A     @       151.101.1.195                  │
   │ A     @       151.101.65.195                 │
-  │ CNAME www     2fit-mall.co.kr                │
+  │ CNAME www     nextr.co.kr                │
   └──────────────────────────────────────────────┘
 
 ■ Firebase가 자동으로 처리:

@@ -3,7 +3,7 @@
 ## 운영 사이트 확인
 
 - 확인 시각: 2026-08-31 GMT+9
-- URL: `https://2fit-mall.co.kr/`
+- URL: `https://nextr.co.kr/`
 - HTTPS로 접속되었으며, 초기 화면 로딩 후 로그인 페이지가 표시됨.
 - 로그인 페이지에는 이메일·비밀번호 로그인, 카카오·네이버·Google 로그인, 회원가입 진입점이 노출됨.
 
@@ -23,12 +23,12 @@
 
 ## 운영 관리자 경로 확인
 
-- 비로그인 상태에서 `https://2fit-mall.co.kr/#/admin`에 직접 접속했을 때, 로그인 화면으로 리디렉션되지 않고 관리자 대시보드 UI가 표시되었음.
+- 비로그인 상태에서 `https://nextr.co.kr/#/admin`에 직접 접속했을 때, 로그인 화면으로 리디렉션되지 않고 관리자 대시보드 UI가 표시되었음.
 - 화면에 주문관리·배송관리·회원관리·매출통계 등 민감 운영 기능의 메뉴 구조가 노출되었고, 화면 값은 모두 0으로 보였음.
 - Firestore 및 Cloud Functions에는 관리자 Custom Claim 기반의 서버 측 권한 검사가 존재하므로 실제 고객 데이터/변경 기능 접근이 막힐 가능성이 높으나, 비로그인 사용자에게 관리자 중요 페이지 자체를 노출하므로 UI 라우트 가드는 미충족으로 판단함.
 
 ## 전송구간 확인
 
-- `https://2fit-mall.co.kr/`은 유효한 Google Trust Services 인증서로 TLS 1.2(ECDHE-ECDSA-CHACHA20-POLY1305) 협상 및 인증서 검증에 성공함.
+- `https://nextr.co.kr/`은 유효한 Google Trust Services 인증서로 TLS 1.2(ECDHE-ECDSA-CHACHA20-POLY1305) 협상 및 인증서 검증에 성공함.
 - TLS 1.1 연결은 암호군 협상에 실패하여 구형 프로토콜이 실질적으로 차단된 것으로 관찰됨.
 - 운영 응답에는 `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`가 있었으나, 저장소의 Firebase 설정에 기재된 HSTS 응답 헤더는 실제 응답에서 확인되지 않았음. 운영 도메인이 Netlify/Cloudflare로 제공되는 것으로 보이며 배포 설정 동기화가 필요함.

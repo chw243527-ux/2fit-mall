@@ -1,5 +1,5 @@
 # robots.txt - 검색엔진 크롤러 제어 파일
-# NEXTR (https://2fit-mall.co.kr)
+# NEXTR (https://nextr.co.kr)
 # 참고: https://developers.google.com/search/docs/crawling-indexing/robots/intro
 
 # ─── 모든 검색 로봇에게 적용 ───────────────────────────
@@ -28,7 +28,7 @@ Allow: /
 
 # ─── sitemap 위치 명시 ────────────────────────────────
 # 검색엔진이 사이트 구조를 파악하는 데 사용
-Sitemap: https://2fit-mall.co.kr/sitemap.xml
+Sitemap: https://nextr.co.kr/sitemap.xml
 
 # ─── 크롤링 딜레이 (서버 부하 방지, 선택사항) ────────────
 # Crawl-delay: 1

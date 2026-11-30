@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PRODUCTION_WEB_URL: ${{ vars.PRODUCTION_WEB_URL || 'https://2fit-mall.co.kr' }}
+  PRODUCTION_WEB_URL: ${{ vars.PRODUCTION_WEB_URL || 'https://nextr.co.kr' }}
 
 jobs:
   monitor:

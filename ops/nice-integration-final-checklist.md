@@ -97,7 +97,7 @@ NICE 연동은 화면에서 이름이나 전화번호를 입력받는 기능이 
 ## 5. Firebase Authentication·Firestore·Storage
 
 - [ ] Firebase Console에서 Email/Password, Phone, Google, Kakao, Naver 공급자 정책을 실제 운영 정책과 일치시킨다.
-- [ ] `2fit-mall.co.kr`과 필요한 callback 도메인만 Authorized domains에 등록한다.
+- [ ] `nextr.co.kr`과 필요한 callback 도메인만 Authorized domains에 등록한다.
 - [ ] 일반 이메일 가입은 전화번호 인증 없이 Firestore 사용자 문서를 생성할 수 없는지 확인한다.
 - [ ] Google·Kakao·Naver 소셜 가입은 전화번호 없이 허용하되 `phoneVerified`, `phone`, `isAdmin`, `points`를 클라이언트가 조작할 수 없는지 확인한다.
 - [ ] Firebase Custom Claim을 발급하는 서버만 소셜 provider claim과 관리자 claim을 설정할 수 있다.

@@ -295,7 +295,7 @@ jobs:
             echo "| Firebase | ${FIREBASE_PROJECT} |"
             echo "| Cloudflare Pages | ${CF_PROJECT} |"
             echo
-            echo "https://2fit-mall.co.kr"
+            echo "https://nextr.co.kr"
           } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Upload build metadata on failure

@@ -2,7 +2,7 @@
 """
 2FIT MALL - 커스텀 도메인 설정 완전 가이드
 ==========================================
-도메인: 2fit-mall.co.kr
+도메인: nextr.co.kr
 Firebase 프로젝트: fit-mall
 
 실행: python3 scripts/domain_setup_guide.py
@@ -11,7 +11,7 @@ Firebase 프로젝트: fit-mall
 GUIDE = """
 ╔══════════════════════════════════════════════════════════════════════╗
 ║           2FIT MALL 도메인 설정 완전 가이드                          ║
-║           도메인: 2fit-mall.co.kr → Firebase Hosting                ║
+║           도메인: nextr.co.kr → Firebase Hosting                ║
 ╚══════════════════════════════════════════════════════════════════════╝
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -65,8 +65,8 @@ GUIDE = """
 
   2. "사용자 지정 도메인 추가" 버튼 클릭
 
-  3. 도메인 입력: 2fit-mall.co.kr
-     (www.2fit-mall.co.kr 도 별도로 추가)
+  3. 도메인 입력: nextr.co.kr
+     (www.nextr.co.kr 도 별도로 추가)
 
   4. "소유권 확인" 단계:
      Firebase가 TXT 레코드를 제공합니다.
@@ -80,8 +80,8 @@ GUIDE = """
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   현재 도메인 상태:
-  - 2fit-mall.co.kr → GitHub Pages (185.199.x.x)   ← 변경 필요!
-  - www.2fit-mall.co.kr → GitHub Pages              ← 변경 필요!
+  - nextr.co.kr → GitHub Pages (185.199.x.x)   ← 변경 필요!
+  - www.nextr.co.kr → GitHub Pages              ← 변경 필요!
 
   변경할 DNS 레코드:
   ┌─────────────────────────────────────────────────────────────┐
@@ -89,7 +89,7 @@ GUIDE = """
   ├─────────────────────────────────────────────────────────────┤
   │  A      @  (루트)         151.101.1.195    ← Firebase IP   │
   │  A      @  (루트)         151.101.65.195   ← Firebase IP   │
-  │  CNAME  www               2fit-mall.co.kr                  │
+  │  CNAME  www               nextr.co.kr                  │
   │  TXT    @                 [Firebase 제공 인증 코드]         │
   └─────────────────────────────────────────────────────────────┘
 
@@ -121,8 +121,8 @@ GUIDE = """
  STEP 7: www → 루트 도메인 리다이렉트 설정 (선택)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  Firebase Console에서 www.2fit-mall.co.kr 추가 시:
-  - "2fit-mall.co.kr 으로 리다이렉트" 옵션 선택
+  Firebase Console에서 www.nextr.co.kr 추가 시:
+  - "nextr.co.kr 으로 리다이렉트" 옵션 선택
 
   또는 firebase.json에서 리다이렉트 설정:
   (이미 CNAME www → @로 설정하면 자동 처리)
@@ -135,8 +135,8 @@ GUIDE = """
   Firebase Console → Authentication → Settings → 승인된 도메인
 
   다음 도메인 추가:
-  ✅ 2fit-mall.co.kr
-  ✅ www.2fit-mall.co.kr
+  ✅ nextr.co.kr
+  ✅ www.nextr.co.kr
 
   이미 있는 도메인:
   - fit-mall.web.app (기본)
@@ -148,12 +148,12 @@ GUIDE = """
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   lib/utils/constants.dart:
-  ✅ appUrl = 'https://2fit-mall.co.kr'
-  ✅ shopUrl = 'https://2fit-mall.co.kr'
+  ✅ appUrl = 'https://nextr.co.kr'
+  ✅ shopUrl = 'https://nextr.co.kr'
 
   lib/services/email_service.dart:
-  ✅ origin: 'https://2fit-mall.co.kr'
-  ✅ shop_url: 'https://2fit-mall.co.kr'
+  ✅ origin: 'https://nextr.co.kr'
+  ✅ shop_url: 'https://nextr.co.kr'
 
   ⚠️ Firebase Auth Domain은 fit-mall.firebaseapp.com 유지 (정상)
 
@@ -167,12 +167,12 @@ GUIDE = """
 
   OAuth 2.0 클라이언트 ID (웹 애플리케이션):
   → 승인된 JavaScript 원본에 추가:
-    https://2fit-mall.co.kr
-    https://www.2fit-mall.co.kr
+    https://nextr.co.kr
+    https://www.nextr.co.kr
 
   → 승인된 리다이렉션 URI에 추가:
-    https://2fit-mall.co.kr/__/auth/handler
-    https://www.2fit-mall.co.kr/__/auth/handler
+    https://nextr.co.kr/__/auth/handler
+    https://www.nextr.co.kr/__/auth/handler
 
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -185,15 +185,15 @@ GUIDE = """
   □ Firebase Console에서 커스텀 도메인 추가 및 소유권 확인
   □ Firebase Authentication 승인 도메인에 추가
   □ Google OAuth 도메인 추가
-  □ https://2fit-mall.co.kr 접속 확인
+  □ https://nextr.co.kr 접속 확인
   □ HTTPS 인증서 발급 확인 (브라우저 자물쇠 아이콘)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  완료 예상 URL
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  🌐 메인:   https://2fit-mall.co.kr
-  🌐 www:    https://www.2fit-mall.co.kr  →  https://2fit-mall.co.kr
+  🌐 메인:   https://nextr.co.kr
+  🌐 www:    https://www.nextr.co.kr  →  https://nextr.co.kr
   🔥 Firebase: https://fit-mall.web.app
   🔥 Mirror:   https://fit-mall.firebaseapp.com
 

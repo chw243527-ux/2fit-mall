@@ -42,7 +42,7 @@ HTML 템플릿은 `functions/index.js`의 `_groupOrderReceiptEmailHtml`에서 �
 ```bash
 firebase functions:secrets:set RESEND_API_KEY
 firebase functions:params:set KAKAO_GROUP_ORDER_TEMPLATE_ID=승인된_템플릿_ID
-firebase functions:params:set RESEND_FROM_EMAIL='2FIT MALL <no-reply@2fit-mall.co.kr>'
+firebase functions:params:set RESEND_FROM_EMAIL='2FIT MALL <no-reply@nextr.co.kr>'
 ```
 
 SOLAPI의 기존 `SOLAPI_API_KEY`, `SOLAPI_API_SECRET`도 Functions Secret으로 등록되어 있어야 한다. 비밀값은 저장소·클라이언트 코드·Firestore 문서에 저장하지 않는다.

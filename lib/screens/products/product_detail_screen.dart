@@ -1302,7 +1302,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   void _shareProduct(ProductModel product) {
     final r = Responsive.of(context);
 
-    final productUrl = 'https://2fit-mall.co.kr/#/product/${product.id}';
+    final productUrl = 'https://nextr.co.kr/#/product/${product.id}';
     final price = product.price > 0
         ? '₩${product.price.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}원'
         : '';

@@ -38,7 +38,7 @@ const KAKAO_EXCLUSIVE_RENEWAL_TEMPLATE_ID = defineString('KAKAO_EXCLUSIVE_RENEWA
 // 이메일 발송은 Resend API를 사용하며 API 키는 Firebase Secret Manager에서만 읽습니다.
 const RESEND_API_KEY = defineSecret('RESEND_API_KEY');
 const RESEND_FROM_EMAIL = defineString('RESEND_FROM_EMAIL', {
-  default: '2FIT MALL <no-reply@2fit-mall.co.kr>',
+  default: '2FIT MALL <no-reply@nextr.co.kr>',
 });
 // 토스 결제 비밀키는 Firebase Secret Manager에만 저장합니다.
 const TOSS_SECRET_KEY = defineSecret('TOSS_SECRET_KEY');
@@ -55,8 +55,8 @@ const SOLAPI_ADMIN_PHONE = SOLAPI_SENDER_PHONE;
 const NAVER_CLIENT_ID = 'RTeQb5TSs920qoowhcra';
 const NAVER_CLIENT_SECRET = defineSecret('NAVER_CLIENT_SECRET');
 const NAVER_ALLOWED_REDIRECTS = new Set([
-  'https://2fit-mall.co.kr/naver_callback',
-  'https://2fit-mall.co.kr/naver_callback.html',
+  'https://nextr.co.kr/naver_callback',
+  'https://nextr.co.kr/naver_callback.html',
   'https://fit-mall.web.app/naver_callback',
   'https://fit-mall.web.app/naver_callback.html',
   'http://localhost:5000/naver_callback',
@@ -385,7 +385,7 @@ exports.sendPromoNotification = onRequest(async (req, res) => {
 // 5) 테스트 알림 (기존)
 // ══════════════════════════════════════════════════════
 exports.sendTestNotification = onRequest(
-  { cors: ['https://2fit-mall.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000'], minInstances: 1 },
+  { cors: ['https://nextr.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000'], minInstances: 1 },
   async (req, res) => {
   if (req.method !== 'POST') { res.status(405).send('Method Not Allowed'); return; }
   if (!(await requireAdmin(req, res))) return;
@@ -411,11 +411,11 @@ exports.sendTestNotification = onRequest(
         notification: {
           title: notificationTitle,
           body: notificationBody,
-          icon: 'https://2fit-mall.co.kr/icons/Icon-192.png',
-          badge: 'https://2fit-mall.co.kr/icons/Icon-192.png',
+          icon: 'https://nextr.co.kr/icons/Icon-192.png',
+          badge: 'https://nextr.co.kr/icons/Icon-192.png',
           tag: '2fit-test-notification',
         },
-        fcmOptions: { link: 'https://2fit-mall.co.kr/' },
+        fcmOptions: { link: 'https://nextr.co.kr/' },
       },
     });
     res.json({ success: true, sentAt, serverDurationMs: Date.now() - startedAt });
@@ -454,7 +454,7 @@ exports.onNewChatMessage = onDocumentCreated(
           data: {
             type: 'chat',
             roomId: event.params.roomId,
-            click_action: 'https://2fit-mall.co.kr/#/admin?tab=chat',
+            click_action: 'https://nextr.co.kr/#/admin?tab=chat',
           },
         });
       }
@@ -624,7 +624,7 @@ const OWNER_ADMIN_EMAIL = 'chw243527@gmail.com';
 // 직원 추가·해제는 Firestore isAdmin 필드만 바꾸면 Rules와 실제 토큰이
 // 불일치하므로, 관리자 전용 서버 함수에서 Custom Claim도 함께 갱신합니다.
 exports.setStaffAdminClaim = onRequest({
-  cors: ['https://2fit-mall.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000'],
+  cors: ['https://nextr.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000'],
 }, async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method Not Allowed' });
@@ -735,7 +735,7 @@ async function requireAdmin(req, res) {
 // ══════════════════════════════════════════════════════
 exports.startNaverOAuth = onRequest(
   { secrets: [NAVER_CLIENT_SECRET], cors: [
-    'https://2fit-mall.co.kr',
+    'https://nextr.co.kr',
     'https://fit-mall.web.app',
     'http://localhost:5000',
   ] },
@@ -772,7 +772,7 @@ exports.startNaverOAuth = onRequest(
 
 exports.exchangeNaverCode = onRequest(
   { secrets: [NAVER_CLIENT_SECRET], cors: [
-    'https://2fit-mall.co.kr',
+    'https://nextr.co.kr',
     'https://fit-mall.web.app',
     'http://localhost:5000',
   ] },
@@ -859,7 +859,7 @@ exports.exchangeKakaoToken = onRequest(
   {
     serviceAccount: '187081765755-compute@developer.gserviceaccount.com',
     cors: [
-    'https://2fit-mall.co.kr',
+    'https://nextr.co.kr',
     'https://fit-mall.web.app',
     'http://localhost:5000',
   ] },
@@ -982,7 +982,7 @@ async function enforceRateLimit(req, res, key, { limit, windowMs }) {
 // - 나머지 계정 데이터, 채팅, 알림, 리뷰, 저장 파일은 제거합니다.
 // ══════════════════════════════════════════════════════
 exports.deleteMyAccount = onRequest(
-  { cors: ['https://2fit-mall.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000'] },
+  { cors: ['https://nextr.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000'] },
   async (req, res) => {
     if (req.method !== 'POST') {
       res.status(405).json({ error: 'Method Not Allowed' });
@@ -1213,7 +1213,7 @@ function _chunk(items, size) {
 // - 금액·상품명·배송비·쿠폰·포인트는 클라이언트 값이 아닌 서버 데이터로 계산합니다.
 // - 카드/간편결제는 토스 승인 성공 후에만 orders 문서를 생성합니다.
 // ══════════════════════════════════════════════════════
-const PAYMENT_CORS = ['https://2fit-mall.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000'];
+const PAYMENT_CORS = ['https://nextr.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000'];
 const PAYMENT_INTENT_TTL_MS = 30 * 60 * 1000;
 const BANK_TRANSFER_TTL_MS = 24 * 60 * 60 * 1000;
 const SHIPPING_FREE_THRESHOLD = 300000;
@@ -2144,7 +2144,7 @@ exports.sendExclusiveRenewalNoticesDaily = onSchedule({
             '#{고객명}': name,
             '#{주문번호}': orderNumber,
             '#{만료일}': expiryText,
-            '#{재신청URL}': 'https://2fit-mall.co.kr/#/group-order',
+            '#{재신청URL}': 'https://nextr.co.kr/#/group-order',
           },
         });
         results.alimtalk = result.ok ? 'sent' : `failed_${result.statusCode}`;
@@ -2766,7 +2766,7 @@ exports.downloadSecureCoupon = onRequest({ cors: PAYMENT_CORS }, async (req, res
 
 exports.sendSolapiChatAlert = onRequest(
   { secrets: [SOLAPI_API_KEY, SOLAPI_API_SECRET], cors: [
-    'https://2fit-mall.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000',
+    'https://nextr.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000',
   ] },
   async (req, res) => {
     if (req.method !== 'POST') { res.status(405).json({ error: 'Method Not Allowed' }); return; }
@@ -2794,7 +2794,7 @@ exports.sendSolapiChatAlert = onRequest(
 exports.sendSolapiChatAlimtalk = exports.sendSolapiChatAlert;
 exports.sendSolapiOrderNotification = onRequest(
   { secrets: [SOLAPI_API_KEY, SOLAPI_API_SECRET], cors: [
-    'https://2fit-mall.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000',
+    'https://nextr.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000',
   ] },
   async (req, res) => {
     if (req.method !== 'POST') { res.status(405).json({ error: 'Method Not Allowed' }); return; }
@@ -3003,7 +3003,7 @@ async function _sendCancellationEmail({
       </div>
       <p style="font-size:14px;line-height:1.8;color:#4b5563;">${refundNotice}${noRefund ? '' : ' 카드사·은행 사정에 따라 실제 반영일은 달라질 수 있습니다.'}</p>
       ${eventCouponNotRestored ? '<p style="padding:12px;background:#fff8e8;border-radius:10px;font-size:13px;color:#765b1a;">이벤트성 쿠폰은 주문 취소 또는 환불 시 복구되지 않습니다.</p>' : ''}
-      <a href="https://2fit-mall.co.kr/#/mypage" style="display:inline-block;margin-top:14px;padding:13px 18px;background:#172033;color:#fff;text-decoration:none;border-radius:10px;">주문 내역 확인하기</a>
+      <a href="https://nextr.co.kr/#/mypage" style="display:inline-block;margin-top:14px;padding:13px 18px;background:#172033;color:#fff;text-decoration:none;border-radius:10px;">주문 내역 확인하기</a>
       <p style="margin-top:26px;font-size:12px;color:#9299a5;">문의사항은 2FIT MALL 고객센터 또는 카카오채널로 문의해 주세요.</p>
     </div>
   </div></body></html>`;
@@ -3168,8 +3168,8 @@ async function _sendMulticast(tokens, { title, body, data: msgData = {} }) {
     android: { notification: { channelId: 'chat_alerts', priority: 'high', sound: 'default' } },
     apns:    { payload: { aps: { sound: 'default', badge: 1 } } },
     webpush: {
-      notification: { icon: 'https://2fit-mall.co.kr/icons/Icon-192.png', requireInteraction: true },
-      fcmOptions: { link: 'https://2fit-mall.co.kr/#/admin?tab=chat' },
+      notification: { icon: 'https://nextr.co.kr/icons/Icon-192.png', requireInteraction: true },
+      fcmOptions: { link: 'https://nextr.co.kr/#/admin?tab=chat' },
     },
   });
   console.log(`FCM multicast timing: sentAt=${sentAt}, serverDurationMs=${Date.now() - startedAt}, success=${response.successCount}, failure=${response.failureCount}`);
@@ -3289,7 +3289,7 @@ function _fmt(n) {
 exports.requestAccountDeletion = onRequest(
   {
     region: 'us-central1',
-    cors: ['https://2fit-mall.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000'],
+    cors: ['https://nextr.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000'],
   },
   async (req, res) => {
     if (req.method !== 'POST') {
@@ -3340,7 +3340,7 @@ function nextrExpiry(value) {
   return Math.min(168, Math.max(1, Number.isFinite(hours) ? hours : 72));
 }
 function nextrPublicLink(token) {
-  return `https://2fit-mall.co.kr/payment/group/${encodeURIComponent(token)}`;
+  return `https://nextr.co.kr/payment/group/${encodeURIComponent(token)}`;
 }
 async function writeNextrOrderLinkAudit(data) {
   try {

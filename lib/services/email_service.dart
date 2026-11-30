@@ -16,7 +16,7 @@ class EmailService {
   static const _templateOrderId = 'template_order'; // 주문 확인
   static const _templateStatusId = 'template_status'; // 상태 변경
   static const _publicKey = 'S7NAATfTC4cwKqgK7';
-  static const _origin = 'https://2fit-mall.co.kr'; // 실제 도메인
+  static const _origin = 'https://nextr.co.kr'; // 실제 도메인
 
   static final _db = FirebaseFirestore.instance;
 
@@ -224,7 +224,7 @@ class EmailService {
         'message': message,
         'chat_time': timeStr,
         'user_id': userId,
-        'admin_url': 'https://2fit-mall.co.kr/#/admin?tab=chat',
+        'admin_url': 'https://nextr.co.kr/#/admin?tab=chat',
         'shop_name': 'NEXTR',
       },
     );
@@ -251,7 +251,7 @@ class EmailService {
         'action_message': body,
         'tracking_number': '',
         'courier_name': '',
-        'order_url': 'https://2fit-mall.co.kr/#/admin?tab=orders',
+        'order_url': 'https://nextr.co.kr/#/admin?tab=orders',
         'shop_name': 'NEXTR',
       },
     );
@@ -281,7 +281,7 @@ class EmailService {
             '배송지: ${order.userAddress}',
         'tracking_number': '',
         'courier_name': '',
-        'order_url': 'https://2fit-mall.co.kr/#/admin?tab=orders',
+        'order_url': 'https://nextr.co.kr/#/admin?tab=orders',
         'shop_name': 'NEXTR',
       },
     );

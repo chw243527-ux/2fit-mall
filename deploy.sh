@@ -5,7 +5,7 @@ set -e
 REPO="chw243527-ux/2fit-mall"
 # TOKEN은 환경변수로 전달: TOKEN=your_token ./deploy.sh
 TOKEN="${TOKEN:-}"
-CNAME_DOMAIN="2fit-mall.co.kr"
+CNAME_DOMAIN="nextr.co.kr"
 
 if [ -z "$TOKEN" ]; then
   echo "❌ GitHub 토큰이 필요합니다. TOKEN=your_token ./deploy.sh 형식으로 실행하세요."

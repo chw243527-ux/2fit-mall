@@ -50,7 +50,7 @@ jobs:
           grep -q 'X-Content-Type-Options' web/_headers
       - name: Check production headers when URL is configured
         env:
-          PRODUCTION_WEB_URL: ${{ vars.PRODUCTION_WEB_URL || 'https://2fit-mall.co.kr' }}
+          PRODUCTION_WEB_URL: ${{ vars.PRODUCTION_WEB_URL || 'https://nextr.co.kr' }}
         run: |
           set -euo pipefail
           headers=''

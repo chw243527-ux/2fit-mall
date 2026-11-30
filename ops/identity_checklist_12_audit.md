@@ -15,7 +15,7 @@
 | 7 | 암호키 노출 | **적합(현재 범위)** | 저장소 검색에서 NICE 사이트 코드·클라이언트 시크릿·개인키가 발견되지 않았다. NICE 계약 후 키는 GitHub/웹 번들에 넣지 말고 배포 서버의 Secret 환경변수로만 주입해야 한다. |
 | 8 | 데이터 위·변조 | **적합(현재 Firebase 흐름)** | 클라이언트가 작성한 전화번호·인증 상태·이메일을 임의 변경하지 못하도록 Firestore Rules에서 토큰과 문서를 비교하고, 일반 사용자 수정 필드를 화이트리스트로 제한했다. |
 | 9 | 관리자 페이지 노출 | **적합(코드 기준)** | `/admin` 라우트는 관리자 화면을 직접 만들지 않고 로그인 화면으로 보낸다. `AdminScreen`도 렌더링 전 Custom Claim을 강제 재검증하며, 권한 확인 전 관리자 데이터 조회를 시작하지 않는다. |
-| 10 | 데이터 평문 전송 | **적합(설정·운영 재검증 필요)** | 운영 도메인은 HTTPS를 사용하고 Firebase Hosting과 Cloudflare Pages 헤더에 HSTS, `nosniff`, `SAMEORIGIN`, Referrer-Policy를 적용했다. 배포 후 `2fit-mall.co.kr` 실제 응답 헤더를 다시 확인해야 한다. |
+| 10 | 데이터 평문 전송 | **적합(설정·운영 재검증 필요)** | 운영 도메인은 HTTPS를 사용하고 Firebase Hosting과 Cloudflare Pages 헤더에 HSTS, `nosniff`, `SAMEORIGIN`, Referrer-Policy를 적용했다. 배포 후 `nextr.co.kr` 실제 응답 헤더를 다시 확인해야 한다. |
 | 11 | 프로세스 검증 누락 | **적합(코드 기준)** | 관리자 중요 화면의 라우트·위젯·데이터 로딩을 각각 보호하며, 비밀번호 변경은 기존 비밀번호 재인증 후에만 수행한다. Firestore 민감 필드 변경도 일반 사용자에게 허용하지 않는다. |
 | 12 | 쿠키 변조 | **현재 쿠키 미사용** | 인증 쿠키를 직접 사용하는 코드가 없으며 Firebase 웹 persistence와 PWA 설치 안내용 비민감 `localStorage` 플래그만 확인된다. NICE 세션 쿠키를 추가할 경우 `Secure`, `HttpOnly`, `SameSite=Lax/Strict`, 짧은 만료를 적용하고 중요 결과를 쿠키에 저장하지 않아야 한다. |
 

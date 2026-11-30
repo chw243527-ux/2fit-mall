@@ -249,7 +249,7 @@ class _AddressMobileBodyState extends State<_AddressMobileBody> {
           widget.onResult(result);
         } catch (_) {}
       })
-      ..loadHtmlString(_html, baseUrl: 'https://2fit-mall.co.kr/');
+      ..loadHtmlString(_html, baseUrl: 'https://nextr.co.kr/');
   }
 
   @override

@@ -3179,7 +3179,7 @@ void _showReceiptDialog(BuildContext context, OrderModel o) {
                   divider(),
                   row(context.loc.t('카카오톡', '카카오톡'), AppConstants.kakaoTalkId),
                   divider(),
-                  row('URL', 'www.2fit-mall.co.kr'),
+                  row('URL', 'www.nextr.co.kr'),
                   divider(),
                   row(context.loc.t('주소', '주소'), AppConstants.companyAddress,
                       multiLine: true),

@@ -145,7 +145,7 @@ Patch (캐시 버스팅)
     ↓
 wrangler pages deploy → twofit-mall.pages.dev
     ↓
-Cloudflare 자동으로 2fit-mall.co.kr 반영
+Cloudflare 자동으로 nextr.co.kr 반영
 ```
 
 ### Cloudflare Pages 프로젝트 설정 확인
@@ -154,7 +154,7 @@ https://dash.cloudflare.com → Pages → twofit-mall
 
 확인 사항:
   ✅ 프로젝트 이름: twofit-mall
-  ✅ 커스텀 도메인: 2fit-mall.co.kr (DNS → Cloudflare 네임서버)
+  ✅ 커스텀 도메인: nextr.co.kr (DNS → Cloudflare 네임서버)
   ✅ Production 브랜치: main
 ```
 
@@ -232,7 +232,7 @@ TOKEN=ghp_xxx ./deploy.sh
 |------|----------|
 | Cloudflare 프로젝트 | `twofit-mall` |
 | 기본 배포 URL | `https://twofit-mall.pages.dev` |
-| 커스텀 도메인 | `https://2fit-mall.co.kr` |
+| 커스텀 도메인 | `https://nextr.co.kr` |
 | GitHub 저장소 | `chw243527-ux/2fit-mall` |
 | GitHub Pages 브랜치 | `gh-pages` |
 | Firebase 프로젝트 | `fit-mall` |

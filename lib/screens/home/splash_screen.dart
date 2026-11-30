@@ -83,7 +83,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     // ── 웹 URL 파싱 ──────────────────────────────────────────────────
     // 1) pathname 우선: 토스페이먼츠가 top.location.href로 리다이렉트하면
-    //    https://2fit-mall.co.kr/payment/success?paymentKey=... 형태이므로
+    //    https://nextr.co.kr/payment/success?paymentKey=... 형태이므로
     //    pathname(/payment/success)을 먼저 확인
     // 2) fragment: Flutter hash-routing (#/path?query) 방식
     _DeepLink? deepLink;
@@ -141,7 +141,7 @@ class _SplashScreenState extends State<SplashScreen>
             requiresAuth: false,
           );
         } else {
-          // fragment 기반 hash-routing: https://2fit-mall.co.kr/#/path?query
+          // fragment 기반 hash-routing: https://nextr.co.kr/#/path?query
           final fragment = Uri.base.fragment; // e.g. "/product?id=abc123"
           if (fragment.isNotEmpty) {
             deepLink = _parseDeepLink(fragment);

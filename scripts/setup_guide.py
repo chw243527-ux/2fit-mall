@@ -147,7 +147,7 @@ SETUP_GUIDE = """
      # 또는 GitHub 연동으로 자동 배포
      ```
 
-6-3. 커스텀 도메인 연결 (2fit-mall.co.kr)
+6-3. 커스텀 도메인 연결 (nextr.co.kr)
      - Firebase Hosting: 프로젝트 → Hosting → Custom domain 추가
      - DNS 설정: CNAME 레코드를 Firebase 호스팅 주소로 설정
 
@@ -190,7 +190,7 @@ SETUP_GUIDE = """
 [ ] 토스페이먼츠 실결제 키 적용
 [ ] FCM VAPID 키 설정
 [ ] Google Sign-In 클라이언트 ID 설정
-[ ] 도메인 연결 (2fit-mall.co.kr)
+[ ] 도메인 연결 (nextr.co.kr)
 [ ] 이메일 서비스 설정
 """
 

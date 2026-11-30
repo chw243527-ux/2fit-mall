@@ -33,7 +33,7 @@ class AuthService {
   static Map<String, String>? _pendingNaverMobileCode;
   static Future<AuthResult>? _restoreSessionInFlight;
   static final Completer<bool> _firebaseReady = Completer<bool>();
-  static const _naverRedirectUri = 'https://2fit-mall.co.kr/naver_callback';
+  static const _naverRedirectUri = 'https://nextr.co.kr/naver_callback';
 
   static void handleNaverDeepLink(Uri uri) {
     // Android/app_links can parse the same intent as either

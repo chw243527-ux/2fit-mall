@@ -43,7 +43,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
     final customerKey = user?.id.isNotEmpty == true ? user!.id : '@@ANONYMOUS';
     final widgetUri = Uri(
       scheme: 'https',
-      host: '2fit-mall.co.kr',
+      host: 'nextr.co.kr',
       path: '/payment-widget.html',
       queryParameters: {
         'clientKey': TossConfig.clientKey,
