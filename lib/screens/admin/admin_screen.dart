@@ -19,8 +19,6 @@ import '../../services/auth_service.dart';
 import '../../services/point_service.dart';
 import '../../services/order_service.dart';
 import '../../services/nextr_payment_link_service.dart';
-// ignore: unused_import
-import '../../services/privacy_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/fcm_service.dart';
 import '../../services/chat_service.dart';
