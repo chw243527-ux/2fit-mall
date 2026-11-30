@@ -37,6 +37,9 @@ class NextrPaymentLinkService {
           required String customerPhone,
           required String deliveryAddress,
           String memo = '',
+          int? finalAmount,
+          String? inquiryId,
+          String? groupOrderNumber,
           int expiryHours = 72}) =>
       _post(
           'createNextrGroupPaymentLink',
@@ -47,6 +50,9 @@ class NextrPaymentLinkService {
             'customerPhone': customerPhone,
             'deliveryAddress': deliveryAddress,
             'memo': memo,
+            if (finalAmount != null) 'finalAmount': finalAmount,
+            if (inquiryId != null) 'inquiryId': inquiryId,
+            if (groupOrderNumber != null) 'groupOrderNumber': groupOrderNumber,
             'expiryHours': expiryHours
           },
           admin: true);

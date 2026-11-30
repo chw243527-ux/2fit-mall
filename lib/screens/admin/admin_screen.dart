@@ -44,6 +44,7 @@ import 'admin_extra_tabs.dart';
 import 'admin_delivery_tab.dart';
 import 'admin_exchange_tab.dart';
 import 'admin_group_order_tab.dart';
+import 'admin_group_order_inquiry_tab.dart';
 import 'admin_review_tab.dart';
 import 'admin_coupon_tab.dart';
 import 'admin_refund_history_tab.dart';
@@ -2042,7 +2043,7 @@ class _AdminScreenState extends State<AdminScreen>
       case 17:
         return _buildColorManagement();
       case 18:
-        return const AdminGroupOrderTab();
+        return const AdminGroupOrderInquiryTab();
       case 19:
         return const AdminSettlementTab();
       case 20:
