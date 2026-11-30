@@ -317,9 +317,10 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
               OutlinedButton.icon(
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: generatedUrl!));
-                  if (context.mounted)
+                  if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('결제링크를 복사했습니다.')));
+                  }
                 },
                 icon: const Icon(Icons.copy_rounded),
                 label: const Text('링크 복사'),
@@ -416,13 +417,15 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
       });
       await Clipboard.setData(ClipboardData(text: url));
       onCreated(url);
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text('결제링크를 생성하고 복사했습니다. 카카오채널에서 전달해 주세요.')));
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(e.toString().replaceFirst('Exception: ', ''))));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

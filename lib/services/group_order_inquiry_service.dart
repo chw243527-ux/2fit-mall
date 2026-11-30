@@ -13,8 +13,9 @@ class GroupOrderInquiryService {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception('단체주문서를 제출하려면 로그인이 필요합니다.');
     final token = await user.getIdToken(true);
-    if (token == null || token.isEmpty)
+    if (token == null || token.isEmpty) {
       throw Exception('인증이 만료되었습니다. 다시 로그인해 주세요.');
+    }
 
     final response = await http
         .post(

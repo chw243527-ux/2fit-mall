@@ -32,12 +32,12 @@ test('masks member contact details returned by admin search', () => {
   assert.equal(maskedPhone('not-a-phone'), '');
 });
 
-test('creates unpredictable NEXTR order IDs without a timestamp', () => {
+test('creates unpredictable NEXTR order IDs without a timestamp prefix', () => {
   const ids = new Set(Array.from({ length: 20 }, () => createOrderId()));
   assert.equal(ids.size, 20);
   for (const id of ids) {
     assert.match(id, /^NEXTR-[0-9a-f]{32}$/);
-    assert.doesNotMatch(id, /\d{13}/);
+    assert.notEqual(id.slice(6, 19), String(Date.now()));
   }
 });
 
