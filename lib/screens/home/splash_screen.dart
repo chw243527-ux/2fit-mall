@@ -646,7 +646,7 @@ class _SplashScreenState extends State<SplashScreen>
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          '2FIT',
+          'NEXTR',
           style: TextStyle(
             fontSize: 56,
             fontWeight: FontWeight.w900,
