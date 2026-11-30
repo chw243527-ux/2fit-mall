@@ -769,7 +769,9 @@
     // Firebase Messaging 워커의 범위를 침범하지 않도록 임의 캐시 삭제는 수행하지 않습니다.
 
     // Flutter 첫 프레임 완료 → 로딩화면 제거
+    var flutterFirstFrameShown = false;
     function removeLoadingScreen() {
+      flutterFirstFrameShown = true;
       var el = document.getElementById('loading-screen');
       if (el) {
         el.style.transition = 'opacity 0.3s';
@@ -779,15 +781,18 @@
     }
     window.addEventListener('flutter-first-frame', removeLoadingScreen);
 
-    // 첫 프레임이 오지 않으면 흰 화면 대신 오류 안내를 표시합니다.
-    // Flutter가 정상적으로 시작되면 flutter-first-frame에서 로딩 화면 전체가 제거됩니다.
+    // 모바일 네트워크가 느리면 Firebase와 Flutter 엔진 초기화가 8초를
+    // 넘을 수 있으므로, 충분히 기다린 뒤 실제 오류일 때만 안내합니다.
     setTimeout(function() {
-      if (document.querySelector('flutter-view')) return;
+      if (flutterFirstFrameShown) return;
+      if (!window.__flutterBootstrapError && document.querySelector('flutter-view')) {
+        return;
+      }
       var spinner = document.getElementById('loading-spinner');
       var fallback = document.getElementById('startup-fallback');
       if (spinner) spinner.style.display = 'none';
       if (fallback) fallback.style.display = 'block';
-    }, 8000);
+    }, 30000);
   </script>
 
   <script src="flutter_bootstrap.js" defer></script>
