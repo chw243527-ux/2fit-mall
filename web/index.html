@@ -781,7 +781,7 @@
     }
     window.addEventListener('flutter-first-frame', removeLoadingScreen);
 
-    // 모바일 네트워크가 느리면 Firebase와 Flutter 엔진 초기화가 8초를
+    // 모바일 네트워크가 느리면 Firebase와 Flutter 엔진 초기화가 30초를
     // 넘을 수 있으므로, 충분히 기다린 뒤 실제 오류일 때만 안내합니다.
     setTimeout(function() {
       if (flutterFirstFrameShown) return;
@@ -792,7 +792,7 @@
       var fallback = document.getElementById('startup-fallback');
       if (spinner) spinner.style.display = 'none';
       if (fallback) fallback.style.display = 'block';
-    }, 30000);
+    }, 60000);
   </script>
 
   <script src="flutter_bootstrap.js" defer></script>
