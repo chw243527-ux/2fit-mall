@@ -11,6 +11,7 @@ import '../../widgets/pc_layout.dart';
 import '../../utils/navigation_helper.dart';
 
 import '../../utils/theme.dart';
+import '../../services/group_order_inquiry_service.dart';
 
 // ══════════════════════════════════════════════════════════════
 // 단체 커스텀 오더 화면
@@ -52,6 +53,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
 
   // 스크롤
   final _scrollCtrl = ScrollController();
+  bool _isSubmitting = false;
 
   // 하의 길이 필요 여부
   bool get _needsBottomLength {
@@ -122,6 +124,10 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
 
   // ── 유효성 검사 ──
   bool _validate() {
+    if (_persons.length < 5) {
+      _showSnack('단체주문은 5장 이상부터 가능합니다.');
+      return false;
+    }
     if (_selectedColor == null) {
       _showSnack(loc.selectColorHint);
       return false;
@@ -156,71 +162,80 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     );
   }
 
-  void _submit() {
-    if (!_validate()) return;
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            const Icon(Icons.check_circle_rounded,
-                color: AppColors.primary, size: 24),
-            const SizedBox(width: 8),
-            Text(loc.orderComplete2,
-                style:
-                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+  Future<void> _submit() async {
+    if (!_validate() || _isSubmitting) return;
+    setState(() => _isSubmitting = true);
+    try {
+      final members = _persons
+          .map((p) => {
+                'index': p.index,
+                'name': p.nameCtrl.text.trim(),
+                'gender': p.gender,
+                'topSize': p.topSizeCtrl.text.trim(),
+                'bottomSize': p.bottomSizeCtrl.text.trim(),
+                'heightCm': p.heightCtrl.text.trim(),
+                'weightKg': p.weightCtrl.text.trim(),
+                'waistCm': p.waistCtrl.text.trim(),
+                'thighCm': p.thighCtrl.text.trim(),
+                'memo': p.memoCtrl.text.trim(),
+              })
+          .toList();
+      final result = await GroupOrderInquiryService.submit(inquiry: {
+        'product': {
+          'id': widget.product.id,
+          'name': widget.product.name,
+          'productCode': widget.product.productCode,
+          'category': widget.product.category,
+          'middleCategory': widget.product.middleCategory,
+          'subCategory': widget.product.subCategory,
+        },
+        'quantity': _persons.length,
+        'tier': _persons.length >= 10 ? '10_plus' : '5_plus',
+        'teamName': _teamNameCtrl.text.trim(),
+        'managerName': _managerNameCtrl.text.trim(),
+        'phone': _phoneCtrl.text.trim(),
+        'email': _emailCtrl.text.trim(),
+        'options': {
+          'colorName': _selectedColor,
+          'colorHex': _selectedColorValue == null
+              ? null
+              : _colorToHex(_selectedColorValue!),
+          'bottomLength': _selectedBottomLength,
+          'fabricType': _fabricType,
+          'fabricWeight': _fabricWeight,
+        },
+        'members': members,
+        'design': {
+          'selectedDesignImages': widget.product.sectionImages['design'] ?? []
+        },
+        'memo': _memoCtrl.text.trim(),
+      });
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      final orderNumber = result['orderNumber'] as String? ?? '-';
+      await Clipboard.setData(ClipboardData(text: orderNumber));
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => AlertDialog(
+          title: const Text('주문서 접수 완료'),
+          content: SelectableText(
+              '주문번호: $orderNumber\n\n주문번호가 복사되었습니다. 카카오채널 상담 시 판매자에게 전달해 주세요.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('확인'))
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _dialogRow(loc.productDetail, widget.product.localizedName(_lang)),
-            _dialogRow(loc.colorLabel, _selectedColor ?? '-'),
-            if (_needsBottomLength)
-              _dialogRow(loc.bottomLengthSelect, _selectedBottomLength ?? '-'),
-            _dialogRow(
-                loc.personSizeInput, loc.totalPersonCountN(_persons.length)),
-            _dialogRow(loc.teamName, _teamNameCtrl.text),
-            _dialogRow(loc.managerName,
-                _managerNameCtrl.text.isEmpty ? '-' : _managerNameCtrl.text),
-            _dialogRow(loc.contactPhone, _phoneCtrl.text),
-            _dialogRow(loc.fabricWeight, _fabricType),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.accentLight,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                loc.orderCompleteMsg,
-                style: const TextStyle(
-                    fontSize: 12, color: AppColors.primary, height: 1.5),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            ),
-            child: Text(loc.confirm,
-                style: const TextStyle(fontWeight: FontWeight.w800)),
-          ),
-        ],
-      ),
-    );
+      );
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
   }
 
   Widget _dialogRow(String label, String value) => Padding(
@@ -1264,7 +1279,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
             ),
             const SizedBox(height: 10),
             ElevatedButton(
-              onPressed: _submit,
+              onPressed: _isSubmitting ? null : _submit,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -1273,7 +1288,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                     borderRadius: BorderRadius.circular(12)),
                 elevation: 0,
               ),
-              child: Text(loc.customSubmitBtn,
+              child: Text(_isSubmitting ? '주문서 제출 중...' : loc.customSubmitBtn,
                   style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w900,

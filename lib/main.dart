@@ -506,6 +506,7 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
                 settings: settings,
               );
             case '/group-custom-order':
+            case '/group-order-form':
               // 상품 상세에서만 product 파라미터와 함께 push합니다.
               // 상품 없이 직접 접근하면 홈이 아니라 단체주문 상품 목록으로 안내합니다.
               final product = settings.arguments;

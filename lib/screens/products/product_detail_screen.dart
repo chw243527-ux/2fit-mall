@@ -27,6 +27,7 @@ import '../../utils/web_utils.dart'
     if (dart.library.html) '../../utils/web_utils_html.dart';
 import '../main_screen.dart';
 import '../chat/chat_screen.dart';
+import '../orders/group_custom_order_screen.dart';
 import '../../utils/responsive.dart';
 import '../not_found_screen.dart';
 
@@ -1521,18 +1522,17 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     );
   }
 
-  /// 주문 상담 항목을 안내한 뒤 카카오채널과 카테고리별 엑셀 주문서를 연결합니다.
+  /// 상품 상세에서 쇼핑몰 내부 단체주문서를 엽니다.
   Future<void> _openGroupOrderForm(ProductModel product) async {
-    final quantity = await showModalBottomSheet<int>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _GroupOrderGuideSheet(product: product),
+    if (!context.read<UserProvider>().isLoggedIn) {
+      await Navigator.pushNamed(context, '/login');
+      if (!mounted || !context.read<UserProvider>().isLoggedIn) return;
+    }
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+          builder: (_) => GroupCustomOrderScreen(product: product)),
     );
-    if (!mounted || quantity == null) return;
-
-    await _openKakaoGroupOrderConsult(product, quantity: quantity);
-    if (!mounted) return;
-    await _shareGroupOrderWorkbook(product, quantity);
   }
 
   String _groupOrderWorkbookAsset(ProductModel product, int quantity) {

@@ -3678,3 +3678,70 @@ exports.cancelNextrGroupPaymentLink = onRequest({ cors: PAYMENT_CORS }, async (r
   await ref.update({ status: 'cancelled', cancelledBy: req.adminUid, cancelledAt: FieldValue.serverTimestamp() });
   res.json({ success: true });
 });
+
+
+// ══════════════════════════════════════════════════════
+// 결제 전 단체주문 상담서 접수
+// 클라이언트 시간으로 주문번호를 만들지 않고 서버 transaction에서 발급합니다.
+// ══════════════════════════════════════════════════════
+exports.submitGroupOrderInquiry = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  const auth = await requireSignedIn(req, res);
+  if (!auth) return;
+  try {
+    await enforceRateLimit(req, res, `group-inquiry:${auth.uid}`, {
+      limit: 10,
+      windowMs: 10 * 60 * 1000,
+    });
+    if (res.headersSent) return;
+
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const text = (value, max) => typeof value === 'string' && value.trim().length <= max;
+    const quantity = Number(body.quantity);
+    const members = Array.isArray(body.members) ? body.members : [];
+    if (!Number.isInteger(quantity) || quantity < 5 || quantity > 500) {
+      return res.status(400).json({ error: '주문 수량은 5장 이상 500장 이하로 입력해 주세요.' });
+    }
+    if (members.length !== quantity || members.length > 500) {
+      return res.status(400).json({ error: '주문자 수량과 주문 수량이 일치하지 않습니다.' });
+    }
+    if (!text(body.teamName, 100) || !text(body.managerName, 50) || !text(body.phone, 30)) {
+      return res.status(400).json({ error: '팀명·담당자명·연락처를 확인해 주세요.' });
+    }
+    if (!body.product || !text(body.product.id, 120) || !text(body.product.name, 200)) {
+      return res.status(400).json({ error: '상품 정보가 올바르지 않습니다.' });
+    }
+    if (!members.every((member) => member && (
+      text(String(member.size || ''), 50)
+      || text(String(member.topSize || ''), 50)
+      || text(String(member.bottomSize || ''), 50)
+    ))) {
+      return res.status(400).json({ error: '주문자별 사이즈를 확인해 주세요.' });
+    }
+
+    const now = new Date();
+    const dateKey = now.toISOString().slice(0, 10).replace(/-/g, '');
+    const counterRef = db.collection('_counters').doc(`group_inquiry_${dateKey}`);
+    const inquiryRef = db.collection('group_order_inquiries').doc();
+    let orderNumber = '';
+    await db.runTransaction(async (tx) => {
+      const counterSnap = await tx.get(counterRef);
+      const next = Number(counterSnap.data()?.value || 0) + 1;
+      tx.set(counterRef, { value: next, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      orderNumber = `GO-${dateKey}-${String(next).padStart(4, '0')}`;
+      tx.set(inquiryRef, {
+        ...body,
+        userId: auth.uid,
+        orderNumber,
+        status: 'submitted',
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+        pricing: { subtotal: null, shippingFee: null, finalAmount: null, paymentLinkToken: null },
+      });
+    });
+    return res.status(201).json({ orderNumber, inquiryId: inquiryRef.id, status: 'submitted' });
+  } catch (error) {
+    console.error('submitGroupOrderInquiry failed:', { code: _errorCode(error, 'group-inquiry-submit-failed') });
+    return res.status(500).json({ error: '단체주문서 제출 중 오류가 발생했습니다.' });
+  }
+});

@@ -257,6 +257,18 @@ service cloud.firestore {
 
 
     // ════════════════════════════════════════════════════════
+    // 결제 전 단체주문 상담서
+    // 생성은 submitGroupOrderInquiry Cloud Function만 수행합니다.
+    // ════════════════════════════════════════════════════════
+    match /group_order_inquiries/{inquiryId} {
+      allow read: if isSignedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      allow create, update, delete: if isAdmin();
+    }
+
+
+    // ════════════════════════════════════════════════════════
     // reviews 컬렉션
     // ════════════════════════════════════════════════════════
     match /reviews/{reviewId} {
