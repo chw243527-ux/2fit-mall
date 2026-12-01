@@ -615,10 +615,16 @@
           onFailure({message: storedError});
           return;
         }
-        window.Kakao.Auth.authorize({
-          redirectUri: window.location.origin + '/kakao_callback.html',
-          scope: 'profile_nickname,profile_image,account_email'
-        });
+        // 서버의 token 교환은 REST API key를 client_id로 사용하므로,
+        // authorization code 발급 단계도 동일한 키로 직접 요청합니다.
+        // REST API key 자체는 공개 앱 키이며 client secret은 서버에만 보관합니다.
+        var redirectUri = window.location.origin + '/kakao_callback.html';
+        var authorizeUrl = 'https://kauth.kakao.com/oauth/authorize'
+          + '?response_type=code'
+          + '&client_id=' + encodeURIComponent('e40e809e041559930c7bc85aadd3ee75')
+          + '&redirect_uri=' + encodeURIComponent(redirectUri)
+          + '&scope=' + encodeURIComponent('profile_nickname,profile_image,account_email');
+        window.location.assign(authorizeUrl);
       } catch (error) {
         onFailure(error);
       }
