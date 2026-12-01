@@ -26,6 +26,28 @@ Future<KakaoWebLoginResult?> loginWithKakaoWeb() async {
   final api = _asObject(kakao['API']!, 'Kakao.API');
   final completer = Completer<KakaoWebLoginResult?>();
 
+  // iPhone Safari에서는 SDK 팝업보다 authorize 리디렉션이 안정적이다.
+  // 인가 코드는 callback HTML을 거쳐 Firebase Functions에서 교환한다.
+  final redirectLogin = globalContext['nextrKakaoRedirectLogin'];
+  if (redirectLogin is JSFunction) {
+    final success = (JSAny? result) {
+      _completeRedirectResult(result, completer);
+    }.toJS;
+    final failure = (JSAny? error) {
+      if (!completer.isCompleted) {
+        final message = error is JSObject
+            ? _stringProperty(error, 'message', '카카오 웹 로그인이 취소되었습니다.')
+            : '카카오 웹 로그인이 취소되었습니다.';
+        completer.completeError(StateError(message));
+      }
+    }.toJS;
+    redirectLogin.callAsFunction(success, failure);
+    return completer.future.timeout(
+      const Duration(seconds: 60),
+      onTimeout: () => throw TimeoutException('카카오 웹 로그인 응답이 지연되고 있습니다.'),
+    );
+  }
+
   final success = (JSAny? authValue) {
     _handleLoginSuccess(authValue, api, completer);
   }.toJS;
@@ -45,6 +67,31 @@ Future<KakaoWebLoginResult?> loginWithKakaoWeb() async {
     const Duration(seconds: 45),
     onTimeout: () => throw TimeoutException('카카오 웹 로그인 응답이 지연되고 있습니다.'),
   );
+}
+
+void _completeRedirectResult(
+  JSAny? result,
+  Completer<KakaoWebLoginResult?> completer,
+) {
+  try {
+    final value = _asObject(result!, '카카오 서버 로그인 응답');
+    final accessToken = _stringProperty(value, 'accessToken');
+    final kakaoId = _stringProperty(value, 'kakaoId', 'unknown');
+    if (accessToken.isEmpty) {
+      throw StateError('카카오 access token이 응답되지 않았습니다.');
+    }
+    completer.complete(
+      KakaoWebLoginResult(
+        accessToken: accessToken,
+        kakaoId: kakaoId,
+        email: _stringProperty(value, 'email', '$kakaoId@kakao.com'),
+        name: _stringProperty(value, 'name', '카카오 사용자'),
+        photoUrl: _stringProperty(value, 'photoUrl'),
+      ),
+    );
+  } catch (error, stackTrace) {
+    if (!completer.isCompleted) completer.completeError(error, stackTrace);
+  }
 }
 
 Future<void> _handleLoginSuccess(

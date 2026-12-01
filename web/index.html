@@ -587,8 +587,7 @@
 
   <!-- ═══════════════════════════════════════════════
        카카오 JavaScript SDK
-       Flutter Web에서 카카오 로그인 팝업을 띄우기 위해 필요
-       JS 키 등록 완료: 09aadca2435b22f8b07bcda2d469a36f
+       Flutter Web 카카오 로그인 및 iPhone Safari 리디렉션에 사용
   ═══════════════════════════════════════════════ -->
   <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"
           integrity="sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka"
@@ -599,6 +598,31 @@
     if (window.Kakao && !window.Kakao.isInitialized()) {
       window.Kakao.init('cc9800839ee51bb010cd0d7046f4b565');
     }
+
+    // iPhone Safari에서는 팝업이 차단되거나 카카오톡 전환 후 opener가
+    // 끊길 수 있으므로 전체 페이지 리디렉션 방식(authorize)을 사용합니다.
+    window.nextrKakaoRedirectLogin = function(onSuccess, onFailure) {
+      try {
+        var stored = sessionStorage.getItem('nextr_kakao_redirect_result');
+        var storedError = sessionStorage.getItem('nextr_kakao_redirect_error');
+        sessionStorage.removeItem('nextr_kakao_redirect_result');
+        sessionStorage.removeItem('nextr_kakao_redirect_error');
+        if (stored) {
+          onSuccess(JSON.parse(stored));
+          return;
+        }
+        if (storedError) {
+          onFailure({message: storedError});
+          return;
+        }
+        window.Kakao.Auth.authorize({
+          redirectUri: window.location.origin + '/kakao_callback.html',
+          scope: 'profile_nickname,profile_image,account_email'
+        });
+      } catch (error) {
+        onFailure(error);
+      }
+    };
   </script>
 
   <!-- 토스페이먼츠 결제위젯 SDK v1 -->

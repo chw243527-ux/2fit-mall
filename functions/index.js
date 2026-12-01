@@ -55,6 +55,9 @@ const KAKAO_CUSTOMER_CHAT_REPLY_TEMPLATE_ID = 'KA01TP260828143138157dXaG933iQOm'
 const SOLAPI_ADMIN_PHONE = SOLAPI_SENDER_PHONE;
 const NAVER_CLIENT_ID = 'RTeQb5TSs920qoowhcra';
 const NAVER_CLIENT_SECRET = defineSecret('NAVER_CLIENT_SECRET');
+// Kakao Web authorize 흐름의 authorization code 교환용 비밀값입니다.
+const KAKAO_REST_API_KEY = defineSecret('KAKAO_REST_API_KEY');
+const KAKAO_CLIENT_SECRET = defineSecret('KAKAO_CLIENT_SECRET');
 const NAVER_ALLOWED_REDIRECTS = new Set([
   'https://nextr.co.kr/naver_callback',
   'https://nextr.co.kr/naver_callback.html',
@@ -945,6 +948,77 @@ exports.exchangeKakaoToken = onRequest(
       res.status(500).json({
         error: 'Kakao login failed',
       });
+    }
+  }
+);
+
+// iPhone Safari용 Kakao authorize 리디렉션의 authorization code를
+// 서버에서 access token으로 교환합니다. REST API 키와 client secret은
+// 브라우저에 노출하지 않고 Firebase Secret Manager에서만 읽습니다.
+exports.exchangeKakaoCode = onRequest(
+  {
+    secrets: [KAKAO_REST_API_KEY, KAKAO_CLIENT_SECRET],
+    cors: [
+      'https://nextr.co.kr',
+      'https://fit-mall.web.app',
+      'http://localhost:5000',
+    ],
+  },
+  async (req, res) => {
+    if (req.method !== 'POST') {
+      res.status(405).json({ error: 'Method Not Allowed' });
+      return;
+    }
+    if (!(await enforceRateLimit(req, res, 'kakao-code-exchange', { limit: 10, windowMs: 15 * 60 * 1000 }))) return;
+    const code = String(req.body?.code || '');
+    const redirectUri = String(req.body?.redirectUri || '');
+    const allowedRedirects = new Set([
+      'https://nextr.co.kr/kakao_callback.html',
+      'https://fit-mall.web.app/kakao_callback.html',
+      'http://localhost:5000/kakao_callback.html',
+    ]);
+    if (!code || code.length > 2048 || !allowedRedirects.has(redirectUri)) {
+      res.status(400).json({ error: 'Invalid Kakao authorization request' });
+      return;
+    }
+    try {
+      const tokenResponse = await fetch('https://kauth.kakao.com/oauth/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          client_id: KAKAO_REST_API_KEY.value(),
+          redirect_uri: redirectUri,
+          code,
+          client_secret: KAKAO_CLIENT_SECRET.value(),
+        }),
+      });
+      const token = await tokenResponse.json();
+      if (!tokenResponse.ok || !token.access_token) {
+        res.status(401).json({ error: 'Kakao authorization code exchange failed' });
+        return;
+      }
+      const profileResponse = await fetch('https://kapi.kakao.com/v2/user/me', {
+        headers: { Authorization: `Bearer ${token.access_token}` },
+      });
+      const profile = await profileResponse.json();
+      const kakaoId = String(profile?.id || '');
+      if (!profileResponse.ok || !kakaoId) {
+        res.status(401).json({ error: 'Kakao user lookup failed' });
+        return;
+      }
+      const account = profile.kakao_account || {};
+      const properties = profile.properties || {};
+      res.json({
+        accessToken: String(token.access_token),
+        kakaoId,
+        email: String(account.email || `${kakaoId}@kakao.com`).toLowerCase(),
+        name: String(account.profile?.nickname || properties.nickname || '카카오 사용자').slice(0, 100),
+        photoUrl: String(account.profile?.profile_image_url || properties.profile_image || '').slice(0, 2000),
+      });
+    } catch (error) {
+      console.error('exchangeKakaoCode error', { code: _errorCode(error, 'kakao-code-exchange-failed') });
+      res.status(500).json({ error: 'Kakao login failed' });
     }
   }
 );

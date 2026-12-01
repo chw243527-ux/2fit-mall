@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>카카오 로그인 처리 중</title>
+  <style>body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;text-align:center;padding:20vh 24px;color:#1a1a2e}p{color:#666}</style>
+</head>
+<body>
+  <strong>카카오 로그인 처리 중입니다.</strong>
+  <p>잠시만 기다려 주세요.</p>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(location.search);
+      const code = params.get('code');
+      const error = params.get('error_description') || params.get('error');
+      const redirectUri = location.origin + '/kakao_callback.html';
+      try {
+        if (error) throw new Error(decodeURIComponent(error));
+        if (!code) throw new Error('카카오 인증 코드가 없습니다.');
+        const response = await fetch('https://us-central1-fit-mall.cloudfunctions.net/exchangeKakaoCode', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({code, redirectUri})
+        });
+        const result = await response.json();
+        if (!response.ok || !result.accessToken) throw new Error(result.error || '카카오 로그인 처리에 실패했습니다.');
+        sessionStorage.setItem('nextr_kakao_redirect_result', JSON.stringify(result));
+        location.replace(location.origin + '/#/login');
+      } catch (e) {
+        sessionStorage.setItem('nextr_kakao_redirect_error', e.message || '카카오 로그인에 실패했습니다.');
+        location.replace(location.origin + '/#/login');
+      }
+    })();
+  </script>
+</body>
+</html>
