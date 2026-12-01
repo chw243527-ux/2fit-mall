@@ -2963,6 +2963,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         customerName: customerName,
         customerEmail: user.email,
         customerPhone: customerPhone,
+        deliveryAddress: _finalAddress,
         selectedPayment: _selectedPayment,
         couponIds: _appliedCoupons.map((coupon) => coupon.id).toList(),
         couponDiscount: _couponDiscount,

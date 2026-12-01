@@ -60,10 +60,13 @@ class PaymentService {
             success: true,
             paymentKey: data['paymentKey'],
             orderId: data['orderId'],
-            method: data['method']);
+            method: data['method'],
+            recoveryRequired: data['recoveryRequired'] == true);
       }
       return PaymentResult(
-          success: false, error: data['message'] ?? '결제 승인에 실패했습니다.');
+          success: false,
+          recoveryRequired: data['recoveryRequired'] == true,
+          error: data['error'] ?? data['message'] ?? '결제 승인에 실패했습니다.');
     } catch (e) {
       return const PaymentResult(
           success: false, error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
@@ -139,12 +142,14 @@ class PaymentResult {
   final String? paymentKey;
   final String? orderId;
   final String? method;
+  final bool recoveryRequired;
   final String? error;
   const PaymentResult(
       {required this.success,
       this.paymentKey,
       this.orderId,
       this.method,
+      this.recoveryRequired = false,
       this.error});
 }
 
@@ -164,6 +169,7 @@ class PaymentCheckoutArgs {
   final String customerName;
   final String customerEmail;
   final String customerPhone;
+  final String deliveryAddress;
   final String selectedPayment;
   final String? couponId;
   final List<String> couponIds;
@@ -177,6 +183,7 @@ class PaymentCheckoutArgs {
       required this.customerName,
       required this.customerEmail,
       required this.customerPhone,
+      this.deliveryAddress = '',
       required this.selectedPayment,
       this.couponId,
       this.couponIds = const [],

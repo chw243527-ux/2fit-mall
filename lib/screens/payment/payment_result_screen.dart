@@ -24,6 +24,7 @@ class PaymentSuccessScreen extends StatefulWidget {
 
 class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
   bool _isProcessing = true;
+  bool _recoveryRequired = false;
   String? _errorMsg;
 
   @override
@@ -105,7 +106,10 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
       } else {
         setState(() {
           _isProcessing = false;
-          _errorMsg = result.error ?? '결제 승인에 실패했습니다.';
+          _recoveryRequired = result.recoveryRequired;
+          _errorMsg = result.recoveryRequired
+              ? '결제는 승인되었습니다. 주문을 확인하는 중이므로 중복 결제하지 마세요. 잠시 후 마이페이지에서 주문 상태를 확인해 주세요.'
+              : result.error ?? '결제 승인에 실패했습니다.';
         });
       }
     } catch (e) {
@@ -140,16 +144,26 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                 ? Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.error_outline,
-                          color: AppColors.error, size: 64),
+                      Icon(
+                        _recoveryRequired
+                            ? Icons.hourglass_top_rounded
+                            : Icons.error_outline,
+                        color: _recoveryRequired
+                            ? AppColors.primary
+                            : AppColors.error,
+                        size: 64,
+                      ),
                       const SizedBox(height: 16),
-                      const Text('결제 처리 오류',
-                          style: TextStyle(
+                      Text(_recoveryRequired ? '주문 확인 중' : '결제 처리 오류',
+                          style: const TextStyle(
                               fontSize: 20, fontWeight: FontWeight.w500)),
                       const SizedBox(height: 8),
                       Text(_errorMsg!,
-                          style: const TextStyle(
-                              color: AppColors.error, fontSize: 14)),
+                          style: TextStyle(
+                              color: _recoveryRequired
+                                  ? AppColors.textSecondary
+                                  : AppColors.error,
+                              fontSize: 14)),
                       const SizedBox(height: 24),
                       ElevatedButton(
                         onPressed: () => Navigator.pushNamedAndRemoveUntil(

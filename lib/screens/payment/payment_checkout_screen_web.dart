@@ -111,7 +111,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                 'customOptions': item.customOptions,
               })
           .toList(),
-      deliveryAddress: '',
+      deliveryAddress: args.deliveryAddress,
       paymentMethod: args.selectedPayment,
       couponIds: args.couponIds,
       couponId: args.couponId,

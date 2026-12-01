@@ -1301,6 +1301,7 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
           customerName: user.name,
           customerEmail: user.email,
           customerPhone: user.phone,
+          deliveryAddress: _addressCtrl.text.trim(),
           selectedPayment: _selectedPayment!,
         ),
       );

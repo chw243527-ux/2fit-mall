@@ -56,6 +56,7 @@ class SecureCheckoutService {
         orderId: data['orderId'] as String?,
         paymentKey: data['paymentKey'] as String?,
         method: data['method'] as String?,
+        recoveryRequired: data['recoveryRequired'] == true,
         error: data['error'] as String?,
       ),
       onFailure: (message) =>
@@ -174,6 +175,7 @@ class SecurePaymentResult {
   final String? orderId;
   final String? paymentKey;
   final String? method;
+  final bool recoveryRequired;
   final String? error;
 
   const SecurePaymentResult({
@@ -181,6 +183,7 @@ class SecurePaymentResult {
     this.orderId,
     this.paymentKey,
     this.method,
+    this.recoveryRequired = false,
     this.error,
   });
 }

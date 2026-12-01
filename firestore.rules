@@ -217,21 +217,11 @@ service cloud.firestore {
         || (
           resource.data.userId == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'status', 'cancelReason', 'cancelledAt', 'updatedAt',
-            'stockRestoredAt',
+            'updatedAt',
             'colorEditRequested', 'colorEditRequestedAt',
             'requestedColorName', 'requestedTeamName', 'colorEditMemo',
             'colorEditCount'
           ])
-          && (
-            !('status' in request.resource.data.diff(resource.data).affectedKeys())
-            || (
-              request.resource.data.status == 'cancelled'
-              && (resource.data.status == 'pending' || resource.data.status == 'confirmed')
-            )
-          )
-          && (!('cancelReason' in request.resource.data) || request.resource.data.cancelReason is string)
-          && (!('cancelledAt' in request.resource.data) || request.resource.data.cancelledAt is timestamp)
           && (!('colorEditRequested' in request.resource.data) || request.resource.data.colorEditRequested == true)
           && (!('colorEditRequestedAt' in request.resource.data) || request.resource.data.colorEditRequestedAt is timestamp)
           && (!('requestedColorName' in request.resource.data) || validStr(request.resource.data.requestedColorName, 100))

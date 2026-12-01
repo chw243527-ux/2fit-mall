@@ -1628,14 +1628,19 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
   const cancelType = req.body?.cancelType === 'company_fault'
     ? 'company_fault'
     : 'customer_change';
+  let cancelOrderRef;
+  let tossRefundCompleted = false;
+  let pendingRefundDetails;
   try {
     let orderRef = db.collection('orders').doc(orderId);
+    cancelOrderRef = orderRef;
     let orderSnap = await orderRef.get();
     if (!orderSnap.exists && rawOrderId !== orderId) {
       const legacyRef = db.collection('orders').doc(rawOrderId);
       const legacySnap = await legacyRef.get();
       if (legacySnap.exists) {
         orderRef = legacyRef;
+        cancelOrderRef = orderRef;
         orderSnap = legacySnap;
       }
     }
@@ -1647,6 +1652,7 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
         .get();
       if (!byOrderField.empty && byOrderField.docs[0].data()?.userId === decoded.uid) {
         orderRef = byOrderField.docs[0].ref;
+        cancelOrderRef = orderRef;
         orderSnap = byOrderField.docs[0];
       }
     }
@@ -1731,6 +1737,11 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
         ? totalAmount
         : Math.max(0, totalAmount - shippingFee);
       const cancelAmount = refundAmount < totalAmount ? refundAmount : null;
+      pendingRefundDetails = {
+        refundAmount,
+        refundShippingFee,
+        refundTotalAmount: refundAmount,
+      };
       // 쿠폰·포인트·배송비 차감으로 실제 환불액이 0원이면 Toss에 0원 취소를
       // 요청하지 않고 주문 취소만 처리합니다. 회사 귀책도 동일하게 적용합니다.
       const noRefundDueToShipping = refundAmount <= 0;
@@ -1760,6 +1771,7 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
           res.status(400).json({ error: toss.message || 'Payment cancellation was rejected' });
           return;
         }
+        tossRefundCompleted = true;
       }
 
       // 단순 변심은 상품 금액만 환불하고 배송비는 환불하지 않습니다.
@@ -1832,8 +1844,67 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
     await _releasePaymentIntent(decoded.uid, orderId);
     res.status(200).json({ success: true });
   } catch (error) {
+    if (tossRefundCompleted && cancelOrderRef) {
+      await cancelOrderRef.set({
+        status: 'cancelled',
+        paymentStatus: 'refund_pending',
+        refundStatus: 'pending',
+        refundFinalizationRequired: true,
+        ...(pendingRefundDetails || {}),
+        cancelReason,
+        cancelType,
+        updatedAt: FieldValue.serverTimestamp(),
+      }, { merge: true }).catch(() => {});
+    }
     console.error('cancelSecurePayment failed', { orderId, code: _errorCode(error, 'cancel-failed') });
     res.status(400).json({ error: 'Payment cancellation could not be processed' });
+  }
+});
+
+async function _finalizePendingRefund(orderRef) {
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(orderRef);
+    const order = snap.data() || {};
+    if (!snap.exists || order.refundFinalizationRequired !== true) return;
+    const uid = String(order.userId || '').trim();
+    if (!uid) throw new Error('refund-owner-missing');
+    await _restoreOrderStock(tx, orderRef, order);
+    const benefitRestore = await _restoreCommittedBenefits(tx, uid, orderRef.id, order);
+    const totalAmount = Math.max(0, Math.floor(Number(order.totalAmount || 0)));
+    const refundAmount = Math.max(0, Math.floor(Number(order.refundAmount || 0)));
+    const fullyRefunded = refundAmount >= totalAmount;
+    tx.update(orderRef, {
+      status: 'cancelled',
+      paymentStatus: fullyRefunded ? 'refunded' : 'partially_refunded',
+      refundStatus: fullyRefunded ? 'completed' : 'partial_completed',
+      noRefund: false,
+      refundFinalizationRequired: false,
+      restoredCouponIds: benefitRestore.restoredCouponIds,
+      eventCouponNotRestored: benefitRestore.eventCouponIds.length > 0,
+      eventCouponIds: benefitRestore.eventCouponIds,
+      couponRestoreNotice: benefitRestore.eventCouponIds.length > 0
+        ? '이벤트성 쿠폰은 주문 취소 후 복구되지 않습니다.'
+        : FieldValue.delete(),
+      refundedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  });
+}
+
+exports.reconcilePendingRefunds = onSchedule('every 10 minutes', async () => {
+  const snapshot = await db.collection('orders')
+    .where('refundFinalizationRequired', '==', true)
+    .limit(50)
+    .get();
+  for (const doc of snapshot.docs) {
+    try {
+      await _finalizePendingRefund(doc.ref);
+    } catch (error) {
+      console.error('reconcilePendingRefunds failed', {
+        orderId: doc.id,
+        code: _errorCode(error, 'refund-finalization-failed'),
+      });
+    }
   }
 });
 
@@ -2205,22 +2276,23 @@ async function _expireBankTransferOrder(orderRef) {
     if (!latest.exists || order.paymentStatus !== 'awaiting_deposit') return;
     const uid = String(order.userId || '');
     if (!uid) return;
+    await _restoreOrderStock(tx, orderRef, order);
     const couponIds = Array.isArray(order.couponIds)
       ? order.couponIds
       : (order.couponId ? [order.couponId] : []);
     for (const couponId of couponIds) {
-      tx.update(db.collection('user_coupons').doc(uid).collection('coupons').doc(couponId), {
+      tx.set(db.collection('user_coupons').doc(uid).collection('coupons').doc(couponId), {
         isReserved: false,
         reservedOrderId: FieldValue.delete(),
         reservedAt: FieldValue.delete(),
-      });
+      }, { merge: true });
     }
     const usedPoints = Math.max(0, Math.floor(Number(order.usedPoints || 0)));
     if (usedPoints > 0) {
       const userRef = db.collection('users').doc(uid);
       const user = await tx.get(userRef);
       const balance = Math.floor(Number(user.data()?.points || 0));
-      tx.update(userRef, { points: balance + usedPoints });
+      tx.set(userRef, { points: balance + usedPoints }, { merge: true });
       tx.set(userRef.collection('point_history').doc(`refund_${orderRef.id}`), {
         action: 'admin', amount: usedPoints,
         desc: `무통장입금 만료 주문 ${orderRef.id} 포인트 복구`,
@@ -2453,10 +2525,12 @@ async function _finalizeBankTransferOrder(uid, prepared) {
     const userRef = db.collection('users').doc(uid);
     const user = await tx.get(userRef);
     if (!user.exists) throw new Error('User profile unavailable');
+    await _reserveOrderStock(tx, prepared.order);
     await _reserveBenefits(tx, uid, prepared, prepared.orderId, user.data() || {});
     tx.set(db.collection('orders').doc(prepared.orderId), {
       ...prepared.order,
       paymentStatus: 'awaiting_deposit',
+      stockReserved: true,
       expiresAt: new Date(Date.now() + BANK_TRANSFER_TTL_MS),
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
@@ -3482,15 +3556,30 @@ exports.confirmNextrGroupPayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors:
   const intentRef = db.collection('nextr_group_payment_intents').doc(orderId); const intentSnap = await intentRef.get(); const intent = intentSnap.data() || {};
   if (!intentSnap.exists || intent.tokenHash !== nextrTokenHash(token) || intent.amount !== amount) return res.status(400).json({ error: '결제 금액 또는 링크가 일치하지 않습니다.' });
   if (intent.status === 'confirmed') return res.json({ success: true, orderId });
+  if (intent.status === 'approving') return res.status(409).json({ error: '결제를 확인하는 중입니다. 잠시 후 주문내역을 확인해 주세요.', recoveryRequired: true });
   if (intent.status !== 'pending' || (intent.expiresAt?.toDate?.()?.getTime() || 0) <= Date.now()) return res.status(409).json({ error: '이미 처리되었거나 만료된 결제입니다.' });
   const linkSnap = await db.collection('nextr_group_payment_links').doc(intent.linkId).get(); const link = linkSnap.data() || {};
   if (!linkSnap.exists || link.status !== 'reserved' || link.intentOrderId !== orderId || link.amount !== amount) return res.status(409).json({ error: '결제 링크 상태가 올바르지 않습니다.' });
-  const secret = TOSS_SECRET_KEY.value(); if (!secret) return res.status(503).json({ error: 'Payment service is not configured' });
+  await db.runTransaction(async (tx) => {
+    const latest = await tx.get(intentRef);
+    if (latest.data()?.status !== 'pending') throw new Error('intent-already-processing');
+    tx.update(intentRef, { status: 'approving', approvalStartedAt: FieldValue.serverTimestamp() });
+  }).catch((error) => {
+    if (error?.message === 'intent-already-processing') throw error;
+    throw error;
+  });
+  const secret = TOSS_SECRET_KEY.value();
+  if (!secret) {
+    await intentRef.update({ status: 'pending', lastApprovalError: 'payment-service-not-configured', updatedAt: FieldValue.serverTimestamp() });
+    return res.status(503).json({ error: 'Payment service is not configured' });
+  }
   const tossResponse = await fetch('https://api.tosspayments.com/v1/payments/confirm', { method: 'POST', headers: { Authorization: `Basic ${Buffer.from(`${secret}:`).toString('base64')}`, 'Content-Type': 'application/json', 'Idempotency-Key': `nextr-confirm-${orderId}` }, body: JSON.stringify({ paymentKey, orderId, amount }) });
   const toss = await tossResponse.json();
   if (!tossResponse.ok || toss.orderId !== orderId || Number(toss.totalAmount) !== amount) { await intentRef.update({ status: 'pending', lastApprovalError: String(toss?.code || 'approval-rejected').slice(0, 120) }); return res.status(400).json({ error: 'Payment approval failed' }); }
-  await db.runTransaction(async (tx) => {
+  try {
+    await db.runTransaction(async (tx) => {
     const latest = await tx.get(intentRef); if (latest.data()?.status === 'confirmed') return;
+    if (latest.data()?.status !== 'approving') throw new Error('intent-state-changed');
     const orderRef = db.collection('orders').doc(orderId);
     tx.set(orderRef, { id: orderId, brand: 'NEXTR', orderType: 'group', status: 'confirmed', paymentStatus: 'paid', paymentMethod: '카드 결제', paymentKey, userId: link.linkedUserId || null, userName: link.customerName, userPhone: link.customerPhone, ordererPhone: link.customerPhone, userEmail: link.linkedUserEmail || '', userAddress: link.deliveryAddress, subtotal: link.subtotal, shippingFee: link.shippingFee, totalAmount: link.amount, items: [{ productId: link.productId, productName: link.productName, quantity: link.quantity, price: link.unitPrice, size: '단체', color: '', imageUrl: link.productImage, customOptions: { orderType: 'group', paymentLinkId: link.linkId, cashDiscountExcluded: true } }], memo: link.memo || null, paymentLinkId: link.linkId, groupOrderNumber: link.groupOrderNumber || null, groupInquiryId: link.inquiryId || null, paidAt: FieldValue.serverTimestamp(), createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     tx.update(intentRef, { status: 'confirmed', paymentKey, confirmedAt: FieldValue.serverTimestamp() });
@@ -3499,8 +3588,69 @@ exports.confirmNextrGroupPayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors:
       const inquiryRef = db.collection('group_order_inquiries').doc(link.inquiryId);
       tx.update(inquiryRef, { status: 'paid', paidOrderId: orderId, paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     }
-  });
+    });
+  } catch (error) {
+    await intentRef.set({ status: 'recovery_required', paymentKey, tossStatus: toss.status || 'DONE', finalizationError: _errorCode(error, 'group-order-finalization-failed'), updatedAt: FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
+    return res.status(202).json({ success: false, recoveryRequired: true, error: '결제는 승인되었으며 주문을 확인하는 중입니다.' });
+  }
   res.json({ success: true, orderId, paymentKey, method: toss.method || '카드 결제', linkedUserId: link.linkedUserId || null });
+});
+
+async function _reconcileNextrGroupIntent(intentSnap, secret) {
+  const intent = intentSnap.data() || {};
+  const paymentKey = String(intent.paymentKey || '').trim();
+  if (!paymentKey || intent.status !== 'recovery_required') return;
+  const tossResponse = await fetch(`https://api.tosspayments.com/v1/payments/${encodeURIComponent(paymentKey)}`, {
+    headers: { Authorization: `Basic ${Buffer.from(`${secret}:`).toString('base64')}` },
+  });
+  const toss = await tossResponse.json();
+  if (!tossResponse.ok || toss.status !== 'DONE' || Number(toss.totalAmount) !== Number(intent.amount)) return;
+  const linkRef = db.collection('nextr_group_payment_links').doc(intent.linkId);
+  const linkSnap = await linkRef.get();
+  const link = linkSnap.data() || {};
+  if (!linkSnap.exists || link.status !== 'reserved' || link.intentOrderId !== intent.orderId) return;
+  const intentRef = intentSnap.ref;
+  await db.runTransaction(async (tx) => {
+    const latest = await tx.get(intentRef);
+    if (latest.data()?.status === 'confirmed') return;
+    if (latest.data()?.status !== 'recovery_required') return;
+    const orderRef = db.collection('orders').doc(intent.orderId);
+    tx.set(orderRef, {
+      id: intent.orderId, brand: 'NEXTR', orderType: 'group', status: 'confirmed', paymentStatus: 'paid',
+      paymentMethod: '카드 결제', paymentKey, userId: link.linkedUserId || null, userName: link.customerName,
+      userPhone: link.customerPhone, ordererPhone: link.customerPhone, userEmail: link.linkedUserEmail || '',
+      userAddress: link.deliveryAddress, subtotal: link.subtotal, shippingFee: link.shippingFee,
+      totalAmount: link.amount, items: [{ productId: link.productId, productName: link.productName,
+        quantity: link.quantity, price: link.unitPrice, size: '단체', color: '', imageUrl: link.productImage,
+        customOptions: { orderType: 'group', paymentLinkId: link.linkId, cashDiscountExcluded: true } }],
+      memo: link.memo || null, paymentLinkId: link.linkId, groupOrderNumber: link.groupOrderNumber || null,
+      groupInquiryId: link.inquiryId || null, paidAt: FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+    });
+    tx.update(intentRef, { status: 'confirmed', confirmedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    tx.update(linkRef, { status: 'paid', orderId: intent.orderId, paymentKey, paidAt: FieldValue.serverTimestamp() });
+    if (link.inquiryId) {
+      tx.set(db.collection('group_order_inquiries').doc(link.inquiryId), {
+        status: 'paid', paidOrderId: intent.orderId, paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+      }, { merge: true });
+    }
+  });
+}
+
+exports.reconcileNextrGroupPaymentIntents = onSchedule('every 10 minutes', async () => {
+  const secret = TOSS_SECRET_KEY.value();
+  if (!secret) return;
+  const snapshot = await db.collection('nextr_group_payment_intents')
+    .where('status', '==', 'recovery_required').limit(50).get();
+  for (const doc of snapshot.docs) {
+    try {
+      await _reconcileNextrGroupIntent(doc, secret);
+    } catch (error) {
+      console.error('reconcileNextrGroupPaymentIntents failed', {
+        orderId: doc.id, code: _errorCode(error, 'group-payment-recovery-failed'),
+      });
+    }
+  }
 });
 
 exports.confirmBankTransferOrder = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
@@ -3518,6 +3668,9 @@ exports.confirmBankTransferOrder = onRequest({ cors: PAYMENT_CORS }, async (req,
       if (order.paymentStatus !== 'awaiting_deposit') throw new Error('order-not-awaiting-deposit');
       const uid = String(order.userId || '').trim();
       if (!uid) throw new Error('order-owner-missing');
+      if (!order.stockReserved) {
+        await _reserveOrderStock(tx, order);
+      }
       const couponIds = Array.isArray(order.couponIds) ? order.couponIds : (order.couponId ? [order.couponId] : []);
       for (const couponId of couponIds) {
         tx.update(db.collection('user_coupons').doc(uid).collection('coupons').doc(couponId), {
@@ -3527,6 +3680,7 @@ exports.confirmBankTransferOrder = onRequest({ cors: PAYMENT_CORS }, async (req,
       }
       tx.update(orderRef, {
         status: 'confirmed', paymentStatus: 'paid', paidAt: FieldValue.serverTimestamp(),
+        stockReserved: true,
         confirmedBy: req.adminUid, confirmedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
       });
     });

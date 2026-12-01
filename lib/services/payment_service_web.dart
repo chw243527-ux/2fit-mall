@@ -466,6 +466,7 @@ class PaymentCheckoutArgs {
   final String customerName;
   final String customerEmail;
   final String customerPhone;
+  final String deliveryAddress;
   final String selectedPayment;
   final String? couponId;
   final List<String> couponIds;
@@ -480,6 +481,7 @@ class PaymentCheckoutArgs {
     required this.customerName,
     required this.customerEmail,
     required this.customerPhone,
+    this.deliveryAddress = '',
     required this.selectedPayment,
     this.couponId,
     this.couponIds = const [],

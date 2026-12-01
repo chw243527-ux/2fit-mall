@@ -19,6 +19,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
   PaymentCheckoutArgs? _args;
   bool _loading = true;
   bool _handlingResult = false;
+  bool _recoveryRequired = false;
   String? _error;
 
   @override
@@ -205,7 +206,10 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
       if (!result.success) {
         setState(() {
           _loading = false;
-          _error = result.error ?? '결제 승인에 실패했습니다.';
+          _recoveryRequired = result.recoveryRequired;
+          _error = result.recoveryRequired
+              ? '결제는 승인되었습니다. 주문을 확인하는 중이므로 중복 결제하지 마세요. 잠시 후 마이페이지에서 주문 상태를 확인해 주세요.'
+              : result.error ?? '결제 승인에 실패했습니다.';
         });
         return;
       }
@@ -260,8 +264,15 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.error_outline,
-                        color: AppColors.error, size: 56),
+                    Icon(
+                      _recoveryRequired
+                          ? Icons.hourglass_top_rounded
+                          : Icons.error_outline,
+                      color: _recoveryRequired
+                          ? AppColors.primary
+                          : AppColors.error,
+                      size: 56,
+                    ),
                     const SizedBox(height: 16),
                     Text(_error!, textAlign: TextAlign.center),
                     const SizedBox(height: 20),
