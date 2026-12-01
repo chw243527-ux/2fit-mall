@@ -995,7 +995,19 @@ exports.exchangeKakaoCode = onRequest(
       });
       const token = await tokenResponse.json();
       if (!tokenResponse.ok || !token.access_token) {
-        res.status(401).json({ error: 'Kakao authorization code exchange failed' });
+        console.error('Kakao authorization code exchange rejected', {
+          httpStatus: tokenResponse.status,
+          error: String(token.error || ''),
+          errorDescription: String(token.error_description || ''),
+          errorCode: String(token.error_code || ''),
+          redirectUri,
+        });
+        // 원시 응답·자격증명은 노출하지 않고 Kakao의 제한된 오류 코드만
+        // callback 진단에 사용할 수 있도록 반환합니다.
+        res.status(401).json({
+          error: 'Kakao authorization code exchange failed',
+          code: String(token.error || token.error_code || 'token_exchange_failed').slice(0, 80),
+        });
         return;
       }
       const profileResponse = await fetch('https://kapi.kakao.com/v2/user/me', {

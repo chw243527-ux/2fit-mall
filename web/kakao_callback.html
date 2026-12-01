@@ -24,7 +24,12 @@
           body: JSON.stringify({code, redirectUri})
         });
         const result = await response.json();
-        if (!response.ok || !result.accessToken) throw new Error(result.error || '카카오 로그인 처리에 실패했습니다.');
+        if (!response.ok || !result.accessToken) {
+          const diagnosticCode = String(result.code || '').trim();
+          throw new Error(diagnosticCode
+            ? `${result.error || '카카오 로그인 처리에 실패했습니다.'} (${diagnosticCode})`
+            : (result.error || '카카오 로그인 처리에 실패했습니다.'));
+        }
         sessionStorage.setItem('nextr_kakao_redirect_result', JSON.stringify(result));
         location.replace(location.origin + '/#/login');
       } catch (e) {
