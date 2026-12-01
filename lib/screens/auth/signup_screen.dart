@@ -561,11 +561,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       title:
                           context.loc.t('제4조_개인정보_제3자_제공', '제4조 (개인정보 제3자 제공)'),
                       content: context.loc.t('k_2fit_mall은_원칙적으로_이용자의_개인정보를_외부',
-                          'NEXTR은 원칙적으로 이용자의 개인정보를 외부에 제공하지 않습니다. 단, 배송 처리를 위해 택배사에 최소한의 정보(수령인, 주소, 연락처)를 제공합니다.')),
+                          AppConstants.privacyThirdPartyProvisionText)),
                   _PolicySection(
                       title: context.loc.t('제5조_개인정보처리_위탁', '제5조 (개인정보처리 위탁)'),
                       content: context.loc.t('개인정보_처리위탁_전체',
-                          '• Firebase (Google): 회원 인증 및 데이터 저장\n• EmailJS: 이메일 발송 서비스\n• 택배사: 배송 처리')),
+                          AppConstants.privacyProcessingEntrustmentText)),
                   _PolicySection(
                       title: context.loc.t('제6조_이용자의_권리', '제6조 (이용자의 권리)'),
                       content: context.loc.t('이용자_권리_전체',
@@ -574,7 +574,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       title:
                           context.loc.t('제7조_개인정보_보호책임자', '제7조 (개인정보 보호책임자)'),
                       content: context.loc.t('개인정보_보호책임자_전체',
-                          '• 책임자: ${AppConstants.ceoName}\n• 이메일: ${AppConstants.customerServiceEmail}\n\n본 방침은 2026년 10월 1일부터 적용됩니다.')),
+                          '• 상호: ${AppConstants.companyName}\n• 대표자: ${AppConstants.ceoName}\n• 사업자등록번호: ${AppConstants.businessRegNumber}\n• 통신판매업 신고번호: ${AppConstants.ecommerceRegNumber}\n• 사업장 주소: ${AppConstants.companyAddress}\n• 책임자 이메일: ${AppConstants.customerServiceEmail}\n• 고객센터: ${AppConstants.customerServicePhone}\n\n본 방침은 2026년 10월 1일부터 적용됩니다.')),
                 ],
               ),
             ),

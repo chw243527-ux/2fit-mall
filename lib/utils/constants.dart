@@ -27,6 +27,23 @@ class AppConstants {
   static const String customerServiceHours =
       '평일 10:00 - 18:00 (점심 12:00 - 14:00)\n토요일 · 일요일 · 공휴일 휴무';
 
+  // ── 개인정보 처리 관련 공통 고지 ───────────────────────────
+  static const String privacyThirdPartyProvisionText =
+      '넥스트알(NEXTR)은 원칙적으로 이용자의 개인정보를 외부에 제공하지 않습니다.\n\n'
+      '다만 서비스 이용에 필요한 경우 아래와 같이 최소한의 정보를 제공합니다.\n\n'
+      '• 소셜 로그인 제공자(Google·Kakao·Naver): 로그인 식별자, 이메일, 이름 및 프로필 정보\n'
+      '• 토스페이먼츠: 결제·환불 및 현금영수증 처리를 위한 주문번호, 결제금액, 결제수단 및 필요한 구매자 정보\n'
+      '• 배송을 담당하는 택배사: 배송을 위한 수령인, 주소, 연락처 및 운송장 정보\n\n'
+      '각 제공은 해당 목적에 필요한 범위로 제한하며, 제공받은 자의 이용 목적이 달성되면 관련 법령에 따라 보관 후 파기됩니다.';
+  static const String privacyProcessingEntrustmentText =
+      '• Firebase·Google: 회원 인증, Firestore 데이터베이스·Cloud Storage 저장, Cloud Functions 서버 처리 및 Firebase Cloud Messaging 알림\n'
+      '• 토스페이먼츠: 결제 승인·취소·환불 및 현금영수증 처리\n'
+      '• SOLAPI: 주문·결제·배송 관련 SMS 및 카카오 알림톡 발송\n'
+      '• Resend: 주문·결제·배송 관련 이메일 발송\n'
+      '• Cloudflare: 웹 호스팅, DNS, CDN 및 보안·엣지 기능 제공\n'
+      '• Google Analytics: 웹사이트 이용 통계 및 서비스 개선을 위한 방문·이용 분석\n'
+      '• 배송을 담당하는 택배사: 상품 배송 및 배송조회 처리';
+
   // Order Rules
   static const int groupOrderMinCount = 5;
   static const int additionalOrderDays = 7;

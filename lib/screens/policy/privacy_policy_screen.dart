@@ -95,12 +95,12 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               _buildSection(
                 context.loc.t('제4조_개인정보_제3자_제공', '제4조 (개인정보 제3자 제공)'),
                 context.loc.t('개인정보_제3자_제공_내용',
-                    'NEXTR은 원칙적으로 이용자의 개인정보를 외부에 제공하지 않습니다. 단, 아래의 경우 최소한의 정보를 제공합니다.\n\n• 배송 처리: 택배사에 수령인·주소·연락처 제공\n• 결제 처리: 토스페이먼츠에 결제 정보 제공\n• 알림톡 발송: SOLAPI를 통해 주문·배송 정보 발송'),
+                    AppConstants.privacyThirdPartyProvisionText),
               ),
               _buildSection(
                 context.loc.t('제5조_개인정보처리_위탁', '제5조 (개인정보처리 위탁)'),
                 context.loc.t('개인정보_위탁_내용',
-                    '• Firebase (Google): 회원 인증, 데이터베이스·파일 저장, 서버 기능, 서비스 분석 및 알림 발송\n• Google·Kakao·Naver: 소셜 로그인 본인 확인 및 계정 연동\n• 토스페이먼츠: 결제 처리\n• SOLAPI: 카카오 알림톡 발송 (주문확인·배송안내)\n• EmailJS: 이메일 발송 서비스\n• Cloudflare: 웹 서비스 호스팅 및 보안\n• 택배사: 배송 처리'),
+                    AppConstants.privacyProcessingEntrustmentText),
               ),
               _buildSection(
                 context.loc.t('제6조_개인정보_파기_및_계정_삭제', '제6조 (개인정보 파기 및 계정 삭제)'),

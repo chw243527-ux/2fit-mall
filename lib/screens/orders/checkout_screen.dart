@@ -49,6 +49,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   bool _cartRestored = false;
   bool _isOverseas = false; // false=국내, true=해외
   String _zonecode = '';
+  bool _agreedToCheckoutConditions = false;
 
   // 쿠폰
   final _couponCodeController = TextEditingController();
@@ -69,6 +70,28 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         final type = item.customOptions?['orderType']?.toString() ?? '';
         return type != 'group' && type != 'additional';
       });
+
+  bool get _hasCustomOrder => !_isReadyMadeOrder;
+
+  bool get _hasExtendedReadyMadeSize => widget.cart.items.any((item) {
+        if (!_isReadyMadeOrder) return false;
+        final size = item.selectedSize.trim().toUpperCase();
+        return size.isNotEmpty && !{'S', 'M', 'L', 'XL'}.contains(size);
+      });
+
+  String get _extendedReadyMadeSizeText => widget.cart.items
+      .map((item) => item.selectedSize.trim().toUpperCase())
+      .where((size) => size.isNotEmpty && !{'S', 'M', 'L', 'XL'}.contains(size))
+      .toSet()
+      .join(', ');
+
+  String get _deliveryPeriodText {
+    if (_hasCustomOrder) return '디자인 확정 후 제작·검수까지 약 14~21일 소요';
+    if (_hasExtendedReadyMadeSize) {
+      return '추가 사이즈($_extendedReadyMadeSizeText)는 주문 후 제작·입고까지 약 2~3주 소요';
+    }
+    return '결제 완료 후 재고에 따라 영업일 2~7일 소요';
+  }
 
   @override
   void initState() {
@@ -294,6 +317,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       _buildCouponSection(),
                       const SizedBox(height: 16),
                       _buildPriceSummary(),
+                      const SizedBox(height: 16),
+                      _buildCheckoutConditions(),
                     ],
                   ),
                 ),
@@ -364,6 +389,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 _buildPriceSummary(),
+                                const SizedBox(height: 16),
+                                _buildCheckoutConditions(),
                                 const SizedBox(height: 16),
                                 // 결제 버튼 (PC에서는 사이드에 위치)
                                 Container(
@@ -2606,6 +2633,123 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
+  Widget _buildCheckoutConditions() {
+    return _buildSection(
+      '결제 전 거래조건 확인',
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildCheckoutConditionRow(
+            Icons.local_shipping_outlined,
+            '배송 안내',
+            _deliveryPeriodText,
+          ),
+          if (_hasExtendedReadyMadeSize) ...[
+            const SizedBox(height: 8),
+            _buildCheckoutConditionRow(
+              Icons.straighten_outlined,
+              '추가 사이즈 안내',
+              '기성품 기본 사이즈(S·M·L·XL) 외 사이즈는 주문 후 제작·입고 상품으로 약 2~3주가 소요됩니다.',
+            ),
+          ],
+          const SizedBox(height: 8),
+          _buildCheckoutConditionRow(
+            Icons.payments_outlined,
+            '결제 금액',
+            '상품금액·배송비·할인 적용 후 최종 결제금액 ${_formatPrice(_finalTotal)}원',
+          ),
+          const SizedBox(height: 8),
+          _buildCheckoutConditionRow(
+            Icons.assignment_return_outlined,
+            '교환·반품·환불',
+            '기성품은 수령 후 7일 이내 신청할 수 있으며, 상품 불량·오제작·오배송은 예외적으로 처리됩니다.',
+          ),
+          const SizedBox(height: 8),
+          _buildCheckoutConditionRow(
+            Icons.info_outline_rounded,
+            '배송비 안내',
+            '도서산간 지역은 추가 운임이 발생할 수 있고, 반품 사유에 따라 배송비 부담 주체가 달라질 수 있습니다.',
+          ),
+          if (_hasCustomOrder) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.2),
+                ),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.design_services_outlined,
+                      size: 17, color: AppColors.primary),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '주문제작 상품은 디자인 확정 후 제작이 시작됩니다. 제작 착수 후에는 단순 변심·사이즈 변경·개인 사유에 의한 청약철회가 제한될 수 있습니다. 단, 상품 불량·오제작·오배송은 관련 기준에 따라 교환·환불됩니다.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.5,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
+            CheckboxListTile(
+              value: _agreedToCheckoutConditions,
+              onChanged: _isProcessing
+                  ? null
+                  : (value) => setState(
+                      () => _agreedToCheckoutConditions = value ?? false),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: const Text(
+                '주문제작 기간과 제작 착수 후 청약철회 제한 내용을 확인했습니다.',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCheckoutConditionRow(
+      IconData icon, String title, String description) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 17, color: AppColors.primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: RichText(
+            text: TextSpan(
+              style: const TextStyle(
+                fontSize: 12,
+                height: 1.45,
+                color: AppColors.textPrimary,
+              ),
+              children: [
+                TextSpan(
+                  text: '$title: ',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                TextSpan(text: description),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildSection(String title, Widget content) {
     return Container(
       width: double.infinity,
@@ -2692,6 +2836,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   // ─── 결제하기 버튼 클릭 ─────────────────────────────────────
   void _processPayment() async {
     setState(() => _isProcessing = true);
+    if (_hasCustomOrder && !_agreedToCheckoutConditions) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('주문제작 상품의 제작기간과 청약철회 제한 내용을 확인해 주세요.'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      setState(() => _isProcessing = false);
+      return;
+    }
     // 주소 미입력 체크
     if (!_addressFilled) {
       ScaffoldMessenger.of(context).showSnackBar(
