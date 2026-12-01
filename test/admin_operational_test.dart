@@ -132,8 +132,11 @@ void main() {
   group('관리자 주문 상태 변경 시나리오', () {
     test('모든 주문 상태는 관리자 화면에 표시할 라벨을 가진다', () {
       for (final status in OrderStatus.values) {
-        expect(status.label.trim(), isNotEmpty,
-            reason: '${status.name} 라벨이 비어 있습니다.');
+        expect(
+          status.label.trim(),
+          isNotEmpty,
+          reason: '${status.name} 라벨이 비어 있습니다.',
+        );
       }
 
       expect(OrderStatus.pending.label, '주문 대기');
@@ -145,8 +148,10 @@ void main() {
     });
 
     test('주문 상태 enum의 저장값은 안정적인 이름을 사용한다', () {
-      expect(OrderStatus.values.map((status) => status.name).toSet().length,
-          OrderStatus.values.length);
+      expect(
+        OrderStatus.values.map((status) => status.name).toSet().length,
+        OrderStatus.values.length,
+      );
       expect(OrderStatus.confirmed.name, 'confirmed');
       expect(OrderStatus.purchaseConfirmed.name, 'purchaseConfirmed');
     });

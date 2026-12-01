@@ -29,42 +29,40 @@ UserModel makeUser({
   String phone = '010-7227-6914',
   List<String>? wishlist,
   int points = 0,
-}) =>
-    UserModel(
-      id: id,
-      name: name,
-      email: email,
-      phone: phone,
-      address: '전북특별자치도 남원시 역재2길 14-5',
-      wishlist: wishlist ?? [],
-      points: points,
-      createdAt: DateTime.now(),
-    );
+}) => UserModel(
+  id: id,
+  name: name,
+  email: email,
+  phone: phone,
+  address: '전북특별자치도 남원시 역재2길 14-5',
+  wishlist: wishlist ?? [],
+  points: points,
+  createdAt: DateTime.now(),
+);
 
 // ── 헬퍼: 상품 생성 ──
 ProductModel makeProduct({
   String id = 'p001',
   String name = 'NEXTR 라운드넥 티셔츠',
   double price = 35000,
-}) =>
-    ProductModel(
-      id: id,
-      name: name,
-      category: '상의',
-      price: price,
-      originalPrice: price * 1.2,
-      description: '테스트 상품',
-      images: ['https://example.com/img.jpg'],
-      sizes: ['S', 'M', 'L', 'XL'],
-      colors: ['Black', 'White', 'Navy'],
-      isNew: false,
-      isSale: false,
-      isFreeShipping: true,
-      rating: 4.5,
-      reviewCount: 10,
-      stockCount: 100,
-      createdAt: DateTime.now(),
-    );
+}) => ProductModel(
+  id: id,
+  name: name,
+  category: '상의',
+  price: price,
+  originalPrice: price * 1.2,
+  description: '테스트 상품',
+  images: ['https://example.com/img.jpg'],
+  sizes: ['S', 'M', 'L', 'XL'],
+  colors: ['Black', 'White', 'Navy'],
+  isNew: false,
+  isSale: false,
+  isFreeShipping: true,
+  rating: 4.5,
+  reviewCount: 10,
+  stockCount: 100,
+  createdAt: DateTime.now(),
+);
 
 // ── 헬퍼: CartItem 생성 (실제 필드명 사용) ──
 CartItem makeCartItem({
@@ -95,16 +93,15 @@ OrderItem makeOrderItem({
   int quantity = 2,
   double price = 35000,
   String? imageUrl,
-}) =>
-    OrderItem(
-      productId: productId,
-      productName: productName,
-      size: size,
-      color: color,
-      quantity: quantity,
-      price: price,
-      imageUrl: imageUrl,
-    );
+}) => OrderItem(
+  productId: productId,
+  productName: productName,
+  size: size,
+  color: color,
+  quantity: quantity,
+  price: price,
+  imageUrl: imageUrl,
+);
 
 // ── 헬퍼: AddressModel 생성 (실제 필드명: recipient, address1) ──
 AddressModel makeAddress({
@@ -116,17 +113,16 @@ AddressModel makeAddress({
   String address1 = '전북특별자치도 남원시 역재2길 14-5',
   String address2 = '1층',
   bool isDefault = true,
-}) =>
-    AddressModel(
-      id: id,
-      label: label,
-      recipient: recipient,
-      phone: phone,
-      zipCode: zipCode,
-      address1: address1,
-      address2: address2,
-      isDefault: isDefault,
-    );
+}) => AddressModel(
+  id: id,
+  label: label,
+  recipient: recipient,
+  phone: phone,
+  zipCode: zipCode,
+  address1: address1,
+  address2: address2,
+  isDefault: isDefault,
+);
 
 // ── 헬퍼: CouponModel 생성 (createdAt 없음) ──
 CouponModel makeCoupon({
@@ -139,18 +135,17 @@ CouponModel makeCoupon({
   bool isUsed = false,
   bool isStackable = false,
   DateTime? expiresAt,
-}) =>
-    CouponModel(
-      id: id,
-      code: code,
-      name: name,
-      type: type,
-      value: value,
-      minOrderAmount: minOrderAmount,
-      isUsed: isUsed,
-      isStackable: isStackable,
-      expiresAt: expiresAt ?? DateTime.now().add(const Duration(days: 30)),
-    );
+}) => CouponModel(
+  id: id,
+  code: code,
+  name: name,
+  type: type,
+  value: value,
+  minOrderAmount: minOrderAmount,
+  isUsed: isUsed,
+  isStackable: isStackable,
+  expiresAt: expiresAt ?? DateTime.now().add(const Duration(days: 30)),
+);
 
 // ── 헬퍼: 개인 주문 생성 ──
 OrderModel makePersonalOrder({
@@ -191,24 +186,23 @@ OrderModel makeGroupOrder({
   OrderStatus status = OrderStatus.pending,
   List<OrderItem>? items,
   DateTime? createdAt,
-}) =>
-    OrderModel(
-      id: id ?? 'GRP_${DateTime.now().millisecondsSinceEpoch}',
-      userId: userId,
-      userName: '최혜원',
-      userEmail: 'tbrk2435@naver.com',
-      userPhone: '010-7227-6914',
-      userAddress: '전북특별자치도 남원시 역재2길 14-5',
-      items: items ?? [],
-      totalAmount: totalAmount,
-      shippingFee: 0,
-      paymentMethod: '무통장입금',
-      status: status,
-      orderType: 'group',
-      groupName: groupName,
-      groupCount: groupCount,
-      createdAt: createdAt ?? DateTime.now(),
-    );
+}) => OrderModel(
+  id: id ?? 'GRP_${DateTime.now().millisecondsSinceEpoch}',
+  userId: userId,
+  userName: '최혜원',
+  userEmail: 'tbrk2435@naver.com',
+  userPhone: '010-7227-6914',
+  userAddress: '전북특별자치도 남원시 역재2길 14-5',
+  items: items ?? [],
+  totalAmount: totalAmount,
+  shippingFee: 0,
+  paymentMethod: '무통장입금',
+  status: status,
+  orderType: 'group',
+  groupName: groupName,
+  groupCount: groupCount,
+  createdAt: createdAt ?? DateTime.now(),
+);
 
 void main() {
   // ────────────────────────────────────────────
@@ -232,7 +226,8 @@ void main() {
           : 0;
       expect(rate, greaterThanOrEqualTo(0));
       print(
-          '  ✅ 할인율 $rate% (원가 ${fmtAmt(originalPrice)} → ${fmtAmt(p.price)})');
+        '  ✅ 할인율 $rate% (원가 ${fmtAmt(originalPrice)} → ${fmtAmt(p.price)})',
+      );
     });
 
     test('상품 카탈로그 4종', () {
@@ -260,33 +255,38 @@ void main() {
       expect(item.quantity, 3);
       expect(item.totalPrice, item.product.price * 3);
       print(
-          '  ✅ 장바구니: ${item.product.name} / ${item.selectedColor} / ${item.selectedSize} ×${item.quantity} = ${fmtAmt(item.totalPrice)}');
+        '  ✅ 장바구니: ${item.product.name} / ${item.selectedColor} / ${item.selectedSize} ×${item.quantity} = ${fmtAmt(item.totalPrice)}',
+      );
     });
 
     test('다수 CartItem 합산', () {
       final cart = [
         makeCartItem(
-            product: makeProduct(id: 'p001', price: 35000),
-            size: 'M',
-            color: 'Black',
-            quantity: 2),
+          product: makeProduct(id: 'p001', price: 35000),
+          size: 'M',
+          color: 'Black',
+          quantity: 2,
+        ),
         makeCartItem(
-            product: makeProduct(id: 'p002', name: '크롭탑', price: 28000),
-            size: 'S',
-            color: 'White',
-            quantity: 1),
+          product: makeProduct(id: 'p002', name: '크롭탑', price: 28000),
+          size: 'S',
+          color: 'White',
+          quantity: 1,
+        ),
         makeCartItem(
-            product: makeProduct(id: 'p003', name: '팬츠', price: 52000),
-            size: 'L',
-            color: 'Gray',
-            quantity: 1),
+          product: makeProduct(id: 'p003', name: '팬츠', price: 52000),
+          size: 'L',
+          color: 'Gray',
+          quantity: 1,
+        ),
       ];
       final total = cart.fold(0.0, (s, c) => s + c.totalPrice);
       expect(total, 35000 * 2 + 28000 + 52000);
       print('  ✅ 장바구니 ${cart.length}종 — 합계: ${fmtAmt(total)}');
       for (final c in cart) {
         print(
-            '     • ${c.product.name} ×${c.quantity} = ${fmtAmt(c.totalPrice)}');
+          '     • ${c.product.name} ×${c.quantity} = ${fmtAmt(c.totalPrice)}',
+        );
       }
     });
 
@@ -295,50 +295,58 @@ void main() {
       expect(item.unitPrice, 37000);
       expect(item.totalPrice, 74000);
       print(
-          '  ✅ 기본가 ${fmtAmt(item.product.price)} + 추가 ${fmtAmt(item.extraPrice)} = 단가 ${fmtAmt(item.unitPrice)} ×${item.quantity} = ${fmtAmt(item.totalPrice)}');
+        '  ✅ 기본가 ${fmtAmt(item.product.price)} + 추가 ${fmtAmt(item.extraPrice)} = 단가 ${fmtAmt(item.unitPrice)} ×${item.quantity} = ${fmtAmt(item.totalPrice)}',
+      );
     });
   });
 
   // ────────────────────────────────────────────
   group('🧾 주문 생성', () {
     test('단일 상품 개인 주문', () {
-      final order =
-          makePersonalOrder(items: [makeOrderItem(quantity: 1, price: 35000)]);
+      final order = makePersonalOrder(
+        items: [makeOrderItem(quantity: 1, price: 35000)],
+      );
       expect(order.orderType, 'personal');
       expect(order.totalAmount, 35000);
       expect(order.status, OrderStatus.pending);
       expect(order.id, matches(RegExp(r'^ORD-\d{8}-\d{5}$')));
       print(
-          '  ✅ 주문 ${order.id} — ${fmtAmt(order.totalAmount)} [${order.status.label}]');
+        '  ✅ 주문 ${order.id} — ${fmtAmt(order.totalAmount)} [${order.status.label}]',
+      );
     });
 
     test('다품목 주문 금액 합산', () {
       final items = [
         makeOrderItem(productId: 'p001', quantity: 2, price: 35000),
         makeOrderItem(
-            productId: 'p002',
-            productName: '크롭탑',
-            size: 'S',
-            color: 'White',
-            quantity: 1,
-            price: 28000),
+          productId: 'p002',
+          productName: '크롭탑',
+          size: 'S',
+          color: 'White',
+          quantity: 1,
+          price: 28000,
+        ),
         makeOrderItem(
-            productId: 'p003',
-            productName: '팬츠',
-            size: 'L',
-            color: 'Gray',
-            quantity: 1,
-            price: 52000),
+          productId: 'p003',
+          productName: '팬츠',
+          size: 'L',
+          color: 'Gray',
+          quantity: 1,
+          price: 52000,
+        ),
       ];
       const expected = 35000 * 2 + 28000 + 52000;
-      final order =
-          makePersonalOrder(items: items, totalAmount: expected.toDouble());
+      final order = makePersonalOrder(
+        items: items,
+        totalAmount: expected.toDouble(),
+      );
       expect(order.items.length, 3);
       expect(order.totalAmount, expected.toDouble());
       print('  ✅ 3종 주문 — 합계: ${fmtAmt(order.totalAmount)}');
       for (final i in order.items) {
         print(
-            '     • ${i.productName} / ${i.color} / ${i.size} ×${i.quantity} = ${fmtAmt(i.price * i.quantity)}');
+          '     • ${i.productName} / ${i.color} / ${i.size} ×${i.quantity} = ${fmtAmt(i.price * i.quantity)}',
+        );
       }
     });
 
@@ -351,7 +359,8 @@ void main() {
       expect(json['quantity'], 2);
       expect(json['price'], 35000.0);
       print(
-          '  ✅ OrderItem JSON: ${json['productName']} / ${json['color']} / ${json['size']} ×${json['quantity']}');
+        '  ✅ OrderItem JSON: ${json['productName']} / ${json['color']} / ${json['size']} ×${json['quantity']}',
+      );
     });
 
     test('주문 JSON 직렬화', () {
@@ -404,7 +413,7 @@ void main() {
       final cannotCancel = [
         OrderStatus.processing,
         OrderStatus.shipped,
-        OrderStatus.delivered
+        OrderStatus.delivered,
       ];
       for (final s in canCancel) {
         expect(s == OrderStatus.pending || s == OrderStatus.confirmed, isTrue);
@@ -421,20 +430,26 @@ void main() {
   group('👥 단체주문', () {
     test('단체주문 생성', () {
       final order = makeGroupOrder(
-          groupName: '남원FC', groupCount: 22, totalAmount: 770000);
+        groupName: '남원FC',
+        groupCount: 22,
+        totalAmount: 770000,
+      );
       expect(order.orderType, 'group');
       expect(order.groupName, '남원FC');
       expect(order.groupCount, 22);
       expect(order.totalAmount, 770000);
       print(
-          '  ✅ 단체주문: ${order.groupName} ${order.groupCount}벌 — ${fmtAmt(order.totalAmount)}');
+        '  ✅ 단체주문: ${order.groupName} ${order.groupCount}벌 — ${fmtAmt(order.totalAmount)}',
+      );
     });
 
     test('추가제작 마감일 (7일)', () {
       final recent = makeGroupOrder(
-          createdAt: DateTime.now().subtract(const Duration(days: 3)));
+        createdAt: DateTime.now().subtract(const Duration(days: 3)),
+      );
       final old = makeGroupOrder(
-          createdAt: DateTime.now().subtract(const Duration(days: 10)));
+        createdAt: DateTime.now().subtract(const Duration(days: 10)),
+      );
       expect(recent.canOrderAdditionalFree, isTrue);
       expect(old.canOrderAdditionalFree, isFalse);
       print('  ✅ 3일 전 주문 → 추가제작 가능 / 10일 전 주문 → 불가');
@@ -469,11 +484,13 @@ void main() {
       expect(order.groupName, isNotNull);
       expect(order.groupCount, isNotNull);
       // fallback: groupName + groupCount + totalAmount 표시 검증
-      final displayName =
-          order.groupName!.isNotEmpty ? order.groupName! : '단체주문';
+      final displayName = order.groupName!.isNotEmpty
+          ? order.groupName!
+          : '단체주문';
       expect(displayName, '남원FC');
       print(
-          '  ✅ items 없는 단체주문 → fallback: "$displayName" ${order.groupCount}벌 ${fmtAmt(order.totalAmount)}');
+        '  ✅ items 없는 단체주문 → fallback: "$displayName" ${order.groupCount}벌 ${fmtAmt(order.totalAmount)}',
+      );
     });
   });
 
@@ -512,20 +529,23 @@ void main() {
       final discount = coupon.calculateDiscount(amt);
       expect(discount, 5000.0);
       print(
-          '  ✅ 10% 쿠폰: ${fmtAmt(amt)} → 할인 ${fmtAmt(discount)} → 최종 ${fmtAmt(amt - discount)}');
+        '  ✅ 10% 쿠폰: ${fmtAmt(amt)} → 할인 ${fmtAmt(discount)} → 최종 ${fmtAmt(amt - discount)}',
+      );
     });
 
     test('정액 쿠폰 3,000원 할인', () {
       final coupon = makeCoupon(
-          type: CouponType.fixed,
-          value: 3000,
-          code: 'FIXED3K',
-          name: '3,000원 할인');
+        type: CouponType.fixed,
+        value: 3000,
+        code: 'FIXED3K',
+        name: '3,000원 할인',
+      );
       const amt = 50000.0;
       final discount = coupon.calculateDiscount(amt);
       expect(discount, 3000.0);
       print(
-          '  ✅ 정액 쿠폰: ${fmtAmt(amt)} → 할인 ${fmtAmt(discount)} → 최종 ${fmtAmt(amt - discount)}');
+        '  ✅ 정액 쿠폰: ${fmtAmt(amt)} → 할인 ${fmtAmt(discount)} → 최종 ${fmtAmt(amt - discount)}',
+      );
     });
 
     test('최소주문금액 미달 시 할인 0원', () {
@@ -537,7 +557,8 @@ void main() {
 
     test('만료 쿠폰 isValid = false', () {
       final expired = makeCoupon(
-          expiresAt: DateTime.now().subtract(const Duration(days: 1)));
+        expiresAt: DateTime.now().subtract(const Duration(days: 1)),
+      );
       expect(expired.isValid, isFalse);
       expect(expired.calculateDiscount(50000), 0.0);
       print('  ✅ 만료 쿠폰 → 사용 불가 (할인 0원)');
@@ -561,18 +582,24 @@ void main() {
         isUsed: false,
         expiresAt: DateTime.now().add(const Duration(days: 30)),
       );
-      final discount =
-          coupon.calculateDiscount(100000); // 20% = 20,000 → 상한 5,000
+      final discount = coupon.calculateDiscount(
+        100000,
+      ); // 20% = 20,000 → 상한 5,000
       expect(discount, 5000.0);
       print(
-          '  ✅ 상한선 쿠폰: 20% × ${fmtAmt(100000)} = ${fmtAmt(20000)} → 상한 적용 → ${fmtAmt(discount)}');
+        '  ✅ 상한선 쿠폰: 20% × ${fmtAmt(100000)} = ${fmtAmt(20000)} → 상한 적용 → ${fmtAmt(discount)}',
+      );
     });
 
     test('쿠폰 typeLabel', () {
       expect(
-          makeCoupon(type: CouponType.percent, value: 10).typeLabel, '10% 할인');
-      expect(makeCoupon(type: CouponType.fixed, value: 3000).typeLabel,
-          '3000원 할인');
+        makeCoupon(type: CouponType.percent, value: 10).typeLabel,
+        '10% 할인',
+      );
+      expect(
+        makeCoupon(type: CouponType.fixed, value: 3000).typeLabel,
+        '3000원 할인',
+      );
       print('  ✅ typeLabel: "10% 할인" / "3000원 할인"');
     });
 
@@ -619,25 +646,32 @@ void main() {
       expect(addr.isDefault, isTrue);
       expect(addr.address1, isNotEmpty);
       print(
-          '  ✅ 배송지: [${addr.label}] ${addr.recipient} / ${addr.phone} / ${addr.address1} ${addr.address2}');
+        '  ✅ 배송지: [${addr.label}] ${addr.recipient} / ${addr.phone} / ${addr.address1} ${addr.address2}',
+      );
     });
 
     test('배송지 다수 등록 및 기본 선택', () {
       final addresses = [
         makeAddress(
-            id: 'addr_001', label: '집', recipient: '최혜원', isDefault: true),
+          id: 'addr_001',
+          label: '집',
+          recipient: '최혜원',
+          isDefault: true,
+        ),
         makeAddress(
-            id: 'addr_002',
-            label: '회사',
-            recipient: '최혜원',
-            address1: '서울시 강남구 테헤란로 123',
-            isDefault: false),
+          id: 'addr_002',
+          label: '회사',
+          recipient: '최혜원',
+          address1: '서울시 강남구 테헤란로 123',
+          isDefault: false,
+        ),
         makeAddress(
-            id: 'addr_003',
-            label: '부모님댁',
-            recipient: '최혜원 모',
-            address1: '전남 순천시 조례동 456',
-            isDefault: false),
+          id: 'addr_003',
+          label: '부모님댁',
+          recipient: '최혜원 모',
+          address1: '전남 순천시 조례동 456',
+          isDefault: false,
+        ),
       ];
       final def = addresses.firstWhere((a) => a.isDefault);
       expect(def.id, 'addr_001');
@@ -645,7 +679,8 @@ void main() {
       print('  ✅ 배송지 ${addresses.length}개 등록:');
       for (final a in addresses) {
         print(
-            '     ${a.isDefault ? "★" : "○"} [${a.label}] ${a.recipient} — ${a.address1}');
+          '     ${a.isDefault ? "★" : "○"} [${a.label}] ${a.recipient} — ${a.address1}',
+        );
       }
     });
 
@@ -657,7 +692,8 @@ void main() {
       expect(restored.recipient, addr.recipient);
       expect(restored.isDefault, addr.isDefault);
       print(
-          '  ✅ JSON 복원: [${restored.label}] ${restored.recipient} / ${restored.address1}');
+        '  ✅ JSON 복원: [${restored.label}] ${restored.recipient} / ${restored.address1}',
+      );
     });
   });
 
@@ -697,14 +733,17 @@ void main() {
         makePersonalOrder(status: OrderStatus.cancelled),
       ];
       final inProgress = orders
-          .where((o) =>
-              o.status == OrderStatus.confirmed ||
-              o.status == OrderStatus.processing ||
-              o.status == OrderStatus.shipped)
+          .where(
+            (o) =>
+                o.status == OrderStatus.confirmed ||
+                o.status == OrderStatus.processing ||
+                o.status == OrderStatus.shipped,
+          )
           .toList();
       expect(inProgress.length, 3);
       print(
-          '  ✅ 진행중: ${inProgress.length}건 (${inProgress.map((o) => o.status.label).join(', ')})');
+        '  ✅ 진행중: ${inProgress.length}건 (${inProgress.map((o) => o.status.label).join(', ')})',
+      );
     });
 
     test('특정 사용자 주문 필터링', () {
@@ -751,11 +790,17 @@ void main() {
       final now = DateTime.now();
       final orders = [
         makePersonalOrder(
-            id: 'old', createdAt: now.subtract(const Duration(days: 30))),
+          id: 'old',
+          createdAt: now.subtract(const Duration(days: 30)),
+        ),
         makePersonalOrder(
-            id: 'mid', createdAt: now.subtract(const Duration(days: 10))),
+          id: 'mid',
+          createdAt: now.subtract(const Duration(days: 10)),
+        ),
         makePersonalOrder(
-            id: 'new', createdAt: now.subtract(const Duration(days: 1))),
+          id: 'new',
+          createdAt: now.subtract(const Duration(days: 1)),
+        ),
       ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       expect(orders.first.id, 'new');
       expect(orders.last.id, 'old');
@@ -796,26 +841,36 @@ void main() {
       print('  ② 찜: ${p.name} (찜 ${user.wishlist.length}개)');
 
       // 장바구니 → 주문
-      final cartItem =
-          makeCartItem(product: p, size: 'M', color: 'Black', quantity: 2);
+      final cartItem = makeCartItem(
+        product: p,
+        size: 'M',
+        color: 'Black',
+        quantity: 2,
+      );
       expect(cartItem.totalPrice, 70000);
       print(
-          '  ③ 장바구니: ${cartItem.product.name} ×${cartItem.quantity} = ${fmtAmt(cartItem.totalPrice)}');
+        '  ③ 장바구니: ${cartItem.product.name} ×${cartItem.quantity} = ${fmtAmt(cartItem.totalPrice)}',
+      );
 
       final item = makeOrderItem(
-          productId: p.id, productName: p.name, quantity: 2, price: p.price);
+        productId: p.id,
+        productName: p.name,
+        quantity: 2,
+        price: p.price,
+      );
       var order = makePersonalOrder(userId: user.id, items: [item]);
       expect(order.totalAmount, 70000);
       expect(order.status, OrderStatus.pending);
       print(
-          '  ④ 주문: ${order.id} [${order.status.label}] ${fmtAmt(order.totalAmount)}');
+        '  ④ 주문: ${order.id} [${order.status.label}] ${fmtAmt(order.totalAmount)}',
+      );
 
       // 배송 흐름
       for (final s in [
         OrderStatus.confirmed,
         OrderStatus.processing,
         OrderStatus.shipped,
-        OrderStatus.delivered
+        OrderStatus.delivered,
       ]) {
         order = order.copyWith(status: s);
         print('  → ${order.status.label}');
@@ -828,9 +883,13 @@ void main() {
       print('\n  📋 시나리오 2: 단체주문 전체 흐름');
 
       var order = makeGroupOrder(
-          groupName: '남원FC', groupCount: 22, totalAmount: 770000);
+        groupName: '남원FC',
+        groupCount: 22,
+        totalAmount: 770000,
+      );
       print(
-          '  ① 단체주문: ${order.groupName} ${order.groupCount}벌 ${fmtAmt(order.totalAmount)}');
+        '  ① 단체주문: ${order.groupName} ${order.groupCount}벌 ${fmtAmt(order.totalAmount)}',
+      );
 
       // 컬러 수정 1회
       order = order.copyWith(colorEditCount: 1);
@@ -851,7 +910,7 @@ void main() {
         OrderStatus.confirmed,
         OrderStatus.processing,
         OrderStatus.shipped,
-        OrderStatus.delivered
+        OrderStatus.delivered,
       ]) {
         order = order.copyWith(status: s);
         print('  → ${order.status.label}');
@@ -886,33 +945,39 @@ void main() {
 
       final orders = [
         makePersonalOrder(
-            id: 'ORD-001',
-            userId: uid,
-            status: OrderStatus.pending,
-            createdAt: now),
+          id: 'ORD-001',
+          userId: uid,
+          status: OrderStatus.pending,
+          createdAt: now,
+        ),
         makeGroupOrder(
-            id: 'GRP_001',
-            userId: uid,
-            groupName: '남원FC',
-            status: OrderStatus.processing,
-            createdAt: now.subtract(const Duration(days: 5))),
+          id: 'GRP_001',
+          userId: uid,
+          groupName: '남원FC',
+          status: OrderStatus.processing,
+          createdAt: now.subtract(const Duration(days: 5)),
+        ),
         makePersonalOrder(
-            id: 'ORD-002',
-            userId: uid,
-            status: OrderStatus.delivered,
-            createdAt: now.subtract(const Duration(days: 30))),
+          id: 'ORD-002',
+          userId: uid,
+          status: OrderStatus.delivered,
+          createdAt: now.subtract(const Duration(days: 30)),
+        ),
         makePersonalOrder(
-            id: 'ORD-003',
-            userId: uid,
-            status: OrderStatus.cancelled,
-            createdAt: now.subtract(const Duration(days: 60))),
+          id: 'ORD-003',
+          userId: uid,
+          status: OrderStatus.cancelled,
+          createdAt: now.subtract(const Duration(days: 60)),
+        ),
       ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
       expect(orders.first.id, 'ORD-001');
       final active = orders
-          .where((o) =>
-              o.status != OrderStatus.cancelled &&
-              o.status != OrderStatus.refunded)
+          .where(
+            (o) =>
+                o.status != OrderStatus.cancelled &&
+                o.status != OrderStatus.refunded,
+          )
           .length;
       expect(active, 3);
 
@@ -931,7 +996,8 @@ void main() {
       print('  ① 주문 생성: ${order.id} [${order.status.label}]');
 
       // 취소 가능 여부 확인
-      final canCancel = order.status == OrderStatus.pending ||
+      final canCancel =
+          order.status == OrderStatus.pending ||
           order.status == OrderStatus.confirmed;
       expect(canCancel, isTrue);
       print('  ② 취소 가능 여부: $canCancel');
@@ -955,7 +1021,8 @@ void main() {
       user.points += earnedPoints;
       expect(user.points, 700);
       print(
-          '  ② 주문 ${fmtAmt(orderAmt.toDouble())} → 적립 ${earnedPoints}P (보유: ${user.points}P)');
+        '  ② 주문 ${fmtAmt(orderAmt.toDouble())} → 적립 ${earnedPoints}P (보유: ${user.points}P)',
+      );
 
       // 다음 주문에 포인트 사용
       const usePoints = 500;
