@@ -1,6 +1,6 @@
 // ignore_for_file: avoid_print
 /// ============================================================
-/// 실제 사용자 흐름 통합 테스트 (2FIT Mall)
+/// 실제 사용자 흐름 통합 테스트 (NEXTR)
 /// Run: flutter test test/user_flow_test.dart --no-pub
 /// ============================================================
 library;
@@ -44,7 +44,7 @@ UserModel makeUser({
 // ── 헬퍼: 상품 생성 ──
 ProductModel makeProduct({
   String id = 'p001',
-  String name = '2FIT 라운드넥 티셔츠',
+  String name = 'NEXTR 라운드넥 티셔츠',
   double price = 35000,
 }) =>
     ProductModel(
@@ -89,7 +89,7 @@ CartItem makeCartItem({
 // ── 헬퍼: OrderItem 생성 ──
 OrderItem makeOrderItem({
   String productId = 'p001',
-  String productName = '2FIT 라운드넥 티셔츠',
+  String productName = 'NEXTR 라운드넥 티셔츠',
   String size = 'M',
   String color = 'Black',
   int quantity = 2,
@@ -216,7 +216,7 @@ void main() {
     test('상품 생성 및 기본 필드 검증', () {
       final p = makeProduct();
       expect(p.id, 'p001');
-      expect(p.name, '2FIT 라운드넥 티셔츠');
+      expect(p.name, 'NEXTR 라운드넥 티셔츠');
       expect(p.price, 35000.0);
       expect(p.sizes, contains('M'));
       expect(p.colors, contains('Black'));
@@ -237,10 +237,10 @@ void main() {
 
     test('상품 카탈로그 4종', () {
       final catalog = [
-        makeProduct(id: 'p001', name: '2FIT 라운드넥 티셔츠', price: 35000),
-        makeProduct(id: 'p002', name: '2FIT 크롭 탑', price: 28000),
-        makeProduct(id: 'p003', name: '2FIT 조거 팬츠', price: 52000),
-        makeProduct(id: 'p004', name: '2FIT 후드 집업', price: 68000),
+        makeProduct(id: 'p001', name: 'NEXTR 라운드넥 티셔츠', price: 35000),
+        makeProduct(id: 'p002', name: 'NEXTR 크롭 탑', price: 28000),
+        makeProduct(id: 'p003', name: 'NEXTR 조거 팬츠', price: 52000),
+        makeProduct(id: 'p004', name: 'NEXTR 후드 집업', price: 68000),
       ];
       expect(catalog.length, 4);
       final totalValue = catalog.fold(0.0, (s, p) => s + p.price);
@@ -790,7 +790,7 @@ void main() {
       print('  ① 사용자: ${user.name} (${user.email})');
 
       // 상품 찜
-      final p = makeProduct(name: '2FIT 라운드넥 티셔츠', price: 35000);
+      final p = makeProduct(name: 'NEXTR 라운드넥 티셔츠', price: 35000);
       user.wishlist.add(p.id);
       expect(user.wishlist, contains(p.id));
       print('  ② 찜: ${p.name} (찜 ${user.wishlist.length}개)');

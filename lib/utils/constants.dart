@@ -2,15 +2,16 @@ class AppConstants {
   // App Info
   static const String appName = 'NEXTR';
   static const String appVersion = '1.0.2';
-  static const String companyName = '투핏몰(2FIT-mall)';
-  static const String companyNameEn = '2FIT-mall';
+  static const String companyName = '넥스트알(NEXTR)';
+  static const String companyNameEn = 'NEXTR';
   static const String copyright = '© 2026 NEXTR. All rights reserved.';
 
   // ── 사업자 정보 ─────────────────────────────────────────────
   static const String ceoName = '최혜원';
   static const String businessRegNumber = '787-19-02539';
   static const String ecommerceRegNumber = '제2026-전북남원-0078호';
-  static const String companyAddress = '전라북도 남원시 오들1길 97, 205-303';
+  static const String companyAddress =
+      '전북특별자치도 남원시 오들1길 97, 205동 3층 303호 (월락동, 부영2차아파트)';
   static const String companyPostalCode = '55705';
 
   // Product disclosure defaults
@@ -21,7 +22,7 @@ class AppConstants {
   static const String customerServicePhone = '010-7440-9990';
   static const String eliteAthletePhone = '010-4386-3331';
   static const String customerServiceEmail = 'chw243527@gmail.com';
-  static const String kakaoTalkId = '@2fit-mall';
+  static const String kakaoTalkId = 'NEXTR 공식 채널';
   static const String kakaoChannelUrl = 'https://pf.kakao.com/_MQxjXX/chat';
   static const String customerServiceHours =
       '평일 10:00 - 18:00 (점심 12:00 - 14:00)\n토요일 · 일요일 · 공휴일 휴무';
@@ -101,7 +102,7 @@ class AppConstants {
   static const String defaultMaterial =
       '78% Nylon, 22% Spandex / 4-way Stretch';
 
-  // ── 2FIT 등록 색상 팔레트 ──
+  // ── NEXTR 등록 색상 팔레트 ──
   // 골지원단 실물 촬영 이미지 픽셀 직접 추출 — median sampling (2026-05-28)
   // product_detail_screen.dart _goljiColorMap / allGoljiColors 와 완전 동일
   // isFree 기준: 블랙(K) → +₩0 (기본가), 그 외 → +₩20,000 (PP 포함)

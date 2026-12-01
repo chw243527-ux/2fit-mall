@@ -1439,7 +1439,7 @@ class _HomeScreenState extends State<HomeScreen>
       {
         'title': 'BEST\nSELLER.',
         'sub': loc.language == AppLanguage.korean
-            ? context.loc.t('k_2fit_인기_상품', '2FIT 인기 상품')
+            ? context.loc.t('k_2fit_인기_상품', 'NEXTR 인기 상품')
             : 'TOP PRODUCTS',
         'tag': 'POPULAR',
         'bg1': const Color(0xFF1A0000),
@@ -4479,8 +4479,8 @@ class _HomeScreenState extends State<HomeScreen>
                   children: [
                     Text(
                       loc.language == AppLanguage.korean
-                          ? context.loc.t('함께 달리는 2FIT', '함께 달리는\n2FIT')
-                          : 'Run Together\nwith 2FIT',
+                          ? context.loc.t('함께 달리는 NEXTR', '함께 달리는\nNEXTR')
+                          : 'Run Together\nwith NEXTR',
                       style: TextStyle(
                           color: Colors.white,
                           fontSize: r.sp(20),
@@ -5660,7 +5660,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _openKakaoChannel() async {
-    final appUrl = Uri.parse('kakaoplus://plusfriend/home/@2fit-mall');
+    final appUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
     final webUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
     if (await canLaunchUrl(appUrl)) {
       await launchUrl(appUrl);

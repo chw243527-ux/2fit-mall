@@ -37,7 +37,7 @@ class NotificationService {
     await Future.wait([
       _sendOrderNotification(order: order, kind: 'order_confirmed'),
       _notifyAdmin(
-        subject: '[2FIT] 새 주문 접수 — ${order.id}',
+        subject: '[NEXTR] 새 주문 접수 — ${order.id}',
         body: _buildAdminOrderEmail(order),
       ),
     ]);

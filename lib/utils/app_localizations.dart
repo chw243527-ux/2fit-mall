@@ -1805,15 +1805,15 @@ class AppLocalizations {
   String get chatTitle {
     switch (language) {
       case AppLanguage.korean:
-        return '2FIT 고객센터';
+        return 'NEXTR 고객센터';
       case AppLanguage.english:
-        return '2FIT Support';
+        return 'NEXTR Support';
       case AppLanguage.japanese:
-        return '2FIT サポート';
+        return 'NEXTR サポート';
       case AppLanguage.chinese:
-        return '2FIT 客服';
+        return 'NEXTR 客服';
       case AppLanguage.mongolian:
-        return '2FIT Дэмжлэг';
+        return 'NEXTR Дэмжлэг';
     }
   }
 
@@ -2606,15 +2606,15 @@ class AppLocalizations {
   String get brandDescription {
     switch (language) {
       case AppLanguage.korean:
-        return '2FIT는 스포츠·피트니스 전문 의류 브랜드로,\n고품질 나일론·스판덱스 소재를 사용하여\n최상의 착용감과 기능성을 제공합니다.';
+        return 'NEXTR는 스포츠·피트니스 전문 의류 브랜드로,\n고품질 나일론·스판덱스 소재를 사용하여\n최상의 착용감과 기능성을 제공합니다.';
       case AppLanguage.english:
-        return '2FIT is a professional sports & fitness apparel brand,\noffering the best comfort and performance\nwith high-quality nylon & spandex materials.';
+        return 'NEXTR is a professional sports & fitness apparel brand,\noffering the best comfort and performance\nwith high-quality nylon & spandex materials.';
       case AppLanguage.japanese:
-        return '2FITはスポーツ・フィットネス専門ウェアブランドで、\n高品質ナイロン・スパンデックス素材を使用し、\n最高の着用感と機能性を提供します。';
+        return 'NEXTRはスポーツ・フィットネス専門ウェアブランドで、\n高品質ナイロン・スパンデックス素材を使用し、\n最高の着用感と機能性を提供します。';
       case AppLanguage.chinese:
-        return '2FIT是专业运动健身服装品牌，\n采用高品质尼龙·氨纶面料，\n提供最佳穿着感和功能性。';
+        return 'NEXTR是专业运动健身服装品牌，\n采用高品质尼龙·氨纶面料，\n提供最佳穿着感和功能性。';
       case AppLanguage.mongolian:
-        return '2FIT бол спорт, фитнессийн мэргэжлийн хувцасны брэнд,\nөндөр чанарын нейлон, спандекс даавуу ашиглан\nхамгийн сайн тав тух, ажиллагааг хангадаг.';
+        return 'NEXTR бол спорт, фитнессийн мэргэжлийн хувцасны брэнд,\nөндөр чанарын нейлон, спандекс даавуу ашиглан\nхамгийн сайн тав тух, ажиллагааг хангадаг.';
     }
   }
 
@@ -2969,15 +2969,15 @@ class AppLocalizations {
   String get pcKakaoChannel {
     switch (language) {
       case AppLanguage.korean:
-        return '카카오 @2fit-mall';
+        return '카카오 NEXTR 공식 채널';
       case AppLanguage.english:
-        return 'KakaoTalk @2fit-mall';
+        return 'KakaoTalk NEXTR 공식 채널';
       case AppLanguage.japanese:
-        return 'カカオ @2fit-mall';
+        return 'カカオ NEXTR 공식 채널';
       case AppLanguage.chinese:
-        return 'KakaoTalk @2fit-mall';
+        return 'KakaoTalk NEXTR 공식 채널';
       case AppLanguage.mongolian:
-        return 'KakaoTalk @2fit-mall';
+        return 'KakaoTalk NEXTR 공식 채널';
     }
   }
 
@@ -4294,13 +4294,13 @@ class AppLocalizations {
   String get bankAccount {
     switch (language) {
       case AppLanguage.korean:
-        return '입금 계좌: 국민은행 123-456-789012 (주)2FIT코리아';
+        return '입금 계좌: 국민은행 123-456-789012 (주)NEXTR코리아';
       case AppLanguage.english:
         return 'Account: Kookmin Bank 123-456-789012 NEXTR';
       case AppLanguage.japanese:
-        return '口座: 国民銀行 123-456-789012 2FITコリア';
+        return '口座: 国民銀行 123-456-789012 NEXTRコリア';
       case AppLanguage.chinese:
-        return '账户: 国民银行 123-456-789012 2FIT韩国';
+        return '账户: 国民银行 123-456-789012 NEXTR韩国';
       case AppLanguage.mongolian:
         return 'Данс: Kookmin Bank 123-456-789012 NEXTR';
     }
@@ -13586,18 +13586,18 @@ class AppLocalizations {
     }
   }
 
-  String get drawer2FITSupport {
+  String get drawerNEXTRSupport {
     switch (language) {
       case AppLanguage.english:
-        return '2FIT Support';
+        return 'NEXTR Support';
       case AppLanguage.japanese:
-        return '2FIT サポート';
+        return 'NEXTR サポート';
       case AppLanguage.chinese:
-        return '2FIT 客服';
+        return 'NEXTR 客服';
       case AppLanguage.mongolian:
-        return '2FIT Дэмжлэг';
+        return 'NEXTR Дэмжлэг';
       default:
-        return '2FIT 서포트';
+        return 'NEXTR 서포트';
     }
   }
 
@@ -17145,15 +17145,15 @@ class AppLocalizations {
   String get groupKakaoId {
     switch (language) {
       case AppLanguage.english:
-        return 'Kakao: @2fit-mall';
+        return 'Kakao: NEXTR 공식 채널';
       case AppLanguage.japanese:
-        return 'カカオトーク @2fit-mall';
+        return 'カカオトーク NEXTR 공식 채널';
       case AppLanguage.chinese:
-        return '韩国Kakao: @2fit-mall';
+        return '韩国Kakao: NEXTR 공식 채널';
       case AppLanguage.mongolian:
-        return 'Какао: @2fit-mall';
+        return 'Какао: NEXTR 공식 채널';
       default:
-        return '카카오톡 @2fit-mall';
+        return '카카오톡 NEXTR 공식 채널';
     }
   }
 
@@ -18278,22 +18278,22 @@ class AppLocalizations {
       case AppLanguage.mongolian:
         return '🏢 NEXTR';
       default:
-        return '🏢 투핏몰(2FIT-mall)';
+        return '🏢 NEXTR(NEXTR)';
     }
   }
 
   String get serviceKakaoChat {
     switch (language) {
       case AppLanguage.english:
-        return '💬 Kakao: @2fit-mall';
+        return '💬 Kakao: NEXTR 공식 채널';
       case AppLanguage.japanese:
-        return '💬 カカオトーク @2fit-mall';
+        return '💬 カカオトーク NEXTR 공식 채널';
       case AppLanguage.chinese:
-        return '💬 Kakao: @2fit-mall';
+        return '💬 Kakao: NEXTR 공식 채널';
       case AppLanguage.mongolian:
-        return '💬 Какао: @2fit-mall';
+        return '💬 Какао: NEXTR 공식 채널';
       default:
-        return '💬 카카오톡 @2fit-mall';
+        return '💬 카카오톡 NEXTR 공식 채널';
     }
   }
 
@@ -19428,15 +19428,15 @@ class AppLocalizations {
   String get homeBanner2Subtitle {
     switch (language) {
       case AppLanguage.english:
-        return 'The most popular 2FIT best items';
+        return 'The most popular NEXTR best items';
       case AppLanguage.japanese:
-        return '一番売れた2FITのベストアイテム';
+        return '一番売れたNEXTRのベストアイテム';
       case AppLanguage.chinese:
-        return '最畅销的2FIT精选商品';
+        return '最畅销的NEXTR精选商品';
       case AppLanguage.mongolian:
-        return '2FIT-ийн хамгийн их зарагдсан бараа';
+        return 'NEXTR-ийн хамгийн их зарагдсан бараа';
       default:
-        return '가장 많이 팔린 2FIT 베스트 아이템';
+        return '가장 많이 팔린 NEXTR 베스트 아이템';
     }
   }
 
@@ -20330,15 +20330,15 @@ class AppLocalizations {
   String get checkoutKakaoInquiry {
     switch (language) {
       case AppLanguage.english:
-        return 'Inquiry: KakaoTalk @2FIT';
+        return 'Inquiry: KakaoTalk @NEXTR';
       case AppLanguage.japanese:
-        return 'お問い合わせ: カカオトーク @2FIT';
+        return 'お問い合わせ: カカオトーク @NEXTR';
       case AppLanguage.chinese:
-        return '咨询: KakaoTalk @2FIT';
+        return '咨询: KakaoTalk @NEXTR';
       case AppLanguage.mongolian:
-        return 'Лавлагаа: KakaoTalk @2FIT';
+        return 'Лавлагаа: KakaoTalk @NEXTR';
       default:
-        return '문의: 카카오톡 채널 @2FIT';
+        return '문의: 카카오톡 채널 @NEXTR';
     }
   }
 
@@ -21455,15 +21455,15 @@ class AppLocalizations {
   String get orderGuideKakao {
     switch (language) {
       case AppLanguage.english:
-        return 'KakaoTalk @2fit-mall';
+        return 'KakaoTalk NEXTR 공식 채널';
       case AppLanguage.japanese:
-        return 'カカオトーク @2fit-mall';
+        return 'カカオトーク NEXTR 공식 채널';
       case AppLanguage.chinese:
-        return '카카오톡 @2fit-mall';
+        return '카카오톡 NEXTR 공식 채널';
       case AppLanguage.mongolian:
-        return 'Kakao @2fit-mall';
+        return 'Kakao NEXTR 공식 채널';
       default:
-        return '카카오톡 @2fit-mall';
+        return '카카오톡 NEXTR 공식 채널';
     }
   }
 
@@ -22565,15 +22565,15 @@ class AppLocalizations {
   String get personalFormKakaoNote {
     switch (language) {
       case AppLanguage.english:
-        return '* Send files via KakaoTalk(@2fit-mall) after order.';
+        return '* Send files via KakaoTalk(NEXTR 공식 채널) after order.';
       case AppLanguage.japanese:
-        return '* ファイルは注文完了後KakaoTalk(@2fit-mall)で送ってください。';
+        return '* ファイルは注文完了後KakaoTalk(NEXTR 공식 채널)で送ってください。';
       case AppLanguage.chinese:
-        return '* 文件请在订单完成后通过KakaoTalk(@2fit-mall)发送。';
+        return '* 文件请在订单完成后通过KakaoTalk(NEXTR 공식 채널)发送。';
       case AppLanguage.mongolian:
-        return '* Файлыг захиалга дууссаны дараа KakaoTalk(@2fit-mall)-р илгээнэ үү.';
+        return '* Файлыг захиалга дууссаны дараа KakaoTalk(NEXTR 공식 채널)-р илгээнэ үү.';
       default:
-        return '* 파일은 주문 완료 후 카카오톡(@2fit-mall)으로 전송해 주세요.';
+        return '* 파일은 주문 완료 후 카카오톡(NEXTR 공식 채널)으로 전송해 주세요.';
     }
   }
 
@@ -26628,15 +26628,15 @@ class AppLocalizations {
   String get managerContactNotice {
     switch (language) {
       case AppLanguage.english:
-        return 'Our manager will contact you.\nFor inquiries, contact KakaoTalk @2FIT';
+        return 'Our manager will contact you.\nFor inquiries, contact KakaoTalk @NEXTR';
       case AppLanguage.japanese:
-        return '担当者が確認後ご連絡いたします。\nカカオトーク @2FIT までお問い合わせください。';
+        return '担当者が確認後ご連絡いたします。\nカカオトーク @NEXTR までお問い合わせください。';
       case AppLanguage.chinese:
-        return '负责人确认后将与您联系。\n请通过KakaoTalk @2FIT 咨询。';
+        return '负责人确认后将与您联系。\n请通过KakaoTalk @NEXTR 咨询。';
       case AppLanguage.mongolian:
-        return 'Менежер шалгаад холбоо барина.\nKakaoTalk @2FIT-д хандана уу.';
+        return 'Менежер шалгаад холбоо барина.\nKakaoTalk @NEXTR-д хандана уу.';
       default:
-        return '담당자가 확인 후 연락드립니다.\n카카오톡 채널 @2FIT로 문의하세요.';
+        return '담당자가 확인 후 연락드립니다.\n카카오톡 채널 @NEXTR로 문의하세요.';
     }
   }
 

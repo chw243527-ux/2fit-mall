@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2FIT MALL 배포 스크립트 - CNAME 자동 복구 포함
+# NEXTR 배포 스크립트 - CNAME 자동 복구 포함
 set -e
 
 REPO="chw243527-ux/2fit-mall"

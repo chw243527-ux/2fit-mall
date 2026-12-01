@@ -291,7 +291,7 @@ class _LoginScreenState extends State<LoginScreen>
                           keyboardType: TextInputType.emailAddress,
                           style: const TextStyle(fontSize: 15),
                           decoration: _inputDeco(
-                            hint: 'example@2fit.co.kr',
+                            hint: 'example@nextr.co.kr',
                             icon: Icons.email_outlined,
                           ),
                           validator: (v) {
@@ -602,7 +602,7 @@ class _LoginScreenState extends State<LoginScreen>
                                     keyboardType: TextInputType.emailAddress,
                                     style: const TextStyle(fontSize: 15),
                                     decoration: _inputDeco(
-                                        hint: 'example@2fit.co.kr',
+                                        hint: 'example@nextr.co.kr',
                                         icon: Icons.email_outlined),
                                     validator: (v) {
                                       if (v == null || v.trim().isEmpty) {

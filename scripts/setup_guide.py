@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-2FIT MALL - 실제 서비스 구동을 위한 전체 설정 가이드
+NEXTR - 실제 서비스 구동을 위한 전체 설정 가이드
 ====================================================
 이 파일은 실제 서비스 전환을 위한 모든 설정을 안내합니다.
 """
 
 SETUP_GUIDE = """
 ╔══════════════════════════════════════════════════════════╗
-║        2FIT MALL 실제 서비스 구동 설정 가이드            ║
+║        NEXTR 실제 서비스 구동 설정 가이드            ║
 ╚══════════════════════════════════════════════════════════╝
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -90,7 +90,7 @@ SETUP_GUIDE = """
      from firebase_admin import messaging
      message = messaging.Message(
          notification=messaging.Notification(
-             title='2FIT MALL',
+             title='NEXTR',
              body='새로운 이벤트가 시작되었습니다!',
          ),
          topic='all_users',
@@ -106,9 +106,9 @@ SETUP_GUIDE = """
      - 다음 우편번호 서비스 기반 (별도 키 불필요)
      - lib/widgets/kakao_address_search.dart에 구현됨
 
-4-2. 카카오 채널 연결 (@2fitkorea)
+4-2. 카카오 채널 연결 (@nextr)
      - 앱 내 카카오 채널 버튼 설정 완료
-     - 실제 채널: https://pf.kakao.com/_2fitkorea
+     - 실제 채널: https://pf.kakao.com/_nextr
 
 4-3. 카카오 소셜 로그인 (선택사항)
      - https://developers.kakao.com 에서 앱 등록
@@ -167,9 +167,9 @@ SETUP_GUIDE = """
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 현재 관리자 이메일:
-- admin@2fitkorea.com (메인 관리자)
-- cs@2fitkorea.com (CS 관리자)
-- manager@2fit.co.kr (매니저)
+- admin@nextr.com (메인 관리자)
+- cs@nextr.com (CS 관리자)
+- manager@nextr.co.kr (매니저)
 
 설정 방법:
 1. Firebase Authentication에서 위 이메일로 계정 생성

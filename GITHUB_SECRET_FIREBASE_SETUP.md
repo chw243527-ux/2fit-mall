@@ -76,7 +76,7 @@ client_id
 
 ## 4. GitHub 웹 화면에서 Secret 등록
 
-[2FIT MALL GitHub 저장소](https://github.com/chw243527-ux/2fit-mall)를 열고 다음 메뉴로 이동합니다.
+[NEXTR GitHub 저장소](https://github.com/chw243527-ux/2fit-mall)를 열고 다음 메뉴로 이동합니다.
 
 ```text
 Settings

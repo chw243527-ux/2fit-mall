@@ -827,7 +827,7 @@ class _AdminScreenState extends State<AdminScreen>
         },
         body: jsonEncode({
           'token': token,
-          'title': '2FIT 테스트 알림',
+          'title': 'NEXTR 테스트 알림',
           'body': '푸시 알림이 정상적으로 도착했습니다.',
         }),
       );
@@ -3253,7 +3253,7 @@ class _AdminScreenState extends State<AdminScreen>
 
       final dateStr =
           '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}_${now.hour.toString().padLeft(2, '0')}${now.minute.toString().padLeft(2, '0')}';
-      final fileName = '2FIT_선택주문_${selectedOrders.length}건_$dateStr.pdf';
+      final fileName = 'NEXTR_선택주문_${selectedOrders.length}건_$dateStr.pdf';
       await _handleFileDownload(
         bytes,
         fileName,
@@ -3306,7 +3306,7 @@ class _AdminScreenState extends State<AdminScreen>
     final now = DateTime.now();
     final dateStr =
         '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
-    final fileName = '2FIT_디자인수정요청_${requests.length}건_$dateStr.xlsx';
+    final fileName = 'NEXTR_디자인수정요청_${requests.length}건_$dateStr.xlsx';
     try {
       final bytes = await OrderExcelService.generateDesignRevisionExcelAsync(
         requests,
@@ -3376,7 +3376,7 @@ class _AdminScreenState extends State<AdminScreen>
   Future<void> _downloadSamplePdf({bool productionOnly = false}) async {
     const mimeType = 'application/pdf';
     final fileName =
-        productionOnly ? '2FIT_단체주문_발주용_예시.pdf' : '2FIT_단체주문_고객용_예시.pdf';
+        productionOnly ? 'NEXTR_단체주문_발주용_예시.pdf' : 'NEXTR_단체주문_고객용_예시.pdf';
     try {
       final bytes = await OrderExcelService.generateSamplePdf(
         productionOnly: productionOnly,
@@ -4083,7 +4083,7 @@ class _AdminScreenState extends State<AdminScreen>
         final order = groupOnlyOrders[i];
         final bytes = await OrderExcelService.generateGroupOrderPdf(order);
         final fileName =
-            '2FIT_단체주문_${typeTag}_${startStr}_${endStr}_${_groupOrderFileStem(order)}.pdf';
+            'NEXTR_단체주문_${typeTag}_${startStr}_${endStr}_${_groupOrderFileStem(order)}.pdf';
         await _handleFileDownload(
           bytes,
           fileName,
@@ -4176,7 +4176,7 @@ class _AdminScreenState extends State<AdminScreen>
         await SharePlus.instance.share(
           ShareParams(
             files: [XFile(filePath, mimeType: mimeType, name: fileName)],
-            subject: '2FIT 주문내역 $orderCount건',
+            subject: 'NEXTR 주문내역 $orderCount건',
             text: fileName,
           ),
         );
@@ -5171,7 +5171,7 @@ class _AdminScreenState extends State<AdminScreen>
                         }[exportType] ??
                         'export';
                     final fileName =
-                        '2FIT_주문_${typeTag}_${startStr}_$endStr.pdf';
+                        'NEXTR_주문_${typeTag}_${startStr}_$endStr.pdf';
                     await _handleFileDownload(
                       bytes,
                       fileName,
@@ -7767,7 +7767,7 @@ class _AdminScreenState extends State<AdminScreen>
         await SharePlus.instance.share(
           ShareParams(
             files: [XFile(filePath, mimeType: mimeType, name: fileName)],
-            subject: '2FIT 주문 ${order.userName} PDF',
+            subject: 'NEXTR 주문 ${order.userName} PDF',
             text: fileName,
           ),
         );
@@ -7842,7 +7842,7 @@ class _AdminScreenState extends State<AdminScreen>
         if (!mounted) return;
         await Share.shareXFiles(
           [XFile(filePath, mimeType: mimeType, name: fileName)],
-          subject: '2FIT ${productionOnly ? '발주용' : '고객용'} 단체주문 상세 주문서',
+          subject: 'NEXTR ${productionOnly ? '발주용' : '고객용'} 단체주문 상세 주문서',
           text: fileName,
         );
       }
@@ -7953,7 +7953,7 @@ class _AdminScreenState extends State<AdminScreen>
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         await Share.shareXFiles(
           [XFile(filePath, mimeType: mimeType, name: fileName)],
-          subject: '2FIT 단체주문 ${teamName.replaceAll('_', ' ')} PDF',
+          subject: 'NEXTR 단체주문 ${teamName.replaceAll('_', ' ')} PDF',
           text: fileName,
         );
       }
@@ -10251,7 +10251,7 @@ class _AdminScreenState extends State<AdminScreen>
                   controller: bodyCtrl,
                   maxLines: 3,
                   decoration: InputDecoration(
-                    hintText: '예: 2FIT 여름 신상품이 입고되었습니다. 지금 확인해보세요!',
+                    hintText: '예: NEXTR 여름 신상품이 입고되었습니다. 지금 확인해보세요!',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -13711,7 +13711,7 @@ class _AdminScreenState extends State<AdminScreen>
                             ),
                           ),
                           Text(
-                            '• 카카오채널: @2fit-mall',
+                            '• 카카오채널: NEXTR 공식 채널',
                             style: TextStyle(
                               fontSize: 11,
                               color: Color(0xFF5D4037),
@@ -15014,7 +15014,7 @@ class _AdminScreenState extends State<AdminScreen>
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  '안녕하세요! 2FIT 고객센터입니다 😊',
+                  '안녕하세요! NEXTR 고객센터입니다 😊',
                   '확인 후 빠르게 연락드리겠습니다.',
                   '단체주문은 최소 5인 이상입니다.',
                   '제작기간은 약 2~3주 소요됩니다.',
@@ -19643,7 +19643,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   ];
 
   // ── 싱글렛세트A타입 고정 상품내용 (싱글렛유니폼세트와 동일)
-  static const String _singletSetADesc = '2FIT 싱글렛 A타입 유니폼 세트입니다.\n'
+  static const String _singletSetADesc = 'NEXTR 싱글렛 A타입 유니폼 세트입니다.\n'
       '싱글렛(상의) + 타이즈(하의)로 구성된 단체 경기복 세트.\n\n'
       '소재: 78% Nylon, 22% Spandex / 4-way Stretch\n'
       '심리스(무봉제) 설계로 피부 마찰 최소화 및 편안한 착용감.\n'
@@ -19839,17 +19839,17 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       case '상의':
         return 'NEXTR의 고품질 스포츠 상의입니다.\n78% Nylon, 22% Spandex / 4-way Stretch 소재로 뛰어난 신축성과 내구성을 제공합니다.\n심리스(무봉제) 설계로 피부 마찰을 최소화하며 편안한 착용감을 드립니다.\n빠른 건조와 땀 흡수 기능으로 운동 중 쾌적함을 유지합니다.';
       case '하의':
-        return '2FIT 스포츠 하의입니다.\n78% Nylon, 22% Spandex / 4-way Stretch 소재로 최고의 신축성 제공.\n허리밴드는 와이드 설계로 흘러내림 없이 고정됩니다.\n운동 중 움직임을 방해하지 않는 인체공학적 패턴 적용.';
+        return 'NEXTR 스포츠 하의입니다.\n78% Nylon, 22% Spandex / 4-way Stretch 소재로 최고의 신축성 제공.\n허리밴드는 와이드 설계로 흘러내림 없이 고정됩니다.\n운동 중 움직임을 방해하지 않는 인체공학적 패턴 적용.';
       case '세트':
-        return '2FIT 상·하의 세트 상품입니다.\n동일 소재·컬러로 코디 고민 없이 완성되는 올인원 세트.\n78% Nylon, 22% Spandex / 4-way Stretch로 편안하고 활동적인 착용감.\n다양한 스포츠 및 일상 활동에 모두 적합합니다.';
+        return 'NEXTR 상·하의 세트 상품입니다.\n동일 소재·컬러로 코디 고민 없이 완성되는 올인원 세트.\n78% Nylon, 22% Spandex / 4-way Stretch로 편안하고 활동적인 착용감.\n다양한 스포츠 및 일상 활동에 모두 적합합니다.';
       case '아우터':
-        return '2FIT 스포츠 아우터입니다.\n뛰어난 보온성과 방풍 기능으로 실외 운동 시 최적의 퍼포먼스를 발휘합니다.\n가볍고 콤팩트하게 수납 가능하며 다양한 활동에 어울리는 디자인.\n앞뒤 주머니 및 지퍼 포켓 구성.';
+        return 'NEXTR 스포츠 아우터입니다.\n뛰어난 보온성과 방풍 기능으로 실외 운동 시 최적의 퍼포먼스를 발휘합니다.\n가볍고 콤팩트하게 수납 가능하며 다양한 활동에 어울리는 디자인.\n앞뒤 주머니 및 지퍼 포켓 구성.';
       case '스킨슈트':
-        return '2FIT 스킨슈트입니다.\n78% Nylon, 22% Spandex / 4-way Stretch 소재로 전신을 감싸는 완벽한 핏.\n심리스 설계로 솔기 없이 부드러운 착용감을 제공합니다.\n크로스핏, 사이클링, 트라이애슬론에 최적화된 원피스 디자인.';
+        return 'NEXTR 스킨슈트입니다.\n78% Nylon, 22% Spandex / 4-way Stretch 소재로 전신을 감싸는 완벽한 핏.\n심리스 설계로 솔기 없이 부드러운 착용감을 제공합니다.\n크로스핏, 사이클링, 트라이애슬론에 최적화된 원피스 디자인.';
       case '악세사리':
-        return '2FIT 스포츠 악세사리입니다.\n운동 효과를 극대화하고 편의성을 높여주는 고품질 아이템.\n내구성 있는 소재 사용으로 오랜 사용에도 변형 없음.\n다양한 운동 환경에 맞게 설계된 기능성 제품.';
+        return 'NEXTR 스포츠 악세사리입니다.\n운동 효과를 극대화하고 편의성을 높여주는 고품질 아이템.\n내구성 있는 소재 사용으로 오랜 사용에도 변형 없음.\n다양한 운동 환경에 맞게 설계된 기능성 제품.';
       case '이벤트':
-        return '2FIT 이벤트 특가 상품입니다.\n한정 수량으로 준비된 특별 혜택 상품.\n빠른 주문 마감 예정이오니 서두르세요!';
+        return 'NEXTR 이벤트 특가 상품입니다.\n한정 수량으로 준비된 특별 혜택 상품.\n빠른 주문 마감 예정이오니 서두르세요!';
       default:
         return 'NEXTR의 프리미엄 스포츠 웨어입니다.\n78% Nylon, 22% Spandex / 4-way Stretch 소재 사용.\n고강도 운동부터 일상 착용까지 모든 상황에 적합합니다.';
     }

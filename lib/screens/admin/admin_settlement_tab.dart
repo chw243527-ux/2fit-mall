@@ -351,7 +351,7 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
     ));
     final bytes = Uint8List.fromList(await doc.save());
     final name =
-        '2FIT_본사정산_${_date(_from).replaceAll('-', '')}_${_date(_to).replaceAll('-', '')}.pdf';
+        'NEXTR_본사정산_${_date(_from).replaceAll('-', '')}_${_date(_to).replaceAll('-', '')}.pdf';
     if (kIsWeb) {
       downloadFileWeb(bytes, name, 'application/pdf');
     } else {
@@ -360,7 +360,7 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
       await File(path).writeAsBytes(bytes, flush: true);
       await SharePlus.instance.share(ShareParams(
           files: [XFile(path, mimeType: 'application/pdf', name: name)],
-          subject: '2FIT 본사 정산내역'));
+          subject: 'NEXTR 본사 정산내역'));
     }
     if (mounted)
       ScaffoldMessenger.of(context)

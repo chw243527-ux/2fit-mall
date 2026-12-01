@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-#  2FIT MALL - Firebase Hosting 배포 + 커스텀 도메인 연결
+#  NEXTR - Firebase Hosting 배포 + 커스텀 도메인 연결
 #  실행: bash scripts/deploy_and_domain.sh
 # ============================================================
 
@@ -14,7 +14,7 @@ NC='\033[0m' # No Color
 
 echo -e "${BLUE}"
 echo "╔══════════════════════════════════════════════════════════╗"
-echo "║       2FIT MALL Firebase Hosting 배포 자동화             ║"
+echo "║       NEXTR Firebase Hosting 배포 자동화             ║"
 echo "╚══════════════════════════════════════════════════════════╝"
 echo -e "${NC}"
 

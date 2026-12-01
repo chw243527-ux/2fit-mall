@@ -1,4 +1,4 @@
-// Firebase Cloud Functions - 2FIT Mall
+// Firebase Cloud Functions - NEXTR
 const { onDocumentCreated, onDocumentUpdated } = require('firebase-functions/v2/firestore');
 const { onRequest } = require('firebase-functions/v2/https');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
@@ -38,7 +38,7 @@ const KAKAO_EXCLUSIVE_RENEWAL_TEMPLATE_ID = defineString('KAKAO_EXCLUSIVE_RENEWA
 // 이메일 발송은 Resend API를 사용하며 API 키는 Firebase Secret Manager에서만 읽습니다.
 const RESEND_API_KEY = defineSecret('RESEND_API_KEY');
 const RESEND_FROM_EMAIL = defineString('RESEND_FROM_EMAIL', {
-  default: '2FIT MALL <no-reply@nextr.co.kr>',
+  default: 'NEXTR <no-reply@nextr.co.kr>',
 });
 // 토스 결제 비밀키는 Firebase Secret Manager에만 저장합니다.
 const TOSS_SECRET_KEY = defineSecret('TOSS_SECRET_KEY');
@@ -168,7 +168,7 @@ exports.onOrderStatusChanged = onDocumentUpdated(
         await getMessaging().send({
           token: fcmToken,
           notification: {
-            title: '2FIT MALL 주문 상태 변경',
+            title: 'NEXTR 주문 상태 변경',
             body: `주문이 ${statusLabel} 상태로 변경되었습니다.`,
           },
           data: {
@@ -196,7 +196,7 @@ exports.onOrderStatusChanged = onDocumentUpdated(
           : '상품';
         const orderNumber = String(event.params.orderId).slice(0, 80);
         const name = String(after.userName || '고객').slice(0, 80);
-        let text = `[2FIT MALL] ${name}님 주문 상태가 ${statusLabel}(으)로 변경되었습니다. 주문번호: ${orderNumber}`;
+        let text = `[NEXTR] ${name}님 주문 상태가 ${statusLabel}(으)로 변경되었습니다. 주문번호: ${orderNumber}`;
         if (after.status === 'confirmed') {
           text += ` 상품: ${itemSummary}, 결제금액: ${Number(after.totalAmount || 0).toLocaleString()}원`;
         } else if (after.status === 'cancelled' || after.status === 'refunded') {
@@ -327,7 +327,7 @@ exports.onDesignRevisionChangedNotification = onDocumentUpdated(
       if (token) {
         await getMessaging().send({
           token,
-          notification: { title: `2FIT MALL ${title}`, body },
+          notification: { title: `NEXTR ${title}`, body },
           data: {
             type: isRequest ? 'design_revision_request' : 'design_confirmation',
             orderId: String(event.params.orderId),
@@ -413,7 +413,7 @@ exports.sendTestNotification = onRequest(
           body: notificationBody,
           icon: 'https://nextr.co.kr/icons/Icon-192.png',
           badge: 'https://nextr.co.kr/icons/Icon-192.png',
-          tag: '2fit-test-notification',
+          tag: 'nextr-test-notification',
         },
         fcmOptions: { link: 'https://nextr.co.kr/' },
       },
@@ -2160,9 +2160,9 @@ exports.sendExclusiveRenewalNoticesDaily = onSchedule({
       try {
         const result = await _sendResendEmail({
           to: email,
-          subject: `[2FIT MALL] 1년 독점 기간 만료 예정 안내 (${orderNumber})`,
-          text: `[2FIT MALL] ${name}님, 단체주문 독점 기간이 ${expiryText}에 종료됩니다. 계속 이용을 원하시면 재신청해 주세요. 주문번호: ${orderNumber}`,
-          html: `<p>${name}님, 단체주문 독점 기간이 <strong>${expiryText}</strong>에 종료됩니다.</p><p>계속 이용을 원하시면 2FIT MALL에서 재신청해 주세요.</p><p>주문번호: ${orderNumber}</p>`,
+          subject: `[NEXTR] 1년 독점 기간 만료 예정 안내 (${orderNumber})`,
+          text: `[NEXTR] ${name}님, 단체주문 독점 기간이 ${expiryText}에 종료됩니다. 계속 이용을 원하시면 재신청해 주세요. 주문번호: ${orderNumber}`,
+          html: `<p>${name}님, 단체주문 독점 기간이 <strong>${expiryText}</strong>에 종료됩니다.</p><p>계속 이용을 원하시면 NEXTR에서 재신청해 주세요.</p><p>주문번호: ${orderNumber}</p>`,
         });
         results.email = result.ok ? 'sent' : `failed_${result.statusCode}`;
       } catch (error) {
@@ -2845,11 +2845,11 @@ exports.sendSolapiOrderNotification = onRequest(
     }
     let text;
     if (kind === 'shipped') {
-      text = `[2FIT MALL] ${name}님 상품이 발송되었습니다. 주문번호: ${number}, 택배사: ${String(params.courierName || '').slice(0, 60)}, 운송장번호: ${String(params.trackingNumber || '').slice(0, 80)}`;
+      text = `[NEXTR] ${name}님 상품이 발송되었습니다. 주문번호: ${number}, 택배사: ${String(params.courierName || '').slice(0, 60)}, 운송장번호: ${String(params.trackingNumber || '').slice(0, 80)}`;
     } else if (kind === 'delivered') {
-      text = `[2FIT MALL] ${name}님 상품이 배송 완료되었습니다. 주문번호: ${number}, 상품: ${itemSummary}`;
+      text = `[NEXTR] ${name}님 상품이 배송 완료되었습니다. 주문번호: ${number}, 상품: ${itemSummary}`;
     } else {
-      text = `[2FIT MALL] ${name}님 주문이 취소되었습니다. 주문번호: ${number}, 사유: ${String(params.reason || '').slice(0, 200)}`;
+      text = `[NEXTR] ${name}님 주문이 취소되었습니다. 주문번호: ${number}, 사유: ${String(params.reason || '').slice(0, 200)}`;
     }
     const result = await _sendSolapiSms(phone, text);
     res.status(result.ok ? 200 : 502).json({ success: result.ok, statusCode: result.statusCode });
@@ -2925,8 +2925,8 @@ async function _sendGroupOrderReceiptNotifications({ orderId, data }) {
     try {
       const result = await _sendResendEmail({
         to: email,
-        subject: `[2FIT MALL] 단체주문 접수 완료 (${orderNumber})`,
-        text: `[2FIT MALL] ${name}님, 단체주문이 접수되었습니다.\\n주문번호: ${orderNumber}\\n팀명: ${teamName}\\n상품: ${itemSummary}\\n수량: ${quantity}\\n담당자가 확인 후 연락드리겠습니다.`,
+        subject: `[NEXTR] 단체주문 접수 완료 (${orderNumber})`,
+        text: `[NEXTR] ${name}님, 단체주문이 접수되었습니다.\\n주문번호: ${orderNumber}\\n팀명: ${teamName}\\n상품: ${itemSummary}\\n수량: ${quantity}\\n담당자가 확인 후 연락드리겠습니다.`,
         html: _groupOrderReceiptEmailHtml({ name, orderNumber, teamName, itemSummary, quantity, amount }),
       });
       results.email = result.ok ? 'sent' : `failed_${result.statusCode}`;
@@ -2955,11 +2955,11 @@ function _escapeHtml(value) {
 
 function _groupOrderReceiptEmailHtml({ name, orderNumber, teamName, itemSummary, quantity, amount }) {
   return `<!doctype html><html lang="ko"><body style="margin:0;background:#f6f5f2;font-family:Arial,'Apple SD Gothic Neo',sans-serif;color:#172033;">
-  <div style="max-width:600px;margin:0 auto;padding:32px 18px;"><div style="background:#172033;color:#fff;border-radius:18px 18px 0 0;padding:24px 26px;"><div style="font-size:12px;letter-spacing:1.5px;opacity:.75;">2FIT MALL</div><h1 style="font-size:22px;margin:10px 0 0;">단체주문 접수 완료</h1></div>
+  <div style="max-width:600px;margin:0 auto;padding:32px 18px;"><div style="background:#172033;color:#fff;border-radius:18px 18px 0 0;padding:24px 26px;"><div style="font-size:12px;letter-spacing:1.5px;opacity:.75;">NEXTR</div><h1 style="font-size:22px;margin:10px 0 0;">단체주문 접수 완료</h1></div>
   <div style="background:#fff;padding:28px 26px;border-radius:0 0 18px 18px;"><p style="font-size:16px;line-height:1.7;"><strong>${_escapeHtml(name)}님</strong>, 단체주문 신청이 정상적으로 접수되었습니다.</p>
   <div style="background:#f6f5f2;border-radius:12px;padding:18px;margin:22px 0;line-height:1.9;"><div><b>주문번호</b> ${_escapeHtml(orderNumber)}</div><div><b>팀명</b> ${_escapeHtml(teamName)}</div><div><b>상품</b> ${_escapeHtml(itemSummary)}</div><div><b>수량</b> ${_escapeHtml(quantity)}</div><div><b>예상 금액</b> ${_escapeHtml(amount)}원</div></div>
   <p style="font-size:14px;line-height:1.7;color:#5d6675;">담당자가 주문 내용을 확인한 뒤 디자인·견적 및 진행 일정을 안내드리겠습니다. 문의사항은 쇼핑몰 문의 채널을 이용해 주세요.</p>
-  <p style="margin-top:28px;font-size:12px;color:#9299a5;">본 메일은 2FIT MALL 단체주문 접수 안내입니다.</p></div></div></body></html>`;
+  <p style="margin-top:28px;font-size:12px;color:#9299a5;">본 메일은 NEXTR 단체주문 접수 안내입니다.</p></div></div></body></html>`;
 }
 
 async function _sendCancellationEmail({
@@ -2978,8 +2978,8 @@ async function _sendCancellationEmail({
   const refundNotice = noRefund
     ? (noRefundReason || '쿠폰·포인트 적용으로 환불 금액이 0원입니다.')
     : '환불 금액은 결제수단에 따라 3~5영업일 내 반영됩니다.';
-  const subject = `[2FIT MALL] 주문 취소 및 환불 안내 (${orderNumber})`;
-  const text = `[2FIT MALL] ${name}님, 주문 취소가 완료되었습니다.\n`
+  const subject = `[NEXTR] 주문 취소 및 환불 안내 (${orderNumber})`;
+  const text = `[NEXTR] ${name}님, 주문 취소가 완료되었습니다.\n`
     + `주문번호: ${orderNumber}\n상품: ${itemSummary}\n취소 사유: ${reason}\n`
     + `환불 금액: ${refundText}원\n배송비 환불: ${shippingText}원\n`
     + `${refundNotice}${couponNotice}`;
@@ -2989,7 +2989,7 @@ async function _sendCancellationEmail({
   const html = `<!doctype html><html lang="ko"><body style="margin:0;background:#f6f5f2;font-family:Arial,'Apple SD Gothic Neo',sans-serif;color:#172033;">
   <div style="max-width:600px;margin:0 auto;padding:28px 16px;">
     <div style="background:#172033;color:#fff;padding:24px 26px;border-radius:16px 16px 0 0;">
-      <div style="font-size:12px;letter-spacing:1.5px;opacity:.75;">2FIT MALL</div>
+      <div style="font-size:12px;letter-spacing:1.5px;opacity:.75;">NEXTR</div>
       <h1 style="font-size:22px;margin:10px 0 0;">주문 취소가 완료되었습니다</h1>
     </div>
     <div style="background:#fff;padding:26px;border-radius:0 0 16px 16px;">
@@ -3004,7 +3004,7 @@ async function _sendCancellationEmail({
       <p style="font-size:14px;line-height:1.8;color:#4b5563;">${refundNotice}${noRefund ? '' : ' 카드사·은행 사정에 따라 실제 반영일은 달라질 수 있습니다.'}</p>
       ${eventCouponNotRestored ? '<p style="padding:12px;background:#fff8e8;border-radius:10px;font-size:13px;color:#765b1a;">이벤트성 쿠폰은 주문 취소 또는 환불 시 복구되지 않습니다.</p>' : ''}
       <a href="https://nextr.co.kr/#/mypage" style="display:inline-block;margin-top:14px;padding:13px 18px;background:#172033;color:#fff;text-decoration:none;border-radius:10px;">주문 내역 확인하기</a>
-      <p style="margin-top:26px;font-size:12px;color:#9299a5;">문의사항은 2FIT MALL 고객센터 또는 카카오채널로 문의해 주세요.</p>
+      <p style="margin-top:26px;font-size:12px;color:#9299a5;">문의사항은 NEXTR 고객센터 또는 카카오채널로 문의해 주세요.</p>
     </div>
   </div></body></html>`;
   return _sendResendEmail({ to, subject, text, html });

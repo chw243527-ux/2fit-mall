@@ -72,7 +72,7 @@ function colorProfile(colors) {
   if (source.includes('핑크')) return { key: 'pink', label: 'PINK', adjective: '경쾌한 핑크' };
   if (source.includes('퍼플')) return { key: 'purple', label: 'PURPLE', adjective: '깊이감 있는 퍼플' };
   if (source.includes('블랙') || source.includes('검정') || source.includes('black')) return { key: 'black', label: 'BLACK', adjective: '기본에 충실한 블랙' };
-  return { key: 'signature', label: 'SIGNATURE', adjective: '2FIT 시그니처' };
+  return { key: 'signature', label: 'SIGNATURE', adjective: 'NEXTR 시그니처' };
 }
 
 function materialProfile(product) {
@@ -133,10 +133,10 @@ function materialProfile(product) {
   return {
     key: 'general',
     material,
-    label: '2FIT PERFORMANCE WEAR',
+    label: 'NEXTR PERFORMANCE WEAR',
     title: 'MADE TO\nKEEP MOVING.',
     accent: 'DESIGNED FOR MOTION.',
-    subtitle: '움직임에 집중할 수 있도록 설계한 2FIT 스포츠웨어입니다. 상품별 소재와 옵션을 확인해 주세요.',
+    subtitle: '움직임에 집중할 수 있도록 설계한 NEXTR 스포츠웨어입니다. 상품별 소재와 옵션을 확인해 주세요.',
   };
 }
 
@@ -163,7 +163,7 @@ function buildEditorialCopy(product) {
     editorialLabel: `${material.label} / ${color.label}`,
     editorialTitle: title,
     editorialAccent: accent,
-    editorialSubtitle: `${material.subtitle} ${color.adjective} 컬러로 2FIT의 움직임을 완성합니다.`,
+    editorialSubtitle: `${material.subtitle} ${color.adjective} 컬러로 NEXTR의 움직임을 완성합니다.`,
     editorialMaterialKey: material.key,
     editorialMaterialText: material.material,
     editorialSource: 'material-copy-batch-v1',

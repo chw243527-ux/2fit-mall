@@ -974,7 +974,7 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
     const message =
         '단체주문 상담을 요청합니다.\n원하는 상품명, 상품 ID, 상품 유형, 상담 수량, 팀명과 로고 파일을 함께 전달해 주세요.';
     await Clipboard.setData(const ClipboardData(text: message));
-    final appUrl = Uri.parse('kakaoplus://plusfriend/home/@2fit-mall');
+    final appUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
     final webUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
     try {
       final opened = await canLaunchUrl(appUrl)

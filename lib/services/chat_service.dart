@@ -186,7 +186,7 @@ class ChatService {
           _db.collection('chats').doc(targetId).collection('messages').doc();
       batch.set(msgRef, {
         'senderId': admin ? 'admin' : targetId,
-        'senderName': admin ? '2FIT 고객센터' : senderName,
+        'senderName': admin ? 'NEXTR 고객센터' : senderName,
         'message': msg,
         'text': msg,
         'originalText': originalText ?? msg,
@@ -231,7 +231,7 @@ class ChatService {
     final targetId = roomId ?? userId ?? '';
     await sendMessage(
       roomId: targetId,
-      senderName: '2FIT 고객센터',
+      senderName: 'NEXTR 고객센터',
       message: msg,
       isAdmin: true,
     );
@@ -246,7 +246,7 @@ class ChatService {
     if (msg.isEmpty) return;
     await _db.collection('chats').doc(roomId).collection('messages').add({
       'senderId': 'system',
-      'senderName': '2FIT 고객센터',
+      'senderName': 'NEXTR 고객센터',
       'message': msg,
       'text': msg,
       'originalText': msg,

@@ -1,4 +1,4 @@
-// responsive.dart — 2FIT Mall 전역 반응형 유틸리티
+// responsive.dart — NEXTR 전역 반응형 유틸리티
 //
 // 사용법:
 //   final r = Responsive.of(context);

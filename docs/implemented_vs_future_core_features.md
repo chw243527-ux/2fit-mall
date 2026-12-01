@@ -1,4 +1,4 @@
-# 2FIT Mall 현재 구현 기능과 향후 핵심 기능 비교
+# NEXTR 현재 구현 기능과 향후 핵심 기능 비교
 
 **검토 기준 커밋:** `75e06f2`
 **검토 범위:** Flutter Web, Firebase, 결제·주문·재고, 관리자, 단체주문, 운영 자동화
@@ -6,7 +6,7 @@
 
 ## 1. 전체 결론
 
-2FIT Mall은 단순한 상품 진열형 쇼핑몰을 넘어 **기성품 판매, 기능성 상품 옵션, 단체주문, 결제, 재고, 관리자 운영, PDF 주문서, 알림**까지 포함하는 운영형 쇼핑몰 구조를 갖추고 있습니다.
+NEXTR은 단순한 상품 진열형 쇼핑몰을 넘어 **기성품 판매, 기능성 상품 옵션, 단체주문, 결제, 재고, 관리자 운영, PDF 주문서, 알림**까지 포함하는 운영형 쇼핑몰 구조를 갖추고 있습니다.
 
 현재 가장 중요한 차이는 기능의 존재 여부보다 **운영 신뢰성의 증명 수준**입니다. 결제·재고·권한·장바구니·단체주문 첨부파일과 같은 핵심 흐름은 코드와 자동 테스트가 상당 부분 구현되어 있지만, 실제 운영 데이터와 실제 기기에서 모든 시나리오가 합격했다고 보기는 어렵습니다.
 
@@ -248,16 +248,16 @@
 
 ## 7. 한 줄 판단
 
-**2FIT Mall은 상품 판매부터 주문·재고·관리까지의 핵심 뼈대는 구현되어 있습니다. 이제 가장 먼저 해야 할 일은 기능을 무작정 늘리는 것이 아니라, 결제·재고·권한·단체주문 데이터의 운영 합격을 확정하고, 그 다음 반품·배송·검색·추천·CRM·분석을 단계적으로 추가하는 것입니다.**
+**NEXTR은 상품 판매부터 주문·재고·관리까지의 핵심 뼈대는 구현되어 있습니다. 이제 가장 먼저 해야 할 일은 기능을 무작정 늘리는 것이 아니라, 결제·재고·권한·단체주문 데이터의 운영 합격을 확정하고, 그 다음 반품·배송·검색·추천·CRM·분석을 단계적으로 추가하는 것입니다.**
 
 ## References
 
-[1]: https://github.com/chw243527-ux/2fit-mall/blob/main/docs/web_additional_improvement_checklist.md "2FIT Mall web improvement checklist"
+[1]: https://github.com/chw243527-ux/2fit-mall/blob/main/docs/web_additional_improvement_checklist.md "NEXTR web improvement checklist"
 
-[2]: https://github.com/chw243527-ux/2fit-mall/blob/main/production_final_qa_checklist.md "2FIT Mall production final QA checklist"
+[2]: https://github.com/chw243527-ux/2fit-mall/blob/main/production_final_qa_checklist.md "NEXTR production final QA checklist"
 
-[3]: https://github.com/chw243527-ux/2fit-mall/blob/main/security/security_audit.sh "2FIT Mall security audit script"
+[3]: https://github.com/chw243527-ux/2fit-mall/blob/main/security/security_audit.sh "NEXTR security audit script"
 
-[4]: https://github.com/chw243527-ux/2fit-mall/blob/main/.github/workflows/android-play-internal.yml "2FIT Mall Android Play Internal Testing workflow"
+[4]: https://github.com/chw243527-ux/2fit-mall/blob/main/.github/workflows/android-play-internal.yml "NEXTR Android Play Internal Testing workflow"
 
-[5]: https://github.com/chw243527-ux/2fit-mall/blob/main/.github/workflows/flutter-ci.yml "2FIT Mall Flutter CI workflow"
+[5]: https://github.com/chw243527-ux/2fit-mall/blob/main/.github/workflows/flutter-ci.yml "NEXTR Flutter CI workflow"

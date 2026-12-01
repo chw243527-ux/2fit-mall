@@ -79,7 +79,7 @@ jobs:
           KAKAO_GROUP_ORDER_TEMPLATE_ID=
           KAKAO_CANCEL_TEMPLATE_ID=
           KAKAO_EXCLUSIVE_RENEWAL_TEMPLATE_ID=KA01TP260902045837018eSUqvyeROrY
-          RESEND_FROM_EMAIL=2FIT MALL <no-reply@nextr.co.kr>
+          RESEND_FROM_EMAIL=NEXTR <no-reply@nextr.co.kr>
           EOF
 
       - name: Deploy Functions and Rules

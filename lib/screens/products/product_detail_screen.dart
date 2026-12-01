@@ -1980,7 +1980,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               spacing: 6,
               runSpacing: 6,
               children: [
-                _hashtagChip('#2fit'),
+                _hashtagChip('#nextr'),
                 _hashtagChip(context.loc.t('스포츠웨어', '#스포츠웨어')),
                 if (product.isFreeShipping)
                   _hashtagChip(context.loc.t('무료배송', '#무료배송')),
@@ -6862,7 +6862,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final registeredMaterial = product.material.trim();
     final details = [
       if (isGroupOrder) '팀의 필요 수량과 원하는 사양에 맞춰 상담 가능한 단체주문 상품',
-      if (!isGroupOrder) '운동과 일상에서 편안하게 활용할 수 있는 2FIT 스포츠웨어',
+      if (!isGroupOrder) '운동과 일상에서 편안하게 활용할 수 있는 NEXTR 스포츠웨어',
       if (product.colors.isNotEmpty)
         '상품별 선택 가능 옵션: ${product.colors.join(' · ')}',
       if (registeredMaterial.isNotEmpty) '소재·혼용률: $registeredMaterial',
@@ -7155,7 +7155,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '2FIT\nSPORTSWEAR',
+                'NEXTR\nSPORTSWEAR',
                 style: TextStyle(
                   fontSize: r.sp(26),
                   fontWeight: FontWeight.w900,
@@ -7483,7 +7483,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '2FIT LIMITED\nRUNNING COLLECTION',
+                'NEXTR LIMITED\nRUNNING COLLECTION',
                 style: TextStyle(
                   fontSize: r.sp(26),
                   fontWeight: FontWeight.w900,
@@ -8322,7 +8322,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               ),
               const Spacer(),
               Text(
-                'NEXTR\n${context.loc.t('투핏_사이즈_조건표_기준', '투핏 사이즈 조건표 기준')}',
+                'NEXTR\n${context.loc.t('투핏_사이즈_조건표_기준', 'NEXTR 사이즈 조건표 기준')}',
                 textAlign: TextAlign.right,
                 style: TextStyle(
                   fontSize: r.sp(10),
@@ -14761,7 +14761,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          '2FIT 답변',
+                                          'NEXTR 답변',
                                           style: TextStyle(
                                             fontSize: r.sp(11),
                                             fontWeight: FontWeight.w800,

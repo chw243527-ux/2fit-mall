@@ -23,7 +23,7 @@ class ProductService {
   static final List<ProductModel> _products = [
     ProductModel(
       id: 'p001',
-      name: '2FIT 라운드넥 티셔츠',
+      name: 'NEXTR 라운드넥 티셔츠',
       category: '상의',
       price: 35000,
       originalPrice: 45000,
@@ -42,10 +42,10 @@ class ProductService {
       stockCount: 50,
       createdAt: DateTime.now().subtract(const Duration(days: 3)),
       nameTranslations: {
-        'en': '2FIT Round Neck T-Shirt',
-        'ja': '2FIT ラウンドネックTシャツ',
-        'zh': '2FIT 圆领T恤',
-        'mn': '2FIT Тойрог захтай цамц',
+        'en': 'NEXTR Round Neck T-Shirt',
+        'ja': 'NEXTR ラウンドネックTシャツ',
+        'zh': 'NEXTR 圆领T恤',
+        'mn': 'NEXTR Тойрог захтай цамц',
       },
       descriptionTranslations: {
         'en':
@@ -58,7 +58,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p002',
-      name: '2FIT 크롭 탑',
+      name: 'NEXTR 크롭 탑',
       category: '상의',
       price: 28000,
       description: '슬림핏 크롭 탑. 러닝, 요가, 헬스 등 다양한 운동에 최적.',
@@ -75,10 +75,10 @@ class ProductService {
       stockCount: 35,
       createdAt: DateTime.now().subtract(const Duration(days: 5)),
       nameTranslations: {
-        'en': '2FIT Crop Top',
-        'ja': '2FIT クロップトップ',
-        'zh': '2FIT 运动短上衣',
-        'mn': '2FIT Кроп топ',
+        'en': 'NEXTR Crop Top',
+        'ja': 'NEXTR クロップトップ',
+        'zh': 'NEXTR 运动短上衣',
+        'mn': 'NEXTR Кроп топ',
       },
       descriptionTranslations: {
         'en':
@@ -91,7 +91,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p003',
-      name: '2FIT 후드 집업',
+      name: 'NEXTR 후드 집업',
       category: '상의',
       price: 65000,
       originalPrice: 80000,
@@ -109,10 +109,10 @@ class ProductService {
       stockCount: 20,
       createdAt: DateTime.now().subtract(const Duration(days: 10)),
       nameTranslations: {
-        'en': '2FIT Hoodie Zip-Up',
-        'ja': '2FIT フードジップアップ',
-        'zh': '2FIT 连帽拉链衫',
-        'mn': '2FIT Худдтай зипп хувцас',
+        'en': 'NEXTR Hoodie Zip-Up',
+        'ja': 'NEXTR フードジップアップ',
+        'zh': 'NEXTR 连帽拉链衫',
+        'mn': 'NEXTR Худдтай зипп хувцас',
       },
       descriptionTranslations: {
         'en':
@@ -125,7 +125,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p004',
-      name: '2FIT 긴소매 티셔츠',
+      name: 'NEXTR 긴소매 티셔츠',
       category: '상의',
       price: 42000,
       description: '자외선 차단 기능이 있는 긴소매 스포츠 티셔츠.',
@@ -139,10 +139,10 @@ class ProductService {
       stockCount: 60,
       createdAt: DateTime.now().subtract(const Duration(days: 15)),
       nameTranslations: {
-        'en': '2FIT Long Sleeve T-Shirt',
-        'ja': '2FIT 長袖Tシャツ',
-        'zh': '2FIT 长袖T恤',
-        'mn': '2FIT Урт ханцуйт цамц',
+        'en': 'NEXTR Long Sleeve T-Shirt',
+        'ja': 'NEXTR 長袖Tシャツ',
+        'zh': 'NEXTR 长袖T恤',
+        'mn': 'NEXTR Урт ханцуйт цамц',
       },
       descriptionTranslations: {
         'en': 'Long sleeve sports T-shirt with UV protection.',
@@ -153,7 +153,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p005',
-      name: '2FIT 싱글렛 A타입',
+      name: 'NEXTR 싱글렛 A타입',
       category: '상의',
       price: 22000,
       description: '통기성 극대화 싱글렛. 마라톤, 트라이애슬론에 최적.',
@@ -168,10 +168,10 @@ class ProductService {
       stockCount: 80,
       createdAt: DateTime.now().subtract(const Duration(days: 1)),
       nameTranslations: {
-        'en': '2FIT Singlet Type-A',
-        'ja': '2FIT シングレット Aタイプ',
-        'zh': '2FIT 背心A型',
-        'mn': '2FIT Сингулет А загвар',
+        'en': 'NEXTR Singlet Type-A',
+        'ja': 'NEXTR シングレット Aタイプ',
+        'zh': 'NEXTR 背心A型',
+        'mn': 'NEXTR Сингулет А загвар',
       },
       descriptionTranslations: {
         'en':
@@ -184,7 +184,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p006',
-      name: '2FIT 카라 티셔츠',
+      name: 'NEXTR 카라 티셔츠',
       category: '상의',
       price: 38000,
       description: '세련된 카라 디자인의 스포츠 티셔츠. 골프, 테니스에 추천.',
@@ -198,10 +198,10 @@ class ProductService {
       stockCount: 45,
       createdAt: DateTime.now().subtract(const Duration(days: 20)),
       nameTranslations: {
-        'en': '2FIT Polo Shirt',
-        'ja': '2FIT ポロシャツ',
-        'zh': '2FIT POLO衫',
-        'mn': '2FIT Захтай цамц',
+        'en': 'NEXTR Polo Shirt',
+        'ja': 'NEXTR ポロシャツ',
+        'zh': 'NEXTR POLO衫',
+        'mn': 'NEXTR Захтай цамц',
       },
       descriptionTranslations: {
         'en':
@@ -214,7 +214,7 @@ class ProductService {
     // ── 하의 ──────────────────────────────────────────────────
     ProductModel(
       id: 'p007',
-      name: '2FIT 트레이닝 팬츠',
+      name: 'NEXTR 트레이닝 팬츠',
       category: '하의',
       price: 52000,
       description: '편안한 착용감의 트레이닝 팬츠. 실내외 운동 모두 적합.',
@@ -230,10 +230,10 @@ class ProductService {
       stockCount: 40,
       createdAt: DateTime.now().subtract(const Duration(days: 8)),
       nameTranslations: {
-        'en': '2FIT Training Pants',
-        'ja': '2FIT トレーニングパンツ',
-        'zh': '2FIT 训练裤',
-        'mn': '2FIT Дасгалын өмд',
+        'en': 'NEXTR Training Pants',
+        'ja': 'NEXTR トレーニングパンツ',
+        'zh': 'NEXTR 训练裤',
+        'mn': 'NEXTR Дасгалын өмд',
       },
       descriptionTranslations: {
         'en':
@@ -245,7 +245,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p008',
-      name: '2FIT 반바지',
+      name: 'NEXTR 반바지',
       category: '하의',
       price: 32000,
       description: '가볍고 시원한 스포츠 반바지. 러닝, 축구에 최적화.',
@@ -260,10 +260,10 @@ class ProductService {
       stockCount: 55,
       createdAt: DateTime.now().subtract(const Duration(days: 2)),
       nameTranslations: {
-        'en': '2FIT Shorts',
-        'ja': '2FIT ショートパンツ',
-        'zh': '2FIT 短裤',
-        'mn': '2FIT Шорт',
+        'en': 'NEXTR Shorts',
+        'ja': 'NEXTR ショートパンツ',
+        'zh': 'NEXTR 短裤',
+        'mn': 'NEXTR Шорт',
       },
       descriptionTranslations: {
         'en':
@@ -275,7 +275,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p009',
-      name: '2FIT 롱 레깅스',
+      name: 'NEXTR 롱 레깅스',
       category: '하의',
       price: 45000,
       description: '발목까지 오는 풀 레깅스. 압박감과 신축성의 완벽한 밸런스.',
@@ -292,10 +292,10 @@ class ProductService {
       stockCount: 70,
       createdAt: DateTime.now().subtract(const Duration(days: 1)),
       nameTranslations: {
-        'en': '2FIT Long Leggings',
-        'ja': '2FIT ロングレギンス',
-        'zh': '2FIT 长款紧身裤',
-        'mn': '2FIT Урт легинс',
+        'en': 'NEXTR Long Leggings',
+        'ja': 'NEXTR ロングレギンス',
+        'zh': 'NEXTR 长款紧身裤',
+        'mn': 'NEXTR Урт легинс',
       },
       descriptionTranslations: {
         'en':
@@ -308,7 +308,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p010',
-      name: '2FIT 숏 레깅스',
+      name: 'NEXTR 숏 레깅스',
       category: '하의',
       price: 38000,
       description: '무릎 위까지 오는 숏 레깅스. 자전거, 트레일 러닝에 최적.',
@@ -322,10 +322,10 @@ class ProductService {
       stockCount: 48,
       createdAt: DateTime.now().subtract(const Duration(days: 12)),
       nameTranslations: {
-        'en': '2FIT Short Leggings',
-        'ja': '2FIT ショートレギンス',
-        'zh': '2FIT 短款紧身裤',
-        'mn': '2FIT Богино легинс',
+        'en': 'NEXTR Short Leggings',
+        'ja': 'NEXTR ショートレギンス',
+        'zh': 'NEXTR 短款紧身裤',
+        'mn': 'NEXTR Богино легинс',
       },
       descriptionTranslations: {
         'en':
@@ -338,7 +338,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p011',
-      name: '2FIT 사이클 숏츠',
+      name: 'NEXTR 사이클 숏츠',
       category: '하의',
       price: 55000,
       description: '패딩이 내장된 사이클링 전용 숏츠. 장거리 라이딩에 최적.',
@@ -353,10 +353,10 @@ class ProductService {
       stockCount: 30,
       createdAt: DateTime.now().subtract(const Duration(days: 18)),
       nameTranslations: {
-        'en': '2FIT Cycling Shorts',
-        'ja': '2FIT サイクルショーツ',
-        'zh': '2FIT 骑行短裤',
-        'mn': '2FIT Дугуй унах шорт',
+        'en': 'NEXTR Cycling Shorts',
+        'ja': 'NEXTR サイクルショーツ',
+        'zh': 'NEXTR 骑行短裤',
+        'mn': 'NEXTR Дугуй унах шорт',
       },
       descriptionTranslations: {
         'en':
@@ -369,7 +369,7 @@ class ProductService {
     // ── 세트 ──────────────────────────────────────────────────
     ProductModel(
       id: 'p012',
-      name: '2FIT 크롭탑+숏레깅스 세트',
+      name: 'NEXTR 크롭탑+숏레깅스 세트',
       category: '세트',
       price: 58000,
       originalPrice: 70000,
@@ -388,10 +388,10 @@ class ProductService {
       stockCount: 35,
       createdAt: DateTime.now().subtract(const Duration(days: 4)),
       nameTranslations: {
-        'en': '2FIT Crop Top + Short Leggings Set',
-        'ja': '2FIT クロップトップ＋ショートレギンスセット',
-        'zh': '2FIT 短款上衣+短紧身裤套装',
-        'mn': '2FIT Богиносгосон топ + богино легинс иж бүрдэл',
+        'en': 'NEXTR Crop Top + Short Leggings Set',
+        'ja': 'NEXTR クロップトップ＋ショートレギンスセット',
+        'zh': 'NEXTR 短款上衣+短紧身裤套装',
+        'mn': 'NEXTR Богиносгосон топ + богино легинс иж бүрдэл',
       },
       descriptionTranslations: {
         'en':
@@ -404,7 +404,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p013',
-      name: '2FIT 티셔츠+롱레깅스 세트',
+      name: 'NEXTR 티셔츠+롱레깅스 세트',
       category: '세트',
       price: 72000,
       originalPrice: 85000,
@@ -421,10 +421,10 @@ class ProductService {
       stockCount: 25,
       createdAt: DateTime.now().subtract(const Duration(days: 7)),
       nameTranslations: {
-        'en': '2FIT T-Shirt + Long Leggings Set',
-        'ja': '2FIT Tシャツ＋ロングレギンスセット',
-        'zh': '2FIT T恤+长紧身裤套装',
-        'mn': '2FIT Цамц + урт легинс иж бүрдэл',
+        'en': 'NEXTR T-Shirt + Long Leggings Set',
+        'ja': 'NEXTR Tシャツ＋ロングレギンスセット',
+        'zh': 'NEXTR T恤+长紧身裤套装',
+        'mn': 'NEXTR Цамц + урт легинс иж бүрдэл',
       },
       descriptionTranslations: {
         'en': 'Matching set of round neck T-shirt and long leggings.',
@@ -435,7 +435,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p014',
-      name: '2FIT 후드+트레이닝 세트',
+      name: 'NEXTR 후드+트레이닝 세트',
       category: '세트',
       price: 110000,
       originalPrice: 130000,
@@ -452,10 +452,10 @@ class ProductService {
       stockCount: 15,
       createdAt: DateTime.now().subtract(const Duration(days: 14)),
       nameTranslations: {
-        'en': '2FIT Hoodie + Training Set',
-        'ja': '2FIT フード＋トレーニングセット',
-        'zh': '2FIT 连帽衫+训练套装',
-        'mn': '2FIT Малгайтай + дасгалын иж бүрдэл',
+        'en': 'NEXTR Hoodie + Training Set',
+        'ja': 'NEXTR フード＋トレーニングセット',
+        'zh': 'NEXTR 连帽衫+训练套装',
+        'mn': 'NEXTR Малгайтай + дасгалын иж бүрдэл',
       },
       descriptionTranslations: {
         'en': 'Full set of hoodie zip-up and training pants.',
@@ -467,7 +467,7 @@ class ProductService {
     // ── 아우터 ─────────────────────────────────────────────────
     ProductModel(
       id: 'p015',
-      name: '2FIT 바람막이 자켓',
+      name: 'NEXTR 바람막이 자켓',
       category: '아우터',
       price: 89000,
       description: '방풍·방수 기능의 경량 바람막이. 러닝, 하이킹에 최적.',
@@ -482,10 +482,10 @@ class ProductService {
       stockCount: 20,
       createdAt: DateTime.now().subtract(const Duration(days: 9)),
       nameTranslations: {
-        'en': '2FIT Windbreaker Jacket',
-        'ja': '2FIT ウィンドブレーカー',
-        'zh': '2FIT 防风夹克',
-        'mn': '2FIT Салхи тэсвэрлэх куртка',
+        'en': 'NEXTR Windbreaker Jacket',
+        'ja': 'NEXTR ウィンドブレーカー',
+        'zh': 'NEXTR 防风夹克',
+        'mn': 'NEXTR Салхи тэсвэрлэх куртка',
       },
       descriptionTranslations: {
         'en':
@@ -498,7 +498,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p016',
-      name: '2FIT 다운 패딩',
+      name: 'NEXTR 다운 패딩',
       category: '아우터',
       price: 145000,
       originalPrice: 180000,
@@ -515,10 +515,10 @@ class ProductService {
       stockCount: 12,
       createdAt: DateTime.now().subtract(const Duration(days: 25)),
       nameTranslations: {
-        'en': '2FIT Down Jacket',
-        'ja': '2FIT ダウンジャケット',
-        'zh': '2FIT 羽绒服',
-        'mn': '2FIT Пухан цув',
+        'en': 'NEXTR Down Jacket',
+        'ja': 'NEXTR ダウンジャケット',
+        'zh': 'NEXTR 羽绒服',
+        'mn': 'NEXTR Пухан цув',
       },
       descriptionTranslations: {
         'en': 'Lightweight and warm down jacket. For winter outdoor sports.',
@@ -530,7 +530,7 @@ class ProductService {
     // ── 액세서리 ───────────────────────────────────────────────
     ProductModel(
       id: 'p017',
-      name: '2FIT 스포츠 백팩',
+      name: 'NEXTR 스포츠 백팩',
       category: '액세서리',
       price: 68000,
       description: '20L 용량의 스포츠 전용 백팩. 노트북 수납 가능.',
@@ -545,10 +545,10 @@ class ProductService {
       stockCount: 30,
       createdAt: DateTime.now().subtract(const Duration(days: 6)),
       nameTranslations: {
-        'en': '2FIT Sports Backpack',
-        'ja': '2FIT スポーツバックパック',
-        'zh': '2FIT 运动背包',
-        'mn': '2FIT Спортын нуруувч',
+        'en': 'NEXTR Sports Backpack',
+        'ja': 'NEXTR スポーツバックパック',
+        'zh': 'NEXTR 运动背包',
+        'mn': 'NEXTR Спортын нуруувч',
       },
       descriptionTranslations: {
         'en': '20L capacity sports backpack. Laptop compatible.',
@@ -559,7 +559,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p018',
-      name: '2FIT 스포츠 양말 (3켤레)',
+      name: 'NEXTR 스포츠 양말 (3켤레)',
       category: '액세서리',
       price: 15000,
       description: '땀 흡수·속건성 스포츠 양말 3켤레 세트.',
@@ -574,10 +574,10 @@ class ProductService {
       stockCount: 100,
       createdAt: DateTime.now().subtract(const Duration(days: 2)),
       nameTranslations: {
-        'en': '2FIT Sports Socks (3 pairs)',
-        'ja': '2FIT スポーツソックス（3足）',
-        'zh': '2FIT 运动袜（3双）',
-        'mn': '2FIT Спортын оймс (3 хос)',
+        'en': 'NEXTR Sports Socks (3 pairs)',
+        'ja': 'NEXTR スポーツソックス（3足）',
+        'zh': 'NEXTR 运动袜（3双）',
+        'mn': 'NEXTR Спортын оймс (3 хос)',
       },
       descriptionTranslations: {
         'en': 'Sweat-absorbing quick-dry sports socks set of 3 pairs.',
@@ -588,7 +588,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p019',
-      name: '2FIT 헤어밴드',
+      name: 'NEXTR 헤어밴드',
       category: '액세서리',
       price: 8000,
       description: '넌슬립 코팅 스포츠 헤어밴드. 러닝, 테니스 전용.',
@@ -602,10 +602,10 @@ class ProductService {
       stockCount: 150,
       createdAt: DateTime.now().subtract(const Duration(days: 11)),
       nameTranslations: {
-        'en': '2FIT Sports Headband',
-        'ja': '2FIT スポーツヘアバンド',
-        'zh': '2FIT 运动发带',
-        'mn': '2FIT Спортын үс оогуур',
+        'en': 'NEXTR Sports Headband',
+        'ja': 'NEXTR スポーツヘアバンド',
+        'zh': 'NEXTR 运动发带',
+        'mn': 'NEXTR Спортын үс оогуур',
       },
       descriptionTranslations: {
         'en':
@@ -618,7 +618,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'p020',
-      name: '2FIT 물병 750ml',
+      name: 'NEXTR 물병 750ml',
       category: '액세서리',
       price: 22000,
       description: '트라이탄 소재 친환경 물병. BPA FREE.',
@@ -633,10 +633,10 @@ class ProductService {
       stockCount: 80,
       createdAt: DateTime.now().subtract(const Duration(days: 3)),
       nameTranslations: {
-        'en': '2FIT Water Bottle 750ml',
-        'ja': '2FIT ウォーターボトル 750ml',
-        'zh': '2FIT 水壶 750ml',
-        'mn': '2FIT Усны лонх 750мл',
+        'en': 'NEXTR Water Bottle 750ml',
+        'ja': 'NEXTR ウォーターボトル 750ml',
+        'zh': 'NEXTR 水壶 750ml',
+        'mn': 'NEXTR Усны лонх 750мл',
       },
       descriptionTranslations: {
         'en': 'Eco-friendly Tritan water bottle. BPA FREE.',
@@ -648,7 +648,7 @@ class ProductService {
     // ── 단체주문 전용 상품 (싱글렛 A타입세트 + 하의 타이즈만) ──────────
     ProductModel(
       id: 'group_singlet_set',
-      name: '2FIT 싱글렛 A타입 세트 (단체)',
+      name: 'NEXTR 싱글렛 A타입 세트 (단체)',
       category: '단체주문',
       subCategory: '싱글렛 A타입세트',
       price: 58000,
@@ -670,10 +670,10 @@ class ProductService {
       stockCount: 500,
       createdAt: DateTime.now().subtract(const Duration(days: 1)),
       nameTranslations: {
-        'en': '2FIT Singlet Type-A Set (Group)',
-        'ja': '2FIT シングレット Aタイプセット（団体）',
-        'zh': '2FIT 背心A型套装（团体）',
-        'mn': '2FIT Сингулет А загвар иж бүрдэл (Бүлэг)',
+        'en': 'NEXTR Singlet Type-A Set (Group)',
+        'ja': 'NEXTR シングレット Aタイプセット（団体）',
+        'zh': 'NEXTR 背心A型套装（团体）',
+        'mn': 'NEXTR Сингулет А загвар иж бүрдэл (Бүлэг)',
       },
       descriptionTranslations: {
         'en':
@@ -686,7 +686,7 @@ class ProductService {
     ),
     ProductModel(
       id: 'group_tights',
-      name: '2FIT 타이즈 (단체)',
+      name: 'NEXTR 타이즈 (단체)',
       category: '단체주문',
       subCategory: '타이즈',
       price: 45000,
@@ -708,10 +708,10 @@ class ProductService {
       stockCount: 500,
       createdAt: DateTime.now().subtract(const Duration(days: 3)),
       nameTranslations: {
-        'en': '2FIT Tights (Group)',
-        'ja': '2FIT タイツ（団体）',
-        'zh': '2FIT 紧身裤（团体）',
-        'mn': '2FIT Таайтс (Бүлэг)',
+        'en': 'NEXTR Tights (Group)',
+        'ja': 'NEXTR タイツ（団体）',
+        'zh': 'NEXTR 紧身裤（团体）',
+        'mn': 'NEXTR Таайтс (Бүлэг)',
       },
       descriptionTranslations: {
         'en':

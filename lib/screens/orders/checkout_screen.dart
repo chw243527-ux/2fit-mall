@@ -1448,8 +1448,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   infoRow(
                       Icons.star_rounded,
                       context.loc.t('독점_디자인', '독점 디자인'),
-                      context.loc.t('1년간_동일_디자인_색상_미판매_1년_후_2FIT몰_단독_판매',
-                          '1년간 동일 디자인/색상 미판매 · 1년 후 2FIT몰 단독 판매'),
+                      context.loc.t('1년간_동일_디자인_색상_미판매_1년_후_NEXTR몰_단독_판매',
+                          '1년간 동일 디자인/색상 미판매 · 1년 후 NEXTR몰 단독 판매'),
                       color: AppColors.primary),
                 if (memo.isNotEmpty)
                   infoRow(Icons.notes_rounded, context.loc.t('메모', '메모'), memo),

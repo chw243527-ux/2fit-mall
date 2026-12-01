@@ -1,4 +1,4 @@
-# 2FIT Mall 현재 버전 추가 보완 검토 보고서
+# NEXTR 현재 버전 추가 보완 검토 보고서
 
 검토 대상은 `main` 브랜치의 최신 커밋 `1b4becf`와 현재 저장소 상태입니다. 검토 범위는 웹 기능, 결제·주문, 재고, 권한·개인정보, 반응형 UI, PDF, CI/CD 및 운영 모니터링입니다.
 
@@ -118,8 +118,8 @@
 
 ## References
 
-[1]: ../docs/web_additional_improvement_checklist.md "2FIT Mall 웹 버전 추가 보완 체크리스트"
-[2]: ../docs/production_manual_qa_checklist.md "2FIT Mall 쇼핑몰 전체 직접 점검 체크리스트"
-[3]: ../docs/production_monitoring.md "2FIT Mall 프로덕션 운영 모니터링"
-[4]: ../security/security_audit.sh "2FIT Mall 보안 감사 스크립트"
-[5]: ../.github/workflows/web-deploy.yml "2FIT Mall Web Deploy workflow"
+[1]: ../docs/web_additional_improvement_checklist.md "NEXTR 웹 버전 추가 보완 체크리스트"
+[2]: ../docs/production_manual_qa_checklist.md "NEXTR 쇼핑몰 전체 직접 점검 체크리스트"
+[3]: ../docs/production_monitoring.md "NEXTR 프로덕션 운영 모니터링"
+[4]: ../security/security_audit.sh "NEXTR 보안 감사 스크립트"
+[5]: ../.github/workflows/web-deploy.yml "NEXTR Web Deploy workflow"

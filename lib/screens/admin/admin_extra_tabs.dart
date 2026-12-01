@@ -393,7 +393,7 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
     final uint8List = Uint8List.fromList(encoded);
     final dateStr =
         '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
-    final fileName = '2FIT_MALL_주문내역_$dateStr.xlsx';
+    final fileName = 'NEXTR_MALL_주문내역_$dateStr.xlsx';
     const mimeType =
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -1399,7 +1399,7 @@ Future<void> exportDesignRequestsToExcel(
   final uint8List = Uint8List.fromList(encoded);
   final dateStr =
       '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
-  final fileName = '2FIT_디자인요청_$dateStr.xlsx';
+  final fileName = 'NEXTR_디자인요청_$dateStr.xlsx';
   const mimeType =
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -1429,7 +1429,7 @@ Future<void> exportDesignRequestsToExcel(
       await SharePlus.instance.share(
         ShareParams(
             files: [XFile(file.path, mimeType: mimeType)],
-            subject: '2FIT 디자인요청'),
+            subject: 'NEXTR 디자인요청'),
       );
     } catch (e) {
       if (context.mounted) {

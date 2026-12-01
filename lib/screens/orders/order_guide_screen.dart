@@ -914,7 +914,7 @@ class _OrderGuideScreenState extends State<OrderGuideScreen> {
       {
         'q': context.loc.t('팀_로고_파일은_어떻게_보내나요', '팀 로고 파일은 어떻게 보내나요?'),
         'a': context.loc.t('주문_완료_후_카카오톡_2fit_mall_으로_AI_PNG_형_2989d6',
-            '주문 완료 후 카카오톡(@2fit-mall)으로 AI/PNG 형식 파일을 전송해주세요.')
+            '주문 완료 후 카카오톡(NEXTR 공식 채널)으로 AI/PNG 형식 파일을 전송해주세요.')
       },
     ];
 

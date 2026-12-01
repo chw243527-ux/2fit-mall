@@ -1,4 +1,4 @@
-# 2FIT MALL — 배포 Secrets 설정 가이드
+# NEXTR — 배포 Secrets 설정 가이드
 
 > **최종 수정**: 2026-05-28  
 > 배포 플랫폼: **Cloudflare Pages** (GitHub Actions 자동 배포) + **GitHub Pages** (수동)

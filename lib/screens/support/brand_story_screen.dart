@@ -119,7 +119,7 @@ class BrandStoryScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ABOUT 2FIT',
+                  'ABOUT NEXTR',
                   style: TextStyle(
                     color: AppColors.accent,
                     fontSize: 10,

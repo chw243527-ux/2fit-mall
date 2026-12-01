@@ -59,7 +59,7 @@ class _TermsOfServiceScreenState extends State<TermsOfServiceScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.loc.t('2FIT_MALL_이용약관', 'NEXTR 이용약관'),
+                    Text(context.loc.t('NEXTR_MALL_이용약관', 'NEXTR 이용약관'),
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,

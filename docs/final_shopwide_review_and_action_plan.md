@@ -1,4 +1,4 @@
-# 2FIT Mall 전체 보완·수정·오류 점검 및 실행 계획
+# NEXTR 전체 보완·수정·오류 점검 및 실행 계획
 
 **기준 커밋:** `75e06f2`
 **작성 기준:** 2026-09-24
@@ -214,10 +214,10 @@ GitHub runner에서 `rg: command not found`가 발생했지만 현재 스크립�
 
 ## References
 
-[1]: https://github.com/chw243527-ux/2fit-mall/blob/main/production_final_qa_checklist.md "2FIT Mall production final QA checklist"
+[1]: https://github.com/chw243527-ux/2fit-mall/blob/main/production_final_qa_checklist.md "NEXTR production final QA checklist"
 
-[2]: https://github.com/chw243527-ux/2fit-mall/blob/main/.github/workflows/dart-analyze.yml "2FIT Mall Dart Analyze Gate workflow"
+[2]: https://github.com/chw243527-ux/2fit-mall/blob/main/.github/workflows/dart-analyze.yml "NEXTR Dart Analyze Gate workflow"
 
-[3]: https://github.com/chw243527-ux/2fit-mall/blob/main/.github/workflows/android-play-internal.yml "2FIT Mall Android Play Internal Testing workflow"
+[3]: https://github.com/chw243527-ux/2fit-mall/blob/main/.github/workflows/android-play-internal.yml "NEXTR Android Play Internal Testing workflow"
 
-[4]: https://github.com/chw243527-ux/2fit-mall/blob/main/security/security_audit.sh "2FIT Mall security audit script"
+[4]: https://github.com/chw243527-ux/2fit-mall/blob/main/security/security_audit.sh "NEXTR security audit script"

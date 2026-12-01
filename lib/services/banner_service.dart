@@ -130,8 +130,8 @@ class BannerService {
           order: 1,
           title: '베스트셀러',
           tag: 'BEST SELLER',
-          titleKo: '가장 많이\n선택받은 2FIT',
-          titleEn: 'MOST\nLOVED 2FIT',
+          titleKo: '가장 많이\n선택받은 NEXTR',
+          titleEn: 'MOST\nLOVED NEXTR',
           ctaKo: '베스트 상품 보기',
           ctaEn: 'SHOP BEST',
           imageUrl:

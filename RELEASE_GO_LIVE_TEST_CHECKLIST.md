@@ -1,4 +1,4 @@
-# 2FIT MALL 출시 전 Go-Live 테스트 체크리스트
+# NEXTR 출시 전 Go-Live 테스트 체크리스트
 
 ## 판정 기준
 

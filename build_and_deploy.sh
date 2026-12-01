@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2FIT MALL - 빌드 & 배포 자동화 스크립트
+# NEXTR - 빌드 & 배포 자동화 스크립트
 
 set -e
 
@@ -34,4 +34,4 @@ fi
 netlify deploy --prod --dir=build/web --site="$NETLIFY_SITE_ID"
 
 echo ""
-echo "✅ 배포 완료! https://2fit-mall.netlify.app"
+echo "✅ 배포 완료! https://nextr.co.kr"

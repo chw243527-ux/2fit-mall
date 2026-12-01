@@ -17,11 +17,11 @@
         window.__flutterBootstrapStarted = true;
       } catch (error) {
         window.__flutterBootstrapError = String(error && (error.stack || error));
-        console.error('[2FIT] Flutter app startup failed:', error);
+        console.error('[NEXTR] Flutter app startup failed:', error);
       }
     }
   }).catch(function (error) {
     window.__flutterBootstrapError = String(error && (error.stack || error));
-    console.error('[2FIT] Flutter loader failed:', error);
+    console.error('[NEXTR] Flutter loader failed:', error);
   });
 })();

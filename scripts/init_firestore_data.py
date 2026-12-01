@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-2FIT MALL - Firebase Firestore 초기 데이터 설정 스크립트
+NEXTR - Firebase Firestore 초기 데이터 설정 스크립트
 =======================================================
 실행 전 필수 조건:
 1. Firebase Console에서 Firestore Database 생성
@@ -59,7 +59,7 @@ except Exception as e:
 PRODUCTS = [
     {
         'id': 'p001',
-        'name': '2FIT 라운드넥 티셔츠',
+        'name': 'NEXTR 라운드넥 티셔츠',
         'category': '상의',
         'subCategory': '반팔티',
         'price': 35000,
@@ -80,7 +80,7 @@ PRODUCTS = [
         'rating': 4.8,
         'reviewCount': 124,
         'stockCount': 50,
-        'nameTranslations': {'en': '2FIT Round Neck T-Shirt', 'ja': '2FIT ラウンドネックTシャツ', 'zh': '2FIT 圆领T恤', 'mn': '2FIT Тойрог захтай цамц'},
+        'nameTranslations': {'en': 'NEXTR Round Neck T-Shirt', 'ja': 'NEXTR ラウンドネックTシャツ', 'zh': 'NEXTR 圆领T恤', 'mn': 'NEXTR Тойрог захтай цамц'},
         'descriptionTranslations': {
             'en': 'Round neck T-shirt made from high-quality nylon/spandex fabric. 4-way stretch for maximum mobility.',
             'ja': '高品質ナイロン/スパンデックス素材のラウンドネックTシャツ。4ウェイストレッチで最高の動きやすさ。',
@@ -92,7 +92,7 @@ PRODUCTS = [
     },
     {
         'id': 'p002',
-        'name': '2FIT 크롭 탑',
+        'name': 'NEXTR 크롭 탑',
         'category': '상의',
         'subCategory': '크롭탑',
         'price': 28000,
@@ -113,7 +113,7 @@ PRODUCTS = [
         'rating': 4.6,
         'reviewCount': 87,
         'stockCount': 35,
-        'nameTranslations': {'en': '2FIT Crop Top', 'ja': '2FIT クロップトップ', 'zh': '2FIT 运动短上衣', 'mn': '2FIT Кроп топ'},
+        'nameTranslations': {'en': 'NEXTR Crop Top', 'ja': 'NEXTR クロップトップ', 'zh': 'NEXTR 运动短上衣', 'mn': 'NEXTR Кроп топ'},
         'descriptionTranslations': {
             'en': 'Slim-fit crop top. Perfect for running, yoga, fitness and various activities.',
             'ja': 'スリムフィットクロップトップ。ランニング、ヨガ、フィットネスなど様々な運動に最適。',
@@ -125,7 +125,7 @@ PRODUCTS = [
     },
     {
         'id': 'p003',
-        'name': '2FIT 후드 집업',
+        'name': 'NEXTR 후드 집업',
         'category': '상의',
         'subCategory': '후드',
         'price': 65000,
@@ -146,7 +146,7 @@ PRODUCTS = [
         'rating': 4.7,
         'reviewCount': 56,
         'stockCount': 20,
-        'nameTranslations': {'en': '2FIT Hoodie Zip-Up', 'ja': '2FIT フードジップアップ', 'zh': '2FIT 连帽拉链衫', 'mn': '2FIT Худдтай зипп хувцас'},
+        'nameTranslations': {'en': 'NEXTR Hoodie Zip-Up', 'ja': 'NEXTR フードジップアップ', 'zh': 'NEXTR 连帽拉链衫', 'mn': 'NEXTR Худдтай зипп хувцас'},
         'descriptionTranslations': {
             'en': 'Warm hoodie zip-up. Design optimized for before and after workout.',
             'ja': '温かいフードジップアップ。運動前後の着用に最適化されたデザイン。',
@@ -158,7 +158,7 @@ PRODUCTS = [
     },
     {
         'id': 'p005',
-        'name': '2FIT 싱글렛 A타입',
+        'name': 'NEXTR 싱글렛 A타입',
         'category': '상의',
         'subCategory': '싱글렛',
         'price': 22000,
@@ -178,7 +178,7 @@ PRODUCTS = [
         'rating': 4.9,
         'reviewCount': 210,
         'stockCount': 80,
-        'nameTranslations': {'en': '2FIT Singlet Type-A', 'ja': '2FIT シングレット Aタイプ', 'zh': '2FIT 背心A型', 'mn': '2FIT Сингулет А загвар'},
+        'nameTranslations': {'en': 'NEXTR Singlet Type-A', 'ja': 'NEXTR シングレット Aタイプ', 'zh': 'NEXTR 背心A型', 'mn': 'NEXTR Сингулет А загвар'},
         'descriptionTranslations': {
             'en': 'Maximum breathability singlet. Ideal for marathons and triathlons.',
             'ja': '通気性を最大化したシングレット。マラソン・トライアスロンに最適。',
@@ -190,7 +190,7 @@ PRODUCTS = [
     },
     {
         'id': 'p007',
-        'name': '2FIT 트레이닝 팬츠',
+        'name': 'NEXTR 트레이닝 팬츠',
         'category': '하의',
         'subCategory': '트레이닝 팬츠',
         'price': 52000,
@@ -210,7 +210,7 @@ PRODUCTS = [
         'rating': 4.7,
         'reviewCount': 98,
         'stockCount': 40,
-        'nameTranslations': {'en': '2FIT Training Pants', 'ja': '2FIT トレーニングパンツ', 'zh': '2FIT 训练裤', 'mn': '2FIT Дасгалын өмд'},
+        'nameTranslations': {'en': 'NEXTR Training Pants', 'ja': 'NEXTR トレーニングパンツ', 'zh': 'NEXTR 训练裤', 'mn': 'NEXTR Дасгалын өмд'},
         'descriptionTranslations': {
             'en': 'Comfortable training pants. Suitable for both indoor and outdoor sports.',
             'ja': '快適な着心地のトレーニングパンツ。室内外どちらの運動にも適しています。',
@@ -222,7 +222,7 @@ PRODUCTS = [
     },
     {
         'id': 'p008',
-        'name': '2FIT 반바지',
+        'name': 'NEXTR 반바지',
         'category': '하의',
         'subCategory': '반바지',
         'price': 32000,
@@ -242,7 +242,7 @@ PRODUCTS = [
         'rating': 4.6,
         'reviewCount': 75,
         'stockCount': 55,
-        'nameTranslations': {'en': '2FIT Shorts', 'ja': '2FIT ショートパンツ', 'zh': '2FIT 短裤', 'mn': '2FIT Шорт'},
+        'nameTranslations': {'en': 'NEXTR Shorts', 'ja': 'NEXTR ショートパンツ', 'zh': 'NEXTR 短裤', 'mn': 'NEXTR Шорт'},
         'descriptionTranslations': {
             'en': 'Lightweight and cool sports shorts. Optimized for running and football.',
             'ja': '軽くて涼しいスポーツショートパンツ。',
@@ -254,7 +254,7 @@ PRODUCTS = [
     },
     {
         'id': 'p009',
-        'name': '2FIT 롱 레깅스',
+        'name': 'NEXTR 롱 레깅스',
         'category': '하의',
         'subCategory': '레깅스',
         'price': 45000,
@@ -274,7 +274,7 @@ PRODUCTS = [
         'rating': 4.9,
         'reviewCount': 187,
         'stockCount': 70,
-        'nameTranslations': {'en': '2FIT Long Leggings', 'ja': '2FIT ロングレギンス', 'zh': '2FIT 长款紧身裤', 'mn': '2FIT Урт легинс'},
+        'nameTranslations': {'en': 'NEXTR Long Leggings', 'ja': 'NEXTR ロングレギンス', 'zh': 'NEXTR 长款紧身裤', 'mn': 'NEXTR Урт легинс'},
         'descriptionTranslations': {
             'en': 'Full-length ankle leggings. Perfect balance of compression and elasticity.',
             'ja': '足首までのフルレギンス。圧迫感と伸縮性の完璧なバランス。',
@@ -286,7 +286,7 @@ PRODUCTS = [
     },
     {
         'id': 'p012',
-        'name': '2FIT 크롭탑+숏레깅스 세트',
+        'name': 'NEXTR 크롭탑+숏레깅스 세트',
         'category': '세트',
         'subCategory': '세트',
         'price': 58000,
@@ -307,7 +307,7 @@ PRODUCTS = [
         'rating': 4.8,
         'reviewCount': 92,
         'stockCount': 35,
-        'nameTranslations': {'en': '2FIT Crop Top + Short Leggings Set', 'ja': '2FIT クロップトップ＋ショートレギンスセット', 'zh': '2FIT 短款上衣+短紧身裤套装', 'mn': '2FIT Богиносгосон топ + богино легинс иж бүрдэл'},
+        'nameTranslations': {'en': 'NEXTR Crop Top + Short Leggings Set', 'ja': 'NEXTR クロップトップ＋ショートレギンスセット', 'zh': 'NEXTR 短款上衣+短紧身裤套装', 'mn': 'NEXTR Богиносгосон топ + богино легинс иж бүрдэл'},
         'descriptionTranslations': {
             'en': 'Matching set of crop top and short leggings. Ideal for yoga and Pilates.',
             'ja': 'クロップトップとショートレギンスのマッチングセット。ヨガ・ピラティスに最適。',
@@ -319,7 +319,7 @@ PRODUCTS = [
     },
     {
         'id': 'p015',
-        'name': '2FIT 바람막이 자켓',
+        'name': 'NEXTR 바람막이 자켓',
         'category': '아우터',
         'subCategory': '자켓',
         'price': 89000,
@@ -339,7 +339,7 @@ PRODUCTS = [
         'rating': 4.8,
         'reviewCount': 67,
         'stockCount': 20,
-        'nameTranslations': {'en': '2FIT Windbreaker Jacket', 'ja': '2FIT ウィンドブレーカー', 'zh': '2FIT 防风夹克', 'mn': '2FIT Салхи тэсвэрлэх куртка'},
+        'nameTranslations': {'en': 'NEXTR Windbreaker Jacket', 'ja': 'NEXTR ウィンドブレーカー', 'zh': 'NEXTR 防风夹克', 'mn': 'NEXTR Салхи тэсвэрлэх куртка'},
         'descriptionTranslations': {
             'en': 'Lightweight windbreaker with windproof and waterproof features.',
             'ja': '防風・防水機能の軽量ウィンドブレーカー。',
@@ -351,7 +351,7 @@ PRODUCTS = [
     },
     {
         'id': 'p016',
-        'name': '2FIT 다운 패딩',
+        'name': 'NEXTR 다운 패딩',
         'category': '아우터',
         'subCategory': '패딩',
         'price': 145000,
@@ -371,7 +371,7 @@ PRODUCTS = [
         'rating': 4.9,
         'reviewCount': 33,
         'stockCount': 12,
-        'nameTranslations': {'en': '2FIT Down Jacket', 'ja': '2FIT ダウンジャケット', 'zh': '2FIT 羽绒服', 'mn': '2FIT Пухан цув'},
+        'nameTranslations': {'en': 'NEXTR Down Jacket', 'ja': 'NEXTR ダウンジャケット', 'zh': 'NEXTR 羽绒服', 'mn': 'NEXTR Пухан цув'},
         'descriptionTranslations': {
             'en': 'Lightweight and warm down jacket. For winter outdoor sports.',
             'ja': '軽くて暖かいダウンジャケット。冬のアウトドアスポツ用。',
@@ -383,7 +383,7 @@ PRODUCTS = [
     },
     {
         'id': 'p017',
-        'name': '2FIT 스포츠 백팩',
+        'name': 'NEXTR 스포츠 백팩',
         'category': '악세사리',
         'subCategory': '가방',
         'price': 68000,
@@ -403,7 +403,7 @@ PRODUCTS = [
         'rating': 4.7,
         'reviewCount': 89,
         'stockCount': 30,
-        'nameTranslations': {'en': '2FIT Sports Backpack', 'ja': '2FIT スポーツバックパック', 'zh': '2FIT 运动背包', 'mn': '2FIT Спортын нуруувч'},
+        'nameTranslations': {'en': 'NEXTR Sports Backpack', 'ja': 'NEXTR スポーツバックパック', 'zh': 'NEXTR 运动背包', 'mn': 'NEXTR Спортын нуруувч'},
         'descriptionTranslations': {
             'en': '20L capacity sports backpack. Laptop compatible.',
             'ja': '20L容量のスポーツ専用バックパック。',
@@ -415,7 +415,7 @@ PRODUCTS = [
     },
     {
         'id': 'p018',
-        'name': '2FIT 스포츠 양말 (3켤레)',
+        'name': 'NEXTR 스포츠 양말 (3켤레)',
         'category': '악세사리',
         'subCategory': '양말',
         'price': 15000,
@@ -435,7 +435,7 @@ PRODUCTS = [
         'rating': 4.5,
         'reviewCount': 156,
         'stockCount': 100,
-        'nameTranslations': {'en': '2FIT Sports Socks (3 pairs)', 'ja': '2FIT スポーツソックス（3足）', 'zh': '2FIT 运动袜（3双）', 'mn': '2FIT Спортын оймс (3 хос)'},
+        'nameTranslations': {'en': 'NEXTR Sports Socks (3 pairs)', 'ja': 'NEXTR スポーツソックス（3足）', 'zh': 'NEXTR 运动袜（3双）', 'mn': 'NEXTR Спортын оймс (3 хос)'},
         'descriptionTranslations': {
             'en': 'Sweat-absorbing quick-dry sports socks set of 3 pairs.',
             'ja': '汗吸収・速乾スポーツソックス3足セット。',
@@ -448,7 +448,7 @@ PRODUCTS = [
     # 단체주문 전용
     {
         'id': 'group_singlet_set',
-        'name': '2FIT 싱글렛 A타입 세트 (단체)',
+        'name': 'NEXTR 싱글렛 A타입 세트 (단체)',
         'category': '단체주문',
         'subCategory': '싱글렛 A타입세트',
         'price': 58000,
@@ -469,7 +469,7 @@ PRODUCTS = [
         'rating': 4.9,
         'reviewCount': 156,
         'stockCount': 500,
-        'nameTranslations': {'en': '2FIT Singlet Type-A Set (Group)', 'ja': '2FIT シングレット Aタイプセット（団体）', 'zh': '2FIT 背心A型套装（团体）', 'mn': '2FIT Сингулет А загвар иж бүрдэл (Бүлэг)'},
+        'nameTranslations': {'en': 'NEXTR Singlet Type-A Set (Group)', 'ja': 'NEXTR シングレット Aタイプセット（団体）', 'zh': 'NEXTR 背心A型套装（团体）', 'mn': 'NEXTR Сингулет А загвар иж бүрдэл (Бүлэг)'},
         'descriptionTranslations': {
             'en': 'Singlet Type-A + Bottom Set. Exclusively for marathon/triathlon team group orders. Minimum 5 people.',
             'ja': 'シングレット Aタイプ＋ボトムセット。マラソン・トライアスロンチームの団体製作専用。5名以上から注文可能。',
@@ -481,7 +481,7 @@ PRODUCTS = [
     },
     {
         'id': 'group_tights',
-        'name': '2FIT 타이즈 (단체)',
+        'name': 'NEXTR 타이즈 (단체)',
         'category': '단체주문',
         'subCategory': '타이즈',
         'price': 45000,
@@ -501,7 +501,7 @@ PRODUCTS = [
         'rating': 4.8,
         'reviewCount': 203,
         'stockCount': 500,
-        'nameTranslations': {'en': '2FIT Tights (Group)', 'ja': '2FIT タイツ（団体）', 'zh': '2FIT 紧身裤（团体）', 'mn': '2FIT Таайтс (Бүлэг)'},
+        'nameTranslations': {'en': 'NEXTR Tights (Group)', 'ja': 'NEXTR タイツ（団体）', 'zh': 'NEXTR 紧身裤（团体）', 'mn': 'NEXTR Таайтс (Бүлэг)'},
         'descriptionTranslations': {
             'en': 'High-elasticity 4-way stretch tights. For group orders only.',
             'ja': '高弾性4ウェイストレッチタイツ。団体製作専用。',
@@ -519,7 +519,7 @@ PRODUCTS = [
 NOTICES = [
     {
         'id': 'notice_001',
-        'title': '🎉 2FIT 봄 시즌 SALE 시작!',
+        'title': '🎉 NEXTR 봄 시즌 SALE 시작!',
         'content': '봄 시즌 최대 40% 할인 이벤트가 시작되었습니다. 3만원 이상 구매 시 무료배송!',
         'isActive': True,
         'startDate': datetime.datetime.now().isoformat(),
@@ -529,7 +529,7 @@ NOTICES = [
     {
         'id': 'notice_002',
         'title': '단체주문 안내',
-        'content': '5명 이상 단체주문 시 추가 할인 및 무료 배송 혜택을 드립니다. 카카오톡 @2fitkorea로 문의주세요.',
+        'content': '5명 이상 단체주문 시 추가 할인 및 무료 배송 혜택을 드립니다. 카카오톡 @nextr로 문의주세요.',
         'isActive': True,
         'startDate': datetime.datetime.now().isoformat(),
         'endDate': (datetime.datetime.now() + datetime.timedelta(days=365)).isoformat(),
@@ -542,8 +542,8 @@ NOTICES = [
 # ───────────────────────────────────────────────────────────
 COUPONS = [
     {
-        'id': 'WELCOME2FIT',
-        'code': 'WELCOME2FIT',
+        'id': 'WELCOMENEXTR',
+        'code': 'WELCOMENEXTR',
         'name': '신규 회원 10% 할인',
         'discountType': 'percent',
         'discountValue': 10,
@@ -590,8 +590,8 @@ COUPONS = [
 # ───────────────────────────────────────────────────────────
 ADMIN_USER = {
     'uid': 'admin_2fit',
-    'email': 'admin@2fitkorea.com',
-    'name': '2FIT 관리자',
+    'email': 'admin@nextr.com',
+    'name': 'NEXTR 관리자',
     'phone': '010-4386-3331',
     'grade': 'admin',
     'isAdmin': True,
@@ -602,7 +602,7 @@ ADMIN_USER = {
     'address': {
         'zonecode': '06234',
         'address': '서울특별시 강남구 테헤란로 123',
-        'detailAddress': '2FIT Korea 본사',
+        'detailAddress': 'NEXTR Korea 본사',
     },
     'createdAt': datetime.datetime.now(),
     'updatedAt': datetime.datetime.now(),
@@ -733,7 +733,7 @@ def set_security_rules_info():
 # ───────────────────────────────────────────────────────────
 if __name__ == '__main__':
     print("=" * 60)
-    print("🏃 2FIT MALL - Firebase 데이터 초기화")
+    print("🏃 NEXTR - Firebase 데이터 초기화")
     print("=" * 60)
     print(f"프로젝트: fit-mall")
     print(f"데이터 수: 상품 {len(PRODUCTS)}개, 공지 {len(NOTICES)}개, 쿠폰 {len(COUPONS)}개, 리뷰 {len(REVIEWS)}개")

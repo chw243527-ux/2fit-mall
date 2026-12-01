@@ -569,7 +569,7 @@ class CartScreen extends StatelessWidget {
 
   Future<void> _openGroupOrderOptions(
       BuildContext context, CartItem item) async {
-    final appUrl = Uri.parse('kakaoplus://plusfriend/home/@2fit-mall');
+    final appUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
     final webUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
     if (await canLaunchUrl(appUrl)) {
       await launchUrl(appUrl);

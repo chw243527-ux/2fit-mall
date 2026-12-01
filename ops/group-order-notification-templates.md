@@ -6,13 +6,13 @@
 
 ## 카카오 알림톡 승인용 템플릿
 
-**템플릿명:** 2FIT MALL 단체주문 접수 완료
+**템플릿명:** NEXTR 단체주문 접수 완료
 
 **본문:**
 
 안녕하세요, #{고객명}님.
 
-2FIT MALL 단체주문 신청이 접수되었습니다.
+NEXTR 단체주문 신청이 접수되었습니다.
 
 - 주문번호: #{주문번호}
 - 팀명: #{팀명}
@@ -21,7 +21,7 @@
 - 접수일시: #{접수일시}
 
 담당자가 주문 내용을 확인한 후 디자인·견적 및 진행 일정을 안내드리겠습니다.
-문의사항은 2FIT MALL 고객센터로 문의해 주세요.
+문의사항은 NEXTR 고객센터로 문의해 주세요.
 
 감사합니다.
 
@@ -31,7 +31,7 @@
 
 ## 이메일 템플릿
 
-**제목:** `[2FIT MALL] 단체주문 접수 완료 (주문번호)`
+**제목:** `[NEXTR] 단체주문 접수 완료 (주문번호)`
 
 이메일에는 고객명, 주문번호, 팀명, 상품명, 수량, 예상 금액과 담당자 확인 안내를 포함한다. 전화번호·주소·디자인 원문·로고 파일의 URL은 고객 알림 본문과 발송 로그에 포함하지 않는다.
 
@@ -42,7 +42,7 @@ HTML 템플릿은 `functions/index.js`의 `_groupOrderReceiptEmailHtml`에서 �
 ```bash
 firebase functions:secrets:set RESEND_API_KEY
 firebase functions:params:set KAKAO_GROUP_ORDER_TEMPLATE_ID=승인된_템플릿_ID
-firebase functions:params:set RESEND_FROM_EMAIL='2FIT MALL <no-reply@nextr.co.kr>'
+firebase functions:params:set RESEND_FROM_EMAIL='NEXTR <no-reply@nextr.co.kr>'
 ```
 
 SOLAPI의 기존 `SOLAPI_API_KEY`, `SOLAPI_API_SECRET`도 Functions Secret으로 등록되어 있어야 한다. 비밀값은 저장소·클라이언트 코드·Firestore 문서에 저장하지 않는다.

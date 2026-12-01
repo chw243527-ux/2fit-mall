@@ -2068,8 +2068,7 @@ class _PcOrderCard extends StatelessWidget {
               }
 
               Future<void> openKakaoChannel() async {
-                final appUrl =
-                    Uri.parse('kakaoplus://plusfriend/home/@2fit-mall');
+                final appUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
                 final webUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
                 if (await canLaunchUrl(appUrl)) {
                   await launchUrl(appUrl, mode: LaunchMode.externalApplication);
@@ -4658,8 +4657,7 @@ class _MobileOrderCard extends StatelessWidget {
               }
 
               Future<void> openKakaoChannel() async {
-                final appUrl =
-                    Uri.parse('kakaoplus://plusfriend/home/@2fit-mall');
+                final appUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
                 final webUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
                 if (await canLaunchUrl(appUrl)) {
                   await launchUrl(appUrl, mode: LaunchMode.externalApplication);
@@ -5939,7 +5937,7 @@ class _SocialProfileAuthGateState extends State<_SocialProfileAuthGate> {
             const SizedBox(height: 8),
             Text('프로필 수정 전에 $_providerName 계정으로 다시 인증해주세요.'),
             const SizedBox(height: 8),
-            const Text('소셜 계정에는 2FIT 비밀번호가 없으므로 비밀번호 대신 소셜 로그인을 사용합니다.'),
+            const Text('소셜 계정에는 NEXTR 비밀번호가 없으므로 비밀번호 대신 소셜 로그인을 사용합니다.'),
             const SizedBox(height: 12),
             Container(
               width: double.infinity,
@@ -6585,7 +6583,7 @@ class _AdditionalOrderSheetState extends State<_AdditionalOrderSheet> {
                 child: ElevatedButton.icon(
                   onPressed: () async {
                     final appUrl =
-                        Uri.parse('kakaoplus://plusfriend/home/@2fit-mall');
+                        Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
                     final webUrl =
                         Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
                     if (await canLaunchUrl(appUrl)) {
@@ -8975,7 +8973,7 @@ class _DesignRevisionSheetState extends State<_DesignRevisionSheet>
 
       try {
         await EmailService.sendAdminAlert(
-          subject: '[2FIT] 디자인 수정 요청 - 주문 ${widget.order.id}',
+          subject: '[NEXTR] 디자인 수정 요청 - 주문 ${widget.order.id}',
           body:
               '주문번호: \${widget.order.id}\n고객: \${widget.order.userName}\n남은횟수: \${widget.order.remainingDesignRevisions - 1}회\n응답기한: \${deadline.year}.\${deadline.month}.\${deadline.day}\n\n변경 요청:\n\${changeSummary.toString()}',
         );

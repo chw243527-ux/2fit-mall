@@ -1,4 +1,4 @@
-# 2FIT MALL GitHub Actions 배포 트러블슈팅 가이드
+# NEXTR GitHub Actions 배포 트러블슈팅 가이드
 
 ## 1. 배포 흐름과 로그 확인 순서
 

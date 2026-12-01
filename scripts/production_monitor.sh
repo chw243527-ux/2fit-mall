@@ -17,7 +17,7 @@ FAILURES=0
 # 서비스 장애로 판정되지 않도록 여유 있는 운영 경고 기준을 사용합니다.
 SLOW_RESPONSE_THRESHOLD_MS="${SLOW_RESPONSE_THRESHOLD_MS:-12000}"
 
-printf '# 2FIT Mall Production Monitoring\n\n' > "${SUMMARY_FILE}"
+printf '# NEXTR Production Monitoring\n\n' > "${SUMMARY_FILE}"
 printf -- '- **Checked at (UTC):** `%s`\n- **Base URL:** `%s`\n\n' "${STARTED_AT}" "${URL}" >> "${SUMMARY_FILE}"
 printf '| Check | Result | Detail |\n|---|---|---|\n' >> "${SUMMARY_FILE}"
 

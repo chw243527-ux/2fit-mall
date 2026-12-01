@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 2FIT Mall pre-release security gate.
+# NEXTR pre-release security gate.
 # Read-only by default. It never contacts Firebase or changes production data.
 set -Eeuo pipefail
 

@@ -150,7 +150,7 @@ class _GroupOrderTestScreenState extends State<GroupOrderTestScreen> {
   final _teamNameCtrl = TextEditingController(text: '커스텀팀');
   final _managerCtrl = TextEditingController(text: '홍길동');
   final _phoneCtrl = TextEditingController(text: '01012345678');
-  final _emailCtrl = TextEditingController(text: 'test@2fit.co.kr');
+  final _emailCtrl = TextEditingController(text: 'test@nextr.co.kr');
   int _customCount = 5;
   int _customPrint = 0;
   String _customColor = '블랙';
@@ -396,7 +396,7 @@ class _GroupOrderTestScreenState extends State<GroupOrderTestScreen> {
         teamName: p.teamName,
         manager: '테스트담당자',
         phone: '01099998888',
-        email: 'test@2fit.co.kr',
+        email: 'test@nextr.co.kr',
         count: p.count,
         printType: p.printType,
         mainColor: p.mainColor,

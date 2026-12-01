@@ -1496,7 +1496,7 @@ class OrderExcelService {
     excel.setDefaultSheet('주문정보');
 
     // 제목 행 (0행) — merge 0~9열, 높이 28
-    _setCell(summarySheet, 0, 0, '2FIT 단체주문 주문서', style: titleStyle);
+    _setCell(summarySheet, 0, 0, 'NEXTR 단체주문 주문서', style: titleStyle);
     summarySheet.merge(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
         CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: 0));
     summarySheet.setRowHeight(0, 28);
@@ -3274,7 +3274,7 @@ class OrderExcelService {
     img.merge(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
         CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: 0));
 
-    _setCell(img, 1, 0, '2FIT 단체주문 주문서 (예시)', style: titleStyle);
+    _setCell(img, 1, 0, 'NEXTR 단체주문 주문서 (예시)', style: titleStyle);
     img.merge(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1),
         CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: 1));
 
@@ -3448,7 +3448,7 @@ class OrderExcelService {
     final summarySheet = excel['요약'];
     excel.setDefaultSheet('요약');
 
-    _setCell(summarySheet, 0, 0, '2FIT 디자인 수정 요청 목록', style: titleStyle);
+    _setCell(summarySheet, 0, 0, 'NEXTR 디자인 수정 요청 목록', style: titleStyle);
     summarySheet.merge(
       CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
       CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: 0),
@@ -4250,7 +4250,7 @@ class OrderExcelService {
     int ir = 0;
 
     // 제목 행 (row 0)
-    _setCell(infoSheet, ir, 0, '2FIT 추가제작 주문정보', style: purpleTitleStyle);
+    _setCell(infoSheet, ir, 0, 'NEXTR 추가제작 주문정보', style: purpleTitleStyle);
     infoSheet.merge(
       CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: ir),
       CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: ir),

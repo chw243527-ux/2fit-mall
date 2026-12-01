@@ -201,7 +201,7 @@ class CustomGuideScreen extends StatelessWidget {
   }
 
   Future<void> _openKakaoChannel(BuildContext context) async {
-    final appUrl = Uri.parse('kakaoplus://plusfriend/home/@2fit-mall');
+    final appUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
     final webUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
     try {
       if (await canLaunchUrl(appUrl)) {

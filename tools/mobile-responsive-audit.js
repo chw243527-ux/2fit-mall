@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 2FIT MALL mobile responsive audit
+ * NEXTR mobile responsive audit
  *
  * 사용: node tools/mobile-responsive-audit.js
  * 역할: 주요 모바일 CSS 뷰포트에서 Responsive 유틸리티의 폰트·여백·터치 영역
@@ -75,7 +75,7 @@ const checks = [
   ]),
 ];
 
-console.log('\n2FIT MALL — Mobile Responsive Audit\n');
+console.log('\nNEXTR — Mobile Responsive Audit\n');
 console.table(devices.map(deviceRow));
 
 const failed = checks.filter(({ failures }) => failures.length > 0);

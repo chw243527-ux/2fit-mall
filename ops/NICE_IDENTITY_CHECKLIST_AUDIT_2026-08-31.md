@@ -1,4 +1,4 @@
-# 2FIT MALL 본인확인 취약점 자가점검 결과
+# NEXTR 본인확인 취약점 자가점검 결과
 
 | 구분 | 내용 |
 |---|---|
@@ -59,7 +59,7 @@
 [4]: https://github.com/chw243527-ux/2fit-mall/blob/51347eb272b6d30c1478b7fb19fb7ec13e3dab68/lib/main.dart#L355-L367 "관리자 라우트"
 [5]: https://github.com/chw243527-ux/2fit-mall/blob/51347eb272b6d30c1478b7fb19fb7ec13e3dab68/firestore.rules#L19-L113 "관리자 Claim 및 사용자 문서 규칙"
 [6]: https://github.com/chw243527-ux/2fit-mall/blob/51347eb272b6d30c1478b7fb19fb7ec13e3dab68/functions/index.js#L846-L950 "서버 측 주문 생성 및 결제 승인"
-[7]: https://nextr.co.kr/ "2FIT MALL 운영 도메인"
+[7]: https://nextr.co.kr/ "NEXTR 운영 도메인"
 [8]: https://github.com/chw243527-ux/2fit-mall/blob/51347eb272b6d30c1478b7fb19fb7ec13e3dab68/firebase.json#L39-L48 "Firebase Hosting 보안 헤더 설정"
 
 

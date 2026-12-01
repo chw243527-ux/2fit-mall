@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-2FIT MALL - Firebase Hosting 무료 배포 자동화 스크립트
+NEXTR - Firebase Hosting 무료 배포 자동화 스크립트
 =====================================================
 사전 조건:
   - Node.js 설치: https://nodejs.org
@@ -16,7 +16,7 @@ FLUTTER_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 DEPLOY_STEPS = """
 ╔══════════════════════════════════════════════════════════╗
-║       2FIT MALL Firebase Hosting 배포 가이드             ║
+║       NEXTR Firebase Hosting 배포 가이드             ║
 ╚══════════════════════════════════════════════════════════╝
 
 ■ 1단계 - Firebase CLI 설치 (한 번만)

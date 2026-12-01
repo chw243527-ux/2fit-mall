@@ -22,7 +22,7 @@ void main() {
         'items': [
           {
             'productId': 'shirt-001',
-            'productName': '2FIT 긴팔 티셔츠',
+            'productName': 'NEXTR 긴팔 티셔츠',
             'size': '혼합',
             'color': '네이비',
             'quantity': 20,

@@ -1499,8 +1499,8 @@ class _PcFooter extends StatelessWidget {
                       loc.footerOrderService,
                       [
                         _FooterLink(loc.footerKakaoChannel, () async {
-                          final appUrl = Uri.parse(
-                              'kakaoplus://plusfriend/home/@2fit-mall');
+                          final appUrl =
+                              Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
                           final webUrl =
                               Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
                           if (await canLaunchUrl(appUrl)) {
