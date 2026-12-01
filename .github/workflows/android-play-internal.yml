@@ -35,7 +35,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: '3.32.2'
+  FLUTTER_VERSION: '3.38.0'
   PACKAGE_NAME: 'com.twofit.twofit'
   VERSION_CODE_BASE: '1000'
 

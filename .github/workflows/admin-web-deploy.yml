@@ -8,7 +8,7 @@ permissions:
 
 env:
   NODE_VERSION: '22'
-  FLUTTER_VERSION: '3.32.2'
+  FLUTTER_VERSION: '3.38.0'
   FIREBASE_CLI_VERSION: 'latest'
   WRANGLER_VERSION: 'latest'
   BUILD_DIR: build/admin_build/web

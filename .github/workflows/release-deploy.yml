@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  FLUTTER_VERSION: '3.32.2'
+  FLUTTER_VERSION: '3.38.0'
   NODE_VERSION: '22.x'
   FIREBASE_CLI_VERSION: 'latest'
   WRANGLER_VERSION: 'latest'

@@ -142,22 +142,19 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   ErrorWidget.builder = (details) => _AppErrorFallback(details: details);
 
-  // 어떤 SDK나 플랫폼 플러그인도 첫 Flutter 프레임을 막지 않도록
-  // runApp을 가장 먼저 호출합니다. 초기화는 화면 표시 후 백그라운드에서 진행합니다.
+  // Kakao SDK 2.x는 runApp() 전에 비동기 초기화가 완료되어야 합니다.
+  try {
+    await kakao.KakaoSdk.init(
+      nativeAppKey: '590de0b0412c1c14f49369bf99268914',
+      javaScriptAppKey: 'cc9800839ee51bb010cd0d7046f4b565',
+    );
+    if (kDebugMode) debugPrint('✅ KakaoSdk 초기화 성공');
+  } catch (e) {
+    if (kDebugMode) debugPrint('client_operation_failed');
+  }
   runApp(const TwoFitMallApp());
 
   Future<void>(() async {
-    // 카카오 SDK는 동기 초기화도 첫 프레임 이후에 수행합니다.
-    try {
-      kakao.KakaoSdk.init(
-        nativeAppKey: '590de0b0412c1c14f49369bf99268914',
-        javaScriptAppKey: 'cc9800839ee51bb010cd0d7046f4b565',
-      );
-      if (kDebugMode) debugPrint('✅ KakaoSdk 초기화 성공');
-    } catch (e) {
-      if (kDebugMode) debugPrint('client_operation_failed');
-    }
-
     _hiveReadyFuture = _initializeHiveInBackground();
     _firebaseReadyFuture = _initializeFirebaseInBackground();
 

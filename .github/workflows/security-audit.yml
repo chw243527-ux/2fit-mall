@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 env:
-  FLUTTER_VERSION: '3.32.2'
+  FLUTTER_VERSION: '3.38.0'
   FIREBASE_CLI_VERSION: '15.37.0'
 
 concurrency:

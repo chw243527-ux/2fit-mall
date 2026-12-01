@@ -12,6 +12,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'dart:convert';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart' as kakao;
+import 'kakao_web_login_stub.dart'
+    if (dart.library.html) 'kakao_web_login_web.dart';
 // 웹 JS interop
 import 'naver_web_stub.dart' if (dart.library.html) 'naver_web_login.dart'
     as naver_web;
@@ -1595,22 +1597,33 @@ class AuthService {
   // Android/iOS: 카카오톡 앱 또는 카카오계정 웹뷰 로그인
   static Future<AuthResult> signInWithKakao() async {
     // ── Step 1: 카카오 SDK 토큰 발급 ──────────────────────────
-    kakao.OAuthToken token;
+    String accessToken;
+    String? kakaoId;
+    String? webEmail;
+    String? webName;
+    String? webPhotoUrl;
     try {
       if (kIsWeb) {
-        // iOS Safari에서 동의 완료 후 callback이 반환되지 않는 경우에도 무기한 대기하지 않습니다.
-        token = await kakao.UserApi.instance
-            .loginWithKakaoAccount()
-            .timeout(const Duration(seconds: 45));
+        // SDK 2.x는 웹 팝업 로그인 API를 제거했으므로 기존 JavaScript SDK를 사용합니다.
+        final webResult = await loginWithKakaoWeb();
+        if (webResult == null) {
+          return const AuthResult(success: false, error: '카카오 웹 로그인을 사용할 수 없습니다.');
+        }
+        accessToken = webResult.accessToken;
+        kakaoId = webResult.kakaoId;
+        webEmail = webResult.email;
+        webName = webResult.name;
+        webPhotoUrl = webResult.photoUrl;
       } else {
         final isInstalled = await kakao.isKakaoTalkInstalled();
-        token = isInstalled
+        final token = isInstalled
             ? await kakao.UserApi.instance
                 .loginWithKakaoTalk()
                 .timeout(const Duration(seconds: 45))
             : await kakao.UserApi.instance
                 .loginWithKakaoAccount()
                 .timeout(const Duration(seconds: 45));
+        accessToken = token.accessToken;
       }
     } on TimeoutException {
       return const AuthResult(
@@ -1624,21 +1637,27 @@ class AuthService {
     if (kDebugMode) debugPrint('✅ 카카오 토큰 발급 성공');
 
     // ── Step 2: 카카오 사용자 정보 조회 ──────────────────────
-    late String kakaoId;
     late String email;
     late String name;
     late String photoUrl;
-    try {
-      final kakaoUser = await kakao.UserApi.instance.me();
-      final kakaoAccount = kakaoUser.kakaoAccount;
-      final profile = kakaoAccount?.profile;
-      kakaoId = kakaoUser.id.toString();
-      email = kakaoAccount?.email ?? '$kakaoId@kakao.com';
-      name = profile?.nickname ?? '카카오 사용자';
-      photoUrl = profile?.profileImageUrl ?? '';
-    } catch (e) {
-      if (kDebugMode) debugPrint('client_operation_failed');
-      return const AuthResult(success: false, error: '카카오 사용자 정보를 가져올 수 없습니다.');
+    if (kIsWeb) {
+      kakaoId ??= '';
+      email = webEmail ?? '$kakaoId@kakao.com';
+      name = webName ?? '카카오 사용자';
+      photoUrl = webPhotoUrl ?? '';
+    } else {
+      try {
+        final kakaoUser = await kakao.UserApi.instance.me();
+        final kakaoAccount = kakaoUser.kakaoAccount;
+        final profile = kakaoAccount?.profile;
+        kakaoId = kakaoUser.id.toString();
+        email = kakaoAccount?.email ?? '$kakaoId@kakao.com';
+        name = profile?.nickname ?? '카카오 사용자';
+        photoUrl = profile?.profileImageUrl ?? '';
+      } catch (e) {
+        if (kDebugMode) debugPrint('client_operation_failed');
+        return const AuthResult(success: false, error: '카카오 사용자 정보를 가져올 수 없습니다.');
+      }
     }
 
     // ── Step 3: 서버 검증 후 Firebase Custom Token 로그인 ─────────
@@ -1651,7 +1670,7 @@ class AuthService {
             Uri.parse(
                 'https://us-central1-fit-mall.cloudfunctions.net/exchangeKakaoToken'),
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'accessToken': token.accessToken}),
+            body: jsonEncode({'accessToken': accessToken}),
           )
           .timeout(const Duration(seconds: 20));
       final payload = jsonDecode(response.body) as Map<String, dynamic>;
@@ -1809,7 +1828,11 @@ class AuthService {
 
   static Future<void> signOutKakao() async {
     try {
-      await kakao.UserApi.instance.logout();
+      if (kIsWeb) {
+        await logoutKakaoWeb();
+      } else {
+        await kakao.UserApi.instance.logout();
+      }
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
     }
