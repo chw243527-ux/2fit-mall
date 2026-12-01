@@ -34,7 +34,7 @@ security/security_audit.sh --skip-dependency-audit
 
 ## CI
 
-`.github/workflows/security-audit.yml`이 Pull Request와 `main` 브랜치 push에서 자동 실행합니다. CI에서는 `npm ci --ignore-scripts` 후 스크립트를 실행하므로 Functions 의존성 감사도 포함됩니다.
+`.github/workflows/security-audit.yml`이 Pull Request와 `main` 브랜치 push에서 자동 실행하고, 매주 월요일 03:23 UTC에 예약 실행합니다. CI에서는 `npm ci --ignore-scripts` 후 `npm audit --omit=dev --audit-level=low`와 저장소 보안 게이트를 실행합니다. 따라서 low, moderate, high, critical 등급의 npm 취약점이 발견되면 CI가 실패합니다. 수동 재실행은 GitHub Actions의 `Run workflow`로 수행할 수 있습니다.
 
 ## 자동화하지 않는 항목
 

@@ -5,6 +5,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: '23 3 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -40,5 +42,9 @@ jobs:
         working-directory: functions
         run: npm test
 
-      - name: Run security audit
+      - name: Run npm dependency security audit
+        working-directory: functions
+        run: npm audit --omit=dev --audit-level=low
+
+      - name: Run repository security gate
         run: security/security_audit.sh

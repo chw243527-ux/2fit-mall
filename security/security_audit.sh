@@ -130,7 +130,7 @@ if [[ "$SKIP_DEPENDENCY_AUDIT" == 1 ]]; then
 else
   if command -v npm >/dev/null 2>&1; then
     if [[ -d functions/node_modules ]]; then
-      if (cd functions && npm audit --omit=dev --audit-level=high); then pass "Functions npm audit has no high/critical findings"; else fail "Functions npm audit found high/critical findings or could not complete"; fi
+      if (cd functions && npm audit --omit=dev --audit-level=low); then pass "Functions npm audit has no low/moderate/high/critical findings"; else fail "Functions npm audit found vulnerabilities or could not complete"; fi
     else
       warn "functions/node_modules is absent; run npm ci in CI before npm audit"
     fi
