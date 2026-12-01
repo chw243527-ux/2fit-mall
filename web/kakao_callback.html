@@ -25,10 +25,16 @@
         });
         const result = await response.json();
         if (!response.ok || !result.accessToken) {
-          const diagnosticCode = String(result.code || '').trim();
-          throw new Error(diagnosticCode
-            ? `${result.error || '카카오 로그인 처리에 실패했습니다.'} (${diagnosticCode})`
-            : (result.error || '카카오 로그인 처리에 실패했습니다.'));
+          const diagnosticCode = String(result.code || '').trim().slice(0, 80);
+          const kakaoCode = String(result.kakaoErrorCode || '').trim().slice(0, 80);
+          const kakaoDescription = String(result.kakaoErrorDescription || '').trim().slice(0, 160);
+          const diagnostics = [
+            `HTTP ${response.status}`,
+            diagnosticCode && `code=${diagnosticCode}`,
+            kakaoCode && `kakaoCode=${kakaoCode}`,
+            kakaoDescription && `kakaoMessage=${kakaoDescription}`,
+          ].filter(Boolean).join(', ');
+          throw new Error(`${result.error || '카카오 로그인 처리에 실패했습니다.'} (${diagnostics})`);
         }
         sessionStorage.setItem('nextr_kakao_redirect_result', JSON.stringify(result));
         location.replace(location.origin + '/#/login');

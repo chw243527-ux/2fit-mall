@@ -1007,6 +1007,8 @@ exports.exchangeKakaoCode = onRequest(
         res.status(401).json({
           error: 'Kakao authorization code exchange failed',
           code: String(token.error || token.error_code || 'token_exchange_failed').slice(0, 80),
+          kakaoErrorCode: String(token.error_code || '').slice(0, 80),
+          kakaoErrorDescription: String(token.error_description || '').slice(0, 160),
         });
         return;
       }
