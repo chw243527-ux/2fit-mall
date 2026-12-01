@@ -169,7 +169,7 @@ class _AddressMobileBodyState extends State<_AddressMobileBody> {
 <style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;}#wrap{width:100%;height:100%;}</style>
 </head><body>
 <div id="wrap"></div>
-<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <script>
 (function(){
   function sendAddress(d){

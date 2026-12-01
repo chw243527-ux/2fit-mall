@@ -120,7 +120,7 @@ class _KakaoWebViewState extends State<_KakaoWebView> {
 </head>
 <body>
 <div id="layer"></div>
-<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <script>
 function ready(){
   new daum.Postcode({
