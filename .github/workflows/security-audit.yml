@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+env:
+  FLUTTER_VERSION: '3.32.2'
+  FIREBASE_CLI_VERSION: '15.37.0'
+
 concurrency:
   group: security-audit-${{ github.ref }}
   cancel-in-progress: true
@@ -28,11 +32,31 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: functions/package-lock.json
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools@${FIREBASE_CLI_VERSION} --ignore-scripts
+
+      - name: Verify security toolchain
+        run: |
+          set -euo pipefail
+          flutter --version
+          firebase --version
+          firebase firestore:rules --help >/dev/null
 
       - name: Install Functions dependencies
         working-directory: functions
@@ -47,4 +71,4 @@ jobs:
         run: npm audit --omit=dev --audit-level=low
 
       - name: Run repository security gate
-        run: security/security_audit.sh
+        run: security/security_audit.sh --strict
