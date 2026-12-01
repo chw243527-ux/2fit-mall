@@ -3602,15 +3602,15 @@ class AppLocalizations {
   String get couponInputHint {
     switch (language) {
       case AppLanguage.korean:
-        return '쿠폰 코드를 입력하세요 (예: WELCOME2FIT)';
+        return '쿠폰 코드를 입력하세요 (예: WELCOMENEXTR)';
       case AppLanguage.english:
-        return 'Enter coupon code (e.g. WELCOME2FIT)';
+        return 'Enter coupon code (e.g. WELCOMENEXTR)';
       case AppLanguage.japanese:
-        return 'クーポンコードを入力 (例: WELCOME2FIT)';
+        return 'クーポンコードを入力 (例: WELCOMENEXTR)';
       case AppLanguage.chinese:
-        return '请输入优惠券码 (示例: WELCOME2FIT)';
+        return '请输入优惠券码 (示例: WELCOMENEXTR)';
       case AppLanguage.mongolian:
-        return 'Купоны код оруулах (жш: WELCOME2FIT)';
+        return 'Купоны код оруулах (жш: WELCOMENEXTR)';
     }
   }
 
