@@ -12300,6 +12300,43 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                   r.h(100),
                 ),
                 children: [
+                  // ── 기성품 주문 배송 안내 ──
+                  Container(
+                    margin: EdgeInsets.only(bottom: r.h(16)),
+                    padding: EdgeInsets.all(r.w(11)),
+                    decoration: BoxDecoration(
+                      color: AppColors.info.withValues(alpha: 0.07),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: AppColors.info.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.local_shipping_outlined,
+                          size: r.sp(17),
+                          color: AppColors.info,
+                        ),
+                        SizedBox(width: r.w(7)),
+                        Expanded(
+                          child: Text(
+                            context.loc.t(
+                              '기성품_배송_안내_재고_2일_7일_추가사이즈_2_3주',
+                              '배송 안내\n기성품은 재고에 따라 결제 완료 후 영업일 2~7일 소요됩니다. S·M·L·XL 외 사이즈는 주문 후 제작·입고로 약 2~3주 소요될 수 있습니다.',
+                            ),
+                            style: TextStyle(
+                              fontSize: r.sp(11.5),
+                              height: 1.45,
+                              color: AppColors.info,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   // ══════════════════════════════
                   // [1] 싱글렛 A타입 세트: 성별 선택 → 기장 고정
                   // ══════════════════════════════
