@@ -1,33 +1,29 @@
-// ignore_for_file: deprecated_member_use
-// 웹(dart.library.html) 빌드용 — 서버 Authorization Code OAuth 팝업 연동
-// ignore: avoid_web_libraries_in_flutter
+// 웹 빌드용 — 서버 Authorization Code OAuth 팝업 연동
 import 'dart:async';
-import 'dart:js_util' as js_util;
-import 'package:js/js.dart';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
-@JS('naverOAuthLogin')
-external dynamic _naverOAuthLogin();
-
-String _readString(dynamic object, String property) {
-  final value = js_util.getProperty<dynamic>(object, property);
-  return value is String ? value : '';
+String _readString(JSObject object, String property) {
+  final value = object[property];
+  return value is JSString ? value.toDart : '';
 }
 
 /// 서버 교환용 {code, state, redirectUri}를 반환합니다.
 Future<Map<String, String>?> callNaverOAuth() async {
   try {
-    final promise = _naverOAuthLogin();
-    if (promise == null) return null;
-    final result = await js_util.promiseToFuture<dynamic>(promise);
-    if (result == null) return null;
-
+    final loginFunction = globalContext['naverOAuthLogin'];
+    if (loginFunction is! JSFunction) return null;
+    final result = loginFunction.callAsFunction();
+    if (result is! JSPromise<JSAny?>) return null;
+    final value = await result.toDart;
+    if (value is! JSObject) return null;
     return {
-      'code': _readString(result, 'code'),
-      'state': _readString(result, 'state'),
-      'redirectUri': _readString(result, 'redirectUri'),
-      'error': _readString(result, 'error'),
+      'code': _readString(value, 'code'),
+      'state': _readString(value, 'state'),
+      'redirectUri': _readString(value, 'redirectUri'),
+      'error': _readString(value, 'error'),
     };
-  } catch (_) {
+  } on Object {
     return null;
   }
 }

@@ -1,6 +1,5 @@
-// ignore_for_file: deprecated_member_use
-// ignore_for_file: avoid_web_libraries_in_flutter
-import 'dart:js' as js;
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 import '../models/models.dart';
 
 /// 바코드 라벨 프린트 서비스 (Flutter Web)
@@ -162,7 +161,7 @@ window.onload = function() {
 </body>
 </html>''';
 
-    js.context.callMethod('eval', [
+    globalContext.callMethodVarArgs<JSAny?>('eval'.toJS, [
       '''
 (function(){
   var w = window.open('','_blank','width=900,height=700');
@@ -170,7 +169,8 @@ window.onload = function() {
   w.document.write(${_jsString(html)});
   w.document.close();
 })();
-''',
+'''
+          .toJS,
     ]);
   }
 

@@ -1,64 +1,86 @@
 import 'dart:async';
-import 'dart:js' as js;
-import 'dart:js_util' as js_util;
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'kakao_web_login_stub.dart';
 
+JSObject _asObject(JSAny value, String name) =>
+    value is JSObject ? value : (throw StateError('$name 객체가 올바르지 않습니다.'));
+
+String _stringProperty(
+  JSObject object,
+  String property, [
+  String fallback = '',
+]) {
+  final value = object[property];
+  return value is JSString ? value.toDart : fallback;
+}
+
 Future<KakaoWebLoginResult?> loginWithKakaoWeb() async {
-  final kakao = js_util.getProperty<Object?>(js.context, 'Kakao');
-  if (kakao == null) {
+  final kakaoValue = globalContext['Kakao'];
+  if (kakaoValue == null) {
     throw StateError('Kakao JavaScript SDK가 초기화되지 않았습니다.');
   }
-
+  final kakao = _asObject(kakaoValue, 'Kakao');
+  final auth = _asObject(kakao['Auth']!, 'Kakao.Auth');
+  final api = _asObject(kakao['API']!, 'Kakao.API');
   final completer = Completer<KakaoWebLoginResult?>();
-  final auth = js_util.getProperty<Object>(kakao, 'Auth');
-  final api = js_util.getProperty<Object>(kakao, 'API');
 
-  final success = js.allowInterop((dynamic authObj) async {
-    try {
-      final accessToken = js_util.getProperty<String>(authObj, 'access_token');
-      final profile = await _requestProfile(api, accessToken);
-      if (!completer.isCompleted) completer.complete(profile);
-    } catch (error, stackTrace) {
-      if (!completer.isCompleted) completer.completeError(error, stackTrace);
-    }
-  });
-  final failure = js.allowInterop((dynamic error) {
+  final success = (JSAny? authValue) {
+    _handleLoginSuccess(authValue, api, completer);
+  }.toJS;
+  final failure = (JSAny? error) {
     if (!completer.isCompleted) {
       completer.completeError(StateError('카카오 웹 로그인이 취소되었거나 실패했습니다.'));
     }
-  });
+  }.toJS;
 
-  final options = js_util.jsify(<String, dynamic>{
-    'scope': 'profile_nickname,profile_image,account_email',
-    'success': success,
-    'fail': failure,
-  });
-  js_util.callMethod<void>(auth, 'login', <Object?>[options]);
+  final options = _newObject();
+  options['scope'] = 'profile_nickname,profile_image,account_email'.toJS;
+  options['success'] = success;
+  options['fail'] = failure;
+  auth.callMethodVarArgs<JSAny?>('login'.toJS, [options]);
+
   return completer.future.timeout(
     const Duration(seconds: 45),
     onTimeout: () => throw TimeoutException('카카오 웹 로그인 응답이 지연되고 있습니다.'),
   );
 }
 
-Future<KakaoWebLoginResult> _requestProfile(Object api, String accessToken) {
+Future<void> _handleLoginSuccess(
+  JSAny? authValue,
+  JSObject api,
+  Completer<KakaoWebLoginResult?> completer,
+) async {
+  try {
+    final authObject = _asObject(authValue!, '카카오 인증 응답');
+    final accessToken = _stringProperty(authObject, 'access_token');
+    final profile = await _requestProfile(api, accessToken);
+    if (!completer.isCompleted) completer.complete(profile);
+  } catch (error, stackTrace) {
+    if (!completer.isCompleted) completer.completeError(error, stackTrace);
+  }
+}
+
+Future<KakaoWebLoginResult> _requestProfile(JSObject api, String accessToken) {
   final completer = Completer<KakaoWebLoginResult>();
-  final success = js.allowInterop((dynamic response) {
+  final success = (JSAny? responseValue) {
     try {
-      final account = js_util.getProperty<Object?>(response, 'kakao_account');
-      final profile = account == null
-          ? null
-          : js_util.getProperty<Object?>(account, 'profile');
-      final id = js_util.getProperty<Object?>(response, 'id').toString();
+      final response = _asObject(responseValue!, '카카오 사용자 정보');
+      final accountValue = response['kakao_account'];
+      final account = accountValue is JSObject ? accountValue : null;
+      final profileValue = account?['profile'];
+      final profile = profileValue is JSObject ? profileValue : null;
+      final id = _stringProperty(response, 'id', 'unknown');
       final email = account == null
           ? '$id@kakao.com'
-          : (js_util.getProperty<String?>(account, 'email') ?? '$id@kakao.com');
+          : _stringProperty(account, 'email', '$id@kakao.com');
       final name = profile == null
           ? '카카오 사용자'
-          : (js_util.getProperty<String?>(profile, 'nickname') ?? '카카오 사용자');
+          : _stringProperty(profile, 'nickname', '카카오 사용자');
       final photoUrl = profile == null
           ? ''
-          : (js_util.getProperty<String?>(profile, 'profile_image_url') ?? '');
+          : _stringProperty(profile, 'profile_image_url');
       completer.complete(
         KakaoWebLoginResult(
           accessToken: accessToken,
@@ -69,29 +91,41 @@ Future<KakaoWebLoginResult> _requestProfile(Object api, String accessToken) {
         ),
       );
     } catch (error, stackTrace) {
-      completer.completeError(error, stackTrace);
+      if (!completer.isCompleted) completer.completeError(error, stackTrace);
     }
-  });
-  final failure = js.allowInterop((dynamic error) {
-    completer.completeError(StateError('카카오 사용자 정보를 가져오지 못했습니다.'));
-  });
-  final properties = js_util.jsify(<String, dynamic>{
-    'property_keys': <String>['kakao_account.email', 'kakao_account.profile'],
-    'success': success,
-    'fail': failure,
-  });
-  js_util.callMethod<void>(api, 'request', <Object?>['v2/user/me', properties]);
+  }.toJS;
+  final failure = (JSAny? error) {
+    if (!completer.isCompleted) {
+      completer.completeError(StateError('카카오 사용자 정보를 가져오지 못했습니다.'));
+    }
+  }.toJS;
+
+  final properties = _newObject();
+  properties['property_keys'] = <JSAny?>[
+    'kakao_account.email'.toJS,
+    'kakao_account.profile'.toJS,
+  ].toJS;
+  properties['success'] = success;
+  properties['fail'] = failure;
+  api.callMethodVarArgs<JSAny?>('request'.toJS, [
+    'v2/user/me'.toJS,
+    properties,
+  ]);
   return completer.future;
 }
 
 Future<void> logoutKakaoWeb() async {
-  final kakao = js_util.getProperty<Object?>(js.context, 'Kakao');
-  if (kakao == null) return;
-  final auth = js_util.getProperty<Object>(kakao, 'Auth');
+  final kakaoValue = globalContext['Kakao'];
+  if (kakaoValue == null) return;
+  final kakao = _asObject(kakaoValue, 'Kakao');
+  final auth = _asObject(kakao['Auth']!, 'Kakao.Auth');
   final completer = Completer<void>();
-  final callback = js.allowInterop(() {
+  final callback = () {
     if (!completer.isCompleted) completer.complete();
-  });
-  js_util.callMethod<void>(auth, 'logout', <Object?>[callback]);
+  }.toJS;
+  auth.callMethodVarArgs<JSAny?>('logout'.toJS, [callback]);
   await completer.future.timeout(const Duration(seconds: 5), onTimeout: () {});
 }
+
+JSObject _newObject() =>
+    (globalContext['Object']! as JSFunction).callAsConstructor();

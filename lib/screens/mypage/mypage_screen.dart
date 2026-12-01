@@ -6611,14 +6611,10 @@ class _MobileSettingsTab extends StatelessWidget {
       await FirebaseFirestore.instance.collection('orders').doc(orderId).set({
         'id': orderId,
         'userId': user.id,
-        // ignore: dead_null_aware_expression
-        'userName': user.name ?? '',
-        // ignore: dead_null_aware_expression
-        'userEmail': user.email ?? '',
-        // ignore: dead_null_aware_expression
-        'userPhone': user.phone ?? '',
-        // ignore: dead_null_aware_expression
-        'userAddress': user.address ?? '',
+        'userName': user.name,
+        'userEmail': user.email,
+        'userPhone': user.phone,
+        'userAddress': user.address,
         'status': 'shipped',
         'totalAmount': 72000.0,
         'shippingFee': 4000.0,
