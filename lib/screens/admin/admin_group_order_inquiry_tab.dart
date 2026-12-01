@@ -146,7 +146,7 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
             SizedBox(
               width: 130,
               child: DropdownButtonFormField<String>(
-                value: _status,
+                initialValue: _status,
                 isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: '상태',

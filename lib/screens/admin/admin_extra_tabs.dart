@@ -997,7 +997,7 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: staffRole,
+                initialValue: staffRole,
                 decoration: const InputDecoration(
                   labelText: '직급',
                   border: OutlineInputBorder(),
@@ -1084,7 +1084,9 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
         builder: (ctx, setDialogState) => AlertDialog(
           title: Text('${staff['name'] ?? '직원'} 직급 설정'),
           content: DropdownButtonFormField<String>(
-            value: _staffRoles.contains(staffRole) ? staffRole : '운영 매니저',
+            initialValue: _staffRoles.contains(staffRole)
+                ? staffRole
+                : '운영 매니저',
             decoration: const InputDecoration(
               labelText: '직급',
               border: OutlineInputBorder(),

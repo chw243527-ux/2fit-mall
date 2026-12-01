@@ -185,7 +185,7 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
           ),
         );
         final status = DropdownButtonFormField<String>(
-          value: _statusFilter,
+          initialValue: _statusFilter,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: '주문 상태',
@@ -541,7 +541,7 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
                     ),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<OrderStatus>(
-                      value: selected,
+                      initialValue: selected,
                       items: OrderStatus.values
                           .map(
                             (status) => DropdownMenuItem(

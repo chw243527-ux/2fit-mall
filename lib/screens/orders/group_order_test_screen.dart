@@ -1204,7 +1204,7 @@ class _GroupOrderTestScreenState extends State<GroupOrderTestScreen> {
       _labelText(label),
       const SizedBox(height: 4),
       DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         items: items
             .map(
               (e) => DropdownMenuItem(

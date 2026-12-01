@@ -157,7 +157,7 @@ Future<Map<String, String>?> _showCancelReasonPicker(BuildContext context) {
                   ),
                   const SizedBox(height: 16),
                   DropdownButtonFormField<String>(
-                    value: selectedReason,
+                    initialValue: selectedReason,
                     isExpanded: true,
                     decoration: InputDecoration(
                       labelText: '상세 사유',
@@ -793,7 +793,7 @@ class _MyPageScreenState extends State<MyPageScreen>
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: selectedReason,
+                initialValue: selectedReason,
                 isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: '탈퇴 사유',
@@ -13122,7 +13122,7 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
                 const SizedBox(height: 10),
                 // 택배사 선택
                 DropdownButtonFormField<String>(
-                  value: _trackingCompany,
+                  initialValue: _trackingCompany,
                   hint: Text(
                     context.loc.t('택배사_선택', '택배사 선택'),
                     style: const TextStyle(fontSize: 13),
