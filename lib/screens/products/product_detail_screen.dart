@@ -58,14 +58,47 @@ class ProductDetailScreen extends StatefulWidget {
 class _ProductDetailScreenState extends State<ProductDetailScreen>
     with SingleTickerProviderStateMixin {
   bool _isGroupOrderProduct(ProductModel product) {
+    if (_isSingletSetProduct(product)) return false;
     return widget.groupOrderContext ||
         (product.isGroupOnly && !product.isReadyMade);
+  }
+
+  bool _isSingletSetProduct(ProductModel product) {
+    final label =
+        '${product.name} ${product.category} ${product.middleCategory} '
+                '${product.subCategory}'
+            .toLowerCase()
+            .replaceAll(' ', '');
+    return label.contains('싱글렛세트') ||
+        label.contains('singletset') ||
+        label.contains('싱글렛a타입세트');
   }
 
   bool _isSingletGroupProduct(ProductModel product) {
     final haystack = '${product.name} ${product.subCategory}'.toLowerCase();
     return (product.isGroupOnly || product.isGroup) &&
         (haystack.contains('싱글렛') || haystack.contains('singlet'));
+  }
+
+  /// 단체주문 시 판매자 문의로 처리하는 상품군입니다.
+  /// 싱글렛과 라운드티만 이 흐름을 사용하고, 나머지는 쇼핑몰 내부
+  /// 주문서와 결제로 진행합니다.
+  bool _usesSellerInquiryForGroupOrder(ProductModel product) {
+    final label =
+        '${product.name} ${product.category} '
+                '${product.middleCategory} ${product.subCategory}'
+            .toLowerCase()
+            .replaceAll(' ', '');
+    final isSinglet = label.contains('싱글렛') || label.contains('singlet');
+    final isRoundTee =
+        label.contains('라운드티') ||
+        label.contains('roundtee') ||
+        label.contains('roundt-shirt') ||
+        label.contains('roundtshirt');
+    return (product.isGroupOnly ||
+            product.isGroup ||
+            widget.groupOrderContext) &&
+        (isSinglet || isRoundTee);
   }
 
   /// 기존 에디토리얼 본문을 유지할 상품군입니다.
@@ -1534,7 +1567,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => GroupCustomOrderScreen(product: product),
+        builder: (_) => GroupCustomOrderScreen(
+          product: product,
+          sellerInquiry: _usesSellerInquiryForGroupOrder(product),
+        ),
       ),
     );
   }
@@ -4444,8 +4480,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             SizedBox(height: r.h(10)),
           ],
 
-          // ── 구매방식 버튼: 단체주문 전용 → 단체주문 1개, 기성품 → 기성품 1개 ──
-          if (_isSingletGroupProduct(product)) ...[
+          // ── 구매방식 버튼: 단체주문은 카테고리별 흐름으로 분기 ──
+          if (_isGroupOrderProduct(product)) ...[
             GestureDetector(
               onTap: () => _openGroupOrderForm(product),
               child: Container(
@@ -4462,14 +4498,18 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.chat_bubble_outline_rounded,
+                    Icon(
+                      _usesSellerInquiryForGroupOrder(product)
+                          ? Icons.chat_bubble_outline_rounded
+                          : Icons.description_outlined,
                       color: Colors.white,
                       size: 18,
                     ),
                     SizedBox(height: r.h(4)),
                     Text(
-                      '판매자에게 문의하기',
+                      _usesSellerInquiryForGroupOrder(product)
+                          ? '판매자에게 문의하기'
+                          : '단체주문서 작성하기',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: r.sp(13),
@@ -4477,7 +4517,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       ),
                     ),
                     Text(
-                      loc.groupOrderSubLabel,
+                      _usesSellerInquiryForGroupOrder(product)
+                          ? loc.groupOrderSubLabel
+                          : '주문서 작성 후 쇼핑몰에서 결제',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.7),
                         fontSize: r.sp(10),
@@ -9327,66 +9369,11 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   }
 
   // ─── 주문 유형 선택 모달 ────────────────────────────────────────
-  /// 단체주문 버튼 표시 여부
-  /// 허용: 타이즈(하의 전체) / 싱글렛 A타입 / 싱글렛 B타입 / 라운드티 / 싱글렛 A타입세트 / 트레이닝세트
-  /// + isGroupOnly(단체전용) / isReadyMade(기성품) 상품도 항상 표시
+  /// 단체주문 버튼 표시 여부.
+  /// 싱글렛 세트만 제외하고 단체전용 상품은 카테고리와 관계없이 표시합니다.
   bool _showGroupOrderBtn(ProductModel p) {
-    // 단체전용 or 기성품이면 무조건 표시
-    if (_isSingletGroupProduct(p) || p.isReadyMade) return true;
-
-    // 1) 타이즈 / 하의 카테고리 전체
-    final isTights =
-        p.category == context.loc.t('하의', '하의') ||
-        p.subCategory.contains(context.loc.t('타이즈', '타이즈')) ||
-        p.name.contains(context.loc.t('타이즈', '타이즈'));
-
-    // 2) 싱글렛 A타입세트 (세트 카테고리)
-    final isSingletATypeSet =
-        (p.category == context.loc.t('세트', '세트') &&
-            p.subCategory.contains(context.loc.t('싱글렛_a타입세트', '싱글렛 A타입세트'))) ||
-        p.subCategory.contains(context.loc.t('싱글렛 A타입세트', '싱글렛 A타입세트')) ||
-        (p.category == context.loc.t('세트', '세트') &&
-            p.name.contains(context.loc.t('싱글렛', '싱글렛')) &&
-            p.name.contains(context.loc.t('a타입', 'A타입')));
-
-    // 3) 트레이닝세트 (세트 카테고리)
-    final isTrainingSet =
-        (p.category == context.loc.t('세트', '세트') &&
-            p.subCategory.contains(context.loc.t('트레이닝세트', '트레이닝세트'))) ||
-        p.subCategory.contains(context.loc.t('트레이닝세트', '트레이닝세트')) ||
-        (p.category == context.loc.t('세트', '세트') &&
-            p.name.contains(context.loc.t('트레이닝', '트레이닝')));
-
-    // 4) 싱글렛 A타입 (상의 카테고리)
-    final isSingletA =
-        (p.category == context.loc.t('상의', '상의') &&
-            p.subCategory.contains(context.loc.t('싱글렛_a타입', '싱글렛 A타입'))) ||
-        (p.category == context.loc.t('상의', '상의') &&
-            p.name.contains(context.loc.t('싱글렛', '싱글렛')) &&
-            p.name.contains(context.loc.t('a타입', 'A타입')));
-
-    // 5) 싱글렛 B타입 (상의 카테고리)
-    final isSingletB =
-        (p.category == context.loc.t('상의', '상의') &&
-            p.subCategory.contains(context.loc.t('싱글렛_b타입', '싱글렛 B타입'))) ||
-        (p.category == context.loc.t('상의', '상의') &&
-            p.name.contains(context.loc.t('싱글렛', '싱글렛')) &&
-            p.name.contains(context.loc.t('b타입', 'B타입')));
-
-    // 6) 라운드티 (상의 카테고리)
-    final isRoundTee =
-        (p.category == context.loc.t('상의', '상의') &&
-            p.subCategory.contains(context.loc.t('라운드', '라운드'))) ||
-        (p.category == context.loc.t('상의', '상의') &&
-            p.name.contains(context.loc.t('라운드', '라운드')) &&
-            p.name.contains(context.loc.t('티', '티')));
-
-    return isTights ||
-        isSingletATypeSet ||
-        isTrainingSet ||
-        isSingletA ||
-        isSingletB ||
-        isRoundTee;
+    if (_isSingletSetProduct(p)) return false;
+    return p.isReadyMade || _isGroupOrderProduct(p);
   }
 
   // ignore: unused_element
@@ -9687,14 +9674,24 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     ),
                   ] else
                     _orderTypeBtn(
-                      emoji: product.isReadyMade ? '📦' : '👥',
-                      title: product.isReadyMade ? '판매자에게 문의하기' : '판매자에게 문의하기',
+                      emoji: product.isReadyMade
+                          ? '📦'
+                          : _usesSellerInquiryForGroupOrder(product)
+                          ? '👥'
+                          : '📝',
+                      title: product.isReadyMade
+                          ? '판매자에게 문의하기'
+                          : _usesSellerInquiryForGroupOrder(product)
+                          ? '판매자에게 문의하기'
+                          : '단체주문서 작성하기',
                       description: product.isReadyMade
                           ? context.loc.t(
                               '기성 디자인 그대로 단체 수량으로 주문',
                               '기성 디자인 그대로 단체 수량으로 주문',
                             )
-                          : loc.orderTypeGroupCustomDesc,
+                          : _usesSellerInquiryForGroupOrder(product)
+                          ? loc.orderTypeGroupCustomDesc
+                          : '주문서를 작성하고 쇼핑몰에서 결제합니다.',
                       tags: product.isReadyMade
                           ? ['기성품', context.loc.t('빠른납기', '빠른납기')]
                           : [

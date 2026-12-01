@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../widgets/net_image.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:provider/provider.dart';
+import 'package:excel/excel.dart' hide Border;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'dart:io';
+import 'dart:math';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../../utils/app_localizations.dart';
@@ -9,6 +15,8 @@ import '../../utils/constants.dart';
 import '../../widgets/color_picker_widget.dart';
 import '../../widgets/pc_layout.dart';
 import '../../utils/navigation_helper.dart';
+import '../../utils/web_utils.dart'
+    if (dart.library.html) '../../utils/web_utils_html.dart';
 
 import '../../utils/theme.dart';
 import '../../services/group_order_inquiry_service.dart';
@@ -20,7 +28,13 @@ import '../../services/group_order_inquiry_service.dart';
 // ══════════════════════════════════════════════════════════════
 class GroupCustomOrderScreen extends StatefulWidget {
   final ProductModel product;
-  const GroupCustomOrderScreen({super.key, required this.product});
+  final bool sellerInquiry;
+
+  const GroupCustomOrderScreen({
+    super.key,
+    required this.product,
+    this.sellerInquiry = true,
+  });
 
   @override
   State<GroupCustomOrderScreen> createState() => _GroupCustomOrderScreenState();
@@ -40,6 +54,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   final List<_PersonEntry> _persons = [];
 
   // ── 팀 정보 ──
+  late final String _orderNumber;
   final _teamNameCtrl = TextEditingController();
   final _managerNameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
@@ -76,6 +91,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   @override
   void initState() {
     super.initState();
+    _orderNumber = _createOrderNumber();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // 언어 변경 시 번역 트리거
       context.read<LanguageProvider>().triggerTranslation();
@@ -88,6 +104,19 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       _selectedBottomLength = AppConstants.bottomLengths.first['label'];
     }
     _addPerson();
+  }
+
+  String _createOrderNumber() {
+    final now = DateTime.now();
+    final date =
+        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final random = Random.secure();
+    final suffix = List.generate(
+      6,
+      (_) => alphabet[random.nextInt(alphabet.length)],
+    ).join();
+    return 'GO-$date-$suffix';
   }
 
   @override
@@ -182,8 +211,64 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
             },
           )
           .toList();
+
+      // 싱글렛·라운드티는 기존처럼 문의 데이터를 판매자에게 접수합니다.
+      if (!widget.sellerInquiry) {
+        final colorHex = _selectedColorValue == null
+            ? null
+            : _colorToHex(_selectedColorValue!);
+        final colorExtra = AppConstants.freeColors.contains(_selectedColor)
+            ? 0.0
+            : 20000.0;
+        final fabricExtra = (AppConstants.fabricTypePrices[_fabricType] ?? 0)
+            .toDouble();
+        final customOptions = <String, dynamic>{
+          'orderType': 'group',
+          'teamName': _teamNameCtrl.text.trim(),
+          'manager': _managerNameCtrl.text.trim(),
+          'managerName': _managerNameCtrl.text.trim(),
+          'phone': _phoneCtrl.text.trim(),
+          'email': _emailCtrl.text.trim(),
+          'persons': members,
+          'members': members,
+          'totalCount': _persons.length,
+          'fabricType': _fabricType,
+          'fabric': _fabricType,
+          'fabricWeight': _fabricWeight,
+          'mainColor': _selectedColor,
+          'colorHex': colorHex,
+          'options': {
+            'colorName': _selectedColor,
+            'colorHex': colorHex,
+            'bottomLength': _selectedBottomLength,
+            'fabricType': _fabricType,
+            'fabricWeight': _fabricWeight,
+          },
+          'bottomLength': _selectedBottomLength,
+          'memo': _memoCtrl.text.trim(),
+          'productCategory': widget.product.category,
+          'middleCategory': widget.product.middleCategory,
+          'subCategory': widget.product.subCategory,
+          'designImages': widget.product.sectionImages['design'] ?? [],
+        };
+
+        context.read<CartProvider>().addItem(
+          widget.product,
+          '단체주문',
+          _selectedColor ?? '',
+          quantity: _persons.length,
+          extraPrice: colorExtra + fabricExtra,
+          customOptions: customOptions,
+        );
+        if (!mounted) return;
+        setState(() => _isSubmitting = false);
+        Navigator.pushNamed(context, '/checkout');
+        return;
+      }
+
       final result = await GroupOrderInquiryService.submit(
         inquiry: {
+          'orderNumber': _orderNumber,
           'product': {
             'id': widget.product.id,
             'name': widget.product.name,
@@ -217,7 +302,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       );
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      final orderNumber = result['orderNumber'] as String? ?? '-';
+      final orderNumber = result['orderNumber'] as String? ?? _orderNumber;
+      final fileName = await _exportInquiryOrderSheet(
+        orderNumber: orderNumber,
+        members: members,
+      );
       await Clipboard.setData(ClipboardData(text: orderNumber));
       if (!mounted) return;
       await showDialog<void>(
@@ -226,7 +315,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         builder: (_) => AlertDialog(
           title: const Text('주문서 접수 완료'),
           content: SelectableText(
-            '주문번호: $orderNumber\n\n주문번호가 복사되었습니다. 카카오채널 상담 시 판매자에게 전달해 주세요.',
+            '주문번호: $orderNumber\n\n'
+            '${fileName == null ? '주문서 파일 생성에 실패했습니다. 화면의 입력 내용을 기준으로 상담해 주세요.' : '주문서 파일: $fileName\n'}'
+            '주문번호가 복사되었습니다. 주문서 파일과 주문번호를 카카오채널로 전송해 주세요.',
           ),
           actions: [
             TextButton(
@@ -327,6 +418,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                           // ── 팀 기본 정보 ──
                           _buildSectionCard(
                             title: loc.teamInfoSection,
+                            subtitle: widget.sellerInquiry
+                                ? null
+                                : '배송지는 결제 단계에서 입력합니다.',
                             child: _buildTeamInfoSection(),
                           ),
                           const SizedBox(height: 16),
@@ -519,6 +613,112 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     return '#${r.toRadixString(16).padLeft(2, '0').toUpperCase()}'
         '${g.toRadixString(16).padLeft(2, '0').toUpperCase()}'
         '${b.toRadixString(16).padLeft(2, '0').toUpperCase()}';
+  }
+
+  Future<String?> _exportInquiryOrderSheet({
+    required String orderNumber,
+    required List<Map<String, dynamic>> members,
+  }) async {
+    try {
+      final excel = Excel.createExcel();
+      final sheet = excel['단체주문서'];
+      final headerStyle = CellStyle(
+        bold: true,
+        backgroundColorHex: ExcelColor.fromHexString('#1A1A2E'),
+        fontColorHex: ExcelColor.fromHexString('#FFFFFF'),
+      );
+      final date = DateTime.now();
+      final dateText =
+          '${date.year}${date.month.toString().padLeft(2, '0')}${date.day.toString().padLeft(2, '0')}';
+      final safeTeamName = _teamNameCtrl.text.trim().replaceAll(
+        RegExp(r'[\\/:*?"<>|]'),
+        '_',
+      );
+      final fileName =
+          '단체주문서_${dateText}_${safeTeamName.isEmpty ? '팀명미입력' : safeTeamName}.xlsx';
+      final rows = <List<String>>[
+        ['주문번호', orderNumber],
+        ['상품명', widget.product.name],
+        ['상품 카테고리', widget.product.category],
+        ['팀명', _teamNameCtrl.text.trim()],
+        ['담당자', _managerNameCtrl.text.trim()],
+        ['연락처', _phoneCtrl.text.trim()],
+        ['이메일', _emailCtrl.text.trim()],
+        ['총수량', '${members.length}'],
+        ['색상', '${_selectedColor ?? ''} ${_colorToHex(_selectedColorValue!)}'],
+        ['하의 길이', _selectedBottomLength ?? ''],
+        ['원단', _fabricType],
+        ['원단 중량', _fabricWeight],
+        ['메모', _memoCtrl.text.trim()],
+        [],
+        [
+          '번호',
+          '이름',
+          '성별',
+          '상의 사이즈',
+          '하의 사이즈',
+          '키(cm)',
+          '몸무게(kg)',
+          '허리(cm)',
+          '허벅지(cm)',
+          '개인 메모',
+        ],
+      ];
+      for (final row in rows) {
+        final rowIndex = sheet.maxRows;
+        for (var i = 0; i < row.length; i++) {
+          final cell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: i, rowIndex: rowIndex),
+          );
+          cell.value = TextCellValue(row[i]);
+          if (row == rows.last) cell.cellStyle = headerStyle;
+        }
+      }
+      for (final member in members) {
+        final rowIndex = sheet.maxRows;
+        final values = [
+          '${member['index'] ?? ''}',
+          '${member['name'] ?? ''}',
+          '${member['gender'] ?? ''}',
+          '${member['topSize'] ?? ''}',
+          '${member['bottomSize'] ?? ''}',
+          '${member['heightCm'] ?? ''}',
+          '${member['weightKg'] ?? ''}',
+          '${member['waistCm'] ?? ''}',
+          '${member['thighCm'] ?? ''}',
+          '${member['memo'] ?? ''}',
+        ];
+        for (var i = 0; i < values.length; i++) {
+          sheet
+              .cell(
+                CellIndex.indexByColumnRow(columnIndex: i, rowIndex: rowIndex),
+              )
+              .value = TextCellValue(
+            values[i],
+          );
+        }
+      }
+      final bytes = excel.encode();
+      if (bytes == null) throw Exception('주문서 파일을 만들 수 없습니다.');
+      const mimeType =
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      if (kIsWeb) {
+        downloadFileWeb(Uint8List.fromList(bytes), fileName, mimeType);
+      } else {
+        final dir = await getTemporaryDirectory();
+        final file = File('${dir.path}/$fileName');
+        await file.writeAsBytes(bytes, flush: true);
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(file.path, mimeType: mimeType, name: fileName)],
+            text: '단체주문서 $orderNumber를 카카오채널 상담에 첨부해 주세요.',
+          ),
+        );
+      }
+      return fileName;
+    } catch (_) {
+      return null;
+    }
   }
 
   // 색상 선택 모달 바텀시트 열기
@@ -1303,6 +1503,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   Widget _buildTeamInfoSection() {
     return Column(
       children: [
+        _buildOrderNumberField(),
+        const SizedBox(height: 10),
         _inputField(
           loc.teamNameFieldLabel,
           _teamNameCtrl,
@@ -1327,6 +1529,63 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           _emailCtrl,
           hint: 'example@email.com',
           type: TextInputType.emailAddress,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOrderNumberField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '주문번호',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 5),
+        InputDecorator(
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.tag_rounded, size: 18),
+            suffixIcon: IconButton(
+              tooltip: '주문번호 복사',
+              icon: const Icon(Icons.copy_rounded, size: 18),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: _orderNumber));
+                if (mounted) _showSnack('주문번호가 복사되었습니다.');
+              },
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            filled: true,
+            fillColor: AppColors.surfaceGray,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
+          ),
+          child: Text(
+            _orderNumber,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            '주문서 작성과 동시에 자동으로 발급되며 수정할 수 없습니다.',
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          ),
         ),
       ],
     );
@@ -1403,7 +1662,10 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   Widget _buildSubmitBar() {
     final total = _persons.length;
     final unitPrice = widget.product.price.toInt();
-    final subtotal = unitPrice * total;
+    final optionExtra =
+        (AppConstants.freeColors.contains(_selectedColor) ? 0 : 20000) +
+        (AppConstants.fabricTypePrices[_fabricType] ?? 0);
+    final subtotal = (unitPrice + optionExtra) * total;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       decoration: const BoxDecoration(
@@ -1454,7 +1716,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                 elevation: 0,
               ),
               child: Text(
-                _isSubmitting ? '주문서 제출 중...' : loc.customSubmitBtn,
+                _isSubmitting
+                    ? '주문서 제출 중...'
+                    : widget.sellerInquiry
+                    ? loc.customSubmitBtn
+                    : '주문서 작성 후 결제하기',
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,

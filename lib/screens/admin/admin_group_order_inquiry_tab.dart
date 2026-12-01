@@ -284,6 +284,10 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
       text: pricing['finalAmount'] == null ? '' : '${pricing['finalAmount']}',
     );
     final memo = TextEditingController(text: '${d['memo'] ?? ''}');
+    final tracking = TextEditingController(
+      text: '${d['trackingNumber'] ?? ''}',
+    );
+    String selectedStatus = '${d['status'] ?? 'submitted'}';
     String? generatedUrl = d['paymentLinkUrl'] as String?;
     await showDialog<void>(
       context: context,
@@ -348,6 +352,67 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
                       border: OutlineInputBorder(),
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    initialValue:
+                        const [
+                          'submitted',
+                          'reviewing',
+                          'revision_requested',
+                          'payment_pending',
+                          'paid',
+                          'processing',
+                          'shipped',
+                          'delivered',
+                          'cancelled',
+                        ].contains(selectedStatus)
+                        ? selectedStatus
+                        : 'submitted',
+                    decoration: const InputDecoration(
+                      labelText: '주문상태',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'submitted',
+                        child: Text('접수 완료'),
+                      ),
+                      DropdownMenuItem(value: 'reviewing', child: Text('확인 중')),
+                      DropdownMenuItem(
+                        value: 'revision_requested',
+                        child: Text('보완 요청'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'payment_pending',
+                        child: Text('결제 대기'),
+                      ),
+                      DropdownMenuItem(value: 'paid', child: Text('결제 완료')),
+                      DropdownMenuItem(
+                        value: 'processing',
+                        child: Text('제작·준비 중'),
+                      ),
+                      DropdownMenuItem(value: 'shipped', child: Text('배송 중')),
+                      DropdownMenuItem(
+                        value: 'delivered',
+                        child: Text('배송 완료'),
+                      ),
+                      DropdownMenuItem(value: 'cancelled', child: Text('취소')),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        setDialogState(() => selectedStatus = value);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: tracking,
+                    decoration: const InputDecoration(
+                      labelText: '운송장번호',
+                      hintText: '배송 시작 시 입력하면 구매자가 배송조회에 사용할 수 있습니다.',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
                   if (generatedUrl != null) ...[
                     const SizedBox(height: 12),
                     SelectableText(
@@ -363,6 +428,35 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text('닫기'),
+            ),
+            OutlinedButton.icon(
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      setDialogState(() {});
+                      try {
+                        await doc.reference.update({
+                          'status': selectedStatus,
+                          'trackingNumber': tracking.text.trim(),
+                          'updatedAt': FieldValue.serverTimestamp(),
+                        });
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('주문상태와 운송장번호를 저장했습니다.'),
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text('저장 실패: $e')));
+                        }
+                      }
+                    },
+              icon: const Icon(Icons.save_outlined),
+              label: const Text('상태·배송 저장'),
             ),
             if (generatedUrl != null)
               OutlinedButton.icon(
@@ -417,6 +511,7 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
     );
     amount.dispose();
     memo.dispose();
+    tracking.dispose();
   }
 
   Widget _line(String label, String value) => Padding(
