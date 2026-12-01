@@ -20,7 +20,9 @@ class CartScreen extends StatelessWidget {
   const CartScreen({super.key, this.onBack});
 
   String _formatPrice(double price) {
-    return price.toStringAsFixed(0).replaceAllMapped(
+    return price
+        .toStringAsFixed(0)
+        .replaceAllMapped(
           RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
           (Match m) => '${m[1]},',
         );
@@ -54,17 +56,21 @@ class CartScreen extends StatelessWidget {
                 backgroundColor: AppColors.textPrimary,
                 elevation: 0,
                 leading: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_rounded,
-                      color: Colors.white, size: 20),
+                  icon: const Icon(
+                    Icons.arrow_back_ios_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                   onPressed: () => _handleBack(context),
                 ),
                 title: Consumer<LanguageProvider>(
                   builder: (_, lp, __) => Text(
                     '${lp.loc.cart} (${cart.itemCount})',
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800),
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
                 actions: [
@@ -75,7 +81,9 @@ class CartScreen extends StatelessWidget {
                         builder: (_, lp, __) => Text(
                           lp.loc.deleteSelected,
                           style: const TextStyle(
-                              color: Colors.white70, fontSize: 13),
+                            color: Colors.white70,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ),
@@ -103,17 +111,21 @@ class CartScreen extends StatelessWidget {
             backgroundColor: AppColors.textPrimary,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_rounded,
-                  color: Colors.white, size: 20),
+              icon: const Icon(
+                Icons.arrow_back_ios_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
               onPressed: () => _handleBack(context),
             ),
             title: Consumer2<CartProvider, LanguageProvider>(
               builder: (context, cart, lp, _) => Text(
                 '${lp.loc.cart} (${cart.itemCount})',
                 style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800),
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
             actions: [
@@ -126,7 +138,9 @@ class CartScreen extends StatelessWidget {
                       builder: (_, lp, __) => Text(
                         lp.loc.deleteSelected,
                         style: const TextStyle(
-                            color: Colors.white70, fontSize: 13),
+                          color: Colors.white70,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   );
@@ -143,16 +157,24 @@ class CartScreen extends StatelessWidget {
                   Container(
                     color: Colors.white,
                     padding: EdgeInsets.symmetric(
-                        horizontal: r.contentGutter, vertical: r.h(10)),
+                      horizontal: r.contentGutter,
+                      vertical: r.h(10),
+                    ),
                     child: Row(
                       children: [
-                        Icon(Icons.check_circle_outline_rounded,
-                            size: r.sp(14), color: AppColors.success),
+                        Icon(
+                          Icons.check_circle_outline_rounded,
+                          size: r.sp(14),
+                          color: AppColors.success,
+                        ),
                         SizedBox(width: r.w(6)),
-                        Text(loc.cartOrderSelectedNote,
-                            style: TextStyle(
-                                fontSize: r.sp(12),
-                                color: AppColors.textSecondary)),
+                        Text(
+                          loc.cartOrderSelectedNote,
+                          style: TextStyle(
+                            fontSize: r.sp(12),
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -208,9 +230,10 @@ class CartScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.05),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2))
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
                       ],
                     ),
                     child: Column(
@@ -219,29 +242,39 @@ class CartScreen extends StatelessWidget {
                           padding: const EdgeInsets.all(20),
                           child: Row(
                             children: [
-                              Text(loc.cartLabel,
-                                  style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800)),
+                              Text(
+                                loc.cartLabel,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
                               const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 3),
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
                                 decoration: BoxDecoration(
-                                    color: AppColors.primary,
-                                    borderRadius: BorderRadius.circular(20)),
-                                child: Text('${cart.itemCount}',
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700)),
+                                  color: AppColors.primary,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  '${cart.itemCount}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
                         ),
                         const Divider(height: 1),
-                        ...cart.items
-                            .map((item) => _buildCartItem(context, cart, item)),
+                        ...cart.items.map(
+                          (item) => _buildCartItem(context, cart, item),
+                        ),
                       ],
                     ),
                   ),
@@ -257,38 +290,51 @@ class CartScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.05),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2))
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
                       ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(loc.cartOrderSummary,
-                            style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.w800)),
+                        Text(
+                          loc.cartOrderSummary,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                         const SizedBox(height: 20),
-                        _pcSummaryRow(loc.cartSubtotal,
-                            '${_formatPrice(cart.subtotal)}${loc.wonUnit2}'),
                         _pcSummaryRow(
-                            loc.cartShipping,
-                            cart.subtotal >= 300000
-                                ? loc.cartFreeShipNone
-                                : loc.cartShippingFee),
+                          loc.cartSubtotal,
+                          '${_formatPrice(cart.subtotal)}${loc.wonUnit2}',
+                        ),
+                        _pcSummaryRow(
+                          loc.cartShipping,
+                          cart.subtotal >= 300000
+                              ? loc.cartFreeShipNone
+                              : loc.cartShippingFee,
+                        ),
                         const Divider(height: 24),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(loc.cartTotal,
-                                style: const TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.w800)),
+                            Text(
+                              loc.cartTotal,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                             Text(
                               '${_formatPrice(cart.total)}${loc.wonUnit2}',
                               style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppColors.primary),
+                                fontSize: 20,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.primary,
+                              ),
                             ),
                           ],
                         ),
@@ -302,18 +348,24 @@ class CartScreen extends StatelessWidget {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10)),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
-                            child: Text(loc.cartCheckout,
-                                style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white)),
+                            child: Text(
+                              loc.cartCheckout,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 12),
-                        _pcInfoChip(Icons.local_shipping_outlined,
-                            loc.cartFreeShipNote),
+                        _pcInfoChip(
+                          Icons.local_shipping_outlined,
+                          loc.cartFreeShipNote,
+                        ),
                         const SizedBox(height: 8),
                         _pcInfoChip(Icons.replay_rounded, loc.cartExchangeNote),
                       ],
@@ -329,29 +381,32 @@ class CartScreen extends StatelessWidget {
   }
 
   Widget _pcSummaryRow(String label, String value) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label,
-                style: const TextStyle(
-                    fontSize: 14, color: AppColors.textSecondary)),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-          ],
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
-      );
+        Text(
+          value,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+      ],
+    ),
+  );
 
   Widget _pcInfoChip(IconData icon, String label) => Row(
-        children: [
-          Icon(icon, size: 14, color: AppColors.textSecondary),
-          const SizedBox(width: 6),
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 12, color: AppColors.textSecondary)),
-        ],
-      );
+    children: [
+      Icon(icon, size: 14, color: AppColors.textSecondary),
+      const SizedBox(width: 6),
+      Text(
+        label,
+        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+      ),
+    ],
+  );
 
   Widget _buildEmptyCart(BuildContext context) {
     // ignore: unused_local_variable
@@ -360,8 +415,11 @@ class CartScreen extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.shopping_bag_outlined,
-              size: 80, color: AppColors.border),
+          const Icon(
+            Icons.shopping_bag_outlined,
+            size: 80,
+            color: AppColors.border,
+          ),
           const SizedBox(height: 20),
           Consumer<LanguageProvider>(
             builder: (_, lp, __) => Text(
@@ -398,7 +456,10 @@ class CartScreen extends StatelessWidget {
   }
 
   Widget _buildCartItem(
-      BuildContext context, CartProvider cart, CartItem item) {
+    BuildContext context,
+    CartProvider cart,
+    CartItem item,
+  ) {
     final langProvider = context.watch<LanguageProvider>();
     final loc = langProvider.loc;
     final lang = langProvider.language;
@@ -440,7 +501,9 @@ class CartScreen extends StatelessWidget {
                         child: Text(
                           item.product.localizedName(lang),
                           style: const TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w700),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -448,8 +511,11 @@ class CartScreen extends StatelessWidget {
                       IconButton(
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
-                        icon: const Icon(Icons.close,
-                            size: 18, color: AppColors.textHint),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 18,
+                          color: AppColors.textHint,
+                        ),
                         onPressed: () => cart.removeItem(item.id),
                       ),
                     ],
@@ -461,9 +527,7 @@ class CartScreen extends StatelessWidget {
                     Wrap(
                       spacing: 6,
                       runSpacing: 4,
-                      children: [
-                        ..._cartOptionLabels(item).map(_optionChip),
-                      ],
+                      children: [..._cartOptionLabels(item).map(_optionChip)],
                     ),
                   if (_isGroupCartItem(item)) ...[
                     const SizedBox(height: 8),
@@ -476,7 +540,9 @@ class CartScreen extends StatelessWidget {
                         style: OutlinedButton.styleFrom(
                           visualDensity: VisualDensity.compact,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
                           foregroundColor: AppColors.primary,
                           side: const BorderSide(color: AppColors.primary),
                         ),
@@ -492,7 +558,9 @@ class CartScreen extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w800),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -506,7 +574,9 @@ class CartScreen extends StatelessWidget {
                       textAlign: TextAlign.right,
                       softWrap: true,
                       style: const TextStyle(
-                          fontSize: 13, color: AppColors.textSecondary),
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ),
                 ],
@@ -526,8 +596,10 @@ class CartScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: AppColors.border),
       ),
-      child: Text(label,
-          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+      ),
     );
   }
 
@@ -568,7 +640,9 @@ class CartScreen extends StatelessWidget {
   }
 
   Future<void> _openGroupOrderOptions(
-      BuildContext context, CartItem item) async {
+    BuildContext context,
+    CartItem item,
+  ) async {
     final appUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
     final webUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
     if (await canLaunchUrl(appUrl)) {
@@ -587,17 +661,23 @@ class CartScreen extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _qtyButton(Icons.remove,
-              () => cart.updateQuantity(item.id, item.quantity - 1)),
+          _qtyButton(
+            Icons.remove,
+            () => cart.updateQuantity(item.id, item.quantity - 1),
+          ),
           SizedBox(
             width: 36,
             child: Center(
-              child: Text('${item.quantity}',
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
+              child: Text(
+                '${item.quantity}',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
           ),
           _qtyButton(
-              Icons.add, () => cart.updateQuantity(item.id, item.quantity + 1)),
+            Icons.add,
+            () => cart.updateQuantity(item.id, item.quantity + 1),
+          ),
         ],
       ),
     );
@@ -606,11 +686,7 @@ class CartScreen extends StatelessWidget {
   Widget _qtyButton(IconData icon, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
-      child: SizedBox(
-        width: 30,
-        height: 30,
-        child: Icon(icon, size: 14),
-      ),
+      child: SizedBox(width: 30, height: 30, child: Icon(icon, size: 14)),
     );
   }
 
@@ -634,8 +710,10 @@ class CartScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Consumer<LanguageProvider>(
-                builder: (_, lp, __) => Text(lp.loc.subtotal,
-                    style: const TextStyle(color: AppColors.textSecondary)),
+                builder: (_, lp, __) => Text(
+                  lp.loc.subtotal,
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
               ),
               Text('${_formatPrice(cart.subtotal)}${loc.wonUnit2}'),
             ],
@@ -645,8 +723,10 @@ class CartScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Consumer<LanguageProvider>(
-                builder: (_, lp, __) => Text(lp.loc.shippingFee,
-                    style: const TextStyle(color: AppColors.textSecondary)),
+                builder: (_, lp, __) => Text(
+                  lp.loc.shippingFee,
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
               ),
               Row(
                 children: [
@@ -654,16 +734,21 @@ class CartScreen extends StatelessWidget {
                     Container(
                       margin: const EdgeInsets.only(right: 6),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.success.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text(loc.cartFreeShipNote,
-                          style: const TextStyle(
-                              fontSize: 9,
-                              color: AppColors.success,
-                              fontWeight: FontWeight.w700)),
+                      child: Text(
+                        loc.cartFreeShipNote,
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: AppColors.success,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ],
                   Text(
@@ -683,82 +768,91 @@ class CartScreen extends StatelessWidget {
           ),
           // ── 무료배송 진행바 ──
           const SizedBox(height: 8),
-          Builder(builder: (ctx) {
-            const threshold = 300000.0;
-            final sub = cart.subtotal;
-            final progress = (sub / threshold).clamp(0.0, 1.0);
-            final remaining = (threshold - sub).clamp(0.0, threshold);
-            final isFree = cart.shippingFee == 0;
-            return Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: isFree
-                    ? AppColors.success.withValues(alpha: 0.06)
-                    : AppColors.info.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
+          Builder(
+            builder: (ctx) {
+              const threshold = 300000.0;
+              final sub = cart.subtotal;
+              final progress = (sub / threshold).clamp(0.0, 1.0);
+              final remaining = (threshold - sub).clamp(0.0, threshold);
+              final isFree = cart.shippingFee == 0;
+              return Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
                   color: isFree
-                      ? AppColors.success.withValues(alpha: 0.25)
-                      : AppColors.info.withValues(alpha: 0.15),
+                      ? AppColors.success.withValues(alpha: 0.06)
+                      : AppColors.info.withValues(alpha: 0.04),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: isFree
+                        ? AppColors.success.withValues(alpha: 0.25)
+                        : AppColors.info.withValues(alpha: 0.15),
+                  ),
                 ),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        isFree
-                            ? Icons.local_shipping_rounded
-                            : Icons.local_shipping_outlined,
-                        size: 13,
-                        color: isFree ? AppColors.success : AppColors.info,
-                      ),
-                      const SizedBox(width: 5),
-                      Expanded(
-                        child: Text(
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
                           isFree
-                              ? loc.cartFreeShipAchieved
-                              : '${_formatPrice(remaining.toDouble())}${loc.cartFreeShipProgress}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: isFree ? AppColors.success : AppColors.info,
+                              ? Icons.local_shipping_rounded
+                              : Icons.local_shipping_outlined,
+                          size: 13,
+                          color: isFree ? AppColors.success : AppColors.info,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            isFree
+                                ? loc.cartFreeShipAchieved
+                                : '${_formatPrice(remaining.toDouble())}${loc.cartFreeShipProgress}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: isFree
+                                  ? AppColors.success
+                                  : AppColors.info,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 5,
-                      backgroundColor: AppColors.border,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        isFree ? AppColors.success : const Color(0xFF1E88E5),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 5,
+                        backgroundColor: AppColors.border,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          isFree ? AppColors.success : const Color(0xFF1E88E5),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            );
-          }),
+                  ],
+                ),
+              );
+            },
+          ),
           const Divider(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Consumer<LanguageProvider>(
-                builder: (_, lp, __) => Text(lp.loc.totalAmount,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w800)),
+                builder: (_, lp, __) => Text(
+                  lp.loc.totalAmount,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
               Text(
                 '${_formatPrice(cart.total)}${loc.wonUnit2}',
                 style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.accent),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.accent,
+                ),
               ),
             ],
           ),
@@ -768,12 +862,15 @@ class CartScreen extends StatelessWidget {
             height: 54,
             child: ElevatedButton(
               onPressed: () => _showCheckoutSheet(context, cart),
-              style:
-                  ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+              ),
               child: Text(
                 '${cart.itemCount}${loc.cartItemCount}',
-                style:
-                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ),
@@ -791,8 +888,9 @@ class CartScreen extends StatelessWidget {
         content: Text(loc.cartClearContent),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(loc.cartCancel)),
+            onPressed: () => Navigator.pop(context),
+            child: Text(loc.cartCancel),
+          ),
           ElevatedButton(
             onPressed: () {
               cart.clearCart();
@@ -876,8 +974,12 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
     super.dispose();
   }
 
-  String _fmt(double price) => price.toStringAsFixed(0).replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+  String _fmt(double price) => price
+      .toStringAsFixed(0)
+      .replaceAllMapped(
+        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+        (m) => '${m[1]},',
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -885,11 +987,13 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
     final loc = langProvider.loc;
     final lang = langProvider.language;
     return Padding(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Container(
         constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.92),
+          maxHeight: MediaQuery.of(context).size.height * 0.92,
+        ),
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -913,9 +1017,13 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(loc.checkoutTitle,
-                      style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w800)),
+                  Text(
+                    loc.checkoutTitle,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
@@ -933,19 +1041,24 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                   children: [
                     _sectionTitle('📦 ${loc.checkoutShippingInfo}'),
                     const SizedBox(height: 10),
-                    _buildTextField(_nameCtrl, '${loc.checkoutRecipient} *',
-                        Icons.person_outline),
+                    _buildTextField(
+                      _nameCtrl,
+                      '${loc.checkoutRecipient} *',
+                      Icons.person_outline,
+                    ),
                     const SizedBox(height: 10),
                     _buildTextField(
-                        _phoneCtrl,
-                        '${loc.checkoutPhoneLabel} * (010-0000-0000)',
-                        Icons.phone_outlined,
-                        type: TextInputType.phone),
+                      _phoneCtrl,
+                      '${loc.checkoutPhoneLabel} * (010-0000-0000)',
+                      Icons.phone_outlined,
+                      type: TextInputType.phone,
+                    ),
                     const SizedBox(height: 10),
                     _buildTextField(
-                        _addressCtrl,
-                        '${loc.checkoutAddressLabel} *',
-                        Icons.location_on_outlined),
+                      _addressCtrl,
+                      '${loc.checkoutAddressLabel} *',
+                      Icons.location_on_outlined,
+                    ),
                     const SizedBox(height: 24),
                     _sectionTitle('💳 ${loc.payMethod}'),
                     const SizedBox(height: 12),
@@ -953,8 +1066,9 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                     const SizedBox(height: 24),
                     _sectionTitle('🧾 ${loc.checkoutOrderedItems}'),
                     const SizedBox(height: 10),
-                    ...widget.cart.items
-                        .map((item) => _buildOrderItem(item, lang)),
+                    ...widget.cart.items.map(
+                      (item) => _buildOrderItem(item, lang),
+                    ),
                     const SizedBox(height: 16),
                     _buildPriceSummary(),
                     const SizedBox(height: 8),
@@ -972,16 +1086,25 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(loc.bankTransferGuide,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w700, fontSize: 13)),
+                            Text(
+                              loc.bankTransferGuide,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
+                            ),
                             const SizedBox(height: 6),
-                            Text(loc.bankAccount,
-                                style: const TextStyle(fontSize: 12)),
-                            Text(loc.bankTransferDeadline,
-                                style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textSecondary)),
+                            Text(
+                              loc.bankAccount,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                            Text(
+                              loc.bankTransferDeadline,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -1011,19 +1134,24 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                   child: _isProcessing
                       ? const SizedBox(
                           width: 24,
                           height: 24,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : Text(
                           '${_fmt(widget.cart.total)}${loc.wonUnit2} ${loc.cartCheckoutBtn}',
                           style: const TextStyle(
-                              fontSize: 17, fontWeight: FontWeight.w800),
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                 ),
               ),
@@ -1035,9 +1163,9 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
   }
 
   Widget _sectionTitle(String title) => Text(
-        title,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-      );
+    title,
+    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+  );
 
   Widget _buildTextField(
     TextEditingController ctrl,
@@ -1057,8 +1185,10 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
       ),
     );
   }
@@ -1068,27 +1198,27 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
       {
         'id': loc.checkoutKakaoPayMethod,
         'icon': '💛',
-        'label': loc.checkoutKakaoPayMethod
+        'label': loc.checkoutKakaoPayMethod,
       },
       {
         'id': loc.checkoutTossPayMethod,
         'icon': '💙',
-        'label': loc.checkoutTossPayMethod
+        'label': loc.checkoutTossPayMethod,
       },
       {
         'id': loc.checkoutNaverPayMethod,
         'icon': '💚',
-        'label': loc.checkoutNaverPayMethod
+        'label': loc.checkoutNaverPayMethod,
       },
       {
         'id': loc.checkoutCardMethod,
         'icon': '💳',
-        'label': loc.checkoutCardMethod
+        'label': loc.checkoutCardMethod,
       },
       {
         'id': loc.checkoutBankMethod,
         'icon': '🏦',
-        'label': loc.checkoutBankMethod
+        'label': loc.checkoutBankMethod,
       },
     ];
     return Wrap(
@@ -1145,10 +1275,7 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
               width: 48,
               height: 48,
               child: item.product.images.isNotEmpty
-                  ? NetImage(
-                      item.product.images.first,
-                      fit: BoxFit.cover,
-                    )
+                  ? NetImage(item.product.images.first, fit: BoxFit.cover)
                   : Container(color: AppColors.background),
             ),
           ),
@@ -1157,15 +1284,21 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.product.localizedName(lang),
-                    style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w600),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis),
+                Text(
+                  item.product.localizedName(lang),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 Text(
                   '${item.selectedSize} / ${item.selectedColor} × ${item.quantity}',
                   style: const TextStyle(
-                      fontSize: 11, color: AppColors.textSecondary),
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -1190,23 +1323,31 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
         children: [
           _priceRow(loc.cartProductAmount, widget.cart.subtotal),
           const SizedBox(height: 6),
-          _priceRow(loc.cartShipping, widget.cart.shippingFee,
-              free: widget.cart.shippingFee == 0),
+          _priceRow(
+            loc.cartShipping,
+            widget.cart.shippingFee,
+            free: widget.cart.shippingFee == 0,
+          ),
           const Divider(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Consumer<LanguageProvider>(
-                builder: (ctx, lp, _) => Text(lp.loc.totalAmount,
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w800)),
+                builder: (ctx, lp, _) => Text(
+                  lp.loc.totalAmount,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
               Text(
                 '${_fmt(widget.cart.total)}${loc.wonUnit2}',
                 style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.accent),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.accent,
+                ),
               ),
             ],
           ),
@@ -1219,14 +1360,16 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
-            style:
-                const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        ),
         Text(
           free ? loc.cartFreeShip : '${_fmt(amount)}${loc.wonUnit2}',
           style: TextStyle(
-              fontSize: 13,
-              color: free ? AppColors.success : AppColors.textPrimary),
+            fontSize: 13,
+            color: free ? AppColors.success : AppColors.textPrimary,
+          ),
         ),
       ],
     );
@@ -1264,15 +1407,17 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
       if (user == null) throw Exception('로그인이 필요합니다.');
       final secureOrder = await SecureCheckoutService.createOrder(
         items: widget.cart.items
-            .map((item) => {
-                  'productId': item.product.id,
-                  'size': item.selectedSize,
-                  'color': item.selectedColor,
-                  'quantity': item.quantity,
-                  'unitPrice': item.unitPrice,
-                  'extraPrice': item.extraPrice,
-                  'customOptions': item.customOptions,
-                })
+            .map(
+              (item) => {
+                'productId': item.product.id,
+                'size': item.selectedSize,
+                'color': item.selectedColor,
+                'quantity': item.quantity,
+                'unitPrice': item.unitPrice,
+                'extraPrice': item.extraPrice,
+                'customOptions': item.customOptions,
+              },
+            )
             .toList(),
         deliveryAddress: _addressCtrl.text.trim(),
         paymentMethod: _selectedPayment!,
@@ -1287,8 +1432,9 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
       Navigator.pop(context);
       if (secureOrder.bankTransfer) {
         widget.cart.clearCart();
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil('/mypage', (route) => false);
+        Navigator.of(
+          context,
+        ).pushNamedAndRemoveUntil('/mypage', (route) => false);
         return;
       }
       Navigator.pushNamed(
@@ -1320,13 +1466,13 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
 
   // ── 사업자번호 여부 판별 ──────────────────────────────────────
   // 숫자만 추출 후 10자리 → 지출증빙(사업자), 그 외 → 소득공제(개인)
-// ignore: unused_element
+  // ignore: unused_element
   bool _isBusiness(String num) {
     final digits = num.replaceAll(RegExp(r'\D'), '');
     return digits.length == 10;
   }
 
-// ignore: unused_element
+  // ignore: unused_element
   Future<void> _saveAndComplete({
     required String orderId,
     required OrderProvider orderProv,
@@ -1339,14 +1485,16 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
 
     // OrderItem 리스트 변환
     final orderItems = widget.cart.items
-        .map((c) => OrderItem(
-              productId: c.product.id,
-              productName: c.product.name,
-              size: c.selectedSize,
-              color: c.selectedColor,
-              quantity: c.quantity,
-              price: c.unitPrice,
-            ))
+        .map(
+          (c) => OrderItem(
+            productId: c.product.id,
+            productName: c.product.name,
+            size: c.selectedSize,
+            color: c.selectedColor,
+            quantity: c.quantity,
+            price: c.unitPrice,
+          ),
+        )
         .toList();
 
     final order = OrderModel(
@@ -1414,8 +1562,12 @@ class _OrderCompleteDialog extends StatelessWidget {
     required this.paid,
   });
 
-  String _fmt(double v) => v.toStringAsFixed(0).replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+  String _fmt(double v) => v
+      .toStringAsFixed(0)
+      .replaceAllMapped(
+        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+        (m) => '${m[1]},',
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -1435,18 +1587,24 @@ class _OrderCompleteDialog extends StatelessWidget {
                 color: AppColors.success.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.check_circle_rounded,
-                  color: AppColors.success, size: 48),
+              child: const Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.success,
+                size: 48,
+              ),
             ),
             const SizedBox(height: 16),
-            Text(loc.orderComplete2,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(
+              loc.orderComplete2,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 6),
             Text(
               paid ? loc.orderCompleteMsg : loc.bankTransferDeadline,
-              style:
-                  const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: 20),
             // 주문 정보 카드
@@ -1464,10 +1622,11 @@ class _OrderCompleteDialog extends StatelessWidget {
                   _infoRow(loc.payMethod, payMethod),
                   const SizedBox(height: 6),
                   _infoRow(
-                      loc.checkoutPaymentInfo,
-                      paid
-                          ? '✅ ${loc.checkoutPaymentApproved}'
-                          : '⏳ ${loc.checkoutPaymentPending}'),
+                    loc.checkoutPaymentInfo,
+                    paid
+                        ? '✅ ${loc.checkoutPaymentApproved}'
+                        : '⏳ ${loc.checkoutPaymentPending}',
+                  ),
                   const SizedBox(height: 6),
                   _infoRow(loc.cartPayAmount, '${_fmt(total)}${loc.wonUnit2}'),
                   if (shippingFee == 0) ...[
@@ -1487,7 +1646,8 @@ class _OrderCompleteDialog extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     child: Text(loc.continueShopping),
                   ),
@@ -1498,18 +1658,21 @@ class _OrderCompleteDialog extends StatelessWidget {
                     onPressed: () {
                       Navigator.pop(context);
                       // MainScreen의 마이페이지(인덱스 4)로 이동
-                      final mainState =
-                          context.findAncestorStateOfType<MainScreenState>();
+                      final mainState = context
+                          .findAncestorStateOfType<MainScreenState>();
                       mainState?.navigateToMyPage();
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    child: Text(loc.orderHistory,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text(
+                      loc.orderHistory,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
               ],
@@ -1524,11 +1687,14 @@ class _OrderCompleteDialog extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
-            style:
-                const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-        Text(value,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        ),
       ],
     );
   }

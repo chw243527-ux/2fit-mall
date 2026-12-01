@@ -1,0 +1,131 @@
+import 'dart:async';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+
+import 'kakao_web_login_stub.dart';
+
+JSObject _asObject(JSAny value, String name) =>
+    value is JSObject ? value : (throw StateError('$name 객체가 올바르지 않습니다.'));
+
+String _stringProperty(
+  JSObject object,
+  String property, [
+  String fallback = '',
+]) {
+  final value = object[property];
+  return value is JSString ? value.toDart : fallback;
+}
+
+Future<KakaoWebLoginResult?> loginWithKakaoWeb() async {
+  final kakaoValue = globalContext['Kakao'];
+  if (kakaoValue == null) {
+    throw StateError('Kakao JavaScript SDK가 초기화되지 않았습니다.');
+  }
+  final kakao = _asObject(kakaoValue, 'Kakao');
+  final auth = _asObject(kakao['Auth']!, 'Kakao.Auth');
+  final api = _asObject(kakao['API']!, 'Kakao.API');
+  final completer = Completer<KakaoWebLoginResult?>();
+
+  final success = (JSAny? authValue) {
+    _handleLoginSuccess(authValue, api, completer);
+  }.toJS;
+  final failure = (JSAny? error) {
+    if (!completer.isCompleted) {
+      completer.completeError(StateError('카카오 웹 로그인이 취소되었거나 실패했습니다.'));
+    }
+  }.toJS;
+
+  final options = _newObject();
+  options['scope'] = 'profile_nickname,profile_image,account_email'.toJS;
+  options['success'] = success;
+  options['fail'] = failure;
+  auth.callMethodVarArgs<JSAny?>('login'.toJS, [options]);
+
+  return completer.future.timeout(
+    const Duration(seconds: 45),
+    onTimeout: () => throw TimeoutException('카카오 웹 로그인 응답이 지연되고 있습니다.'),
+  );
+}
+
+Future<void> _handleLoginSuccess(
+  JSAny? authValue,
+  JSObject api,
+  Completer<KakaoWebLoginResult?> completer,
+) async {
+  try {
+    final authObject = _asObject(authValue!, '카카오 인증 응답');
+    final accessToken = _stringProperty(authObject, 'access_token');
+    final profile = await _requestProfile(api, accessToken);
+    if (!completer.isCompleted) completer.complete(profile);
+  } catch (error, stackTrace) {
+    if (!completer.isCompleted) completer.completeError(error, stackTrace);
+  }
+}
+
+Future<KakaoWebLoginResult> _requestProfile(JSObject api, String accessToken) {
+  final completer = Completer<KakaoWebLoginResult>();
+  final success = (JSAny? responseValue) {
+    try {
+      final response = _asObject(responseValue!, '카카오 사용자 정보');
+      final accountValue = response['kakao_account'];
+      final account = accountValue is JSObject ? accountValue : null;
+      final profileValue = account?['profile'];
+      final profile = profileValue is JSObject ? profileValue : null;
+      final id = _stringProperty(response, 'id', 'unknown');
+      final email = account == null
+          ? '$id@kakao.com'
+          : _stringProperty(account, 'email', '$id@kakao.com');
+      final name = profile == null
+          ? '카카오 사용자'
+          : _stringProperty(profile, 'nickname', '카카오 사용자');
+      final photoUrl = profile == null
+          ? ''
+          : _stringProperty(profile, 'profile_image_url');
+      completer.complete(
+        KakaoWebLoginResult(
+          accessToken: accessToken,
+          kakaoId: id,
+          email: email,
+          name: name,
+          photoUrl: photoUrl,
+        ),
+      );
+    } catch (error, stackTrace) {
+      if (!completer.isCompleted) completer.completeError(error, stackTrace);
+    }
+  }.toJS;
+  final failure = (JSAny? error) {
+    if (!completer.isCompleted) {
+      completer.completeError(StateError('카카오 사용자 정보를 가져오지 못했습니다.'));
+    }
+  }.toJS;
+
+  final properties = _newObject();
+  properties['property_keys'] = <JSAny?>[
+    'kakao_account.email'.toJS,
+    'kakao_account.profile'.toJS,
+  ].toJS;
+  properties['success'] = success;
+  properties['fail'] = failure;
+  api.callMethodVarArgs<JSAny?>('request'.toJS, [
+    'v2/user/me'.toJS,
+    properties,
+  ]);
+  return completer.future;
+}
+
+Future<void> logoutKakaoWeb() async {
+  final kakaoValue = globalContext['Kakao'];
+  if (kakaoValue == null) return;
+  final kakao = _asObject(kakaoValue, 'Kakao');
+  final auth = _asObject(kakao['Auth']!, 'Kakao.Auth');
+  final completer = Completer<void>();
+  final callback = () {
+    if (!completer.isCompleted) completer.complete();
+  }.toJS;
+  auth.callMethodVarArgs<JSAny?>('logout'.toJS, [callback]);
+  await completer.future.timeout(const Duration(seconds: 5), onTimeout: () {});
+}
+
+JSObject _newObject() =>
+    (globalContext['Object']! as JSFunction).callAsConstructor();

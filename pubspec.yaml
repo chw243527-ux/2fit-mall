@@ -4,14 +4,14 @@ publish_to: 'none'
 version: 1.0.40+27
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.9.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
   provider: 6.1.5+1
-  shared_preferences: 2.5.3
+  shared_preferences: ^2.5.5
   hive: 2.2.3
   hive_flutter: 1.1.0
   http: 1.5.0
@@ -57,7 +57,7 @@ dependencies:
   google_sign_in: ^6.2.1
 
   # ── 카카오 소셜 로그인 ───────────────────────
-  kakao_flutter_sdk_user: 1.9.7+3
+  kakao_flutter_sdk_user: ^2.1.0
 
   # ── 네이버 소셜 로그인 ───────────────────────
 

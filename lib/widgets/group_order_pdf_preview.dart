@@ -18,15 +18,16 @@ class GroupOrderPdfPreview extends StatelessWidget {
 
   String get _fileName {
     final options = order.customOptions ?? <String, dynamic>{};
-    final rawTeam = (options['teamName']?.toString().trim().isNotEmpty == true
-            ? options['teamName'].toString()
-            : order.groupName?.trim().isNotEmpty == true
+    final rawTeam =
+        (options['teamName']?.toString().trim().isNotEmpty == true
+                ? options['teamName'].toString()
+                : order.groupName?.trim().isNotEmpty == true
                 ? order.groupName!
                 : order.userName.trim().isNotEmpty
-                    ? order.userName
-                    : order.id)
-        .replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')
-        .replaceAll(RegExp(r'\s+'), '_');
+                ? order.userName
+                : order.id)
+            .replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')
+            .replaceAll(RegExp(r'\s+'), '_');
     final date = order.createdAt;
     final dateText =
         '${date.year}${date.month.toString().padLeft(2, '0')}${date.day.toString().padLeft(2, '0')}';
@@ -79,10 +80,7 @@ class GroupOrderPdfPreview extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Center(
-              child: Text(
-                _fileName,
-                style: const TextStyle(fontSize: 11),
-              ),
+              child: Text(_fileName, style: const TextStyle(fontSize: 11)),
             ),
           ),
         ],

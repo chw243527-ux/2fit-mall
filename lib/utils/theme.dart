@@ -46,15 +46,15 @@ class AppColors {
   // ── Gradient ──
   static const List<Color> primaryGradient = [
     Color(0xFF17242B),
-    Color(0xFF314B57)
+    Color(0xFF314B57),
   ];
   static const List<Color> accentGradient = [
     Color(0xFFEAF6FB),
-    Color(0xFF6FAFC8)
+    Color(0xFF6FAFC8),
   ];
   static const List<Color> heroGradient = [
     Color(0xFF17242B),
-    Color(0xFF314B57)
+    Color(0xFF314B57),
   ];
 }
 
@@ -70,8 +70,8 @@ class AppTheme {
     final double s = screenWidth < 600
         ? 0.97 // 모바일
         : screenWidth < 900
-            ? 1.02 // 태블릿
-            : 1.07; // PC
+        ? 1.02 // 태블릿
+        : 1.07; // PC
 
     return TextTheme(
       // 대형 제목 (헤로 배너, 섹션 제목)
@@ -98,12 +98,12 @@ class AppTheme {
   }
 
   static TextStyle _ts(double size, FontWeight weight, double ls) => TextStyle(
-        fontFamily: fontFamily,
-        fontSize: size,
-        fontWeight: weight,
-        letterSpacing: ls,
-        color: AppColors.textPrimary,
-      );
+    fontFamily: fontFamily,
+    fontSize: size,
+    fontWeight: weight,
+    letterSpacing: ls,
+    color: AppColors.textPrimary,
+  );
 
   static ThemeData lightTheme({double screenWidth = 390}) {
     final textTheme = responsiveTextTheme(screenWidth);
@@ -111,15 +111,16 @@ class AppTheme {
       useMaterial3: true,
       fontFamily: fontFamily,
       textTheme: textTheme,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
-        brightness: Brightness.light,
-      ).copyWith(
-        primary: AppColors.primary,
-        secondary: AppColors.accent,
-        surface: AppColors.surface,
-        error: AppColors.error,
-      ),
+      colorScheme:
+          ColorScheme.fromSeed(
+            seedColor: AppColors.primary,
+            brightness: Brightness.light,
+          ).copyWith(
+            primary: AppColors.primary,
+            secondary: AppColors.accent,
+            surface: AppColors.surface,
+            error: AppColors.error,
+          ),
       scaffoldBackgroundColor: AppColors.background,
 
       // ── AppBar: crisp white, ultra-thin bottom line ──
@@ -228,8 +229,10 @@ class AppTheme {
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: AppColors.error, width: 1.5),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         hintStyle: const TextStyle(
           color: AppColors.textHint,
           fontSize: 13,
@@ -308,10 +311,11 @@ class AppTheme {
 
       // ── Checkbox / radio / switch: one brand accent ──
       checkboxTheme: CheckboxThemeData(
-        fillColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? AppColors.primary
-                : AppColors.surface),
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.primary
+              : AppColors.surface,
+        ),
         checkColor: const WidgetStatePropertyAll(AppColors.textWhite),
         side: const BorderSide(color: AppColors.border, width: 1.2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
@@ -320,14 +324,16 @@ class AppTheme {
         fillColor: WidgetStatePropertyAll(AppColors.primary),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? AppColors.primary
-                : AppColors.textHint),
-        trackColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? AppColors.primary.withValues(alpha: 0.35)
-                : AppColors.surfaceGray),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.primary
+              : AppColors.textHint,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.primary.withValues(alpha: 0.35)
+              : AppColors.surfaceGray,
+        ),
       ),
 
       // ── SnackBar / FAB: consistent action surface ──

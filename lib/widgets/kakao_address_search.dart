@@ -14,7 +14,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 // 웹 전용 구현은 별도 파일로 분리 (조건부 import)
 import 'kakao_address_web_stub.dart'
-    if (dart.library.html) 'kakao_address_web_impl.dart' as web_impl;
+    if (dart.library.html) 'kakao_address_web_impl.dart'
+    as web_impl;
 import '../utils/app_localizations.dart';
 
 class KakaoAddressResult {
@@ -65,13 +66,20 @@ class _KakaoAddressDialog extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
-                  const Icon(Icons.location_on_rounded,
-                      color: AppColors.primary, size: 20),
+                  const Icon(
+                    Icons.location_on_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(loc.kakaoAddressSearch,
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800)),
+                    child: Text(
+                      loc.kakaoAddressSearch,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close_rounded, size: 22),
@@ -152,39 +160,46 @@ if(document.readyState==='loading'){
     super.initState();
     _ctrl = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setNavigationDelegate(NavigationDelegate(
-        onPageStarted: (_) => setState(() {
-          _isLoading = true;
-          _errMsg = null;
-        }),
-        onPageFinished: (_) => setState(() => _isLoading = false),
-        onWebResourceError: (err) => setState(() {
-          _isLoading = false;
-          _errMsg =
-              context.loc.t('주소_검색_로딩_실패', '주소 검색 로딩 실패\n인터넷 연결을 확인해주세요.');
-          if (kDebugMode) debugPrint('WebView error: ${err.description}');
-        }),
-      ))
-      ..addJavaScriptChannel('AddrBridge', onMessageReceived: (msg) {
-        try {
-          final data = jsonDecode(msg.message) as Map<String, dynamic>;
-          final result = KakaoAddressResult(
-            zonecode: data['zonecode'] as String? ?? '',
-            address: data['address'] as String? ?? '',
-            roadAddress: data['roadAddress'] as String? ?? '',
-            jibunAddress: data['jibunAddress'] as String? ?? '',
-          );
-          if (mounted &&
-              result.zonecode.isNotEmpty &&
-              result.address.isNotEmpty) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) Navigator.pop(context, result);
-            });
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (_) => setState(() {
+            _isLoading = true;
+            _errMsg = null;
+          }),
+          onPageFinished: (_) => setState(() => _isLoading = false),
+          onWebResourceError: (err) => setState(() {
+            _isLoading = false;
+            _errMsg = context.loc.t(
+              '주소_검색_로딩_실패',
+              '주소 검색 로딩 실패\n인터넷 연결을 확인해주세요.',
+            );
+            if (kDebugMode) debugPrint('WebView error: ${err.description}');
+          }),
+        ),
+      )
+      ..addJavaScriptChannel(
+        'AddrBridge',
+        onMessageReceived: (msg) {
+          try {
+            final data = jsonDecode(msg.message) as Map<String, dynamic>;
+            final result = KakaoAddressResult(
+              zonecode: data['zonecode'] as String? ?? '',
+              address: data['address'] as String? ?? '',
+              roadAddress: data['roadAddress'] as String? ?? '',
+              jibunAddress: data['jibunAddress'] as String? ?? '',
+            );
+            if (mounted &&
+                result.zonecode.isNotEmpty &&
+                result.address.isNotEmpty) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) Navigator.pop(context, result);
+              });
+            }
+          } catch (e) {
+            if (kDebugMode) debugPrint('address_parse_failed');
           }
-        } catch (e) {
-          if (kDebugMode) debugPrint('address_parse_failed');
-        }
-      })
+        },
+      )
       ..loadHtmlString(_pageHtml);
   }
 
@@ -196,13 +211,20 @@ if(document.readyState==='loading'){
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.wifi_off_rounded,
-                size: 48, color: AppColors.textHint),
+            const Icon(
+              Icons.wifi_off_rounded,
+              size: 48,
+              color: AppColors.textHint,
+            ),
             const SizedBox(height: 12),
-            Text(_errMsg!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontSize: 14, color: AppColors.textSecondary)),
+            Text(
+              _errMsg!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: () {
@@ -214,8 +236,9 @@ if(document.readyState==='loading'){
               },
               icon: const Icon(Icons.refresh_rounded, size: 16),
               label: Text(loc.kakaoAddressRetry),
-              style:
-                  ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+              ),
             ),
           ],
         ),
@@ -232,11 +255,17 @@ if(document.readyState==='loading'){
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const CircularProgressIndicator(
-                      color: AppColors.primary, strokeWidth: 3),
+                    color: AppColors.primary,
+                    strokeWidth: 3,
+                  ),
                   const SizedBox(height: 12),
-                  Text(loc.kakaoAddressLoading,
-                      style: const TextStyle(
-                          fontSize: 13, color: AppColors.textSecondary)),
+                  Text(
+                    loc.kakaoAddressLoading,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             ),

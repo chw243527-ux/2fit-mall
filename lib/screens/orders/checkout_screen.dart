@@ -67,17 +67,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   AppLanguage get _lang => context.watch<LanguageProvider>().language;
 
   bool get _isReadyMadeOrder => widget.cart.items.every((item) {
-        final type = item.customOptions?['orderType']?.toString() ?? '';
-        return type != 'group' && type != 'additional';
-      });
+    final type = item.customOptions?['orderType']?.toString() ?? '';
+    return type != 'group' && type != 'additional';
+  });
 
   bool get _hasCustomOrder => !_isReadyMadeOrder;
 
   bool get _hasExtendedReadyMadeSize => widget.cart.items.any((item) {
-        if (!_isReadyMadeOrder) return false;
-        final size = item.selectedSize.trim().toUpperCase();
-        return size.isNotEmpty && !{'S', 'M', 'L', 'XL'}.contains(size);
-      });
+    if (!_isReadyMadeOrder) return false;
+    final size = item.selectedSize.trim().toUpperCase();
+    return size.isNotEmpty && !{'S', 'M', 'L', 'XL'}.contains(size);
+  });
 
   String get _extendedReadyMadeSizeText => widget.cart.items
       .map((item) => item.selectedSize.trim().toUpperCase())
@@ -117,8 +117,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     // 주문 저장 실패 감지 → 사용자 알림
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<OrderProvider>(context, listen: false)
-          .addListener(_onOrderSaveError);
+      Provider.of<OrderProvider>(
+        context,
+        listen: false,
+      ).addListener(_onOrderSaveError);
     });
 
     // 단체주문 주소 자동 채우기 (customOptions.address 우선)
@@ -139,12 +141,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
     if (groupAddress != null && groupAddress.isNotEmpty) {
       _addressController.text = groupAddress;
-// ignore: unnecessary_null_comparison
+      // ignore: unnecessary_null_comparison
     } else if (user != null) {
       // 기본 저장 배송지가 있으면 자동 채우기
       final defaultAddr =
           user.addresses.where((a) => a.isDefault).firstOrNull ??
-              (user.addresses.isNotEmpty ? user.addresses.first : null);
+          (user.addresses.isNotEmpty ? user.addresses.first : null);
       if (defaultAddr != null) {
         _zonecode = defaultAddr.zipCode;
         _addressController.text = defaultAddr.address1;
@@ -163,8 +165,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   @override
   void dispose() {
-    Provider.of<OrderProvider>(context, listen: false)
-        .removeListener(_onOrderSaveError);
+    Provider.of<OrderProvider>(
+      context,
+      listen: false,
+    ).removeListener(_onOrderSaveError);
     _ordererNameController.dispose();
     _ordererPhoneController.dispose();
     _addressController.dispose();
@@ -189,10 +193,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       orderProvider.clearOrderSaveError();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(loc.t(
-            'order_save_failed',
-            '주문 저장에 실패했습니다. 고객센터에 문의하거나 다시 시도해 주세요.',
-          )),
+          content: Text(
+            loc.t(
+              'order_save_failed',
+              '주문 저장에 실패했습니다. 고객센터에 문의하거나 다시 시도해 주세요.',
+            ),
+          ),
           backgroundColor: AppColors.error,
           duration: const Duration(seconds: 6),
           action: SnackBarAction(
@@ -236,8 +242,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   // 현재 정책은 쿠폰만 허용하며 포인트는 일시적으로 적용하지 않습니다.
   double get _pointDiscount => 0;
   double get _finalTotal =>
-      (widget.cart.total - _couponDiscount - _pointDiscount)
-          .clamp(0, double.infinity);
+      (widget.cart.total - _couponDiscount - _pointDiscount).clamp(
+        0,
+        double.infinity,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -266,13 +274,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.shopping_cart_outlined,
-                      size: 48, color: AppColors.textHint),
+                  const Icon(
+                    Icons.shopping_cart_outlined,
+                    size: 48,
+                    color: AppColors.textHint,
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     context.loc.t('장바구니가 비어 있습니다.', '장바구니가 비어 있습니다.'),
                     style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w700),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
@@ -289,216 +302,231 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (isPcWeb(context)) return _buildPcLayout(context);
 
     return wrapWithPopScope(
-        context,
-        Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            title: Text(loc.checkoutPayment),
-            backgroundColor: AppColors.primary,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-              onPressed: () => goBackOrHome(context),
-            ),
+      context,
+      Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: Text(loc.checkoutPayment),
+          backgroundColor: AppColors.primary,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+            onPressed: () => goBackOrHome(context),
           ),
-          body: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.all(r.contentGutter),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildOrdererInfo(),
-                      const SizedBox(height: 16),
-                      _buildShippingInfo(),
-                      const SizedBox(height: 16),
-                      _buildOrderItems(),
-                      const SizedBox(height: 16),
-                      _buildCouponSection(),
-                      const SizedBox(height: 16),
-                      _buildPriceSummary(),
-                      const SizedBox(height: 16),
-                      _buildCheckoutConditions(),
-                    ],
-                  ),
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(r.contentGutter),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildOrdererInfo(),
+                    const SizedBox(height: 16),
+                    _buildShippingInfo(),
+                    const SizedBox(height: 16),
+                    _buildOrderItems(),
+                    const SizedBox(height: 16),
+                    _buildCouponSection(),
+                    const SizedBox(height: 16),
+                    _buildPriceSummary(),
+                    const SizedBox(height: 16),
+                    _buildCheckoutConditions(),
+                  ],
                 ),
               ),
-              _buildBottomBar(),
-            ],
-          ),
-        ));
+            ),
+            _buildBottomBar(),
+          ],
+        ),
+      ),
+    );
   }
 
   // ── PC 전용 2컬럼 레이아웃 ──
   Widget _buildPcLayout(BuildContext context) {
     return wrapWithPopScope(
-        context,
-        Scaffold(
-          backgroundColor: AppColors.surfaceGray,
-          appBar: AppBar(
-            title: Text(loc.checkoutPayment),
-            backgroundColor: Colors.white,
-            foregroundColor: AppColors.primary,
-            elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-              onPressed: () => goBackOrHome(context),
-            ),
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(1),
-              child: Container(height: 1, color: AppColors.border),
-            ),
+      context,
+      Scaffold(
+        backgroundColor: AppColors.surfaceGray,
+        appBar: AppBar(
+          title: Text(loc.checkoutPayment),
+          backgroundColor: Colors.white,
+          foregroundColor: AppColors.primary,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+            onPressed: () => goBackOrHome(context),
           ),
-          body: Column(
-            children: [
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1200),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 24, vertical: 24),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // ── 좌측: 주문 입력 정보 ──
-                          Expanded(
-                            flex: 6,
-                            child: SingleChildScrollView(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  _buildOrdererInfo(),
-                                  const SizedBox(height: 16),
-                                  _buildShippingInfo(),
-                                  const SizedBox(height: 16),
-                                  _buildOrderItems(),
-                                  const SizedBox(height: 16),
-                                  _buildCouponSection(),
-                                  const SizedBox(height: 16),
-                                  const SizedBox(height: 80),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 24),
-                          // ── 우측: 주문 요약 + 결제 버튼 ──
-                          SizedBox(
-                            width: 340,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(height: 1, color: AppColors.border),
+          ),
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 24,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // ── 좌측: 주문 입력 정보 ──
+                        Expanded(
+                          flex: 6,
+                          child: SingleChildScrollView(
                             child: Column(
-                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                _buildPriceSummary(),
+                                _buildOrdererInfo(),
                                 const SizedBox(height: 16),
-                                _buildCheckoutConditions(),
+                                _buildShippingInfo(),
                                 const SizedBox(height: 16),
-                                // 결제 버튼 (PC에서는 사이드에 위치)
-                                Container(
-                                  padding: const EdgeInsets.all(20),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(12),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black
-                                            .withValues(alpha: 0.06),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 2),
-                                      )
-                                    ],
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        loc.checkoutAgree,
-                                        style: const TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.textSecondary),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                      const SizedBox(height: 14),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        height: 56,
-                                        child: ElevatedButton(
-                                          onPressed: _isProcessing
-                                              ? null
-                                              : _processPayment,
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppColors.primary,
-                                            shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12)),
-                                          ),
-                                          child: _isProcessing
-                                              ? const SizedBox(
-                                                  width: 24,
-                                                  height: 24,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                          strokeWidth: 2,
-                                                          color: Colors.white),
-                                                )
-                                              : Text(
-                                                  '토스페이먼츠\n${_formatPrice(_finalTotal)}원 결제',
-                                                  style: const TextStyle(
-                                                      fontSize: 15,
-                                                      fontWeight:
-                                                          FontWeight.w800,
-                                                      color: Colors.white),
-                                                  textAlign: TextAlign.center,
-                                                ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          const Icon(Icons.lock_outline_rounded,
-                                              size: 13,
-                                              color: AppColors.textSecondary),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                              context
-                                                  .watch<LanguageProvider>()
-                                                  .loc
-                                                  .sslSecure,
-                                              style: const TextStyle(
-                                                  fontSize: 11,
-                                                  color:
-                                                      AppColors.textSecondary)),
-                                          const SizedBox(width: 12),
-                                          const Icon(Icons.replay_rounded,
-                                              size: 13,
-                                              color: AppColors.textSecondary),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                              context
-                                                  .watch<LanguageProvider>()
-                                                  .loc
-                                                  .returnIn7Days,
-                                              style: const TextStyle(
-                                                  fontSize: 11,
-                                                  color:
-                                                      AppColors.textSecondary)),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                _buildOrderItems(),
+                                const SizedBox(height: 16),
+                                _buildCouponSection(),
+                                const SizedBox(height: 16),
+                                const SizedBox(height: 80),
                               ],
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(width: 24),
+                        // ── 우측: 주문 요약 + 결제 버튼 ──
+                        SizedBox(
+                          width: 340,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _buildPriceSummary(),
+                              const SizedBox(height: 16),
+                              _buildCheckoutConditions(),
+                              const SizedBox(height: 16),
+                              // 결제 버튼 (PC에서는 사이드에 위치)
+                              Container(
+                                padding: const EdgeInsets.all(20),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.06,
+                                      ),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      loc.checkoutAgree,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 14),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      height: 56,
+                                      child: ElevatedButton(
+                                        onPressed: _isProcessing
+                                            ? null
+                                            : _processPayment,
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.primary,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                        ),
+                                        child: _isProcessing
+                                            ? const SizedBox(
+                                                width: 24,
+                                                height: 24,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: Colors.white,
+                                                    ),
+                                              )
+                                            : Text(
+                                                '토스페이먼츠\n${_formatPrice(_finalTotal)}원 결제',
+                                                style: const TextStyle(
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: Colors.white,
+                                                ),
+                                                textAlign: TextAlign.center,
+                                              ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(
+                                          Icons.lock_outline_rounded,
+                                          size: 13,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          context
+                                              .watch<LanguageProvider>()
+                                              .loc
+                                              .sslSecure,
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        const Icon(
+                                          Icons.replay_rounded,
+                                          size: 13,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          context
+                                              .watch<LanguageProvider>()
+                                              .loc
+                                              .returnIn7Days,
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              )
-            ],
-          ),
-        ));
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildOrdererInfo() {
@@ -546,8 +574,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       final selectedAddress = result.address.trim().isNotEmpty
           ? result.address.trim()
           : (result.roadAddress.trim().isNotEmpty
-              ? result.roadAddress.trim()
-              : result.jibunAddress.trim());
+                ? result.roadAddress.trim()
+                : result.jibunAddress.trim());
       if (selectedAddress.isEmpty) return;
       setState(() {
         _zonecode = result.zonecode.trim();
@@ -612,17 +640,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             child: Row(
               children: [
                 _addrTab(
-                    '🇰🇷  ${context.loc.t('국내_배송', '국내 배송')}',
-                    !_isOverseas,
-                    () => setState(() {
-                          _isOverseas = false;
-                        })),
+                  '🇰🇷  ${context.loc.t('국내_배송', '국내 배송')}',
+                  !_isOverseas,
+                  () => setState(() {
+                    _isOverseas = false;
+                  }),
+                ),
                 _addrTab(
-                    '🌏  ${context.loc.t('해외_배송', '해외 배송')}',
-                    _isOverseas,
-                    () => setState(() {
-                          _isOverseas = true;
-                        })),
+                  '🌏  ${context.loc.t('해외_배송', '해외 배송')}',
+                  _isOverseas,
+                  () => setState(() {
+                    _isOverseas = true;
+                  }),
+                ),
               ],
             ),
           ),
@@ -635,8 +665,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               decoration: BoxDecoration(
                 color: AppColors.info.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(10),
-                border:
-                    Border.all(color: AppColors.info.withValues(alpha: 0.22)),
+                border: Border.all(
+                  color: AppColors.info.withValues(alpha: 0.22),
+                ),
               ),
               child: Column(
                 children: [
@@ -646,8 +677,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.info_outline_rounded,
-                            size: 15, color: AppColors.info),
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          size: 15,
+                          color: AppColors.info,
+                        ),
                         const SizedBox(width: 7),
                         Expanded(
                           child: Text(
@@ -656,9 +690,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               '해외 배송비는 국가 및 무게에 따라 상이합니다.\n정확한 배송비는 채팅상담으로 확인해 주세요.',
                             ),
                             style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.info,
-                                height: 1.5),
+                              fontSize: 12,
+                              color: AppColors.info,
+                              height: 1.5,
+                            ),
                           ),
                         ),
                       ],
@@ -679,21 +714,25 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                    color:
-                                        AppColors.info.withValues(alpha: 0.4)),
+                                  color: AppColors.info.withValues(alpha: 0.4),
+                                ),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.table_chart_outlined,
-                                      size: 12, color: AppColors.info),
+                                  const Icon(
+                                    Icons.table_chart_outlined,
+                                    size: 12,
+                                    color: AppColors.info,
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
                                     context.loc.t('국가별_요금표_보기', '국가별 요금표'),
                                     style: const TextStyle(
-                                        fontSize: 11,
-                                        color: AppColors.info,
-                                        fontWeight: FontWeight.w700),
+                                      fontSize: 11,
+                                      color: AppColors.info,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -707,7 +746,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             onTap: () => Navigator.push(
                               context,
                               MaterialPageRoute(
-                                  builder: (_) => const ChatScreen()),
+                                builder: (_) => const ChatScreen(),
+                              ),
                             ),
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 7),
@@ -718,15 +758,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.chat_bubble_outline_rounded,
-                                      size: 12, color: Colors.white),
+                                  const Icon(
+                                    Icons.chat_bubble_outline_rounded,
+                                    size: 12,
+                                    color: Colors.white,
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
                                     context.loc.t('채팅상담', '채팅상담'),
                                     style: const TextStyle(
-                                        fontSize: 11,
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w700),
+                                      fontSize: 11,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -776,9 +820,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             boxShadow: active
                 ? [
                     BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2))
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
                   ]
                 : [],
           ),
@@ -814,24 +859,32 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 color: const Color(0xFFF0F4FF),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                    color: const Color(0xFF0064FF).withValues(alpha: 0.4)),
+                  color: const Color(0xFF0064FF).withValues(alpha: 0.4),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.bookmark_rounded,
-                      color: Color(0xFF0064FF), size: 18),
+                  const Icon(
+                    Icons.bookmark_rounded,
+                    color: Color(0xFF0064FF),
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       '${context.loc.t('저장된_배송지', '저장된 배송지')} ${savedList.length}${context.loc.t('개', '개')}',
                       style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF0064FF)),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF0064FF),
+                      ),
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded,
-                      color: Color(0xFF0064FF), size: 20),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: Color(0xFF0064FF),
+                    size: 20,
+                  ),
                 ],
               ),
             ),
@@ -842,9 +895,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               const Expanded(child: Divider()),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(context.loc.t('또는_새_주소_입력', '또는 새 주소 입력'),
-                    style:
-                        TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                child: Text(
+                  context.loc.t('또는_새_주소_입력', '또는 새 주소 입력'),
+                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                ),
               ),
               const Expanded(child: Divider()),
             ],
@@ -867,11 +921,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
             child: Row(
               children: [
-                Icon(Icons.search_rounded,
-                    color: hasAddress
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
-                    size: 20),
+                Icon(
+                  Icons.search_rounded,
+                  color: hasAddress
+                      ? AppColors.primary
+                      : AppColors.textSecondary,
+                  size: 20,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: hasAddress
@@ -879,43 +935,61 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (_zonecode.isNotEmpty)
-                              Text('[$_zonecode]',
-                                  style: const TextStyle(
-                                      fontSize: 11,
-                                      color: Color(0xFF0064FF),
-                                      fontWeight: FontWeight.w700)),
-                            Text(_addressController.text,
-                                maxLines: 2,
+                              Text(
+                                '[$_zonecode]',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF0064FF),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            Text(
+                              _addressController.text,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            if (_detailAddressController.text.isNotEmpty)
+                              Text(
+                                _detailAddressController.text,
+                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primary)),
-                            if (_detailAddressController.text.isNotEmpty)
-                              Text(_detailAddressController.text,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.textSecondary)),
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
                           ],
                         )
-                      : Text(loc.checkoutAddressSearch,
+                      : Text(
+                          loc.checkoutAddressSearch,
                           style: const TextStyle(
-                              fontSize: 14, color: AppColors.textSecondary)),
+                            fontSize: 14,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(loc.checkoutSearch,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700)),
+                  child: Text(
+                    loc.checkoutSearch,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -953,14 +1027,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.bookmark_add_outlined,
-                      size: 16, color: Colors.grey.shade600),
+                  Icon(
+                    Icons.bookmark_add_outlined,
+                    size: 16,
+                    color: Colors.grey.shade600,
+                  ),
                   const SizedBox(width: 6),
-                  Text(context.loc.t('이_주소_저장하기', '이 주소 저장하기'),
-                      style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey.shade700,
-                          fontWeight: FontWeight.w500)),
+                  Text(
+                    context.loc.t('이_주소_저장하기', '이 주소 저장하기'),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.grey.shade700,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1041,11 +1121,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         : user.phone;
 
     // 같은 주소라도 주문자명·전화번호 조합이 다르면 별도 배송지로 저장합니다.
-    final alreadyExists = user.addresses.any((a) =>
-        a.address1 == addr1 &&
-        a.address2 == _detailAddressController.text.trim() &&
-        a.recipient == recipient &&
-        a.phone == phone);
+    final alreadyExists = user.addresses.any(
+      (a) =>
+          a.address1 == addr1 &&
+          a.address2 == _detailAddressController.text.trim() &&
+          a.recipient == recipient &&
+          a.phone == phone,
+    );
     if (alreadyExists) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1064,8 +1146,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(context.loc
-                .t('배송지는_최대_10개까지_저장할_수_있습니다', '배송지는 최대 10개까지 저장할 수 있습니다.')),
+            content: Text(
+              context.loc.t(
+                '배송지는_최대_10개까지_저장할_수_있습니다',
+                '배송지는 최대 10개까지 저장할 수 있습니다.',
+              ),
+            ),
             backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -1093,8 +1179,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.bookmark_added_rounded,
-                  color: Colors.white, size: 18),
+              const Icon(
+                Icons.bookmark_added_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
               const SizedBox(width: 8),
               Text(context.loc.t('배송지가 저장되었습니다', '배송지가 저장되었습니다')),
             ],
@@ -1122,8 +1211,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.info_outline_rounded,
-                  size: 15, color: AppColors.info),
+              const Icon(
+                Icons.info_outline_rounded,
+                size: 15,
+                color: AppColors.info,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1135,8 +1227,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        _intlField('Street Address *', _intlLine1Ctrl,
-            hint: '123 Main St', required: true),
+        _intlField(
+          'Street Address *',
+          _intlLine1Ctrl,
+          hint: '123 Main St',
+          required: true,
+        ),
         const SizedBox(height: 8),
         _intlField('Apt / Suite / Floor (선택)', _intlLine2Ctrl, hint: 'Apt 4B'),
         const SizedBox(height: 8),
@@ -1144,8 +1240,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           children: [
             Expanded(
               flex: 3,
-              child: _intlField('City *', _intlCityCtrl,
-                  hint: 'New York', required: true),
+              child: _intlField(
+                'City *',
+                _intlCityCtrl,
+                hint: 'New York',
+                required: true,
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -1159,14 +1259,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           children: [
             Expanded(
               flex: 2,
-              child:
-                  _intlField('ZIP / Postal Code', _intlZipCtrl, hint: '10001'),
+              child: _intlField(
+                'ZIP / Postal Code',
+                _intlZipCtrl,
+                hint: '10001',
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(
               flex: 3,
-              child: _intlField('Country *', _intlCountryCtrl,
-                  hint: 'United States', required: true),
+              child: _intlField(
+                'Country *',
+                _intlCountryCtrl,
+                hint: 'United States',
+                required: true,
+              ),
             ),
           ],
         ),
@@ -1187,13 +1294,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           text: TextSpan(
             text: label.replaceAll(' *', ''),
             style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
             children: required
                 ? const [
                     TextSpan(
-                        text: ' *', style: TextStyle(color: AppColors.error))
+                      text: ' *',
+                      style: TextStyle(color: AppColors.error),
+                    ),
                   ]
                 : [],
           ),
@@ -1205,18 +1315,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(color: AppColors.border, fontSize: 13),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
             border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.border)),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.border)),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide:
-                    const BorderSide(color: AppColors.primary, width: 2)),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.primary, width: 2),
+            ),
             filled: true,
             fillColor: Colors.white,
           ),
@@ -1228,9 +1342,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   // 단체주문 여부 및 옵션 빠른 접근
   // ignore: unused_element
   bool get _isGroupOrder => widget.cart.items.any((item) {
-        final t = item.customOptions?['orderType'] as String? ?? '';
-        return t == 'group' || t == 'additional';
-      });
+    final t = item.customOptions?['orderType'] as String? ?? '';
+    return t == 'group' || t == 'additional';
+  });
 
   Map<String, dynamic>? get _groupOrderOpts {
     for (final item in widget.cart.items) {
@@ -1337,8 +1451,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         opts['email'] as String? ?? opts['userEmail'] as String? ?? '';
     final address = opts['address'] as String? ?? '';
     final addressDetail = opts['addressDetail'] as String? ?? '';
-    final fullAddress =
-        [address, addressDetail].where((s) => s.isNotEmpty).join(' ');
+    final fullAddress = [
+      address,
+      addressDetail,
+    ].where((s) => s.isNotEmpty).join(' ');
     final mainColor = opts['mainColor'] as String? ?? '';
     final fabric =
         opts['fabric'] as String? ?? opts['fabricType'] as String? ?? '';
@@ -1363,20 +1479,28 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             Icon(icon, size: 14, color: AppColors.primary),
             const SizedBox(width: 8),
             SizedBox(
-                width: 72,
-                child: Text(label,
-                    style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w500))),
+              width: 72,
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
             Expanded(
-                child: Text(value,
-                    softWrap: true,
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: color ?? AppColors.primary),
-                    overflow: TextOverflow.visible)),
+              child: Text(
+                value,
+                softWrap: true,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: color ?? AppColors.primary,
+                ),
+                overflow: TextOverflow.visible,
+              ),
+            ),
           ],
         ),
       );
@@ -1390,9 +1514,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
         boxShadow: [
           BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.06),
-              blurRadius: 8,
-              offset: const Offset(0, 2))
+            color: AppColors.primary.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -1403,40 +1528,52 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.07),
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
             ),
-            child: Row(children: [
-              Icon(
+            child: Row(
+              children: [
+                Icon(
                   isAdditional
                       ? Icons.add_circle_outline_rounded
                       : Icons.groups_rounded,
                   size: 16,
-                  color: AppColors.primary),
-              const SizedBox(width: 8),
-              Text(
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 8),
+                Text(
                   isAdditional
                       ? context.loc.t('추가제작 기본정보', '추가제작 기본정보')
                       : '단체주문 기본정보',
                   style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primary)),
-              const Spacer(),
-              if (totalCount > 0)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(10)),
-                  child: Text('$totalCount명',
-                      style: const TextStyle(
-                          fontSize: 11,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700)),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
                 ),
-            ]),
+                const Spacer(),
+                if (totalCount > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '$totalCount명',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
           // 정보 목록
           Padding(
@@ -1445,55 +1582,92 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (teamName.isNotEmpty)
-                  infoRow(Icons.group_work_rounded, context.loc.t('단체명', '단체명'),
-                      teamName),
+                  infoRow(
+                    Icons.group_work_rounded,
+                    context.loc.t('단체명', '단체명'),
+                    teamName,
+                  ),
                 if (manager.isNotEmpty)
-                  infoRow(Icons.person_outline_rounded,
-                      context.loc.t('담당자', '담당자'), manager),
+                  infoRow(
+                    Icons.person_outline_rounded,
+                    context.loc.t('담당자', '담당자'),
+                    manager,
+                  ),
                 if (phone.isNotEmpty)
                   infoRow(
-                      Icons.phone_outlined, context.loc.t('연락처', '연락처'), phone),
+                    Icons.phone_outlined,
+                    context.loc.t('연락처', '연락처'),
+                    phone,
+                  ),
                 if (email.isNotEmpty)
                   infoRow(
-                      Icons.email_outlined, context.loc.t('이메일', '이메일'), email),
+                    Icons.email_outlined,
+                    context.loc.t('이메일', '이메일'),
+                    email,
+                  ),
                 if (fullAddress.isNotEmpty)
-                  infoRow(Icons.location_on_outlined,
-                      context.loc.t('배송_주소', '배송 주소'), fullAddress),
-                infoRow(Icons.print_rounded, context.loc.t('인쇄타입', '인쇄타입'),
-                    printLabel,
-                    color: AppColors.primaryLight),
+                  infoRow(
+                    Icons.location_on_outlined,
+                    context.loc.t('배송_주소', '배송 주소'),
+                    fullAddress,
+                  ),
+                infoRow(
+                  Icons.print_rounded,
+                  context.loc.t('인쇄타입', '인쇄타입'),
+                  printLabel,
+                  color: AppColors.primaryLight,
+                ),
                 if (mainColor.isNotEmpty)
-                  infoRow(Icons.palette_outlined, context.loc.t('색상', '색상'),
-                      mainColor),
+                  infoRow(
+                    Icons.palette_outlined,
+                    context.loc.t('색상', '색상'),
+                    mainColor,
+                  ),
                 if (fabric.isNotEmpty)
                   infoRow(
-                      Icons.texture_rounded, context.loc.t('원단', '원단'), fabric),
+                    Icons.texture_rounded,
+                    context.loc.t('원단', '원단'),
+                    fabric,
+                  ),
                 if (waistband.isNotEmpty)
-                  infoRow(Icons.style_rounded, context.loc.t('허리밴드', '허리밴드'),
-                      waistband),
+                  infoRow(
+                    Icons.style_rounded,
+                    context.loc.t('허리밴드', '허리밴드'),
+                    waistband,
+                  ),
                 if (exclusive)
                   infoRow(
-                      Icons.star_rounded,
-                      context.loc.t('독점_디자인', '독점 디자인'),
-                      context.loc.t('1년간_동일_디자인_색상_미판매_1년_후_NEXTR몰_단독_판매',
-                          '1년간 동일 디자인/색상 미판매 · 1년 후 NEXTR몰 단독 판매'),
-                      color: AppColors.primary),
+                    Icons.star_rounded,
+                    context.loc.t('독점_디자인', '독점 디자인'),
+                    context.loc.t(
+                      '1년간_동일_디자인_색상_미판매_1년_후_NEXTR몰_단독_판매',
+                      '1년간 동일 디자인/색상 미판매 · 1년 후 NEXTR몰 단독 판매',
+                    ),
+                    color: AppColors.primary,
+                  ),
                 if (memo.isNotEmpty)
                   infoRow(Icons.notes_rounded, context.loc.t('메모', '메모'), memo),
                 // 팀원 명단 요약
                 if (persons.isNotEmpty) ...[
                   const Divider(height: 16),
-                  Row(children: [
-                    const Icon(Icons.people_alt_rounded,
-                        size: 14, color: AppColors.primary),
-                    const SizedBox(width: 8),
-                    Text(
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.people_alt_rounded,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
                         '${context.loc.t('팀원_명단', '팀원 명단')} (${persons.length}명)',
                         style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primary)),
-                  ]),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 8),
                   // 팀원 요약 칩
                   Wrap(
@@ -1511,35 +1685,46 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             : '${m['index'] ?? ''}번 $gender ($top/$bot)';
                         return Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: gender == context.loc.t('남', '남')
                                 ? const Color(0xFFE3F2FD)
                                 : const Color(0xFFFCE4EC),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(label.trim(),
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: gender == context.loc.t('남', '남')
-                                      ? AppColors.info
-                                      : const Color(0xFFC62828),
-                                  fontWeight: FontWeight.w600),
-                              overflow: TextOverflow.ellipsis),
+                          child: Text(
+                            label.trim(),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: gender == context.loc.t('남', '남')
+                                  ? AppColors.info
+                                  : const Color(0xFFC62828),
+                              fontWeight: FontWeight.w600,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         );
                       }),
                       if (moreCount > 0)
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
-                              color: AppColors.surfaceGray,
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Text('+ $moreCount명 더보기',
-                              style: const TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.textSecondary,
-                                  fontWeight: FontWeight.w600)),
+                            color: AppColors.surfaceGray,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '+ $moreCount명 더보기',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                     ],
                   ),
@@ -1559,92 +1744,98 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         children: [
           _buildGroupOrderBanner(),
           _buildGroupOrderInfoCard(),
-          ...widget.cart.items.map((item) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // SizedBox로 감싸서 tight constraint 전달 → NetImage(_WebImage Stack) 올바른 렌더링
-                    SizedBox(
-                      width: 60,
-                      height: 60,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: item.product.images.isNotEmpty
-                            ? NetImage(
-                                item.product.images.first,
-                                width: 60,
-                                height: 60,
-                                fit: BoxFit.cover,
-                              )
-                            : Container(
-                                color: AppColors.border,
-                                child: const Icon(
-                                    Icons.image_not_supported_outlined,
-                                    color: Colors.grey,
-                                    size: 24),
-                              ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.product.localizedName(_lang),
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            '${item.selectedColor} / ${item.selectedSize} × ${item.quantity}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          if (item.extraPrice > 0)
-                            Text(
-                              loc.extraPriceLabel(
-                                  _formatPrice(item.extraPrice)),
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: AppColors.error,
-                                fontWeight: FontWeight.w600,
+          ...widget.cart.items.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // SizedBox로 감싸서 tight constraint 전달 → NetImage(_WebImage Stack) 올바른 렌더링
+                  SizedBox(
+                    width: 60,
+                    height: 60,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: item.product.images.isNotEmpty
+                          ? NetImage(
+                              item.product.images.first,
+                              width: 60,
+                              height: 60,
+                              fit: BoxFit.cover,
+                            )
+                          : Container(
+                              color: AppColors.border,
+                              child: const Icon(
+                                Icons.image_not_supported_outlined,
+                                color: Colors.grey,
+                                size: 24,
                               ),
                             ),
-                        ],
-                      ),
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${_formatPrice(item.totalPrice)}원',
+                          item.product.localizedName(_lang),
                           style: const TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w700),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          '${item.selectedColor} / ${item.selectedSize} × ${item.quantity}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                         if (item.extraPrice > 0)
                           Text(
-                            '(단가 ${_formatPrice(item.unitPrice)}원)',
+                            loc.extraPriceLabel(_formatPrice(item.extraPrice)),
                             style: const TextStyle(
-                                fontSize: 11, color: AppColors.textSecondary),
+                              fontSize: 11,
+                              color: AppColors.error,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                       ],
                     ),
-                  ],
-                ),
-              )),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '${_formatPrice(item.totalPrice)}원',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (item.extraPrice > 0)
+                        Text(
+                          '(단가 ${_formatPrice(item.unitPrice)}원)',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 
-// ignore: unused_element
+  // ignore: unused_element
   Widget _buildPaymentMethod() {
     return _buildSection(
       loc.paymentMethod,
@@ -1656,8 +1847,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               onTap: null, // 결제수단 고정 (토스페이먼츠)
               child: Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? AppColors.primary.withValues(alpha: 0.05)
@@ -1674,8 +1867,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       isSelected
                           ? Icons.radio_button_checked_rounded
                           : Icons.radio_button_unchecked_rounded,
-                      color:
-                          isSelected ? AppColors.primary : AppColors.textHint,
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.textHint,
                       size: 20,
                     ),
                     const SizedBox(width: 10),
@@ -1685,8 +1879,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       method,
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w400,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w400,
                       ),
                     ),
                   ],
@@ -1708,29 +1903,38 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.account_balance_rounded,
-                      size: 16, color: AppColors.warning),
+                  const Icon(
+                    Icons.account_balance_rounded,
+                    size: 16,
+                    color: AppColors.warning,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          context.loc.t('무통장입금_시_반드시_담당자_이름으로_입금해_주세요',
-                              '무통장입금 시 반드시 담당자 이름으로 입금해 주세요'),
+                          context.loc.t(
+                            '무통장입금_시_반드시_담당자_이름으로_입금해_주세요',
+                            '무통장입금 시 반드시 담당자 이름으로 입금해 주세요',
+                          ),
                           style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.warning),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.warning,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          context.loc.t('입금자명_주문자명_다를_경우_지연_24시간',
-                              '• 입금자명이 주문자명과 다를 경우 입금 확인이 지연될 수 있습니다.\n• 주문 완료 후 표시되는 계좌로 24시간 이내 입금해 주세요.'),
+                          context.loc.t(
+                            '입금자명_주문자명_다를_경우_지연_24시간',
+                            '• 입금자명이 주문자명과 다를 경우 입금 확인이 지연될 수 있습니다.\n• 주문 완료 후 표시되는 계좌로 24시간 이내 입금해 주세요.',
+                          ),
                           style: const TextStyle(
-                              fontSize: 11,
-                              color: Color(0xFF795548),
-                              height: 1.5),
+                            fontSize: 11,
+                            color: Color(0xFF795548),
+                            height: 1.5,
+                          ),
                         ),
                       ],
                     ),
@@ -1817,8 +2021,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           ? Icons.local_shipping_rounded
                           : Icons.local_shipping_outlined,
                       size: 16,
-                      color:
-                          isFreeShipping ? AppColors.success : AppColors.info,
+                      color: isFreeShipping
+                          ? AppColors.success
+                          : AppColors.info,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -1826,8 +2031,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         isOverseas
                             ? context.loc.t('해외_배송비_안내_뱃지', '🌏 해외 배송비는 국가별 상이')
                             : isFreeShipping
-                                ? context.loc.t('무료배송_조건_달성', '🎉 무료배송 조건 달성!')
-                                : '${_formatPrice(remaining)}${context.loc.t('원_더_담으면_무료배송', '원 더 담으면 무료배송!')}',
+                            ? context.loc.t('무료배송_조건_달성', '🎉 무료배송 조건 달성!')
+                            : '${_formatPrice(remaining)}${context.loc.t('원_더_담으면_무료배송', '원 더 담으면 무료배송!')}',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -1870,12 +2075,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Text(
                       loc.currentAmountLabel(_formatPrice(subtotal)),
                       style: const TextStyle(
-                          fontSize: 10, color: AppColors.textSecondary),
+                        fontSize: 10,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     Text(
                       loc.freeShippingThreshold,
                       style: const TextStyle(
-                          fontSize: 10, color: AppColors.textSecondary),
+                        fontSize: 10,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -1903,9 +2112,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(loc.shippingFeeLabel,
-                    style: const TextStyle(
-                        fontSize: 14, color: AppColors.textSecondary)),
+                Text(
+                  loc.shippingFeeLabel,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 Row(
                   children: [
                     if (isOverseas) ...[
@@ -1914,7 +2127,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         onTap: _showOverseasShippingRates,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.info,
                             borderRadius: BorderRadius.circular(6),
@@ -1922,8 +2137,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.table_chart_outlined,
-                                  size: 11, color: Colors.white),
+                              const Icon(
+                                Icons.table_chart_outlined,
+                                size: 11,
+                                color: Colors.white,
+                              ),
                               const SizedBox(width: 3),
                               Text(
                                 context.loc.t('요금표', '요금표'),
@@ -1941,25 +2159,31 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       Text(
                         context.loc.t('별도_안내', '별도 안내'),
                         style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.info),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.info,
+                        ),
                       ),
                     ] else ...[
                       if (isFreeShipping) ...[
                         Container(
                           margin: const EdgeInsets.only(right: 6),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.success.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: Text(loc.freeShippingThreshold,
-                              style: const TextStyle(
-                                  fontSize: 9,
-                                  color: AppColors.success,
-                                  fontWeight: FontWeight.w700)),
+                          child: Text(
+                            loc.freeShippingThreshold,
+                            style: const TextStyle(
+                              fontSize: 9,
+                              color: AppColors.success,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ],
                       Text(
@@ -2030,20 +2254,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           // ── 보유 포인트 + 기준 안내 ──────────────────────────
           Row(
             children: [
-              const Icon(Icons.stars_rounded,
-                  color: Color(0xFFFF6D00), size: 18),
+              const Icon(
+                Icons.stars_rounded,
+                color: Color(0xFFFF6D00),
+                size: 18,
+              ),
               const SizedBox(width: 6),
               Text(
                 '보유 포인트: ${_formatPrice(pointBalance.toDouble())}P',
-                style:
-                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const Spacer(),
               if (!canUse)
                 Text(
                   '${_formatPrice(minUse.toDouble())}P 이상부터 사용',
                   style: const TextStyle(
-                      fontSize: 11, color: AppColors.textSecondary),
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
             ],
           ),
@@ -2123,14 +2354,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     },
                     decoration: InputDecoration(
                       hintText: '사용할 포인트 직접 입력',
-                      prefixIcon: const Icon(Icons.stars_rounded,
-                          color: Color(0xFFFF6D00), size: 20),
+                      prefixIcon: const Icon(
+                        Icons.stars_rounded,
+                        color: Color(0xFFFF6D00),
+                        size: 20,
+                      ),
                       suffixText: 'P',
                       errorText: _pointInputError
                           ? '${_formatPrice(minUse.toDouble())}P 이상 ${_formatPrice(maxUsable.toDouble())}P 이하'
                           : null,
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 14),
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
                       filled: true,
                       fillColor: _usedPoints > 0
                           ? AppColors.surfaceGray
@@ -2145,16 +2381,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     onPressed: _usedPoints > 0
                         // 취소
                         ? () => setState(() {
-                              _usedPoints = 0;
-                              _useAllPoints = false;
-                              _pointController.clear();
-                              _pointInputError = false;
-                            })
+                            _usedPoints = 0;
+                            _useAllPoints = false;
+                            _pointController.clear();
+                            _pointInputError = false;
+                          })
                         // 적용
                         : () {
-                            final raw = int.tryParse(_pointController.text
-                                    .replaceAll(',', '')
-                                    .trim()) ??
+                            final raw =
+                                int.tryParse(
+                                  _pointController.text
+                                      .replaceAll(',', '')
+                                      .trim(),
+                                ) ??
                                 0;
                             if (raw < minUse || raw > maxUsable) {
                               setState(() => _pointInputError = true);
@@ -2170,15 +2409,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           ? AppColors.textSecondary
                           : const Color(0xFFFF6D00),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                     ),
                     child: Text(
                       _usedPoints > 0 ? '취소' : '적용',
                       style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -2189,26 +2430,33 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             if (_usedPoints > 0) ...[
               const SizedBox(height: 10),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFF3E0),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                      color: const Color(0xFFFF6D00).withValues(alpha: 0.45)),
+                    color: const Color(0xFFFF6D00).withValues(alpha: 0.45),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.check_circle_rounded,
-                        color: Color(0xFFFF6D00), size: 18),
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: Color(0xFFFF6D00),
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         '${_formatPrice(_usedPoints.toDouble())}P 적용  ·  -${_formatPrice(_usedPoints.toDouble())}원 할인',
                         style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.accent),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.accent,
+                        ),
                       ),
                     ),
                   ],
@@ -2229,7 +2477,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: Text(
                 '포인트는 ${_formatPrice(minUse.toDouble())}P 이상 보유 시 사용할 수 있습니다.',
                 style: const TextStyle(
-                    fontSize: 12, color: AppColors.textSecondary),
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -2268,12 +2518,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.local_activity_outlined,
-                      color: AppColors.border, size: 18),
+                  Icon(
+                    Icons.local_activity_outlined,
+                    color: AppColors.border,
+                    size: 18,
+                  ),
                   SizedBox(width: 8),
-                  Text('보유한 유효 쿠폰이 없습니다',
-                      style: TextStyle(
-                          fontSize: 13, color: AppColors.textSecondary)),
+                  Text(
+                    '보유한 유효 쿠폰이 없습니다',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             )
@@ -2283,8 +2540,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 Container(
                   width: double.infinity,
                   margin: const EdgeInsets.only(bottom: 8),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF8E1),
                     border: Border.all(color: const Color(0xFFFFCC80)),
@@ -2293,17 +2552,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   child: const Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.info_outline_rounded,
-                          size: 17, color: Color(0xFFE65100)),
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 17,
+                        color: Color(0xFFE65100),
+                      ),
                       SizedBox(width: 7),
                       Expanded(
                         child: Text(
                           '이벤트성 쿠폰은 주문 취소 또는 환불 시 복구되지 않습니다.',
                           style: TextStyle(
-                              fontSize: 12,
-                              height: 1.45,
-                              color: Color(0xFFE65100),
-                              fontWeight: FontWeight.w600),
+                            fontSize: 12,
+                            height: 1.45,
+                            color: Color(0xFFE65100),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -2314,26 +2577,33 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 final discount = _discountForCouponAt(index);
                 return Container(
                   margin: const EdgeInsets.only(bottom: 6),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFE8F5E9),
                     borderRadius: BorderRadius.circular(9),
                     border: Border.all(
-                        color: AppColors.success.withValues(alpha: 0.45)),
+                      color: AppColors.success.withValues(alpha: 0.45),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded,
-                          color: AppColors.success, size: 18),
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.success,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           '${coupon.name} · -${_formatPrice(discount)}원',
                           style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.success),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.success,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -2362,8 +2632,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   padding: EdgeInsets.only(bottom: 8),
                   child: Text(
                     '현재 쿠폰은 단독 사용만 가능합니다. 다른 쿠폰을 추가하려면 먼저 해제해 주세요.',
-                    style:
-                        TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
             ],
@@ -2374,7 +2646,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             const SizedBox(height: 6),
             ...usableCoupons.map((coupon) {
               final selected = appliedIds.contains(coupon.id);
-              final canSelect = selected ||
+              final canSelect =
+                  selected ||
                   (_appliedCoupons.isEmpty ||
                       (canStackWithCurrent && coupon.isStackable));
               return CheckboxListTile(
@@ -2388,8 +2661,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   '${coupon.name}  (-${_formatPrice(coupon.calculateDiscount(orderTotal))}원)',
                   style: TextStyle(
                     fontSize: 13,
-                    color:
-                        canSelect ? AppColors.textPrimary : AppColors.textHint,
+                    color: canSelect
+                        ? AppColors.textPrimary
+                        : AppColors.textHint,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -2407,21 +2681,29 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             }),
             if (unusableCoupons.isNotEmpty) ...[
               const SizedBox(height: 6),
-              const Text('최소 주문금액 미달',
-                  style:
-                      TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-              ...unusableCoupons.map((coupon) => ListTile(
-                    dense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                    leading: const Icon(Icons.local_activity_outlined,
-                        size: 18, color: AppColors.border),
-                    title: Text(
-                      '${coupon.name} (${_formatPrice(coupon.minOrderAmount)}원 이상)',
-                      style: const TextStyle(
-                          fontSize: 13, color: AppColors.textHint),
-                      overflow: TextOverflow.ellipsis,
+              const Text(
+                '최소 주문금액 미달',
+                style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              ),
+              ...unusableCoupons.map(
+                (coupon) => ListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  leading: const Icon(
+                    Icons.local_activity_outlined,
+                    size: 18,
+                    color: AppColors.border,
+                  ),
+                  title: Text(
+                    '${coupon.name} (${_formatPrice(coupon.minOrderAmount)}원 이상)',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textHint,
                     ),
-                  )),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
             ],
           ],
           const SizedBox(height: 10),
@@ -2430,9 +2712,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               const Expanded(child: Divider()),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text('코드 직접 입력',
-                    style:
-                        TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                child: Text(
+                  '코드 직접 입력',
+                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                ),
               ),
               const Expanded(child: Divider()),
             ],
@@ -2447,8 +2730,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   decoration: const InputDecoration(
                     hintText: '쿠폰 코드 입력',
                     prefixIcon: Icon(Icons.local_activity_rounded, size: 20),
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     filled: true,
                     fillColor: Colors.white,
                   ),
@@ -2464,7 +2749,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                   ),
                   child: _couponLoading
@@ -2472,12 +2758,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white))
-                      : const Text('적용',
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          '적용',
                           style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white)),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
                 ),
               ),
             ],
@@ -2512,8 +2804,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              context.loc.t('최소_주문금액_미달',
-                  '최소 주문 금액 ${_formatPrice(coupon.minOrderAmount)}원 이상일 때 사용할 수 있습니다.'),
+              context.loc.t(
+                '최소_주문금액_미달',
+                '최소 주문 금액 ${_formatPrice(coupon.minOrderAmount)}원 이상일 때 사용할 수 있습니다.',
+              ),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -2684,8 +2978,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: const Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.design_services_outlined,
-                      size: 17, color: AppColors.primary),
+                  Icon(
+                    Icons.design_services_outlined,
+                    size: 17,
+                    color: AppColors.primary,
+                  ),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -2706,7 +3003,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               onChanged: _isProcessing
                   ? null
                   : (value) => setState(
-                      () => _agreedToCheckoutConditions = value ?? false),
+                      () => _agreedToCheckoutConditions = value ?? false,
+                    ),
               dense: true,
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
@@ -2722,7 +3020,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Widget _buildCheckoutConditionRow(
-      IconData icon, String title, String description) {
+    IconData icon,
+    String title,
+    String description,
+  ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2764,10 +3065,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
           content,
@@ -2793,10 +3091,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -2809,22 +3104,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 13, color: AppColors.textSecondary)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
           Text(
             isDiscount
                 ? '-${_formatPrice(-price)}원'
                 : price == 0
-                    ? loc.checkoutPaymentFree
-                    : '${_formatPrice(price)}원',
+                ? loc.checkoutPaymentFree
+                : '${_formatPrice(price)}원',
             style: TextStyle(
               fontSize: 13,
               color: isDiscount
                   ? AppColors.success
                   : price == 0
-                      ? AppColors.success
-                      : AppColors.textPrimary,
+                  ? AppColors.success
+                  : AppColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -2850,10 +3149,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (!_addressFilled) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_isOverseas
-              ? context.loc.t('street_address_city_country는_필',
-                  'Street Address, City, Country는 필수입니다.')
-              : loc.checkoutNoAddress),
+          content: Text(
+            _isOverseas
+                ? context.loc.t(
+                    'street_address_city_country는_필',
+                    'Street Address, City, Country는 필수입니다.',
+                  )
+                : loc.checkoutNoAddress,
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -2882,15 +3185,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return;
     }
 
-    final customerName =
-        _isReadyMadeOrder ? _ordererNameController.text.trim() : user.name;
-    final customerPhone =
-        _isReadyMadeOrder ? _ordererPhoneController.text.trim() : user.phone;
+    final customerName = _isReadyMadeOrder
+        ? _ordererNameController.text.trim()
+        : user.name;
+    final customerPhone = _isReadyMadeOrder
+        ? _ordererPhoneController.text.trim()
+        : user.phone;
     if (_isReadyMadeOrder && (customerName.isEmpty || customerPhone.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              context.loc.t('주문자_이름과_전화번호를_입력해_주세요', '주문자 이름과 전화번호를 입력해 주세요.')),
+            context.loc.t('주문자_이름과_전화번호를_입력해_주세요', '주문자 이름과 전화번호를 입력해 주세요.'),
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -2904,8 +3210,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(context.loc
-                  .t('장바구니가_비어_있습니다', '장바구니가 비어 있습니다. 상품을 다시 담아 주세요.'))),
+            content: Text(
+              context.loc.t('장바구니가_비어_있습니다', '장바구니가 비어 있습니다. 상품을 다시 담아 주세요.'),
+            ),
+          ),
         );
         setState(() => _isProcessing = false);
       }
@@ -2915,13 +3223,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     // 서버가 상품 가격·배송비·쿠폰·포인트를 다시 계산하고 결제 의도를 생성합니다.
     final secureOrder = await SecureCheckoutService.createOrder(
       items: widget.cart.items
-          .map((item) => {
-                'productId': item.product.id,
-                'size': item.selectedSize,
-                'color': item.selectedColor,
-                'quantity': item.quantity,
-                'customOptions': item.customOptions,
-              })
+          .map(
+            (item) => {
+              'productId': item.product.id,
+              'size': item.selectedSize,
+              'color': item.selectedColor,
+              'quantity': item.quantity,
+              'customOptions': item.customOptions,
+            },
+          )
           .toList(),
       deliveryAddress: _finalAddress,
       paymentMethod: _selectedPayment,
@@ -2937,8 +3247,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         secureOrder.amount == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(secureOrder.error ?? '주문 준비에 실패했습니다.'),
-            backgroundColor: AppColors.error),
+          content: Text(secureOrder.error ?? '주문 준비에 실패했습니다.'),
+          backgroundColor: AppColors.error,
+        ),
       );
       setState(() => _isProcessing = false);
       return;
@@ -2947,8 +3258,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     // 무통장입금은 서버에서 검증된 대기 주문을 생성한 뒤 주문 내역으로 이동합니다.
     if (secureOrder.bankTransfer) {
       widget.cart.clearCart();
-      Navigator.of(context)
-          .pushNamedAndRemoveUntil('/mypage', (route) => false);
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil('/mypage', (route) => false);
       return;
     }
 
@@ -2976,22 +3288,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   // ─── 주문완료 전체화면 ────────────────────────────────────────
-// ignore: unused_element
+  // ignore: unused_element
   void _showOrderCompleteScreen(OrderModel order) {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => _OrderCompleteScreen(
-          order: order,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => _OrderCompleteScreen(order: order)),
     );
   }
 
   String _formatPrice(double price) {
     return price.toInt().toString().replaceAllMapped(
-          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-          (Match m) => '${m[1]},',
-        );
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]},',
+    );
   }
 }
 
@@ -3038,9 +3346,10 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
     super.dispose();
   }
 
-  String get _amtFmt => widget.amount
-      .toString()
-      .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
+  String get _amtFmt => widget.amount.toString().replaceAllMapped(
+    RegExp(r'(\d)(?=(\d{3})+$)'),
+    (m) => '${m[1]},',
+  );
 
   Future<void> _pay() async {
     setState(() {
@@ -3086,8 +3395,8 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
                 child: _step == 1
                     ? _buildProcessing()
                     : _step == 2
-                        ? _buildSuccess()
-                        : _buildCardForm(),
+                    ? _buildSuccess()
+                    : _buildCardForm(),
               ),
             ),
           ],
@@ -3114,8 +3423,11 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
               color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(6),
             ),
-            child:
-                const Icon(Icons.lock_rounded, color: Colors.white, size: 16),
+            child: const Icon(
+              Icons.lock_rounded,
+              color: Colors.white,
+              size: 16,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -3124,9 +3436,10 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
                   ? loc.checkoutPayment
                   : loc.checkoutTestPayment,
               style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15),
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+              ),
             ),
           ),
           if (!TossConfig.isLiveMode)
@@ -3136,19 +3449,25 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
                 color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Text('TEST',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1)),
+              child: const Text(
+                'TEST',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1,
+                ),
+              ),
             ),
           if (_step == 0) ...[
             const SizedBox(width: 8),
             GestureDetector(
               onTap: () => Navigator.pop(context, false),
-              child: const Icon(Icons.close_rounded,
-                  color: Colors.white70, size: 22),
+              child: const Icon(
+                Icons.close_rounded,
+                color: Colors.white70,
+                size: 22,
+              ),
             ),
           ],
         ],
@@ -3168,22 +3487,33 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.orderName,
-                    style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w600),
-                    overflow: TextOverflow.ellipsis),
-                Text(widget.orderId,
-                    style: const TextStyle(
-                        fontSize: 11, color: AppColors.textSecondary)),
+                Text(
+                  widget.orderName,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  widget.orderId,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          Text('$_amtFmt${loc.wonUnit}',
-              style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.primary)),
+          Text(
+            '$_amtFmt${loc.wonUnit}',
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              color: AppColors.primary,
+            ),
+          ),
         ],
       ),
     );
@@ -3205,14 +3535,20 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline_rounded,
-                    size: 16, color: AppColors.warning),
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 16,
+                  color: AppColors.warning,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     loc.testPaymentNotice,
                     style: const TextStyle(
-                        fontSize: 11, color: AppColors.warning, height: 1.5),
+                      fontSize: 11,
+                      color: AppColors.warning,
+                      height: 1.5,
+                    ),
                   ),
                 ),
               ],
@@ -3231,43 +3567,65 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.credit_card_rounded,
-                  color: Color(0xFF0064FF), size: 22),
+              const Icon(
+                Icons.credit_card_rounded,
+                color: Color(0xFF0064FF),
+                size: 22,
+              ),
               const SizedBox(width: 10),
               Text(
                 widget.paymentMethod,
                 style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF0064FF),
-                    fontSize: 14),
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF0064FF),
+                  fontSize: 14,
+                ),
               ),
               const Spacer(),
-              const Text('Visa / Master',
-                  style:
-                      TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              const Text(
+                'Visa / Master',
+                style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              ),
             ],
           ),
         ),
         const SizedBox(height: 16),
 
         // 카드번호
-        _buildField(loc.checkoutCardNumberLabel, _cardNumCtrl,
-            hint: '1234-5678-9012-3456', keyboardType: TextInputType.number),
+        _buildField(
+          loc.checkoutCardNumberLabel,
+          _cardNumCtrl,
+          hint: '1234-5678-9012-3456',
+          keyboardType: TextInputType.number,
+        ),
         const SizedBox(height: 10),
         Row(
           children: [
             Expanded(
-                child: _buildField(loc.checkoutExpiryLabel, _expiryCtrl,
-                    hint: 'MM/YY')),
+              child: _buildField(
+                loc.checkoutExpiryLabel,
+                _expiryCtrl,
+                hint: 'MM/YY',
+              ),
+            ),
             const SizedBox(width: 10),
             Expanded(
-                child: _buildField(loc.checkoutPwLabel, _pwCtrl,
-                    hint: '••', obscure: true)),
+              child: _buildField(
+                loc.checkoutPwLabel,
+                _pwCtrl,
+                hint: '••',
+                obscure: true,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 10),
-        _buildField(loc.checkoutBirthLabel, _birthCtrl,
-            hint: 'YYMMDD', keyboardType: TextInputType.number),
+        _buildField(
+          loc.checkoutBirthLabel,
+          _birthCtrl,
+          hint: 'YYMMDD',
+          keyboardType: TextInputType.number,
+        ),
 
         if (_errorMsg != null) ...[
           const SizedBox(height: 10),
@@ -3280,13 +3638,20 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.error_outline_rounded,
-                    color: AppColors.error, size: 16),
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: AppColors.error,
+                  size: 16,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(_errorMsg!,
-                      style: const TextStyle(
-                          color: AppColors.error, fontSize: 12)),
+                  child: Text(
+                    _errorMsg!,
+                    style: const TextStyle(
+                      color: AppColors.error,
+                      fontSize: 12,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -3303,7 +3668,8 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF0064FF),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(10),
+              ),
               elevation: 0,
             ),
             child: Row(
@@ -3314,9 +3680,10 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
                 Text(
                   '$_amtFmt원 결제하기',
                   style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800),
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ],
             ),
@@ -3326,9 +3693,13 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
         Center(
           child: TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(loc.cancel,
-                style: const TextStyle(
-                    color: AppColors.textSecondary, fontSize: 13)),
+            child: Text(
+              loc.cancel,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
           ),
         ),
       ],
@@ -3351,13 +3722,18 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
             ),
           ),
           const SizedBox(height: 20),
-          Text(loc.checkoutProcessing,
-              style:
-                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(
+            loc.checkoutProcessing,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 6),
-          Text(loc.checkoutPleaseWait,
-              style: const TextStyle(
-                  fontSize: 13, color: AppColors.textSecondary)),
+          Text(
+            loc.checkoutPleaseWait,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
@@ -3374,20 +3750,32 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
             width: 56,
             height: 56,
             decoration: const BoxDecoration(
-                color: Color(0xFF00C853), shape: BoxShape.circle),
-            child:
-                const Icon(Icons.check_rounded, color: Colors.white, size: 34),
+              color: Color(0xFF00C853),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.check_rounded,
+              color: Colors.white,
+              size: 34,
+            ),
           ),
           const SizedBox(height: 14),
-          Text(loc.checkoutPaymentApproved,
-              style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.primary)),
+          Text(
+            loc.checkoutPaymentApproved,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: AppColors.primary,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(loc.checkoutOrderReceived,
-              style: const TextStyle(
-                  fontSize: 13, color: AppColors.textSecondary)),
+          Text(
+            loc.checkoutOrderReceived,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
@@ -3403,11 +3791,14 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
+          ),
+        ),
         const SizedBox(height: 4),
         TextField(
           controller: ctrl,
@@ -3417,18 +3808,22 @@ class _TossPaymentDialogState extends State<_TossPaymentDialog> {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(color: AppColors.border, fontSize: 13),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
             border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.border)),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.border)),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide:
-                    const BorderSide(color: Color(0xFF0064FF), width: 2)),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Color(0xFF0064FF), width: 2),
+            ),
             filled: true,
             fillColor: Colors.white,
           ),
@@ -3447,7 +3842,9 @@ class _OrderCompleteScreen extends StatelessWidget {
   const _OrderCompleteScreen({required this.order});
 
   String _fmt(double v) => v.toInt().toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]},',
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -3478,19 +3875,27 @@ class _OrderCompleteScreen extends StatelessWidget {
                         color: Color(0xFF00C853),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.check_rounded,
-                          color: Colors.white, size: 48),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        color: Colors.white,
+                        size: 48,
+                      ),
                     ),
                     const SizedBox(height: 16),
-                    Text(loc.checkoutOrderComplete,
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900)),
+                    Text(
+                      loc.checkoutOrderComplete,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 6),
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
@@ -3498,9 +3903,10 @@ class _OrderCompleteScreen extends StatelessWidget {
                       child: Text(
                         order.id,
                         style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 13,
-                            letterSpacing: 0.5),
+                          color: Colors.white70,
+                          fontSize: 13,
+                          letterSpacing: 0.5,
+                        ),
                       ),
                     ),
                   ],
@@ -3514,51 +3920,60 @@ class _OrderCompleteScreen extends StatelessWidget {
                 title: loc.checkoutOrderedItems,
                 child: Column(
                   children: order.items
-                      .map((item) => Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 50,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.border,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: const Icon(Icons.checkroom_rounded,
-                                      color: AppColors.textSecondary, size: 24),
+                      .map(
+                        (item) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 50,
+                                height: 50,
+                                decoration: BoxDecoration(
+                                  color: AppColors.border,
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(item.productName,
-                                          style: const TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        '${item.color} / ${item.size} · ${item.quantity}개',
-                                        style: const TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.textSecondary),
+                                child: const Icon(
+                                  Icons.checkroom_rounded,
+                                  color: AppColors.textSecondary,
+                                  size: 24,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.productName,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
                                       ),
-                                    ],
-                                  ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${item.color} / ${item.size} · ${item.quantity}개',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                Text(
-                                  '${_fmt(item.price * item.quantity)}원',
-                                  style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700),
+                              ),
+                              Text(
+                                '${_fmt(item.price * item.quantity)}원',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
                                 ),
-                              ],
-                            ),
-                          ))
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
                       .toList(),
                 ),
               ),
@@ -3572,8 +3987,11 @@ class _OrderCompleteScreen extends StatelessWidget {
                   children: [
                     _infoRow(loc.checkoutRecipient, order.userName),
                     _infoRow(loc.checkoutPhoneLabel, order.userPhone),
-                    _infoRow(loc.checkoutAddressLabel, order.userAddress,
-                        multiLine: true),
+                    _infoRow(
+                      loc.checkoutAddressLabel,
+                      order.userAddress,
+                      multiLine: true,
+                    ),
                     if (order.memo != null && order.memo!.isNotEmpty)
                       _infoRow(loc.checkoutDeliveryMemo, order.memo!),
                   ],
@@ -3588,27 +4006,36 @@ class _OrderCompleteScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     _priceRow(
-                        loc.productAmount,
-                        order.totalAmount +
-                            (order.shippingFee) -
-                            order.shippingFee),
-                    _priceRow(loc.cartShipping, order.shippingFee,
-                        sub: order.shippingFee == 0
-                            ? loc.checkoutPaymentFree
-                            : null),
+                      loc.productAmount,
+                      order.totalAmount +
+                          (order.shippingFee) -
+                          order.shippingFee,
+                    ),
+                    _priceRow(
+                      loc.cartShipping,
+                      order.shippingFee,
+                      sub: order.shippingFee == 0
+                          ? loc.checkoutPaymentFree
+                          : null,
+                    ),
                     const Divider(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(loc.cartTotal,
-                            style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w700)),
+                        Text(
+                          loc.cartTotal,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         Text(
                           '${_fmt(order.totalAmount)}원',
                           style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.primary),
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ],
                     ),
@@ -3616,12 +4043,20 @@ class _OrderCompleteScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(loc.payMethod,
-                            style: const TextStyle(
-                                fontSize: 13, color: AppColors.textSecondary)),
-                        Text(order.paymentMethod,
-                            style: const TextStyle(
-                                fontSize: 13, fontWeight: FontWeight.w600)),
+                        Text(
+                          loc.payMethod,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        Text(
+                          order.paymentMethod,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -3632,58 +4067,69 @@ class _OrderCompleteScreen extends StatelessWidget {
 
               // ── 포인트 적립 예정 안내 (개인 일반주문만) ──
               if (order.orderType == 'personal')
-                Builder(builder: (ctx) {
-                  final earnedPt = (order.totalAmount * 0.01).floor();
-// ignore: unused_local_variable
-                  final loc2 = ctx.watch<LanguageProvider>().loc;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFFF6F00), Color(0xFFFFCA28)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.stars_rounded,
-                              color: Colors.white, size: 28),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  ctx.loc.t('포인트_적립_예정', '포인트 적립 예정'),
-                                  style: const TextStyle(
-                                      color: Colors.white70, fontSize: 11),
-                                ),
-                                Text(
-                                  '+${earnedPt.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} P',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                                Text(
-                                  ctx.loc.t('구매금액_1%_적립_마이페이지_확인',
-                                      '구매금액의 1% 자동 적립 · 마이페이지 > 포인트에서 확인'),
-                                  style: const TextStyle(
-                                      color: Colors.white70, fontSize: 10),
-                                ),
-                              ],
-                            ),
+                Builder(
+                  builder: (ctx) {
+                    final earnedPt = (order.totalAmount * 0.01).floor();
+                    // ignore: unused_local_variable
+                    final loc2 = ctx.watch<LanguageProvider>().loc;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFFFF6F00), Color(0xFFFFCA28)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
                           ),
-                        ],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.stars_rounded,
+                              color: Colors.white,
+                              size: 28,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    ctx.loc.t('포인트_적립_예정', '포인트 적립 예정'),
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  Text(
+                                    '+${earnedPt.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} P',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  Text(
+                                    ctx.loc.t(
+                                      '구매금액_1%_적립_마이페이지_확인',
+                                      '구매금액의 1% 자동 적립 · 마이페이지 > 포인트에서 확인',
+                                    ),
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }),
+                    );
+                  },
+                ),
 
               const SizedBox(height: 10),
 
@@ -3694,11 +4140,16 @@ class _OrderCompleteScreen extends StatelessWidget {
                   children: [
                     _guideRow(Icons.schedule_rounded, loc.checkoutDeliveryDays),
                     _guideRow(
-                        Icons.local_shipping_rounded,
-                        context.loc
-                            .t('한진택배 · 배송조회는 마이페이지에서', '한진택배 · 배송조회는 마이페이지에서')),
+                      Icons.local_shipping_rounded,
+                      context.loc.t(
+                        '한진택배 · 배송조회는 마이페이지에서',
+                        '한진택배 · 배송조회는 마이페이지에서',
+                      ),
+                    ),
                     _guideRow(
-                        Icons.support_agent_rounded, loc.checkoutKakaoInquiry),
+                      Icons.support_agent_rounded,
+                      loc.checkoutKakaoInquiry,
+                    ),
                   ],
                 ),
               ),
@@ -3726,13 +4177,17 @@ class _OrderCompleteScreen extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
-                        child: Text(loc.checkoutViewOrders,
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700)),
+                        child: Text(
+                          loc.checkoutViewOrders,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -3744,20 +4199,25 @@ class _OrderCompleteScreen extends StatelessWidget {
                           // 홈으로 이동
                           Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(
-                                builder: (_) => const MainScreen()),
+                              builder: (_) => const MainScreen(),
+                            ),
                             (route) => false,
                           );
                         },
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(color: AppColors.border),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
-                        child: Text(loc.checkoutShopContinue,
-                            style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600)),
+                        child: Text(
+                          loc.checkoutShopContinue,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -3783,9 +4243,10 @@ class _OrderCompleteScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style:
-                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 12),
           child,
         ],
@@ -3797,19 +4258,25 @@ class _OrderCompleteScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
-        crossAxisAlignment:
-            multiLine ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+        crossAxisAlignment: multiLine
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
         children: [
           SizedBox(
             width: 64,
-            child: Text(label,
-                style: const TextStyle(
-                    fontSize: 13, color: AppColors.textSecondary)),
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            ),
           ),
           Expanded(
-            child: Text(value.isEmpty ? '-' : value,
-                style:
-                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            child: Text(
+              value.isEmpty ? '-' : value,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            ),
           ),
         ],
       ),
@@ -3822,9 +4289,13 @@ class _OrderCompleteScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 13, color: AppColors.textSecondary)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
           Text(
             sub ?? '${_fmt(price)}원',
             style: TextStyle(
@@ -3846,9 +4317,13 @@ class _OrderCompleteScreen extends StatelessWidget {
           Icon(icon, size: 16, color: AppColors.textSecondary),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(text,
-                style: const TextStyle(
-                    fontSize: 13, color: AppColors.textSecondary)),
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            ),
           ),
         ],
       ),
@@ -3879,9 +4354,10 @@ class _BankTransferDialog extends StatelessWidget {
   static const String _accountHolder = '최혜원';
   static const String _depositDeadline = '24시간 이내';
 
-  String get _amtFmt => amount
-      .toString()
-      .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
+  String get _amtFmt => amount.toString().replaceAllMapped(
+    RegExp(r'(\d)(?=(\d{3})+$)'),
+    (m) => '${m[1]},',
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -3910,23 +4386,30 @@ class _BankTransferDialog extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Icon(Icons.account_balance_rounded,
-                        color: Colors.white, size: 16),
+                    child: const Icon(
+                      Icons.account_balance_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       context.loc.t('무통장입금_안내', '무통장입금 안내'),
                       style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15),
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
                     ),
                   ),
                   GestureDetector(
                     onTap: () => Navigator.pop(context, false),
-                    child: const Icon(Icons.close_rounded,
-                        color: Colors.white70, size: 22),
+                    child: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white70,
+                      size: 22,
+                    ),
                   ),
                 ],
               ),
@@ -3948,21 +4431,30 @@ class _BankTransferDialog extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(orderName,
-                            style: const TextStyle(
-                                fontSize: 13, fontWeight: FontWeight.w600),
-                            overflow: TextOverflow.ellipsis),
+                        Text(
+                          orderName,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         const SizedBox(height: 2),
-                        Text(orderId,
-                            style: const TextStyle(
-                                fontSize: 11, color: AppColors.textSecondary)),
+                        Text(
+                          orderId,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         Text(
                           '$_amtFmt원',
                           style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.primary),
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ],
                     ),
@@ -3973,9 +4465,10 @@ class _BankTransferDialog extends StatelessWidget {
                   Text(
                     context.loc.t('입금_계좌', '입금 계좌'),
                     style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Container(
@@ -3988,16 +4481,25 @@ class _BankTransferDialog extends StatelessWidget {
                     ),
                     child: Column(
                       children: [
-                        _infoRow(context.loc.t('은행', '은행'), _bankName,
-                            isBold: true),
+                        _infoRow(
+                          context.loc.t('은행', '은행'),
+                          _bankName,
+                          isBold: true,
+                        ),
                         const SizedBox(height: 8),
-                        _infoRow(context.loc.t('계좌번호', '계좌번호'), _accountNo,
-                            isBold: true, highlight: true),
+                        _infoRow(
+                          context.loc.t('계좌번호', '계좌번호'),
+                          _accountNo,
+                          isBold: true,
+                          highlight: true,
+                        ),
                         const SizedBox(height: 8),
                         _infoRow(context.loc.t('예금주', '예금주'), _accountHolder),
                         const SizedBox(height: 8),
                         _infoRow(
-                            context.loc.t('입금기한', '입금기한'), _depositDeadline),
+                          context.loc.t('입금기한', '입금기한'),
+                          _depositDeadline,
+                        ),
                       ],
                     ),
                   ),
@@ -4014,8 +4516,11 @@ class _BankTransferDialog extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.info_outline_rounded,
-                            size: 16, color: AppColors.warning),
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          size: 16,
+                          color: AppColors.warning,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(
@@ -4024,18 +4529,22 @@ class _BankTransferDialog extends StatelessWidget {
                               Text(
                                 context.loc.t('입금_시_주의사항', '입금 시 주의사항'),
                                 style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.warning),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.warning,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                context.loc.t('입금_안내_주의사항',
-                                    '• 입금자명을 반드시 "$customerName"으로 입력해 주세요.\n• 입금 확인 후 주문이 처리됩니다 (영업일 기준 1일 이내).\n• 기한 내 미입금 시 주문이 자동 취소됩니다.'),
+                                context.loc.t(
+                                  '입금_안내_주의사항',
+                                  '• 입금자명을 반드시 "$customerName"으로 입력해 주세요.\n• 입금 확인 후 주문이 처리됩니다 (영업일 기준 1일 이내).\n• 기한 내 미입금 시 주문이 자동 취소됩니다.',
+                                ),
                                 style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Color(0xFF795548),
-                                    height: 1.6),
+                                  fontSize: 11,
+                                  color: Color(0xFF795548),
+                                  height: 1.6,
+                                ),
                               ),
                             ],
                           ),
@@ -4054,15 +4563,17 @@ class _BankTransferDialog extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.success,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         elevation: 0,
                       ),
                       child: Text(
                         context.loc.t('입금_정보_확인_완료_주문하기', '입금 정보 확인 완료 → 주문하기'),
                         style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800),
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ),
@@ -4070,9 +4581,13 @@ class _BankTransferDialog extends StatelessWidget {
                   Center(
                     child: TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: Text(context.loc.t('취소', '취소'),
-                          style: const TextStyle(
-                              color: AppColors.textSecondary, fontSize: 13)),
+                      child: Text(
+                        context.loc.t('취소', '취소'),
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -4084,15 +4599,23 @@ class _BankTransferDialog extends StatelessWidget {
     );
   }
 
-  Widget _infoRow(String label, String value,
-      {bool isBold = false, bool highlight = false}) {
+  Widget _infoRow(
+    String label,
+    String value, {
+    bool isBold = false,
+    bool highlight = false,
+  }) {
     return Row(
       children: [
         SizedBox(
           width: 70,
-          child: Text(label,
-              style: const TextStyle(
-                  fontSize: 12, color: AppColors.textSecondary)),
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ),
         Expanded(
           child: Text(
@@ -4166,13 +4689,20 @@ class _SavedAddressSheetState extends State<_SavedAddressSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
               children: [
-                const Icon(Icons.bookmark_rounded,
-                    color: AppColors.primary, size: 20),
+                const Icon(
+                  Icons.bookmark_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(context.loc.t('저장된_배송지', '저장된 배송지'),
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w800)),
+                  child: Text(
+                    context.loc.t('저장된_배송지', '저장된 배송지'),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded, size: 22),
@@ -4213,8 +4743,9 @@ class _SavedAddressSheetState extends State<_SavedAddressSheet> {
               margin: const EdgeInsets.only(top: 2, right: 10),
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
-                color:
-                    addr.isDefault ? AppColors.primary : AppColors.surfaceGray,
+                color: addr.isDefault
+                    ? AppColors.primary
+                    : AppColors.surfaceGray,
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -4222,8 +4753,9 @@ class _SavedAddressSheetState extends State<_SavedAddressSheet> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color:
-                      addr.isDefault ? Colors.white : AppColors.textSecondary,
+                  color: addr.isDefault
+                      ? Colors.white
+                      : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -4232,48 +4764,80 @@ class _SavedAddressSheetState extends State<_SavedAddressSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (addr.zipCode.isNotEmpty)
-                    Text('[${addr.zipCode}]',
-                        style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF0064FF),
-                            fontWeight: FontWeight.w600)),
-                  Text(addr.address1,
+                    Text(
+                      '[${addr.zipCode}]',
                       style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w600)),
+                        fontSize: 11,
+                        color: Color(0xFF0064FF),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  Text(
+                    addr.address1,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   if (addr.address2.isNotEmpty)
-                    Text(addr.address2,
-                        style: const TextStyle(
-                            fontSize: 13, color: AppColors.textSecondary)),
-                  const SizedBox(height: 4),
-                  Text('${addr.recipient}  ${addr.phone}',
+                    Text(
+                      addr.address2,
                       style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${addr.recipient}  ${addr.phone}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             ),
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert_rounded,
-                  size: 20, color: AppColors.textSecondary),
+              icon: const Icon(
+                Icons.more_vert_rounded,
+                size: 20,
+                color: AppColors.textSecondary,
+              ),
               padding: EdgeInsets.zero,
               itemBuilder: (_) => [
                 if (!addr.isDefault)
                   PopupMenuItem(
-                      value: 'default',
-                      child: Row(children: [
-                        const Icon(Icons.star_rounded,
-                            size: 16, color: AppColors.primary),
+                    value: 'default',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 16,
+                          color: AppColors.primary,
+                        ),
                         const SizedBox(width: 8),
                         Text(context.loc.t('기본 배송지로 설정', '기본 배송지로 설정')),
-                      ])),
+                      ],
+                    ),
+                  ),
                 PopupMenuItem(
-                    value: 'delete',
-                    child: Row(children: [
-                      const Icon(Icons.delete_outline_rounded,
-                          size: 16, color: AppColors.error),
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.delete_outline_rounded,
+                        size: 16,
+                        color: AppColors.error,
+                      ),
                       const SizedBox(width: 8),
-                      Text(context.loc.t('삭제', '삭제'),
-                          style: const TextStyle(color: AppColors.error)),
-                    ])),
+                      Text(
+                        context.loc.t('삭제', '삭제'),
+                        style: const TextStyle(color: AppColors.error),
+                      ),
+                    ],
+                  ),
+                ),
               ],
               onSelected: (val) {
                 if (val == 'delete') {

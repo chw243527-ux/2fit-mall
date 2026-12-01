@@ -187,9 +187,7 @@ class _VideoBannerWidgetState extends State<VideoBannerWidget> {
     // poster(썸네일)가 첫 프레임 역할 → 검은화면 없음
     return GestureDetector(
       onTap: widget.onTap,
-      child: SizedBox.expand(
-        child: HtmlElementView(viewType: _viewType),
-      ),
+      child: SizedBox.expand(child: HtmlElementView(viewType: _viewType)),
     );
   }
 }

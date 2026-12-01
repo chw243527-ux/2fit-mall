@@ -50,16 +50,16 @@ class ChatServiceMessage {
   }
 
   Map<String, dynamic> toMap() => {
-        'senderId': senderId,
-        'senderName': senderName,
-        'message': text,
-        'text': text,
-        'originalText': originalText,
-        'isAdmin': isAdmin,
-        'isSystem': isSystem,
-        'createdAt': FieldValue.serverTimestamp(),
-        'isRead': isRead,
-      };
+    'senderId': senderId,
+    'senderName': senderName,
+    'message': text,
+    'text': text,
+    'originalText': originalText,
+    'isAdmin': isAdmin,
+    'isSystem': isSystem,
+    'createdAt': FieldValue.serverTimestamp(),
+    'isRead': isRead,
+  };
 }
 
 class ChatRoom {
@@ -107,7 +107,8 @@ class ChatRoom {
       language: data['language'] as String? ?? 'ko',
       isCompleted: data['isCompleted'] as bool? ?? false,
       isBlocked: data['isBlocked'] as bool? ?? false,
-      isGroupOrder: data['isGroupOrder'] as bool? ??
+      isGroupOrder:
+          data['isGroupOrder'] as bool? ??
           lastMessage.startsWith('단체주문 상담을 요청합니다.'),
     );
   }
@@ -153,16 +154,17 @@ class ChatService {
         // orderBy 제거 → 인덱스 불필요, 메모리에서 정렬
         .snapshots()
         .map((snap) {
-      final msgs = snap.docs
-          .map((d) => ChatServiceMessage.fromMap(d.id, d.data()))
-          .toList();
-      // 메모리에서 시간순 정렬
-      msgs.sort((a, b) => a.time.compareTo(b.time));
-      return msgs;
-    }).handleError((e) {
-      if (kDebugMode) debugPrint('client_operation_failed');
-      return <ChatServiceMessage>[];
-    });
+          final msgs = snap.docs
+              .map((d) => ChatServiceMessage.fromMap(d.id, d.data()))
+              .toList();
+          // 메모리에서 시간순 정렬
+          msgs.sort((a, b) => a.time.compareTo(b.time));
+          return msgs;
+        })
+        .handleError((e) {
+          if (kDebugMode) debugPrint('client_operation_failed');
+          return <ChatServiceMessage>[];
+        });
   }
 
   /// 메시지 전송 (roomId 방식)
@@ -182,8 +184,11 @@ class ChatService {
     final targetId = roomId ?? userId ?? senderId ?? '';
     try {
       final batch = _db.batch();
-      final msgRef =
-          _db.collection('chats').doc(targetId).collection('messages').doc();
+      final msgRef = _db
+          .collection('chats')
+          .doc(targetId)
+          .collection('messages')
+          .doc();
       batch.set(msgRef, {
         'senderId': admin ? 'admin' : targetId,
         'senderName': admin ? 'NEXTR 고객센터' : senderName,
@@ -258,15 +263,20 @@ class ChatService {
   }
 
   static Stream<List<ChatRoom>> watchAllRooms() {
-    return _db.collection('chat_rooms').snapshots().map((snap) {
-      final rooms =
-          snap.docs.map((d) => ChatRoom.fromMap(d.id, d.data())).toList();
-      rooms.sort((a, b) => b.lastMessageAt.compareTo(a.lastMessageAt));
-      return rooms;
-    }).handleError((e) {
-      if (kDebugMode) debugPrint('client_operation_failed');
-      return <ChatRoom>[];
-    });
+    return _db
+        .collection('chat_rooms')
+        .snapshots()
+        .map((snap) {
+          final rooms = snap.docs
+              .map((d) => ChatRoom.fromMap(d.id, d.data()))
+              .toList();
+          rooms.sort((a, b) => b.lastMessageAt.compareTo(a.lastMessageAt));
+          return rooms;
+        })
+        .handleError((e) {
+          if (kDebugMode) debugPrint('client_operation_failed');
+          return <ChatRoom>[];
+        });
   }
 
   static Stream<List<ChatRoom>> watchAllChatRooms() => watchAllRooms();
@@ -284,8 +294,9 @@ class ChatService {
       for (final doc in snap.docs) {
         batch.update(doc.reference, {'isRead': true});
       }
-      batch
-          .update(_db.collection('chat_rooms').doc(userId), {'unreadCount': 0});
+      batch.update(_db.collection('chat_rooms').doc(userId), {
+        'unreadCount': 0,
+      });
       await batch.commit();
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
@@ -295,8 +306,10 @@ class ChatService {
   static Future<void> markMessagesAsRead(String userId) => markAsRead(userId);
 
   /// 채팅 상담 완료 처리
-  static Future<void> completeRoom(String roomId,
-      {String completedBy = 'user'}) async {
+  static Future<void> completeRoom(
+    String roomId, {
+    String completedBy = 'user',
+  }) async {
     try {
       await _db.collection('chat_rooms').doc(roomId).update({
         'isActive': false,
@@ -308,12 +321,15 @@ class ChatService {
       await _db.collection('chats').doc(roomId).collection('messages').add({
         'senderId': 'system',
         'senderName': '시스템',
-        'message':
-            completedBy == 'user' ? '상담이 종료되었습니다. 감사합니다!' : '관리자가 상담을 종료했습니다.',
-        'text':
-            completedBy == 'user' ? '상담이 종료되었습니다. 감사합니다!' : '관리자가 상담을 종료했습니다.',
-        'originalText':
-            completedBy == 'user' ? '상담이 종료되었습니다. 감사합니다!' : '관리자가 상담을 종료했습니다.',
+        'message': completedBy == 'user'
+            ? '상담이 종료되었습니다. 감사합니다!'
+            : '관리자가 상담을 종료했습니다.',
+        'text': completedBy == 'user'
+            ? '상담이 종료되었습니다. 감사합니다!'
+            : '관리자가 상담을 종료했습니다.',
+        'originalText': completedBy == 'user'
+            ? '상담이 종료되었습니다. 감사합니다!'
+            : '관리자가 상담을 종료했습니다.',
         'isAdmin': false,
         'isSystem': true,
         'createdAt': FieldValue.serverTimestamp(),
@@ -326,10 +342,15 @@ class ChatService {
 
   /// 채팅방 완료 여부 확인
   static Stream<bool> watchRoomCompleted(String roomId) {
-    return _db.collection('chat_rooms').doc(roomId).snapshots().map((doc) {
-      if (!doc.exists) return false;
-      return doc.data()?['isCompleted'] as bool? ?? false;
-    }).handleError((_) => false);
+    return _db
+        .collection('chat_rooms')
+        .doc(roomId)
+        .snapshots()
+        .map((doc) {
+          if (!doc.exists) return false;
+          return doc.data()?['isCompleted'] as bool? ?? false;
+        })
+        .handleError((_) => false);
   }
 
   static Future<int> getTotalUnreadCount() async {
@@ -347,13 +368,17 @@ class ChatService {
   }
 
   static Stream<int> watchTotalUnreadCount() {
-    return _db.collection('chat_rooms').snapshots().map((snap) {
-      int total = 0;
-      for (final doc in snap.docs) {
-        total += (doc.data()['unreadCount'] as int? ?? 0);
-      }
-      return total;
-    }).handleError((e) => 0);
+    return _db
+        .collection('chat_rooms')
+        .snapshots()
+        .map((snap) {
+          int total = 0;
+          for (final doc in snap.docs) {
+            total += (doc.data()['unreadCount'] as int? ?? 0);
+          }
+          return total;
+        })
+        .handleError((e) => 0);
   }
 
   /// 채팅방 삭제 (관리자)

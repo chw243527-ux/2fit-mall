@@ -52,8 +52,10 @@ class GroupOrderDocument {
     }
 
     final rawPersons = _list(source['persons']);
-    final persons =
-        rawPersons.map(_map).where((item) => item.isNotEmpty).toList();
+    final persons = rawPersons
+        .map(_map)
+        .where((item) => item.isNotEmpty)
+        .toList();
     final refUrls = _strings([
       source['refImageUrl'],
       source['maleRefImageUrl'],
@@ -84,25 +86,41 @@ class GroupOrderDocument {
     normalized['refImageUrls'] = refUrls;
     normalized['waistbandRefImageUrls'] = waistbandUrls;
     normalized['attachmentUrls'] = attachments;
-    normalized['hasBottom'] = boolean(
-        ['hasBottom'], text(['bottomProduct', 'bottomName']).isNotEmpty);
+    normalized['hasBottom'] = boolean([
+      'hasBottom',
+    ], text(['bottomProduct', 'bottomName']).isNotEmpty);
     normalized['pocket'] = boolean(['pocket', 'pocketSelected']);
-    normalized['isExclusive'] =
-        boolean(['isExclusive', 'exclusive', 'designExclusive']);
+    normalized['isExclusive'] = boolean([
+      'isExclusive',
+      'exclusive',
+      'designExclusive',
+    ]);
     normalized['printType'] = text(['printType', 'printTypeLabel']);
     normalized['mainColor'] = text(['mainColor', 'color', 'colorName']);
     normalized['mainColorCode'] = text(['mainColorCode', 'colorCode']);
-    normalized['mainColorHex'] =
-        text(['mainColorHex', 'adjustedColorHex', 'colorHex']);
-    normalized['mainColorImageUrl'] =
-        text(['mainColorImageUrl', 'colorImageUrl']);
-    normalized['designLogoUrl'] =
-        text(['designLogoUrl', 'logoUrl', 'logoImageUrl']);
-    normalized['waistbandLogoUrl'] =
-        text(['waistbandLogoUrl', 'waistbandLogoImageUrl']);
+    normalized['mainColorHex'] = text([
+      'mainColorHex',
+      'adjustedColorHex',
+      'colorHex',
+    ]);
+    normalized['mainColorImageUrl'] = text([
+      'mainColorImageUrl',
+      'colorImageUrl',
+    ]);
+    normalized['designLogoUrl'] = text([
+      'designLogoUrl',
+      'logoUrl',
+      'logoImageUrl',
+    ]);
+    normalized['waistbandLogoUrl'] = text([
+      'waistbandLogoUrl',
+      'waistbandLogoImageUrl',
+    ]);
     normalized['waistbandColorName'] = text(['waistbandColorName']);
-    normalized['waistbandColorHex'] =
-        text(['waistbandColorHex', 'waistbandHex']);
+    normalized['waistbandColorHex'] = text([
+      'waistbandColorHex',
+      'waistbandHex',
+    ]);
 
     return GroupOrderDocument(
       order: order,
@@ -125,8 +143,11 @@ class GroupOrderDocument {
   }
 
   bool boolean(List<String> keys, [bool fallback = false]) {
-    final value = options[keys.firstWhere((key) => options.containsKey(key),
-        orElse: () => keys.first)];
+    final value =
+        options[keys.firstWhere(
+          (key) => options.containsKey(key),
+          orElse: () => keys.first,
+        )];
     if (value is bool) return value;
     if (value is num) return value != 0;
     if (value is String) {
@@ -142,8 +163,11 @@ class GroupOrderDocument {
   }
 
   double number(List<String> keys, [double fallback = 0]) {
-    final value = options[keys.firstWhere((key) => options.containsKey(key),
-        orElse: () => keys.first)];
+    final value =
+        options[keys.firstWhere(
+          (key) => options.containsKey(key),
+          orElse: () => keys.first,
+        )];
     if (value is num) return value.toDouble();
     return double.tryParse(value?.toString().replaceAll(',', '') ?? '') ??
         fallback;
@@ -171,16 +195,24 @@ class GroupOrderDocument {
   }
 
   String get designImageUrl {
-    final fromOptions = text(
-        ['productImageUrl', 'designImageUrl', 'designFileUrl', 'imageUrl']);
+    final fromOptions = text([
+      'productImageUrl',
+      'designImageUrl',
+      'designFileUrl',
+      'imageUrl',
+    ]);
     if (fromOptions.isNotEmpty) return fromOptions;
     for (final item in order.items) {
       if (item.imageUrl != null && item.imageUrl!.isNotEmpty) {
         return item.imageUrl!;
       }
       final itemOptions = _map(item.customOptions);
-      final itemUrl = _mapText(itemOptions,
-          ['productImageUrl', 'designFileUrl', 'designImageUrl', 'imageUrl']);
+      final itemUrl = _mapText(itemOptions, [
+        'productImageUrl',
+        'designFileUrl',
+        'designImageUrl',
+        'imageUrl',
+      ]);
       if (itemUrl.isNotEmpty) return itemUrl;
     }
     return '';
@@ -200,13 +232,17 @@ class GroupOrderDocument {
   bool get exclusiveSelected =>
       boolean(['isExclusive', 'exclusive', 'designExclusive']);
   bool get hasWaistbandDesign =>
-      _list(options['waistbandOptions'])
-          .any((value) => value.toString() == '1') ||
+      _list(
+        options['waistbandOptions'],
+      ).any((value) => value.toString() == '1') ||
       text(['waistbandOption']).contains('디자인');
   List<String> get waistbandDesignBase64 =>
       _strings(_list(options['waistbandRefImages']));
-  String personText(Map<String, dynamic> person, List<String> keys,
-      [String fallback = '']) {
+  String personText(
+    Map<String, dynamic> person,
+    List<String> keys, [
+    String fallback = '',
+  ]) {
     for (final key in keys) {
       final value = person[key];
       if (value == null) continue;
@@ -216,10 +252,16 @@ class GroupOrderDocument {
     return fallback;
   }
 
-  bool personBoolean(Map<String, dynamic> person, List<String> keys,
-      [bool fallback = false]) {
-    final value = person[keys.firstWhere((key) => person.containsKey(key),
-        orElse: () => keys.first)];
+  bool personBoolean(
+    Map<String, dynamic> person,
+    List<String> keys, [
+    bool fallback = false,
+  ]) {
+    final value =
+        person[keys.firstWhere(
+          (key) => person.containsKey(key),
+          orElse: () => keys.first,
+        )];
     if (value is bool) return value;
     if (value is num) return value != 0;
     if (value is String) {

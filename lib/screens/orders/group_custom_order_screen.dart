@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../widgets/net_image.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:provider/provider.dart';
+import 'package:excel/excel.dart' hide Border;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'dart:io';
+import 'dart:math';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../../utils/app_localizations.dart';
@@ -9,6 +15,8 @@ import '../../utils/constants.dart';
 import '../../widgets/color_picker_widget.dart';
 import '../../widgets/pc_layout.dart';
 import '../../utils/navigation_helper.dart';
+import '../../utils/web_utils.dart'
+    if (dart.library.html) '../../utils/web_utils_html.dart';
 
 import '../../utils/theme.dart';
 import '../../services/group_order_inquiry_service.dart';
@@ -20,7 +28,13 @@ import '../../services/group_order_inquiry_service.dart';
 // ══════════════════════════════════════════════════════════════
 class GroupCustomOrderScreen extends StatefulWidget {
   final ProductModel product;
-  const GroupCustomOrderScreen({super.key, required this.product});
+  final bool sellerInquiry;
+
+  const GroupCustomOrderScreen({
+    super.key,
+    required this.product,
+    this.sellerInquiry = true,
+  });
 
   @override
   State<GroupCustomOrderScreen> createState() => _GroupCustomOrderScreenState();
@@ -30,7 +44,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   AppLocalizations get loc => context.watch<LanguageProvider>().loc;
   // ── 색상 ──
   String?
-      _selectedColor; //// 색상 이름 (예: context.loc.t('k_블랙', 'K (블랙)') 또는 context.loc.t('커스텀_ff3366', '커스텀 (#FF3366)'))
+  _selectedColor; //// 색상 이름 (예: context.loc.t('k_블랙', 'K (블랙)') 또는 context.loc.t('커스텀_ff3366', '커스텀 (#FF3366)'))
   Color? _selectedColorValue; // 실제 Color 값
 
   // ── 하의 길이 ──
@@ -40,6 +54,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   final List<_PersonEntry> _persons = [];
 
   // ── 팀 정보 ──
+  late final String _orderNumber;
   final _teamNameCtrl = TextEditingController();
   final _managerNameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
@@ -76,6 +91,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   @override
   void initState() {
     super.initState();
+    _orderNumber = _createOrderNumber();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // 언어 변경 시 번역 트리거
       context.read<LanguageProvider>().triggerTranslation();
@@ -88,6 +104,19 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       _selectedBottomLength = AppConstants.bottomLengths.first['label'];
     }
     _addPerson();
+  }
+
+  String _createOrderNumber() {
+    final now = DateTime.now();
+    final date =
+        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final random = Random.secure();
+    final suffix = List.generate(
+      6,
+      (_) => alphabet[random.nextInt(alphabet.length)],
+    ).join();
+    return 'GO-$date-$suffix';
   }
 
   @override
@@ -145,8 +174,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     }
     // 10명 이상이면 이름 필수
     if (_persons.length >= 10) {
-      final unnamed =
-          _persons.where((p) => p.nameCtrl.text.trim().isEmpty).toList();
+      final unnamed = _persons
+          .where((p) => p.nameCtrl.text.trim().isEmpty)
+          .toList();
       if (unnamed.isNotEmpty) {
         _showSnack(loc.customTenPersonNameRequiredSnackFull(unnamed.length));
         return false;
@@ -166,52 +196,117 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     setState(() => _isSubmitting = true);
     try {
       final members = _persons
-          .map((p) => {
-                'index': p.index,
-                'name': p.nameCtrl.text.trim(),
-                'gender': p.gender,
-                'topSize': p.topSizeCtrl.text.trim(),
-                'bottomSize': p.bottomSizeCtrl.text.trim(),
-                'heightCm': p.heightCtrl.text.trim(),
-                'weightKg': p.weightCtrl.text.trim(),
-                'waistCm': p.waistCtrl.text.trim(),
-                'thighCm': p.thighCtrl.text.trim(),
-                'memo': p.memoCtrl.text.trim(),
-              })
+          .map(
+            (p) => {
+              'index': p.index,
+              'name': p.nameCtrl.text.trim(),
+              'gender': p.gender,
+              'topSize': p.topSizeCtrl.text.trim(),
+              'bottomSize': p.bottomSizeCtrl.text.trim(),
+              'heightCm': p.heightCtrl.text.trim(),
+              'weightKg': p.weightCtrl.text.trim(),
+              'waistCm': p.waistCtrl.text.trim(),
+              'thighCm': p.thighCtrl.text.trim(),
+              'memo': p.memoCtrl.text.trim(),
+            },
+          )
           .toList();
-      final result = await GroupOrderInquiryService.submit(inquiry: {
-        'product': {
-          'id': widget.product.id,
-          'name': widget.product.name,
-          'productCode': widget.product.productCode,
-          'category': widget.product.category,
+
+      // 싱글렛·라운드티는 기존처럼 문의 데이터를 판매자에게 접수합니다.
+      if (!widget.sellerInquiry) {
+        final colorHex = _selectedColorValue == null
+            ? null
+            : _colorToHex(_selectedColorValue!);
+        final colorExtra = AppConstants.freeColors.contains(_selectedColor)
+            ? 0.0
+            : 20000.0;
+        final fabricExtra = (AppConstants.fabricTypePrices[_fabricType] ?? 0)
+            .toDouble();
+        final customOptions = <String, dynamic>{
+          'orderType': 'group',
+          'teamName': _teamNameCtrl.text.trim(),
+          'manager': _managerNameCtrl.text.trim(),
+          'managerName': _managerNameCtrl.text.trim(),
+          'phone': _phoneCtrl.text.trim(),
+          'email': _emailCtrl.text.trim(),
+          'persons': members,
+          'members': members,
+          'totalCount': _persons.length,
+          'fabricType': _fabricType,
+          'fabric': _fabricType,
+          'fabricWeight': _fabricWeight,
+          'mainColor': _selectedColor,
+          'colorHex': colorHex,
+          'options': {
+            'colorName': _selectedColor,
+            'colorHex': colorHex,
+            'bottomLength': _selectedBottomLength,
+            'fabricType': _fabricType,
+            'fabricWeight': _fabricWeight,
+          },
+          'bottomLength': _selectedBottomLength,
+          'memo': _memoCtrl.text.trim(),
+          'productCategory': widget.product.category,
           'middleCategory': widget.product.middleCategory,
           'subCategory': widget.product.subCategory,
+          'designImages': widget.product.sectionImages['design'] ?? [],
+        };
+
+        context.read<CartProvider>().addItem(
+          widget.product,
+          '단체주문',
+          _selectedColor ?? '',
+          quantity: _persons.length,
+          extraPrice: colorExtra + fabricExtra,
+          customOptions: customOptions,
+        );
+        if (!mounted) return;
+        setState(() => _isSubmitting = false);
+        Navigator.pushNamed(context, '/checkout');
+        return;
+      }
+
+      final result = await GroupOrderInquiryService.submit(
+        inquiry: {
+          'orderNumber': _orderNumber,
+          'product': {
+            'id': widget.product.id,
+            'name': widget.product.name,
+            'productCode': widget.product.productCode,
+            'category': widget.product.category,
+            'middleCategory': widget.product.middleCategory,
+            'subCategory': widget.product.subCategory,
+          },
+          'quantity': _persons.length,
+          'tier': _persons.length >= 10 ? '10_plus' : '5_plus',
+          'teamName': _teamNameCtrl.text.trim(),
+          'managerName': _managerNameCtrl.text.trim(),
+          'phone': _phoneCtrl.text.trim(),
+          'email': _emailCtrl.text.trim(),
+          'options': {
+            'colorName': _selectedColor,
+            'colorHex': _selectedColorValue == null
+                ? null
+                : _colorToHex(_selectedColorValue!),
+            'bottomLength': _selectedBottomLength,
+            'fabricType': _fabricType,
+            'fabricWeight': _fabricWeight,
+          },
+          'members': members,
+          'design': {
+            'selectedDesignImages':
+                widget.product.sectionImages['design'] ?? [],
+          },
+          'memo': _memoCtrl.text.trim(),
         },
-        'quantity': _persons.length,
-        'tier': _persons.length >= 10 ? '10_plus' : '5_plus',
-        'teamName': _teamNameCtrl.text.trim(),
-        'managerName': _managerNameCtrl.text.trim(),
-        'phone': _phoneCtrl.text.trim(),
-        'email': _emailCtrl.text.trim(),
-        'options': {
-          'colorName': _selectedColor,
-          'colorHex': _selectedColorValue == null
-              ? null
-              : _colorToHex(_selectedColorValue!),
-          'bottomLength': _selectedBottomLength,
-          'fabricType': _fabricType,
-          'fabricWeight': _fabricWeight,
-        },
-        'members': members,
-        'design': {
-          'selectedDesignImages': widget.product.sectionImages['design'] ?? []
-        },
-        'memo': _memoCtrl.text.trim(),
-      });
+      );
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      final orderNumber = result['orderNumber'] as String? ?? '-';
+      final orderNumber = result['orderNumber'] as String? ?? _orderNumber;
+      final fileName = await _exportInquiryOrderSheet(
+        orderNumber: orderNumber,
+        members: members,
+      );
       await Clipboard.setData(ClipboardData(text: orderNumber));
       if (!mounted) return;
       await showDialog<void>(
@@ -220,11 +315,15 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         builder: (_) => AlertDialog(
           title: const Text('주문서 접수 완료'),
           content: SelectableText(
-              '주문번호: $orderNumber\n\n주문번호가 복사되었습니다. 카카오채널 상담 시 판매자에게 전달해 주세요.'),
+            '주문번호: $orderNumber\n\n'
+            '${fileName == null ? '주문서 파일 생성에 실패했습니다. 화면의 입력 내용을 기준으로 상담해 주세요.' : '주문서 파일: $fileName\n'}'
+            '주문번호가 복사되었습니다. 주문서 파일과 주문번호를 카카오채널로 전송해 주세요.',
+          ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('확인'))
+              onPressed: () => Navigator.pop(context),
+              child: const Text('확인'),
+            ),
           ],
         ),
       );
@@ -242,102 +341,110 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   Widget build(BuildContext context) {
     final isMobile = !isPcWeb(context);
     return wrapWithPopScope(
-        context,
-        Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            backgroundColor: AppColors.primaryLight,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-              onPressed: () => goBackOrHome(context),
-            ),
-            title: Text(loc.groupOrderFormTitle2,
-                style:
-                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-            centerTitle: true,
+      context,
+      Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.primaryLight,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+            onPressed: () => goBackOrHome(context),
           ),
-          body: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: _scrollCtrl,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                          maxWidth: isMobile ? double.infinity : 760),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // ── 선택된 상품 카드 ──
-                            _buildSelectedProductCard(),
-                            const SizedBox(height: 16),
+          title: Text(
+            loc.groupOrderFormTitle2,
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+          ),
+          centerTitle: true,
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                controller: _scrollCtrl,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: isMobile ? double.infinity : 760,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 20,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // ── 선택된 상품 카드 ──
+                          _buildSelectedProductCard(),
+                          const SizedBox(height: 16),
 
-                            // ── 디자인 이미지 ──
-                            _buildDesignImageSection(),
+                          // ── 디자인 이미지 ──
+                          _buildDesignImageSection(),
 
-                            // ── 색상 선택 ──
+                          // ── 색상 선택 ──
+                          _buildSectionCard(
+                            title: loc.colorSelect2,
+                            child: _buildColorSection(),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // ── 원단 / 무게 ──
+                          _buildSectionCard(
+                            title: loc.fabricWeight,
+                            child: _buildFabricSection(),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // ── 하의 길이 선택 ──
+                          if (_needsBottomLength) ...[
                             _buildSectionCard(
-                              title: loc.colorSelect2,
-                              child: _buildColorSection(),
+                              title: loc.bottomLengthSelect,
+                              subtitle: loc.bottomLengthNote,
+                              child: _buildBottomLengthSection(),
                             ),
                             const SizedBox(height: 16),
-
-                            // ── 원단 / 무게 ──
-                            _buildSectionCard(
-                              title: loc.fabricWeight,
-                              child: _buildFabricSection(),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // ── 하의 길이 선택 ──
-                            if (_needsBottomLength) ...[
-                              _buildSectionCard(
-                                title: loc.bottomLengthSelect,
-                                subtitle: loc.bottomLengthNote,
-                                child: _buildBottomLengthSection(),
-                              ),
-                              const SizedBox(height: 16),
-                            ],
-
-                            // ── 인원별 사이즈 입력 ──
-                            _buildSectionCard(
-                              title: loc.personSizeInput,
-                              subtitle: loc.personSizeInputNote,
-                              child: _buildPersonListSection(),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // ── 팀 기본 정보 ──
-                            _buildSectionCard(
-                              title: loc.teamInfoSection,
-                              child: _buildTeamInfoSection(),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // ── 메모 ──
-                            _buildSectionCard(
-                              title: loc.memoSection,
-                              child: _buildMemoSection(),
-                            ),
-                            const SizedBox(height: 80),
                           ],
-                        ),
+
+                          // ── 인원별 사이즈 입력 ──
+                          _buildSectionCard(
+                            title: loc.personSizeInput,
+                            subtitle: loc.personSizeInputNote,
+                            child: _buildPersonListSection(),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // ── 팀 기본 정보 ──
+                          _buildSectionCard(
+                            title: loc.teamInfoSection,
+                            subtitle: widget.sellerInquiry
+                                ? null
+                                : '배송지는 결제 단계에서 입력합니다.',
+                            child: _buildTeamInfoSection(),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // ── 메모 ──
+                          _buildSectionCard(
+                            title: loc.memoSection,
+                            child: _buildMemoSection(),
+                          ),
+                          const SizedBox(height: 80),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
+            ),
 
-              // ── 하단 제출 바 ──
-              _buildSubmitBar(),
-            ],
-          ),
-        ));
+            // ── 하단 제출 바 ──
+            _buildSubmitBar(),
+          ],
+        ),
+      ),
+    );
   }
 
   // ══════════════════════════════════════════════════════════════
@@ -351,9 +458,10 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 8,
-              offset: const Offset(0, 2))
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       padding: const EdgeInsets.all(14),
@@ -373,8 +481,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                     width: 80,
                     height: 80,
                     color: AppColors.surfaceGray,
-                    child: const Icon(Icons.checkroom_rounded,
-                        color: AppColors.border, size: 32),
+                    child: const Icon(
+                      Icons.checkroom_rounded,
+                      color: AppColors.border,
+                      size: 32,
+                    ),
                   ),
           ),
           const SizedBox(width: 14),
@@ -392,25 +503,33 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(p.name,
-                    style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary)),
+                Text(
+                  p.name,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   '${_fmt(p.price.toInt())}${loc.wonUnit}',
                   style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primary),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
                 ),
                 if (p.material.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(p.material,
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.textSecondary)),
+                    child: Text(
+                      p.material,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -421,46 +540,59 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   }
 
   Widget _tag(String t, Color c) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(
-            color: c.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: c.withValues(alpha: 0.3))),
-        child: Text(t,
-            style:
-                TextStyle(fontSize: 10, color: c, fontWeight: FontWeight.w700)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+    decoration: BoxDecoration(
+      color: c.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(4),
+      border: Border.all(color: c.withValues(alpha: 0.3)),
+    ),
+    child: Text(
+      t,
+      style: TextStyle(fontSize: 10, color: c, fontWeight: FontWeight.w700),
+    ),
+  );
 
   // ══════════════════════════════════════════════════════════════
   // 섹션 카드 래퍼
   // ══════════════════════════════════════════════════════════════
-  Widget _buildSectionCard(
-      {required String title, String? subtitle, required Widget child}) {
+  Widget _buildSectionCard({
+    required String title,
+    String? subtitle,
+    required Widget child,
+  }) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2))
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
+            ),
+          ),
           if (subtitle != null) ...[
             const SizedBox(height: 3),
-            Text(subtitle,
-                style: const TextStyle(
-                    fontSize: 11, color: AppColors.textSecondary)),
+            Text(
+              subtitle,
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.textSecondary,
+              ),
+            ),
           ],
           const SizedBox(height: 12),
           child,
@@ -481,6 +613,112 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     return '#${r.toRadixString(16).padLeft(2, '0').toUpperCase()}'
         '${g.toRadixString(16).padLeft(2, '0').toUpperCase()}'
         '${b.toRadixString(16).padLeft(2, '0').toUpperCase()}';
+  }
+
+  Future<String?> _exportInquiryOrderSheet({
+    required String orderNumber,
+    required List<Map<String, dynamic>> members,
+  }) async {
+    try {
+      final excel = Excel.createExcel();
+      final sheet = excel['단체주문서'];
+      final headerStyle = CellStyle(
+        bold: true,
+        backgroundColorHex: ExcelColor.fromHexString('#1A1A2E'),
+        fontColorHex: ExcelColor.fromHexString('#FFFFFF'),
+      );
+      final date = DateTime.now();
+      final dateText =
+          '${date.year}${date.month.toString().padLeft(2, '0')}${date.day.toString().padLeft(2, '0')}';
+      final safeTeamName = _teamNameCtrl.text.trim().replaceAll(
+        RegExp(r'[\\/:*?"<>|]'),
+        '_',
+      );
+      final fileName =
+          '단체주문서_${dateText}_${safeTeamName.isEmpty ? '팀명미입력' : safeTeamName}.xlsx';
+      final rows = <List<String>>[
+        ['주문번호', orderNumber],
+        ['상품명', widget.product.name],
+        ['상품 카테고리', widget.product.category],
+        ['팀명', _teamNameCtrl.text.trim()],
+        ['담당자', _managerNameCtrl.text.trim()],
+        ['연락처', _phoneCtrl.text.trim()],
+        ['이메일', _emailCtrl.text.trim()],
+        ['총수량', '${members.length}'],
+        ['색상', '${_selectedColor ?? ''} ${_colorToHex(_selectedColorValue!)}'],
+        ['하의 길이', _selectedBottomLength ?? ''],
+        ['원단', _fabricType],
+        ['원단 중량', _fabricWeight],
+        ['메모', _memoCtrl.text.trim()],
+        [],
+        [
+          '번호',
+          '이름',
+          '성별',
+          '상의 사이즈',
+          '하의 사이즈',
+          '키(cm)',
+          '몸무게(kg)',
+          '허리(cm)',
+          '허벅지(cm)',
+          '개인 메모',
+        ],
+      ];
+      for (final row in rows) {
+        final rowIndex = sheet.maxRows;
+        for (var i = 0; i < row.length; i++) {
+          final cell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: i, rowIndex: rowIndex),
+          );
+          cell.value = TextCellValue(row[i]);
+          if (row == rows.last) cell.cellStyle = headerStyle;
+        }
+      }
+      for (final member in members) {
+        final rowIndex = sheet.maxRows;
+        final values = [
+          '${member['index'] ?? ''}',
+          '${member['name'] ?? ''}',
+          '${member['gender'] ?? ''}',
+          '${member['topSize'] ?? ''}',
+          '${member['bottomSize'] ?? ''}',
+          '${member['heightCm'] ?? ''}',
+          '${member['weightKg'] ?? ''}',
+          '${member['waistCm'] ?? ''}',
+          '${member['thighCm'] ?? ''}',
+          '${member['memo'] ?? ''}',
+        ];
+        for (var i = 0; i < values.length; i++) {
+          sheet
+              .cell(
+                CellIndex.indexByColumnRow(columnIndex: i, rowIndex: rowIndex),
+              )
+              .value = TextCellValue(
+            values[i],
+          );
+        }
+      }
+      final bytes = excel.encode();
+      if (bytes == null) throw Exception('주문서 파일을 만들 수 없습니다.');
+      const mimeType =
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      if (kIsWeb) {
+        downloadFileWeb(Uint8List.fromList(bytes), fileName, mimeType);
+      } else {
+        final dir = await getTemporaryDirectory();
+        final file = File('${dir.path}/$fileName');
+        await file.writeAsBytes(bytes, flush: true);
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(file.path, mimeType: mimeType, name: fileName)],
+            text: '단체주문서 $orderNumber를 카카오채널 상담에 첨부해 주세요.',
+          ),
+        );
+      }
+      return fileName;
+    } catch (_) {
+      return null;
+    }
   }
 
   // 색상 선택 모달 바텀시트 열기
@@ -543,8 +781,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                     boxShadow: hasColor
                         ? [
                             BoxShadow(
-                              color:
-                                  _selectedColorValue!.withValues(alpha: 0.4),
+                              color: _selectedColorValue!.withValues(
+                                alpha: 0.4,
+                              ),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -552,8 +791,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                         : null,
                   ),
                   child: !hasColor
-                      ? const Icon(Icons.palette_outlined,
-                          size: 20, color: AppColors.textHint)
+                      ? const Icon(
+                          Icons.palette_outlined,
+                          size: 20,
+                          color: AppColors.textHint,
+                        )
                       : null,
                 ),
                 const SizedBox(width: 12),
@@ -598,8 +840,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                                   ),
                                 );
                               },
-                              child: const Icon(Icons.copy_rounded,
-                                  size: 13, color: AppColors.primary),
+                              child: const Icon(
+                                Icons.copy_rounded,
+                                size: 13,
+                                color: AppColors.primary,
+                              ),
                             ),
                           ],
                         ),
@@ -622,8 +867,10 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(8),
@@ -631,14 +878,20 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.palette_rounded,
-                          size: 14, color: Colors.white),
+                      const Icon(
+                        Icons.palette_rounded,
+                        size: 14,
+                        color: Colors.white,
+                      ),
                       const SizedBox(width: 4),
-                      Text(context.loc.t('색상_선택', '색상 선택'),
-                          style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700)),
+                      Text(
+                        context.loc.t('색상_선택', '색상 선택'),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -649,11 +902,14 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         const SizedBox(height: 10),
 
         // ── 골지 19색 빠른 선택 그리드 ──
-        Text(context.loc.t('골지_기본_19색', '골지 기본 19색'),
-            style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary)),
+        Text(
+          context.loc.t('골지_기본_19색', '골지 기본 19색'),
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textSecondary,
+          ),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 6,
@@ -681,9 +937,10 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                   boxShadow: sel
                       ? [
                           BoxShadow(
-                              color: Color(hex).withValues(alpha: 0.4),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2)),
+                            color: Color(hex).withValues(alpha: 0.4),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
                         ]
                       : null,
                 ),
@@ -697,8 +954,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                         color: Color(hex),
                         shape: BoxShape.circle,
                         border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.5),
-                            width: 0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
+                          width: 0.5,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -709,8 +967,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                         fontWeight: FontWeight.w700,
                         color: sel
                             ? (Color(hex).computeLuminance() > 0.5
-                                ? AppColors.textPrimary
-                                : Colors.white)
+                                  ? AppColors.textPrimary
+                                  : Colors.white)
                             : AppColors.textSecondary,
                       ),
                     ),
@@ -730,35 +988,46 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
             decoration: BoxDecoration(
               color: AppColors.accentLight,
               borderRadius: BorderRadius.circular(8),
-              border:
-                  Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.3),
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.color_lens_rounded,
-                    size: 16, color: AppColors.primary),
+                const Icon(
+                  Icons.color_lens_rounded,
+                  size: 16,
+                  color: AppColors.primary,
+                ),
                 const SizedBox(width: 6),
                 Text(
-                  context.loc
-                      .t('더_많은_색상_보기_HEX_코드_입력', '더 많은 색상 보기 · HEX 코드 직접 입력'),
+                  context.loc.t(
+                    '더_많은_색상_보기_HEX_코드_입력',
+                    '더 많은 색상 보기 · HEX 코드 직접 입력',
+                  ),
                   style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700),
+                    fontSize: 12,
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(Icons.chevron_right_rounded,
-                    size: 16, color: AppColors.primary),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 16,
+                  color: AppColors.primary,
+                ),
               ],
             ),
           ),
         ),
 
         const SizedBox(height: 6),
-        Text(loc.productColorExtraFull,
-            style:
-                const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+        Text(
+          loc.productColorExtraFull,
+          style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+        ),
       ],
     );
   }
@@ -770,11 +1039,14 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(loc.customFabricType,
-            style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w600)),
+        Text(
+          loc.customFabricType,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 8),
         Row(
           children: AppConstants.fabricTypes.map((f) {
@@ -786,28 +1058,38 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   margin: const EdgeInsets.only(right: 8),
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 10,
+                    horizontal: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: sel ? AppColors.accentLight : Colors.white,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                        color: sel ? AppColors.primary : AppColors.border,
-                        width: sel ? 2 : 1),
+                      color: sel ? AppColors.primary : AppColors.border,
+                      width: sel ? 2 : 1,
+                    ),
                   ),
                   child: Column(
                     children: [
-                      Text(f,
-                          style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: sel
-                                  ? AppColors.primary
-                                  : AppColors.textPrimary)),
+                      Text(
+                        f,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: sel
+                              ? AppColors.primary
+                              : AppColors.textPrimary,
+                        ),
+                      ),
                       if (extra > 0)
-                        Text('+${_fmt(extra)}${loc.wonUnit}',
-                            style: const TextStyle(
-                                fontSize: 10, color: AppColors.error)),
+                        Text(
+                          '+${_fmt(extra)}${loc.wonUnit}',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: AppColors.error,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -816,11 +1098,14 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           }).toList(),
         ),
         const SizedBox(height: 14),
-        Text(loc.customFabricWeightLabel,
-            style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w600)),
+        Text(
+          loc.customFabricWeightLabel,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 8),
         Row(
           children: AppConstants.fabricWeights.map((w) {
@@ -836,17 +1121,19 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                     color: sel ? AppColors.accentLight : Colors.white,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                        color: sel ? AppColors.primary : AppColors.border,
-                        width: sel ? 2 : 1),
+                      color: sel ? AppColors.primary : AppColors.border,
+                      width: sel ? 2 : 1,
+                    ),
                   ),
                   child: Center(
-                    child: Text(w,
-                        style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: sel
-                                ? AppColors.primary
-                                : AppColors.textPrimary)),
+                    child: Text(
+                      w,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: sel ? AppColors.primary : AppColors.textPrimary,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -874,29 +1161,36 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
               onTap: () => setState(() => _selectedBottomLength = label),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: sel ? AppColors.primary : Colors.white,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                      color: sel ? AppColors.primary : AppColors.border,
-                      width: sel ? 2 : 1),
+                    color: sel ? AppColors.primary : AppColors.border,
+                    width: sel ? 2 : 1,
+                  ),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(label,
-                        style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: sel ? Colors.white : AppColors.primary)),
-                    Text(desc,
-                        style: TextStyle(
-                            fontSize: 10,
-                            color: sel
-                                ? Colors.white70
-                                : AppColors.textSecondary)),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: sel ? Colors.white : AppColors.primary,
+                      ),
+                    ),
+                    Text(
+                      desc,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: sel ? Colors.white70 : AppColors.textSecondary,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -912,14 +1206,20 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.info_outline_rounded,
-                  size: 14, color: AppColors.primary),
+              const Icon(
+                Icons.info_outline_rounded,
+                size: 14,
+                color: AppColors.primary,
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   loc.lengthApplyAllDesc,
                   style: const TextStyle(
-                      fontSize: 11, color: AppColors.primary, height: 1.4),
+                    fontSize: 11,
+                    color: AppColors.primary,
+                    height: 1.4,
+                  ),
                 ),
               ),
             ],
@@ -944,21 +1244,26 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
               color: const Color(0xFFE8F5E9),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                  color: const Color(0xFF388E3C).withValues(alpha: 0.4)),
+                color: const Color(0xFF388E3C).withValues(alpha: 0.4),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline_rounded,
-                    size: 16, color: AppColors.success),
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 16,
+                  color: AppColors.success,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     loc.customBottomLengthInfo,
                     style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.success,
-                        fontWeight: FontWeight.w600,
-                        height: 1.5),
+                      fontSize: 12,
+                      color: AppColors.success,
+                      fontWeight: FontWeight.w600,
+                      height: 1.5,
+                    ),
                   ),
                 ),
               ],
@@ -976,22 +1281,31 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Text(loc.totalPersonCountN(_persons.length),
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800)),
+              child: Text(
+                loc.totalPersonCountN(_persons.length),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
             const Spacer(),
             TextButton.icon(
               onPressed: _addPerson,
-              icon: const Icon(Icons.person_add_rounded,
-                  size: 16, color: AppColors.primary),
-              label: Text(loc.customAddPerson,
-                  style: const TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13)),
+              icon: const Icon(
+                Icons.person_add_rounded,
+                size: 16,
+                color: AppColors.primary,
+              ),
+              label: Text(
+                loc.customAddPerson,
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
             ),
           ],
         ),
@@ -1005,20 +1319,25 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
               color: const Color(0xFFFFF3E0),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                  color: const Color(0xFFFF9800).withValues(alpha: 0.4)),
+                color: const Color(0xFFFF9800).withValues(alpha: 0.4),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline_rounded,
-                    size: 15, color: AppColors.accent),
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 15,
+                  color: AppColors.accent,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     loc.customTenPersonNameRequired,
                     style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.accent,
-                        fontWeight: FontWeight.w600),
+                      fontSize: 12,
+                      color: AppColors.accent,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -1035,15 +1354,16 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
 
         // 인원 카드 목록
         ...List.generate(
-            _persons.length,
-            (i) => _PersonRowWidget(
-                  key: ValueKey('person_$i'),
-                  entry: _persons[i],
-                  onRemove: _persons.length > 1 ? () => _removePerson(i) : null,
-                  isBottomProduct: _isBottomProduct,
-                  nameRequired: _persons.length >= 10,
-                  totalCount: _persons.length,
-                )),
+          _persons.length,
+          (i) => _PersonRowWidget(
+            key: ValueKey('person_$i'),
+            entry: _persons[i],
+            onRemove: _persons.length > 1 ? () => _removePerson(i) : null,
+            isBottomProduct: _isBottomProduct,
+            nameRequired: _persons.length >= 10,
+            totalCount: _persons.length,
+          ),
+        ),
 
         const SizedBox(height: 10),
         // 인원 추가 버튼 (하단)
@@ -1051,15 +1371,23 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           width: double.infinity,
           child: OutlinedButton.icon(
             onPressed: _addPerson,
-            icon: const Icon(Icons.add_circle_outline_rounded,
-                size: 18, color: AppColors.primary),
-            label: Text(loc.customAddPersonBtn,
-                style: const TextStyle(
-                    color: AppColors.primary, fontWeight: FontWeight.w700)),
+            icon: const Icon(
+              Icons.add_circle_outline_rounded,
+              size: 18,
+              color: AppColors.primary,
+            ),
+            label: Text(
+              loc.customAddPersonBtn,
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: AppColors.primary),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                borderRadius: BorderRadius.circular(8),
+              ),
               padding: const EdgeInsets.symmetric(vertical: 12),
             ),
           ),
@@ -1074,7 +1402,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       loc.customSizeTableHeader,
       loc.customSizeTableWaist,
       loc.customSizeTableHip,
-      loc.customSizeTableThigh
+      loc.customSizeTableThigh,
     ];
     const rows = [
       ['XS', '60~64', '82~86', '47~50'],
@@ -1099,14 +1427,19 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
               children: headers
-                  .map((h) => Expanded(
-                        child: Text(h,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700)),
-                      ))
+                  .map(
+                    (h) => Expanded(
+                      child: Text(
+                        h,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  )
                   .toList(),
             ),
           ),
@@ -1117,12 +1450,18 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
               padding: const EdgeInsets.symmetric(vertical: 7),
               child: Row(
                 children: e.value
-                    .map((cell) => Expanded(
-                          child: Text(cell,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                  fontSize: 11, color: AppColors.textPrimary)),
-                        ))
+                    .map(
+                      (cell) => Expanded(
+                        child: Text(
+                          cell,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    )
                     .toList(),
               ),
             );
@@ -1135,13 +1474,21 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline_rounded,
-                    size: 12, color: AppColors.primary),
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 12,
+                  color: AppColors.primary,
+                ),
                 const SizedBox(width: 4),
                 Expanded(
-                    child: Text(loc.customNoSizeMeasureHint,
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.primary))),
+                  child: Text(
+                    loc.customNoSizeMeasureHint,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -1156,17 +1503,90 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   Widget _buildTeamInfoSection() {
     return Column(
       children: [
-        _inputField(loc.teamNameFieldLabel, _teamNameCtrl,
-            hint: context.loc.t('예_서울마라톤클럽', '예: 서울마라톤클럽')),
+        _buildOrderNumberField(),
         const SizedBox(height: 10),
-        _inputField(loc.managerNameFieldLabel, _managerNameCtrl,
-            hint: context.loc.t('예_홍길동', '예: 홍길동')),
+        _inputField(
+          loc.teamNameFieldLabel,
+          _teamNameCtrl,
+          hint: context.loc.t('예_서울마라톤클럽', '예: 서울마라톤클럽'),
+        ),
         const SizedBox(height: 10),
-        _inputField(loc.phoneFieldLabel, _phoneCtrl,
-            hint: '010-0000-0000', type: TextInputType.phone),
+        _inputField(
+          loc.managerNameFieldLabel,
+          _managerNameCtrl,
+          hint: context.loc.t('예_홍길동', '예: 홍길동'),
+        ),
         const SizedBox(height: 10),
-        _inputField(loc.emailQuotationLabel, _emailCtrl,
-            hint: 'example@email.com', type: TextInputType.emailAddress),
+        _inputField(
+          loc.phoneFieldLabel,
+          _phoneCtrl,
+          hint: '010-0000-0000',
+          type: TextInputType.phone,
+        ),
+        const SizedBox(height: 10),
+        _inputField(
+          loc.emailQuotationLabel,
+          _emailCtrl,
+          hint: 'example@email.com',
+          type: TextInputType.emailAddress,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOrderNumberField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '주문번호',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 5),
+        InputDecorator(
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.tag_rounded, size: 18),
+            suffixIcon: IconButton(
+              tooltip: '주문번호 복사',
+              icon: const Icon(Icons.copy_rounded, size: 18),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: _orderNumber));
+                if (mounted) _showSnack('주문번호가 복사되었습니다.');
+              },
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            filled: true,
+            fillColor: AppColors.surfaceGray,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
+          ),
+          child: Text(
+            _orderNumber,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            '주문서 작성과 동시에 자동으로 발급되며 수정할 수 없습니다.',
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          ),
+        ),
       ],
     );
   }
@@ -1179,27 +1599,36 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         hintText: loc.customOrderMemoHint,
         hintStyle: const TextStyle(fontSize: 12, color: AppColors.textHint),
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: AppColors.border)),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: AppColors.primary, width: 2)),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+        ),
         filled: true,
         fillColor: AppColors.background,
       ),
     );
   }
 
-  Widget _inputField(String label, TextEditingController ctrl,
-      {String? hint, TextInputType type = TextInputType.text}) {
+  Widget _inputField(
+    String label,
+    TextEditingController ctrl, {
+    String? hint,
+    TextInputType type = TextInputType.text,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textSecondary,
+          ),
+        ),
         const SizedBox(height: 5),
         TextField(
           controller: ctrl,
@@ -1208,16 +1637,19 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
             hintText: hint,
             hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
             border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.border)),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide:
-                    const BorderSide(color: AppColors.primary, width: 2)),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.primary, width: 2),
+            ),
             filled: true,
             fillColor: Colors.white,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
           ),
         ),
       ],
@@ -1230,14 +1662,20 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   Widget _buildSubmitBar() {
     final total = _persons.length;
     final unitPrice = widget.product.price.toInt();
-    final subtotal = unitPrice * total;
+    final optionExtra =
+        (AppConstants.freeColors.contains(_selectedColor) ? 0 : 20000) +
+        (AppConstants.fabricTypePrices[_fabricType] ?? 0);
+    final subtotal = (unitPrice + optionExtra) * total;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-              color: Color(0x15000000), blurRadius: 12, offset: Offset(0, -3))
+            color: Color(0x15000000),
+            blurRadius: 12,
+            offset: Offset(0, -3),
+          ),
         ],
       ),
       child: SafeArea(
@@ -1249,14 +1687,20 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                    '$total${loc.groupFormPersonUnit} × ${_fmt(unitPrice)}${loc.wonUnit}',
-                    style: const TextStyle(
-                        fontSize: 13, color: AppColors.textSecondary)),
-                Text('${_fmt(subtotal)}${loc.wonUnit}',
-                    style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.primary)),
+                  '$total${loc.groupFormPersonUnit} × ${_fmt(unitPrice)}${loc.wonUnit}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                Text(
+                  '${_fmt(subtotal)}${loc.wonUnit}',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.primary,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -1267,14 +1711,22 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                 foregroundColor: Colors.white,
                 minimumSize: const Size(double.infinity, 52),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 elevation: 0,
               ),
-              child: Text(_isSubmitting ? '주문서 제출 중...' : loc.customSubmitBtn,
-                  style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.5)),
+              child: Text(
+                _isSubmitting
+                    ? '주문서 제출 중...'
+                    : widget.sellerInquiry
+                    ? loc.customSubmitBtn
+                    : '주문서 작성 후 결제하기',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.5,
+                ),
+              ),
             ),
           ],
         ),
@@ -1308,10 +1760,15 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                context.loc
-                    .t('상품_디자인_참고_이미지입니다', '상품 디자인 참고 이미지입니다. 이미지를 탭하면 확대됩니다.'),
+                context.loc.t(
+                  '상품_디자인_참고_이미지입니다',
+                  '상품 디자인 참고 이미지입니다. 이미지를 탭하면 확대됩니다.',
+                ),
                 style: const TextStyle(
-                    fontSize: 12, color: AppColors.textSecondary, height: 1.5),
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                  height: 1.5,
+                ),
               ),
               const SizedBox(height: 12),
               SizedBox(
@@ -1343,8 +1800,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                                 color: Colors.black.withValues(alpha: 0.55),
                                 borderRadius: BorderRadius.circular(5),
                               ),
-                              child: const Icon(Icons.zoom_in_rounded,
-                                  color: Colors.white, size: 14),
+                              child: const Icon(
+                                Icons.zoom_in_rounded,
+                                color: Colors.white,
+                                size: 14,
+                              ),
                             ),
                           ),
                         ],
@@ -1389,9 +1849,7 @@ class _PersonEntry {
   final TextEditingController waistCtrl = TextEditingController();
   final TextEditingController thighCtrl = TextEditingController();
 
-  _PersonEntry({required this.index})
-      : gender = '남',
-        useBodyMeasure = false;
+  _PersonEntry({required this.index}) : gender = '남', useBodyMeasure = false;
 
   void dispose() {
     nameCtrl.dispose();
@@ -1449,9 +1907,10 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
         border: Border.all(color: accent.withValues(alpha: 0.3), width: 1.5),
         boxShadow: [
           BoxShadow(
-              color: accent.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 3)),
+            color: accent.withValues(alpha: 0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
         ],
       ),
       child: Column(
@@ -1462,8 +1921,9 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: headerBg,
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(13)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(13),
+              ),
             ),
             child: Row(
               children: [
@@ -1476,11 +1936,14 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
                     shape: BoxShape.circle,
                   ),
                   child: Center(
-                    child: Text('${e.index}',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900)),
+                    child: Text(
+                      '${e.index}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -1506,31 +1969,39 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
                               : context.loc.t('10명_이상_시_입력', '10명 이상 시 입력'),
                           hintStyle: TextStyle(
                             color: Colors.white.withValues(
-                                alpha: widget.nameRequired ? 0.6 : 0.35),
+                              alpha: widget.nameRequired ? 0.6 : 0.35,
+                            ),
                             fontSize: 12,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                             borderSide: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.3)),
+                              color: Colors.white.withValues(alpha: 0.3),
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                             borderSide: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.35)),
+                              color: Colors.white.withValues(alpha: 0.35),
+                            ),
                           ),
                           disabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                             borderSide: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.15)),
+                              color: Colors.white.withValues(alpha: 0.15),
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                             borderSide: const BorderSide(
-                                color: Colors.white, width: 1.5),
+                              color: Colors.white,
+                              width: 1.5,
+                            ),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 8),
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
                           isDense: true,
                           filled: true,
                           fillColor: widget.nameRequired
@@ -1542,9 +2013,11 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
                       if (!widget.nameRequired)
                         Positioned(
                           right: 8,
-                          child: Icon(Icons.lock_outline_rounded,
-                              size: 14,
-                              color: Colors.white.withValues(alpha: 0.4)),
+                          child: Icon(
+                            Icons.lock_outline_rounded,
+                            size: 14,
+                            color: Colors.white.withValues(alpha: 0.4),
+                          ),
                         ),
                     ],
                   ),
@@ -1562,8 +2035,11 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
                         color: Colors.white.withValues(alpha: 0.2),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.close_rounded,
-                          size: 16, color: Colors.white),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],
@@ -1578,54 +2054,70 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // ── 섹션 1: 사이즈 직접 입력 (상의/하의 나란히) ──
-                _sectionLabel(Icons.straighten_rounded,
-                    loc.customSizeSectionLabel, accent),
+                _sectionLabel(
+                  Icons.straighten_rounded,
+                  loc.customSizeSectionLabel,
+                  accent,
+                ),
                 const SizedBox(height: 6),
 
                 // 주니어 사이즈 안내 배너
                 Container(
                   margin: const EdgeInsets.only(bottom: 10),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 9,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF8E1),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                        color: const Color(0xFFFFCC02).withValues(alpha: 0.7)),
+                      color: const Color(0xFFFFCC02).withValues(alpha: 0.7),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.info_outline_rounded,
-                              size: 14, color: Color(0xFF7A5000)),
+                          const Icon(
+                            Icons.info_outline_rounded,
+                            size: 14,
+                            color: Color(0xFF7A5000),
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             context.loc.t('사이즈_입력_안내', '사이즈 입력 안내'),
                             style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF7A5000)),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF7A5000),
+                            ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        context.loc
-                            .t('성인_사이즈_목록', '• 성인: S, M, L, XL, 2XL, 3XL'),
+                        context.loc.t(
+                          '성인_사이즈_목록',
+                          '• 성인: S, M, L, XL, 2XL, 3XL',
+                        ),
                         style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF7A5000),
-                            height: 1.5),
+                          fontSize: 11,
+                          color: Color(0xFF7A5000),
+                          height: 1.5,
+                        ),
                       ),
                       Text(
-                        context.loc.t('주니어_사이즈_목록',
-                            '• 주니어: J-S, J-M, J-L, J-XL (앞에 J- 를 붙여주세요)'),
+                        context.loc.t(
+                          '주니어_사이즈_목록',
+                          '• 주니어: J-S, J-M, J-L, J-XL (앞에 J- 를 붙여주세요)',
+                        ),
                         style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF7A5000),
-                            height: 1.5),
+                          fontSize: 11,
+                          color: Color(0xFF7A5000),
+                          height: 1.5,
+                        ),
                       ),
                     ],
                   ),
@@ -1674,7 +2166,9 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
                   onTap: () => setState(() => _showMeasure = !_showMeasure),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: _showMeasure
                           ? accent.withValues(alpha: 0.08)
@@ -1749,22 +2243,26 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
                         Row(
                           children: [
                             Expanded(
-                                child: _measureField(
-                                    loc.customHeightLabel,
-                                    e.heightCtrl,
-                                    'cm',
-                                    Icons.height_rounded,
-                                    accent,
-                                    bgLight)),
+                              child: _measureField(
+                                loc.customHeightLabel,
+                                e.heightCtrl,
+                                'cm',
+                                Icons.height_rounded,
+                                accent,
+                                bgLight,
+                              ),
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
-                                child: _measureField(
-                                    loc.customWeightLabel,
-                                    e.weightCtrl,
-                                    'kg',
-                                    Icons.monitor_weight_outlined,
-                                    accent,
-                                    bgLight)),
+                              child: _measureField(
+                                loc.customWeightLabel,
+                                e.weightCtrl,
+                                'kg',
+                                Icons.monitor_weight_outlined,
+                                accent,
+                                bgLight,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -1772,22 +2270,26 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
                         Row(
                           children: [
                             Expanded(
-                                child: _measureField(
-                                    loc.waistLabel,
-                                    e.waistCtrl,
-                                    'cm',
-                                    Icons.straighten_rounded,
-                                    accent,
-                                    bgLight)),
+                              child: _measureField(
+                                loc.waistLabel,
+                                e.waistCtrl,
+                                'cm',
+                                Icons.straighten_rounded,
+                                accent,
+                                bgLight,
+                              ),
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
-                                child: _measureField(
-                                    loc.customThighLabel,
-                                    e.thighCtrl,
-                                    'cm',
-                                    Icons.accessibility_new_rounded,
-                                    accent,
-                                    bgLight)),
+                              child: _measureField(
+                                loc.customThighLabel,
+                                e.thighCtrl,
+                                'cm',
+                                Icons.accessibility_new_rounded,
+                                accent,
+                                bgLight,
+                              ),
+                            ),
                           ],
                         ),
                       ],
@@ -1801,7 +2303,10 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
 
                 // ── 섹션 3: 특이사항 / 요청 ──────────────────────
                 _sectionLabel(
-                    Icons.edit_note_rounded, loc.specialRequestLabel, accent),
+                  Icons.edit_note_rounded,
+                  loc.specialRequestLabel,
+                  accent,
+                ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: e.memoCtrl,
@@ -1810,25 +2315,31 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
                   decoration: InputDecoration(
                     hintText: loc.customOrderPersonMemoHint,
                     hintStyle: const TextStyle(
-                        fontSize: 12, color: AppColors.textHint),
+                      fontSize: 12,
+                      color: AppColors.textHint,
+                    ),
                     filled: true,
                     fillColor: bgLight,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide:
-                          BorderSide(color: accent.withValues(alpha: 0.2)),
+                      borderSide: BorderSide(
+                        color: accent.withValues(alpha: 0.2),
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide:
-                          BorderSide(color: accent.withValues(alpha: 0.2)),
+                      borderSide: BorderSide(
+                        color: accent.withValues(alpha: 0.2),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(color: accent, width: 1.5),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     isDense: true,
                   ),
                 ),
@@ -1879,9 +2390,14 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
       children: [
         Icon(icon, size: 15, color: color),
         const SizedBox(width: 6),
-        Text(text,
-            style: TextStyle(
-                fontSize: 13, fontWeight: FontWeight.w800, color: color)),
+        Text(
+          text,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            color: color,
+          ),
+        ),
       ],
     );
   }
@@ -1896,11 +2412,14 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textSecondary,
+          ),
+        ),
         const SizedBox(height: 5),
         TextField(
           controller: ctrl,
@@ -1914,12 +2433,15 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textHint,
-                fontWeight: FontWeight.w400),
+              fontSize: 12,
+              color: AppColors.textHint,
+              fontWeight: FontWeight.w400,
+            ),
             isDense: true,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 9,
+            ),
             filled: true,
             fillColor: ctrl.text.isNotEmpty
                 ? accent.withValues(alpha: 0.06)
@@ -1963,11 +2485,14 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
           children: [
             Icon(icon, size: 12, color: accent.withValues(alpha: 0.7)),
             const SizedBox(width: 4),
-            Text(label,
-                style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: accent.withValues(alpha: 0.8))),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: accent.withValues(alpha: 0.8),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 4),
@@ -1980,9 +2505,10 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
             hintStyle: const TextStyle(fontSize: 13, color: AppColors.border),
             suffixText: unit,
             suffixStyle: TextStyle(
-                fontSize: 11,
-                color: accent.withValues(alpha: 0.6),
-                fontWeight: FontWeight.w600),
+              fontSize: 11,
+              color: accent.withValues(alpha: 0.6),
+              fontWeight: FontWeight.w600,
+            ),
             filled: true,
             fillColor: bgColor,
             border: OutlineInputBorder(
@@ -1997,8 +2523,10 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: accent, width: 1.5),
             ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 10,
+            ),
             isDense: true,
           ),
         ),
@@ -2013,8 +2541,10 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
 class _DesignLightboxDialog extends StatefulWidget {
   final List<String> images;
   final int initialIndex;
-  const _DesignLightboxDialog(
-      {required this.images, required this.initialIndex});
+  const _DesignLightboxDialog({
+    required this.images,
+    required this.initialIndex,
+  });
   @override
   State<_DesignLightboxDialog> createState() => _DesignLightboxDialogState();
 }
@@ -2052,10 +2582,7 @@ class _DesignLightboxDialogState extends State<_DesignLightboxDialog> {
                 child: InteractiveViewer(
                   minScale: 0.8,
                   maxScale: 5.0,
-                  child: NetImage(
-                    widget.images[i],
-                    fit: BoxFit.contain,
-                  ),
+                  child: NetImage(widget.images[i], fit: BoxFit.contain),
                 ),
               ),
             ),

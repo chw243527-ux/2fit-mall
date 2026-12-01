@@ -32,6 +32,17 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
   bool _isGridView = true;
   List<ProductModel> _eligibleProducts = [];
 
+  bool _isSingletSet(ProductModel product) {
+    final label =
+        '${product.name} ${product.category} ${product.middleCategory} '
+                '${product.subCategory}'
+            .toLowerCase()
+            .replaceAll(' ', '');
+    return label.contains('싱글렛세트') ||
+        label.contains('singletset') ||
+        label.contains('싱글렛a타입세트');
+  }
+
   // 카테고리 메타 (아이콘 + 색상)
   static const Map<String, Map<String, dynamic>> _catMeta = {
     '전체': {'icon': Icons.apps_rounded, 'color': AppColors.primary},
@@ -42,9 +53,11 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
     '기타': {'icon': Icons.category_rounded, 'color': Color(0xFF546E7A)},
   };
 
-// ignore: unused_element
+  // ignore: unused_element
   String _fmt(double v) => v.toInt().toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]},',
+  );
 
   @override
   void initState() {
@@ -78,18 +91,19 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
     );
     if (!mounted) return;
     setState(() {
-      _eligibleProducts = products;
+      _eligibleProducts = products.where((p) => !_isSingletSet(p)).toList();
       _tabs = [
         '전체',
-        ...products.map((p) => p.category).where((c) => c.isNotEmpty).toSet()
+        ...products.map((p) => p.category).where((c) => c.isNotEmpty).toSet(),
       ];
       _tabCtrl?.dispose();
       _tabCtrl = TabController(length: _tabs.length, vsync: this);
     });
   }
 
-  List<ProductModel> _sourceProducts(ProductProvider pp) =>
-      widget.eligibleOnly ? _eligibleProducts : pp.groupOnlyProducts;
+  List<ProductModel> _sourceProducts(ProductProvider pp) => widget.eligibleOnly
+      ? _eligibleProducts
+      : pp.groupOnlyProducts.where((p) => !_isSingletSet(p)).toList();
 
   void _onProductsUpdated() {
     if (widget.eligibleOnly || !mounted) return;
@@ -116,10 +130,12 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
     final tabs = ['전체', ...subCats];
 
     // 탭이 실제로 바뀐 경우에만 갱신 (동일하면 스킵)
-    final tabsChanged = _tabs.length != tabs.length ||
+    final tabsChanged =
+        _tabs.length != tabs.length ||
         !List.generate(
-                tabs.length, (i) => _tabs.length > i && _tabs[i] == tabs[i])
-            .every((e) => e);
+          tabs.length,
+          (i) => _tabs.length > i && _tabs[i] == tabs[i],
+        ).every((e) => e);
     if (!tabsChanged && _tabCtrl != null) return;
 
     setState(() {
@@ -157,11 +173,13 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
             children: [
               const CircularProgressIndicator(color: AppColors.accent),
               const SizedBox(height: 16),
-              Text(context.loc.t('단체주문_상품을_불러오는_중', '단체주문 상품을 불러오는 중...'),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    fontSize: 13,
-                  )),
+              Text(
+                context.loc.t('단체주문_상품을_불러오는_중', '단체주문 상품을 불러오는 중...'),
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 13,
+                ),
+              ),
             ],
           ),
         ),
@@ -198,8 +216,11 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
               foregroundColor: Colors.white,
               leading: Navigator.canPop(context)
                   ? IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                          size: 20, color: Colors.white),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 20,
+                        color: Colors.white,
+                      ),
                       onPressed: () => goBackOrHome(context),
                     )
                   : null,
@@ -219,8 +240,11 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                 IconButton(
                   tooltip: '카카오채널 상담하기',
                   onPressed: _openKakaoConsult,
-                  icon: const Icon(Icons.chat_bubble_outline_rounded,
-                      color: AppColors.accent, size: 21),
+                  icon: const Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    color: AppColors.accent,
+                    size: 21,
+                  ),
                 ),
               ],
               flexibleSpace: FlexibleSpaceBar(
@@ -235,10 +259,14 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                 indicatorWeight: 3,
                 labelColor: Colors.white,
                 unselectedLabelColor: Colors.white54,
-                labelStyle:
-                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-                unselectedLabelStyle:
-                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                labelStyle: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13,
+                ),
+                unselectedLabelStyle: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
                 tabs: _tabs.map((t) => Tab(text: t)).toList(),
               ),
             ),
@@ -276,16 +304,22 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
           surfaceTintColor: Colors.transparent,
           leading: Navigator.canPop(context)
               ? IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                      size: 20, color: AppColors.primary),
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
                   onPressed: () => goBackOrHome(context),
                 )
               : null,
-          title: Text(context.loc.t('단체주문_상품', '단체주문 상품'),
-              style: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 17,
-                  color: AppColors.primary)),
+          title: Text(
+            context.loc.t('단체주문_상품', '단체주문 상품'),
+            style: const TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: 17,
+              color: AppColors.primary,
+            ),
+          ),
           actions: [
             // 그리드/리스트 토글
             IconButton(
@@ -303,16 +337,20 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
               child: OutlinedButton.icon(
                 onPressed: _openKakaoConsult,
                 icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-                label: const Text('판매자에게 문의',
-                    style:
-                        TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                label: const Text(
+                  '판매자에게 문의',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   side: const BorderSide(color: AppColors.border),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8)),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ),
@@ -344,14 +382,17 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                         labelColor: AppColors.primary,
                         unselectedLabelColor: AppColors.textSecondary,
                         labelStyle: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 14),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
                         dividerHeight: 0,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         tabs: _tabs.map((t) {
-                          final meta = _catMeta[t] ??
+                          final meta =
+                              _catMeta[t] ??
                               {
                                 'icon': Icons.category_rounded,
-                                'color': AppColors.primary
+                                'color': AppColors.primary,
                               };
                           return Tab(
                             child: Row(
@@ -429,32 +470,42 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.info,
                     borderRadius: BorderRadius.circular(3),
                   ),
-                  child: const Text('GROUP ORDER ONLY',
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.5)),
+                  child: const Text(
+                    'GROUP ORDER ONLY',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 8),
-                Text(context.loc.t('단체주문_n전용_상품', '단체주문\n전용 상품'),
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                        height: 1.2)),
+                Text(
+                  context.loc.t('단체주문_n전용_상품', '단체주문\n전용 상품'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                    height: 1.2,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Text(
-                    context.loc
-                        .t('10인_이상_팀_맞춤_제작__bb552f', '10인 이상 팀 맞춤 제작 · 무료배송'),
-                    style:
-                        const TextStyle(color: Colors.white70, fontSize: 11)),
+                  context.loc.t(
+                    '10인_이상_팀_맞춤_제작__bb552f',
+                    '10인 이상 팀 맞춤 제작 · 무료배송',
+                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                ),
               ],
             ),
           ),
@@ -500,31 +551,44 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.info,
                               borderRadius: BorderRadius.circular(3),
                             ),
-                            child: const Text('GROUP ORDER ONLY',
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 1.8)),
+                            child: const Text(
+                              'GROUP ORDER ONLY',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.8,
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 10),
-                          Text(context.loc.t('단체주문_상품', '단체주문 상품'),
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -0.5)),
+                          Text(
+                            context.loc.t('단체주문_상품', '단체주문 상품'),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 32,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
                           const SizedBox(height: 6),
                           Text(
-                              context.loc.t('10인_이상_팀_맞춤_제작__d95012',
-                                  '10인 이상 팀 맞춤 제작 전용 · 무료배송 · 14~21일 제작'),
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 13)),
+                            context.loc.t(
+                              '10인_이상_팀_맞춤_제작__d95012',
+                              '10인 이상 팀 맞춤 제작 전용 · 무료배송 · 14~21일 제작',
+                            ),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -563,19 +627,22 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
     );
   }
 
-  Widget _heroCta(
-      {required IconData icon,
-      required String label,
-      required String sub,
-      required Color color}) {
+  Widget _heroCta({
+    required IconData icon,
+    required String label,
+    required String sub,
+    required Color color,
+  }) {
     return Container(
       width: 120,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(10),
-        border:
-            Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.25),
+          width: 1,
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -590,14 +657,19 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
             child: Icon(icon, color: Colors.white, size: 20),
           ),
           const SizedBox(height: 8),
-          Text(label,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800)),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(sub,
-              style: const TextStyle(color: Colors.white60, fontSize: 10)),
+          Text(
+            sub,
+            style: const TextStyle(color: Colors.white60, fontSize: 10),
+          ),
         ],
       ),
     );
@@ -606,8 +678,10 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
   // ════════════════════════════════════════════
   // 상품 리스트 / 그리드 바디
   // ════════════════════════════════════════════
-  Widget _buildProductBody(List<ProductModel> list,
-      {required int gridColumns}) {
+  Widget _buildProductBody(
+    List<ProductModel> list, {
+    required int gridColumns,
+  }) {
     if (list.isEmpty) {
       return Center(
         child: Padding(
@@ -622,19 +696,29 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                   color: AppColors.surfaceGray,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Icon(Icons.inventory_2_outlined,
-                    size: 40, color: AppColors.textHint),
+                child: const Icon(
+                  Icons.inventory_2_outlined,
+                  size: 40,
+                  color: AppColors.textHint,
+                ),
               ),
               const SizedBox(height: 16),
-              Text(context.loc.t('준비_중인_상품입니다', '준비 중인 상품입니다'),
-                  style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textSecondary)),
+              Text(
+                context.loc.t('준비_중인_상품입니다', '준비 중인 상품입니다'),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textSecondary,
+                ),
+              ),
               const SizedBox(height: 6),
-              Text(context.loc.t('단체주문_문의는_카카오채널로', '단체주문 문의는 카카오채널로 남겨주세요.'),
-                  style: const TextStyle(
-                      fontSize: 13, color: AppColors.textSecondary)),
+              Text(
+                context.loc.t('단체주문_문의는_카카오채널로', '단체주문 문의는 카카오채널로 남겨주세요.'),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
+              ),
               const SizedBox(height: 20),
               OutlinedButton.icon(
                 onPressed: _openKakaoConsult,
@@ -644,7 +728,8 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                   foregroundColor: AppColors.info,
                   side: const BorderSide(color: AppColors.info),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8)),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ],
@@ -673,11 +758,14 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
-          Text('$count개 상품',
-              style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textSecondary)),
+          Text(
+            '$count개 상품',
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textSecondary,
+            ),
+          ),
           const Spacer(),
           // 그리드/리스트 토글 (모바일용 - appBar에도 있지만 여기에도 작은 토글 표시)
           GestureDetector(
@@ -697,7 +785,9 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                       ? context.loc.t('그리드', '그리드')
                       : context.loc.t('리스트', '리스트'),
                   style: const TextStyle(
-                      fontSize: 12, color: AppColors.textSecondary),
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -720,8 +810,8 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
         childAspectRatio: columns >= 4
             ? 0.56
             : columns == 3
-                ? 0.50
-                : 0.47,
+            ? 0.50
+            : 0.47,
       ),
       itemCount: list.length,
       itemBuilder: (_, i) => ProductCard(
@@ -738,9 +828,9 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
     );
   }
 
-// ignore: unused_element
+  // ignore: unused_element
   Widget _buildGridCard(ProductModel p) {
-// ignore: unused_local_variable
+    // ignore: unused_local_variable
     final accentColor =
         _catMeta[p.subCategory]?['color'] as Color? ?? AppColors.info;
 
@@ -748,8 +838,9 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
-            builder: (_) =>
-                ProductDetailScreen(product: p, groupOrderContext: true)),
+          builder: (_) =>
+              ProductDetailScreen(product: p, groupOrderContext: true),
+        ),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
@@ -811,16 +902,21 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                             right: 8,
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 3),
+                                horizontal: 7,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.65),
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              child: Text(context.loc.t('무료배송', '무료배송'),
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w700)),
+                              child: Text(
+                                context.loc.t('무료배송', '무료배송'),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ),
                         if (p.stockCount <= 0)
@@ -830,17 +926,22 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                               child: Center(
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 5),
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.95),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
-                                  child: const Text('SOLD OUT',
-                                      style: TextStyle(
-                                          color: AppColors.textPrimary,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w900,
-                                          letterSpacing: 1.2)),
+                                  child: const Text(
+                                    'SOLD OUT',
+                                    style: TextStyle(
+                                      color: AppColors.textPrimary,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 1.2,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -881,9 +982,9 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
     );
   }
 
-// ignore: unused_element
+  // ignore: unused_element
   Widget _buildListCard(ProductModel p) {
-// ignore: unused_local_variable
+    // ignore: unused_local_variable
     final accentColor =
         _catMeta[p.subCategory]?['color'] as Color? ?? AppColors.info;
 
@@ -891,8 +992,9 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
-            builder: (_) =>
-                ProductDetailScreen(product: p, groupOrderContext: true)),
+          builder: (_) =>
+              ProductDetailScreen(product: p, groupOrderContext: true),
+        ),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
@@ -908,17 +1010,24 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
               fit: StackFit.expand,
               children: [
                 p.images.isNotEmpty
-                    ? NetImage(p.images.first,
-                        fit: BoxFit.cover, alignment: Alignment.topCenter)
+                    ? NetImage(
+                        p.images.first,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topCenter,
+                      )
                     : _imgPlaceholder(full: true),
                 if (p.stockCount <= 0)
                   Container(
                     color: Colors.black.withValues(alpha: 0.5),
                     child: const Center(
-                        child: Text('SOLD OUT',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w900))),
+                      child: Text(
+                        'SOLD OUT',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -934,7 +1043,11 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
   Widget _buildBottomCta() {
     return Container(
       padding: EdgeInsets.fromLTRB(
-          16, 12, 16, MediaQuery.of(context).padding.bottom + 12),
+        16,
+        12,
+        16,
+        MediaQuery.of(context).padding.bottom + 12,
+      ),
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: AppColors.border)),
@@ -945,13 +1058,16 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
         child: ElevatedButton.icon(
           onPressed: _openKakaoConsult,
           icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
-          label: const Text('카카오채널 상담하기',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+          label: const Text(
+            '카카오채널 상담하기',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+          ),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             elevation: 0,
           ),
         ),
@@ -983,9 +1099,11 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(opened
-                ? '상담 안내 문구를 복사했습니다. 카카오채널에 붙여 넣어 주세요.'
-                : '카카오채널을 열 수 없습니다. 잠시 후 다시 시도해 주세요.'),
+            content: Text(
+              opened
+                  ? '상담 안내 문구를 복사했습니다. 카카오채널에 붙여 넣어 주세요.'
+                  : '카카오채널을 열 수 없습니다. 잠시 후 다시 시도해 주세요.',
+            ),
           ),
         );
       }
@@ -1005,13 +1123,18 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
         color: color,
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(label,
-          style: const TextStyle(
-              color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 9,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
     );
   }
 
-// ignore: unused_element
+  // ignore: unused_element
   Widget _badge(String label, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -1019,17 +1142,25 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(label,
-          style: TextStyle(
-              fontSize: 10, fontWeight: FontWeight.w700, color: color)),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
     );
   }
 
   Widget _imgPlaceholder({bool full = false}) => Container(
-        width: full ? double.infinity : 110,
-        height: full ? double.infinity : 120,
-        color: AppColors.border,
-        child: const Icon(Icons.checkroom_rounded,
-            color: AppColors.textHint, size: 36),
-      );
+    width: full ? double.infinity : 110,
+    height: full ? double.infinity : 120,
+    color: AppColors.border,
+    child: const Icon(
+      Icons.checkroom_rounded,
+      color: AppColors.textHint,
+      size: 36,
+    ),
+  );
 }

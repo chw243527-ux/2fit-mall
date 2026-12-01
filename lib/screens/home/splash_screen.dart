@@ -126,20 +126,18 @@ class _SplashScreenState extends State<SplashScreen>
         } else if (pathname.startsWith('/product/') &&
             pathname.length > '/product/'.length) {
           final id = pathname.substring('/product/'.length);
-          deepLink = _DeepLink(
-            '/product',
-            <String, String>{'id': Uri.decodeComponent(id), ...query},
-            requiresAuth: false,
-          );
+          deepLink = _DeepLink('/product', <String, String>{
+            'id': Uri.decodeComponent(id),
+            ...query,
+          }, requiresAuth: false);
         } else if (pathname.startsWith('/products/') &&
             pathname.length > '/products/'.length) {
           // /products/{id} 형식도 /product?id={id}로 통일합니다.
           final id = pathname.substring('/products/'.length);
-          deepLink = _DeepLink(
-            '/product',
-            <String, String>{'id': Uri.decodeComponent(id), ...query},
-            requiresAuth: false,
-          );
+          deepLink = _DeepLink('/product', <String, String>{
+            'id': Uri.decodeComponent(id),
+            ...query,
+          }, requiresAuth: false);
         } else {
           // fragment 기반 hash-routing: https://nextr.co.kr/#/path?query
           final fragment = Uri.base.fragment; // e.g. "/product?id=abc123"
@@ -180,8 +178,11 @@ class _SplashScreenState extends State<SplashScreen>
           context.read<CouponProvider>().loadValidCoupons(result.user!.id);
         }
         if (mounted) {
-          _navigateAfterLogin(deepLink,
-              isLoggedIn: true, isAdmin: result.user!.isAdmin);
+          _navigateAfterLogin(
+            deepLink,
+            isLoggedIn: true,
+            isAdmin: result.user!.isAdmin,
+          );
         }
       } else {
         // 세션 없음
@@ -215,11 +216,10 @@ class _SplashScreenState extends State<SplashScreen>
     // 내부 라우팅에서는 /product?id={id}로 통일합니다.
     if (path.startsWith('/product/') && path.length > '/product/'.length) {
       final id = path.substring('/product/'.length);
-      return _DeepLink(
-        '/product',
-        <String, String>{'id': Uri.decodeComponent(id), ...q},
-        requiresAuth: false,
-      );
+      return _DeepLink('/product', <String, String>{
+        'id': Uri.decodeComponent(id),
+        ...q,
+      }, requiresAuth: false);
     }
 
     switch (path) {
@@ -301,8 +301,11 @@ class _SplashScreenState extends State<SplashScreen>
   // ──────────────────────────────────────────────────────────────────
   // 로그인 여부에 따라 목표 화면으로 이동
   // ──────────────────────────────────────────────────────────────────
-  void _navigateAfterLogin(_DeepLink? link,
-      {required bool isLoggedIn, required bool isAdmin}) {
+  void _navigateAfterLogin(
+    _DeepLink? link, {
+    required bool isLoggedIn,
+    required bool isAdmin,
+  }) {
     if (!mounted || _navigated) return;
     _navigated = true;
 
@@ -368,17 +371,11 @@ class _SplashScreenState extends State<SplashScreen>
             } else if (tab == 'users') {
               initialTab = 3;
             }
-            target = AdminScreen(
-              initialTab: initialTab,
-              adminOnly: true,
-            );
+            target = AdminScreen(initialTab: initialTab, adminOnly: true);
           } else {
             // /admin에서 로그인하면 로그인 성공 후 관리자 대시보드로 이동하도록
             // redirectPath를 반드시 유지합니다. 일반 계정은 LoginScreen에서 차단합니다.
-            target = const LoginScreen(
-              redirectPath: '/admin',
-              adminOnly: true,
-            );
+            target = const LoginScreen(redirectPath: '/admin', adminOnly: true);
           }
           break;
         case '/group-order':
@@ -464,7 +461,7 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
-// ignore: unused_element
+  // ignore: unused_element
   void _goToLogin() {
     if (!mounted || _navigated) return;
     _navigated = true;
@@ -514,19 +511,17 @@ class _SplashScreenState extends State<SplashScreen>
           if (pathname.startsWith('/product/') &&
               pathname.length > '/product/'.length) {
             final id = pathname.substring('/product/'.length);
-            link = _DeepLink(
-              '/product',
-              <String, String>{'id': Uri.decodeComponent(id), ...query},
-              requiresAuth: false,
-            );
+            link = _DeepLink('/product', <String, String>{
+              'id': Uri.decodeComponent(id),
+              ...query,
+            }, requiresAuth: false);
           } else if (pathname.startsWith('/products/') &&
               pathname.length > '/products/'.length) {
             final id = pathname.substring('/products/'.length);
-            link = _DeepLink(
-              '/product',
-              <String, String>{'id': Uri.decodeComponent(id), ...query},
-              requiresAuth: false,
-            );
+            link = _DeepLink('/product', <String, String>{
+              'id': Uri.decodeComponent(id),
+              ...query,
+            }, requiresAuth: false);
           } else {
             link = _DeepLink(pathname, query, requiresAuth: false);
           }
@@ -565,11 +560,14 @@ class _SplashScreenState extends State<SplashScreen>
                         builder: (ctx, constraints) {
                           final size = MediaQuery.of(ctx).size;
                           // 화면 짧은 쪽의 65% 사용 (최소 200, 최대 340)
-                          final iconSize =
-                              (size.shortestSide * 0.65).clamp(200.0, 340.0);
+                          final iconSize = (size.shortestSide * 0.65).clamp(
+                            200.0,
+                            340.0,
+                          );
                           return ClipRRect(
-                            borderRadius:
-                                BorderRadius.circular(iconSize * 0.18),
+                            borderRadius: BorderRadius.circular(
+                              iconSize * 0.18,
+                            ),
                             child: Image.asset(
                               'assets/images/nextr_app_icon.png',
                               width: iconSize,
@@ -640,7 +638,7 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
-// ignore: unused_element
+  // ignore: unused_element
   Widget _fallbackLogo() {
     return const Column(
       mainAxisSize: MainAxisSize.min,

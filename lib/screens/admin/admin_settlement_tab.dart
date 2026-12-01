@@ -26,9 +26,9 @@ class AdminSettlementTab extends StatefulWidget {
 class _AdminSettlementTabState extends State<AdminSettlementTab> {
   DateTime _from = DateTime(DateTime.now().year, DateTime.now().month, 1);
   DateTime _to = DateTime.now();
-// ignore: unused_field
+  // ignore: unused_field
   final double _hqRate = .70;
-// ignore: unused_field
+  // ignore: unused_field
   final bool _showPurchases = false;
   bool _performanceEnabled = false;
   double _performanceTargetSales = 0;
@@ -128,62 +128,81 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
         .collection('settlement_settings')
         .doc('performance')
         .set({
-      'enabled': _performanceEnabled,
-      'targetSales': _performanceTargetSales,
-      'minOrders': _performanceMinOrders,
-      'maxRefundRate': _performanceMaxRefundRate,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+          'enabled': _performanceEnabled,
+          'targetSales': _performanceTargetSales,
+          'minOrders': _performanceMinOrders,
+          'maxRefundRate': _performanceMaxRefundRate,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
   }
 
   Future<void> _configurePerformance() async {
     var enabled = _performanceEnabled;
     final target = TextEditingController(
-        text: _performanceTargetSales == 0
-            ? ''
-            : _performanceTargetSales.toStringAsFixed(0));
-    final minOrders =
-        TextEditingController(text: _performanceMinOrders.toString());
+      text: _performanceTargetSales == 0
+          ? ''
+          : _performanceTargetSales.toStringAsFixed(0),
+    );
+    final minOrders = TextEditingController(
+      text: _performanceMinOrders.toString(),
+    );
     final maxRefund = TextEditingController(
-        text: _performanceMaxRefundRate.toStringAsFixed(2));
+      text: _performanceMaxRefundRate.toStringAsFixed(2),
+    );
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('성과 배분 조건 설정'),
         content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-          StatefulBuilder(
-              builder: (ctx, setLocal) => SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('성과연동 자동 적용'),
-                    subtitle: const Text('전월 조건 충족 시 다음 달부터 본사 60%·운영자 40%'),
-                    value: enabled,
-                    onChanged: (v) => setLocal(() => enabled = v),
-                  )),
-          TextField(
-              controller: target,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                  labelText: '전월 최소 정산대상 매출(원)', hintText: '계약서 별지 기준 입력')),
-          TextField(
-              controller: minOrders,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: '전월 최소 주문 수(선택)')),
-          TextField(
-              controller: maxRefund,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: '최대 취소·환불률(%, 선택)')),
-          const SizedBox(height: 8),
-          Text('계약서에 별지 수치가 확정되기 전에는 조건을 임의로 입력하지 마세요.',
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
-        ])),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              StatefulBuilder(
+                builder: (ctx, setLocal) => SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('성과연동 자동 적용'),
+                  subtitle: const Text('전월 조건 충족 시 다음 달부터 본사 60%·운영자 40%'),
+                  value: enabled,
+                  onChanged: (v) => setLocal(() => enabled = v),
+                ),
+              ),
+              TextField(
+                controller: target,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: '전월 최소 정산대상 매출(원)',
+                  hintText: '계약서 별지 기준 입력',
+                ),
+              ),
+              TextField(
+                controller: minOrders,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: '전월 최소 주문 수(선택)'),
+              ),
+              TextField(
+                controller: maxRefund,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: '최대 취소·환불률(%, 선택)',
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '계약서에 별지 수치가 확정되기 전에는 조건을 임의로 입력하지 마세요.',
+                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+              ),
+            ],
+          ),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('취소')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('저장')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('저장'),
+          ),
         ],
       ),
     );
@@ -235,120 +254,150 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
   }
 
   Future<void> _downloadPdf(
-      List<OrderModel> orders, List<Map<String, dynamic>> purchases) async {
+    List<OrderModel> orders,
+    List<Map<String, dynamic>> purchases,
+  ) async {
     final filtered = orders.where((o) => _inRange(o.createdAt)).toList();
     final confirmed = filtered
-        .where((o) =>
-            o.status != OrderStatus.cancelled &&
-            o.status != OrderStatus.refunded)
+        .where(
+          (o) =>
+              o.status != OrderStatus.cancelled &&
+              o.status != OrderStatus.refunded,
+        )
         .toList();
     final gross = confirmed.fold<double>(0, (s, o) => s + o.totalAmount);
     final orderRates = <String, double>{
-      for (final o in confirmed) o.id: _rateForOrder(orders, o)
+      for (final o in confirmed) o.id: _rateForOrder(orders, o),
     };
     final hq = confirmed.fold<double>(
-        0, (total, o) => total + o.totalAmount * (orderRates[o.id] ?? .70));
+      0,
+      (total, o) => total + o.totalAmount * (orderRates[o.id] ?? .70),
+    );
     final operatorShare = gross - hq;
-    final purchaseTotal = purchases.where((p) {
-      final ts = p['purchaseDate'];
-      final date = ts is Timestamp ? ts.toDate() : DateTime.tryParse('$ts');
-      return date != null && _inRange(date);
-    }).fold<double>(
-        0, (s, p) => s + ((p['totalAmount'] as num?)?.toDouble() ?? 0));
+    final purchaseTotal = purchases
+        .where((p) {
+          final ts = p['purchaseDate'];
+          final date = ts is Timestamp ? ts.toDate() : DateTime.tryParse('$ts');
+          return date != null && _inRange(date);
+        })
+        .fold<double>(
+          0,
+          (s, p) => s + ((p['totalAmount'] as num?)?.toDouble() ?? 0),
+        );
 
     final doc = pw.Document();
     // Helvetica에는 한글 글리프가 없어 PDF에서 네모 문자로 표시되므로
     // 프로젝트에 포함된 Noto Sans KR을 PDF에 직접 임베드합니다.
     final fontData = await rootBundle.load('assets/fonts/NotoSansKR.ttf');
     final font = pw.Font.ttf(fontData);
-    doc.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      theme: pw.ThemeData.withFont(base: font, bold: font),
-      build: (_) => [
-        pw.Header(
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        theme: pw.ThemeData.withFont(base: font, bold: font),
+        build: (_) => [
+          pw.Header(
             level: 0,
-            child: pw.Text('NEXTR 본사 정산내역',
-                style: pw.TextStyle(
-                    fontSize: 20, fontWeight: pw.FontWeight.bold))),
-        pw.Text('정산기간: ${_date(_from)} ~ ${_date(_to)}'),
-        if (confirmed.isEmpty)
-          pw.Container(
-            margin: const pw.EdgeInsets.only(top: 10, bottom: 4),
-            padding: const pw.EdgeInsets.all(8),
-            color: PdfColors.grey100,
-            child: pw.Text('선택한 기간에 정산 대상 매출이 없습니다. 금액은 0원으로 표시됩니다.'),
+            child: pw.Text(
+              'NEXTR 본사 정산내역',
+              style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+            ),
           ),
-        pw.SizedBox(height: 16),
-        pw.Table.fromTextArray(
-          headers: const ['구분', '금액', '비고'],
-          data: [
-            ['정산대상 상품매출', _money(gross), '취소·환불 확정분 제외'],
-            ['본사 공급가', _money(hq), '성과조건 충족 월은 60%, 그 외 70%'],
-            ['운영자 매출총이익', _money(operatorShare), '성과조건 충족 월은 40%, 그 외 30%'],
-            ['매입 합계', _money(purchaseTotal), '등록된 매입 내역 기준'],
-          ],
-          headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-          border: pw.TableBorder.all(color: PdfColors.grey400),
-          cellPadding: const pw.EdgeInsets.all(6),
-        ),
-        pw.SizedBox(height: 18),
-        pw.Text('주문별 정산',
-            style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
-        pw.Table.fromTextArray(
-          headers: const ['주문번호', '주문일', '주문유형', '상태', '배분', '상품매출', '본사 공급가'],
-          data: confirmed.map((o) {
-            final rate = orderRates[o.id] ?? .70;
-            return [
-              o.id,
-              _date(o.createdAt),
-              o.orderType == 'group' ? '단체' : '기성품',
-              o.status.label,
-              rate == .60 ? '60/40' : '70/30',
-              _money(o.totalAmount),
-              _money(o.totalAmount * rate)
-            ];
-          }).toList(),
-          border: pw.TableBorder.all(color: PdfColors.grey400),
-          cellPadding: const pw.EdgeInsets.all(5),
-          cellStyle: const pw.TextStyle(fontSize: 8),
-        ),
-        if (purchases.isNotEmpty) ...[
-          pw.SizedBox(height: 18),
-          pw.Text('매입 내역',
-              style:
-                  pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
+          pw.Text('정산기간: ${_date(_from)} ~ ${_date(_to)}'),
+          if (confirmed.isEmpty)
+            pw.Container(
+              margin: const pw.EdgeInsets.only(top: 10, bottom: 4),
+              padding: const pw.EdgeInsets.all(8),
+              color: PdfColors.grey100,
+              child: pw.Text('선택한 기간에 정산 대상 매출이 없습니다. 금액은 0원으로 표시됩니다.'),
+            ),
+          pw.SizedBox(height: 16),
           pw.Table.fromTextArray(
-            headers: const ['매입일', '공급처', '상품/사유', '수량', '합계'],
-            data: purchases
-                .where((p) {
-                  final ts = p['purchaseDate'];
-                  final date =
-                      ts is Timestamp ? ts.toDate() : DateTime.tryParse('$ts');
-                  return date != null && _inRange(date);
-                })
-                .map((p) => [
-                      '${p['purchaseDate'] is Timestamp ? _date((p['purchaseDate'] as Timestamp).toDate()) : p['purchaseDate']}',
-                      p['supplier'] ?? '',
-                      p['description'] ?? '',
-                      '${p['quantity'] ?? 0}',
-                      _money((p['totalAmount'] as num?)?.toDouble() ?? 0)
-                    ])
-                .toList(),
+            headers: const ['구분', '금액', '비고'],
+            data: [
+              ['정산대상 상품매출', _money(gross), '취소·환불 확정분 제외'],
+              ['본사 공급가', _money(hq), '성과조건 충족 월은 60%, 그 외 70%'],
+              ['운영자 매출총이익', _money(operatorShare), '성과조건 충족 월은 40%, 그 외 30%'],
+              ['매입 합계', _money(purchaseTotal), '등록된 매입 내역 기준'],
+            ],
+            headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+            border: pw.TableBorder.all(color: PdfColors.grey400),
+            cellPadding: const pw.EdgeInsets.all(6),
+          ),
+          pw.SizedBox(height: 18),
+          pw.Text(
+            '주문별 정산',
+            style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.Table.fromTextArray(
+            headers: const [
+              '주문번호',
+              '주문일',
+              '주문유형',
+              '상태',
+              '배분',
+              '상품매출',
+              '본사 공급가',
+            ],
+            data: confirmed.map((o) {
+              final rate = orderRates[o.id] ?? .70;
+              return [
+                o.id,
+                _date(o.createdAt),
+                o.orderType == 'group' ? '단체' : '기성품',
+                o.status.label,
+                rate == .60 ? '60/40' : '70/30',
+                _money(o.totalAmount),
+                _money(o.totalAmount * rate),
+              ];
+            }).toList(),
             border: pw.TableBorder.all(color: PdfColors.grey400),
             cellPadding: const pw.EdgeInsets.all(5),
             cellStyle: const pw.TextStyle(fontSize: 8),
           ),
-        ],
-        pw.SizedBox(height: 20),
-        pw.Text(
+          if (purchases.isNotEmpty) ...[
+            pw.SizedBox(height: 18),
+            pw.Text(
+              '매입 내역',
+              style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+            ),
+            pw.Table.fromTextArray(
+              headers: const ['매입일', '공급처', '상품/사유', '수량', '합계'],
+              data: purchases
+                  .where((p) {
+                    final ts = p['purchaseDate'];
+                    final date = ts is Timestamp
+                        ? ts.toDate()
+                        : DateTime.tryParse('$ts');
+                    return date != null && _inRange(date);
+                  })
+                  .map(
+                    (p) => [
+                      '${p['purchaseDate'] is Timestamp ? _date((p['purchaseDate'] as Timestamp).toDate()) : p['purchaseDate']}',
+                      p['supplier'] ?? '',
+                      p['description'] ?? '',
+                      '${p['quantity'] ?? 0}',
+                      _money((p['totalAmount'] as num?)?.toDouble() ?? 0),
+                    ],
+                  )
+                  .toList(),
+              border: pw.TableBorder.all(color: PdfColors.grey400),
+              cellPadding: const pw.EdgeInsets.all(5),
+              cellStyle: const pw.TextStyle(fontSize: 8),
+            ),
+          ],
+          pw.SizedBox(height: 20),
+          pw.Text(
             '성과조건: ${_performanceEnabled ? '전월 매출 ${_money(_performanceTargetSales)} 이상, 최소 주문 $_performanceMinOrders건, 취소·환불률 ${_performanceMaxRefundRate.toStringAsFixed(2)}% 이하 충족 시 다음 달 60/40 적용' : '자동 성과연동 미사용'}',
-            style: const pw.TextStyle(fontSize: 8)),
-        pw.SizedBox(height: 6),
-        pw.Text(
+            style: const pw.TextStyle(fontSize: 8),
+          ),
+          pw.SizedBox(height: 6),
+          pw.Text(
             '※ 본 문서는 협의용 계약서의 확정된 기본 70/30 구조를 기준으로 산출한 관리자 제출용 초안입니다. 할인 기준, 부가세 기준, 성과연동 40% 적용 여부 등 계약서의 [확인 필요] 항목은 최종 계약 확정 후 관리자 설정에서 변경해야 합니다.',
-            style: const pw.TextStyle(fontSize: 8)),
-      ],
-    ));
+            style: const pw.TextStyle(fontSize: 8),
+          ),
+        ],
+      ),
+    );
     final bytes = Uint8List.fromList(await doc.save());
     final name =
         'NEXTR_본사정산_${_date(_from).replaceAll('-', '')}_${_date(_to).replaceAll('-', '')}.pdf';
@@ -358,13 +407,17 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
       final dir = await getTemporaryDirectory();
       final path = '${dir.path}/$name';
       await File(path).writeAsBytes(bytes, flush: true);
-      await SharePlus.instance.share(ShareParams(
+      await SharePlus.instance.share(
+        ShareParams(
           files: [XFile(path, mimeType: 'application/pdf', name: name)],
-          subject: 'NEXTR 본사 정산내역'));
+          subject: 'NEXTR 본사 정산내역',
+        ),
+      );
     }
     if (mounted)
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$name 다운로드를 시작했습니다.')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$name 다운로드를 시작했습니다.')));
   }
 
   Future<void> _addPurchase() async {
@@ -374,71 +427,82 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
     final amount = TextEditingController();
     DateTime date = DateTime.now();
     final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => StatefulBuilder(
-            builder: (ctx, setLocal) => AlertDialog(
-                  title: const Text('매입 내역 추가'),
-                  content: SingleChildScrollView(
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    TextField(
-                        controller: supplier,
-                        decoration: const InputDecoration(labelText: '공급처')),
-                    TextField(
-                        controller: desc,
-                        decoration:
-                            const InputDecoration(labelText: '상품/매입 사유')),
-                    TextField(
-                        controller: qty,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: '수량')),
-                    TextField(
-                        controller: amount,
-                        keyboardType: TextInputType.number,
-                        decoration:
-                            const InputDecoration(labelText: '총 매입액(원)')),
-                    ListTile(
-                        title: Text('매입일 ${_date(date)}'),
-                        trailing: const Icon(Icons.calendar_month),
-                        onTap: () async {
-                          final d = await showDatePicker(
-                              context: ctx,
-                              firstDate: DateTime(2020),
-                              lastDate:
-                                  DateTime.now().add(const Duration(days: 365)),
-                              initialDate: date);
-                          if (d != null) setLocal(() => date = d);
-                        }),
-                  ])),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(ctx, false),
-                        child: const Text('취소')),
-                    FilledButton(
-                        onPressed: () {
-                          final parsedQty = int.tryParse(qty.text.trim());
-                          final parsedAmount = double.tryParse(
-                              amount.text.replaceAll(',', '').trim());
-                          final error = supplier.text.trim().isEmpty
-                              ? '공급처를 입력해 주세요.'
-                              : desc.text.trim().isEmpty
-                                  ? '상품/매입 사유를 입력해 주세요.'
-                                  : parsedQty == null || parsedQty <= 0
-                                      ? '수량은 1 이상 정수로 입력해 주세요.'
-                                      : parsedAmount == null ||
-                                              parsedAmount <= 0
-                                          ? '총 매입액은 0보다 큰 숫자로 입력해 주세요.'
-                                          : null;
-                          if (error != null) {
-                            ScaffoldMessenger.of(ctx).showSnackBar(
-                              SnackBar(content: Text(error)),
-                            );
-                            return;
-                          }
-                          Navigator.pop(ctx, true);
-                        },
-                        child: const Text('저장'))
-                  ],
-                )));
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('매입 내역 추가'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: supplier,
+                  decoration: const InputDecoration(labelText: '공급처'),
+                ),
+                TextField(
+                  controller: desc,
+                  decoration: const InputDecoration(labelText: '상품/매입 사유'),
+                ),
+                TextField(
+                  controller: qty,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: '수량'),
+                ),
+                TextField(
+                  controller: amount,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: '총 매입액(원)'),
+                ),
+                ListTile(
+                  title: Text('매입일 ${_date(date)}'),
+                  trailing: const Icon(Icons.calendar_month),
+                  onTap: () async {
+                    final d = await showDatePicker(
+                      context: ctx,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                      initialDate: date,
+                    );
+                    if (d != null) setLocal(() => date = d);
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('취소'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final parsedQty = int.tryParse(qty.text.trim());
+                final parsedAmount = double.tryParse(
+                  amount.text.replaceAll(',', '').trim(),
+                );
+                final error = supplier.text.trim().isEmpty
+                    ? '공급처를 입력해 주세요.'
+                    : desc.text.trim().isEmpty
+                    ? '상품/매입 사유를 입력해 주세요.'
+                    : parsedQty == null || parsedQty <= 0
+                    ? '수량은 1 이상 정수로 입력해 주세요.'
+                    : parsedAmount == null || parsedAmount <= 0
+                    ? '총 매입액은 0보다 큰 숫자로 입력해 주세요.'
+                    : null;
+                if (error != null) {
+                  ScaffoldMessenger.of(
+                    ctx,
+                  ).showSnackBar(SnackBar(content: Text(error)));
+                  return;
+                }
+                Navigator.pop(ctx, true);
+              },
+              child: const Text('저장'),
+            ),
+          ],
+        ),
+      ),
+    );
     if (ok != true) return;
     final parsedQuantity = int.parse(qty.text.trim());
     final parsedAmount = double.parse(amount.text.replaceAll(',', '').trim());
@@ -455,9 +519,10 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
 
   Widget _dateButton(String label, DateTime value, VoidCallback onTap) =>
       OutlinedButton.icon(
-          onPressed: onTap,
-          icon: const Icon(Icons.calendar_today, size: 16),
-          label: Text('$label ${_date(value)}'));
+        onPressed: onTap,
+        icon: const Icon(Icons.calendar_today, size: 16),
+        label: Text('$label ${_date(value)}'),
+      );
 
   Widget _purchaseTable(List<Map<String, dynamic>> purchases) {
     if (purchases.isEmpty) {
@@ -480,23 +545,28 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
           ],
           rows: purchases.map((p) {
             final ts = p['purchaseDate'];
-            final date =
-                ts is Timestamp ? ts.toDate() : DateTime.tryParse('$ts');
+            final date = ts is Timestamp
+                ? ts.toDate()
+                : DateTime.tryParse('$ts');
             final amount = (p['totalAmount'] as num?)?.toDouble() ?? 0;
-            return DataRow(cells: [
-              DataCell(Text(date == null ? '-' : _date(date))),
-              DataCell(Text('${p['supplier'] ?? ''}')),
-              DataCell(Text('${p['description'] ?? ''}')),
-              DataCell(Text('${p['quantity'] ?? 0}')),
-              DataCell(Text(_money(amount))),
-              DataCell(IconButton(
-                icon: const Icon(Icons.delete_outline, size: 18),
-                onPressed: () => FirebaseFirestore.instance
-                    .collection('purchase_records')
-                    .doc('${p['_id']}')
-                    .delete(),
-              )),
-            ]);
+            return DataRow(
+              cells: [
+                DataCell(Text(date == null ? '-' : _date(date))),
+                DataCell(Text('${p['supplier'] ?? ''}')),
+                DataCell(Text('${p['description'] ?? ''}')),
+                DataCell(Text('${p['quantity'] ?? 0}')),
+                DataCell(Text(_money(amount))),
+                DataCell(
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline, size: 18),
+                    onPressed: () => FirebaseFirestore.instance
+                        .collection('purchase_records')
+                        .doc('${p['_id']}')
+                        .delete(),
+                  ),
+                ),
+              ],
+            );
           }).toList(),
         ),
       ),
@@ -520,16 +590,18 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
           ],
           rows: orders.map((order) {
             final rate = _rateForOrder(orders, order);
-            return DataRow(cells: [
-              DataCell(Text(order.id)),
-              DataCell(Text(_date(order.createdAt))),
-              DataCell(Text(order.orderType == 'group' ? '단체' : '기성품')),
-              DataCell(Text(order.status.label)),
-              DataCell(Text(rate == .60 ? '60/40' : '70/30')),
-              DataCell(Text(_money(order.totalAmount))),
-              DataCell(Text(_money(order.totalAmount * rate))),
-              DataCell(Text(_money(order.totalAmount * (1 - rate)))),
-            ]);
+            return DataRow(
+              cells: [
+                DataCell(Text(order.id)),
+                DataCell(Text(_date(order.createdAt))),
+                DataCell(Text(order.orderType == 'group' ? '단체' : '기성품')),
+                DataCell(Text(order.status.label)),
+                DataCell(Text(rate == .60 ? '60/40' : '70/30')),
+                DataCell(Text(_money(order.totalAmount))),
+                DataCell(Text(_money(order.totalAmount * rate))),
+                DataCell(Text(_money(order.totalAmount * (1 - rate)))),
+              ],
+            );
           }).toList(),
         ),
       ),
@@ -548,7 +620,8 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
               .snapshots(),
           builder: (context, purchaseSnap) {
             final orders = orderSnap.data ?? const <OrderModel>[];
-            final purchases = purchaseSnap.data?.docs
+            final purchases =
+                purchaseSnap.data?.docs
                     .map((doc) => {...doc.data(), '_id': doc.id})
                     .toList() ??
                 <Map<String, dynamic>>[];
@@ -557,22 +630,29 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
                 .where((order) => !_isCancelledOrRefunded(order))
                 .toList();
             final sales = filtered.fold<double>(
-                0, (total, order) => total + order.totalAmount);
+              0,
+              (total, order) => total + order.totalAmount,
+            );
             final hq = filtered.fold<double>(
-                0,
-                (total, order) =>
-                    total + order.totalAmount * _rateForOrder(orders, order));
+              0,
+              (total, order) =>
+                  total + order.totalAmount * _rateForOrder(orders, order),
+            );
             final rangeRate = _rateForRange(orders);
-            final purchaseTotal = purchases.where((purchase) {
-              final ts = purchase['purchaseDate'];
-              final date =
-                  ts is Timestamp ? ts.toDate() : DateTime.tryParse('$ts');
-              return date != null && _inRange(date);
-            }).fold<double>(
-                0,
-                (total, purchase) =>
-                    total +
-                    ((purchase['totalAmount'] as num?)?.toDouble() ?? 0));
+            final purchaseTotal = purchases
+                .where((purchase) {
+                  final ts = purchase['purchaseDate'];
+                  final date = ts is Timestamp
+                      ? ts.toDate()
+                      : DateTime.tryParse('$ts');
+                  return date != null && _inRange(date);
+                })
+                .fold<double>(
+                  0,
+                  (total, purchase) =>
+                      total +
+                      ((purchase['totalAmount'] as num?)?.toDouble() ?? 0),
+                );
             final rateLabel = rangeRate < 0
                 ? '기간 내 월별 성과 기준 혼합 적용'
                 : '본사 ${(rangeRate * 100).round()}% / 운영자 ${((1 - rangeRate) * 100).round()}%';
@@ -582,13 +662,14 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
                 final width = constraints.maxWidth;
                 final isMobile = width < 600;
                 final isTablet = width >= 600 && width < 1024;
-                final horizontalPadding =
-                    isMobile ? 14.0 : (isTablet ? 20.0 : 28.0);
+                final horizontalPadding = isMobile
+                    ? 14.0
+                    : (isTablet ? 20.0 : 28.0);
                 final cardWidth = isMobile
                     ? width - horizontalPadding * 2
                     : isTablet
-                        ? (width - horizontalPadding * 2 - 12) / 2
-                        : 230.0;
+                    ? (width - horizontalPadding * 2 - 12) / 2
+                    : 230.0;
 
                 final headerActions = Wrap(
                   spacing: 8,
@@ -606,7 +687,11 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
 
                 return SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(
-                      horizontalPadding, 18, horizontalPadding, 28),
+                    horizontalPadding,
+                    18,
+                    horizontalPadding,
+                    28,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -616,7 +701,9 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                              fontSize: 24, fontWeight: FontWeight.w800),
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                         const SizedBox(height: 14),
                         headerActions,
@@ -630,7 +717,9 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                    fontSize: 24, fontWeight: FontWeight.w800),
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 16),
@@ -641,7 +730,9 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.grey.shade50,
                           borderRadius: BorderRadius.circular(10),
@@ -652,12 +743,19 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
                           runSpacing: 8,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Text('계약 배분율',
-                                style: TextStyle(
-                                    fontSize: 12, color: Colors.grey)),
-                            Text(rateLabel,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w700)),
+                            const Text(
+                              '계약 배분율',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                              ),
+                            ),
+                            Text(
+                              rateLabel,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                             OutlinedButton.icon(
                               onPressed: _configurePerformance,
                               icon: const Icon(Icons.tune, size: 16),
@@ -671,31 +769,48 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
                         spacing: 10,
                         runSpacing: 10,
                         children: [
-                          _card('정산대상 매출', _money(sales),
-                              Icons.payments_outlined, Colors.green,
-                              width: cardWidth),
-                          _card('본사 공급가', _money(hq), Icons.business_outlined,
-                              Colors.indigo,
-                              width: cardWidth),
                           _card(
-                              '운영자 매출총이익',
-                              _money(sales - hq),
-                              Icons.account_balance_wallet_outlined,
-                              Colors.blue,
-                              width: cardWidth),
-                          _card('매입 합계', _money(purchaseTotal),
-                              Icons.inventory_2_outlined, Colors.orange,
-                              width: cardWidth),
+                            '정산대상 매출',
+                            _money(sales),
+                            Icons.payments_outlined,
+                            Colors.green,
+                            width: cardWidth,
+                          ),
+                          _card(
+                            '본사 공급가',
+                            _money(hq),
+                            Icons.business_outlined,
+                            Colors.indigo,
+                            width: cardWidth,
+                          ),
+                          _card(
+                            '운영자 매출총이익',
+                            _money(sales - hq),
+                            Icons.account_balance_wallet_outlined,
+                            Colors.blue,
+                            width: cardWidth,
+                          ),
+                          _card(
+                            '매입 합계',
+                            _money(purchaseTotal),
+                            Icons.inventory_2_outlined,
+                            Colors.orange,
+                            width: cardWidth,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 24),
                       Row(
                         children: [
                           const Expanded(
-                              child: Text('매입 내역',
-                                  style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800))),
+                            child: Text(
+                              '매입 내역',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
                           FilledButton.icon(
                             onPressed: _addPurchase,
                             icon: const Icon(Icons.add, size: 16),
@@ -706,16 +821,22 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
                       const SizedBox(height: 8),
                       _purchaseTable(purchases),
                       const SizedBox(height: 24),
-                      const Text('주문별 정산 내역',
-                          style: TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.w800)),
+                      const Text(
+                        '주문별 정산 내역',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       _orderSettlementTable(filtered),
                       const SizedBox(height: 16),
                       Text(
                         '계약서 기준: 매입·재판매형, 정산대상 상품매출은 실제 결제 상품대금에서 취소·환불·반품 확정분을 차감합니다. 할인 기준·부가세·성과연동 적용은 최종 계약 확정 후 변경하세요.',
                         style: TextStyle(
-                            fontSize: 11, color: Colors.grey.shade600),
+                          fontSize: 11,
+                          color: Colors.grey.shade600,
+                        ),
                       ),
                     ],
                   ),
@@ -728,8 +849,13 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
     );
   }
 
-  Widget _card(String title, String value, IconData icon, Color color,
-      {double width = 230}) {
+  Widget _card(
+    String title,
+    String value,
+    IconData icon,
+    Color color, {
+    double width = 230,
+  }) {
     return SizedBox(
       width: width,
       child: Card(
@@ -743,13 +869,18 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                        style:
-                            const TextStyle(fontSize: 11, color: Colors.grey)),
+                    Text(
+                      title,
+                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    ),
                     const SizedBox(height: 4),
-                    Text(value,
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800)),
+                    Text(
+                      value,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ],
                 ),
               ),

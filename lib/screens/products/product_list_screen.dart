@@ -75,8 +75,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
     Future<void>.delayed(const Duration(milliseconds: 180), () {
       if (!mounted) return;
       setState(() {
-        _visibleProductCount =
-            (_visibleProductCount + _pageSize).clamp(0, totalCount).toInt();
+        _visibleProductCount = (_visibleProductCount + _pageSize)
+            .clamp(0, totalCount)
+            .toInt();
         _isLoadingMore = false;
       });
     });
@@ -126,8 +127,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
       final cat = (_onlyBest || _onlyNew || _onlyReadyMade)
           ? context.loc.t('전체', '전체')
           : (_selectedCategory.isEmpty
-              ? context.loc.t('전체', '전체')
-              : _selectedCategory);
+                ? context.loc.t('전체', '전체')
+                : _selectedCategory);
       context.read<ProductProvider>().setCategory(cat);
     });
   }
@@ -141,16 +142,20 @@ class _ProductListScreenState extends State<ProductListScreen> {
   List<ProductModel> _getFilteredSorted(List<ProductModel> source) {
     List<ProductModel> list = _searchQuery.isNotEmpty
         ? source
-            .where((p) =>
-                p.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-                (p.localizedName(_lang))
-                    .toLowerCase()
-                    .contains(_searchQuery.toLowerCase()) ||
-                p.category.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-                p.description
-                    .toLowerCase()
-                    .contains(_searchQuery.toLowerCase()))
-            .toList()
+              .where(
+                (p) =>
+                    p.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+                    (p.localizedName(
+                      _lang,
+                    )).toLowerCase().contains(_searchQuery.toLowerCase()) ||
+                    p.category.toLowerCase().contains(
+                      _searchQuery.toLowerCase(),
+                    ) ||
+                    p.description.toLowerCase().contains(
+                      _searchQuery.toLowerCase(),
+                    ),
+              )
+              .toList()
         : List.from(source);
     // 서브카테고리 필터
     if (_selectedSubCategory.isNotEmpty) {
@@ -220,7 +225,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
   }
 
   String _fmt(double v) => v.toInt().toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]},',
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -249,10 +256,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
               child: provider.isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : filteredProducts.isEmpty
-                      ? _buildEmptyState()
-                      : _isGridView
-                          ? _buildGridView(filteredProducts)
-                          : _buildListView(filteredProducts),
+                  ? _buildEmptyState()
+                  : _isGridView
+                  ? _buildGridView(filteredProducts)
+                  : _buildListView(filteredProducts),
             ),
           ),
         ],
@@ -268,8 +275,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios_rounded,
-            color: AppColors.primary, size: 20),
+        icon: const Icon(
+          Icons.arrow_back_ios_rounded,
+          color: AppColors.primary,
+          size: 20,
+        ),
         onPressed: () {
           if (widget.onBack != null) {
             widget.onBack!();
@@ -286,30 +296,41 @@ class _ProductListScreenState extends State<ProductListScreen> {
               decoration: InputDecoration(
                 hintText: loc.productSearchHint,
                 hintStyle: TextStyle(
-                    color: Colors.black.withValues(alpha: 0.4), fontSize: 14),
+                  color: Colors.black.withValues(alpha: 0.4),
+                  fontSize: 14,
+                ),
                 border: InputBorder.none,
               ),
               onChanged: (v) => setState(() => _searchQuery = v),
             )
-          : Text(loc.homeAllProducts,
+          : Text(
+              loc.homeAllProducts,
               style: const TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800)),
+                color: AppColors.primary,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.search_rounded,
-              color: AppColors.primary, size: 22),
+          icon: const Icon(
+            Icons.search_rounded,
+            color: AppColors.primary,
+            size: 22,
+          ),
           onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => const ProductListScreen(searchQuery: ''))),
+            context,
+            MaterialPageRoute(
+              builder: (_) => const ProductListScreen(searchQuery: ''),
+            ),
+          ),
         ),
         IconButton(
           icon: Icon(
-              _isGridView ? Icons.view_list_rounded : Icons.grid_view_rounded,
-              color: AppColors.primary,
-              size: 22),
+            _isGridView ? Icons.view_list_rounded : Icons.grid_view_rounded,
+            color: AppColors.primary,
+            size: 22,
+          ),
           onPressed: () => setState(() => _isGridView = !_isGridView),
         ),
         const SizedBox(width: 4),
@@ -352,8 +373,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 150),
                     margin: const EdgeInsets.only(right: 6),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: _onlyBest ? AppColors.primary : Colors.transparent,
                       borderRadius: BorderRadius.circular(20),
@@ -364,20 +387,24 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.local_fire_department_rounded,
-                            size: 13,
+                        Icon(
+                          Icons.local_fire_department_rounded,
+                          size: 13,
+                          color: _onlyBest
+                              ? Colors.white
+                              : AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          context.loc.t('베스트', '베스트'),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
                             color: _onlyBest
                                 ? Colors.white
-                                : AppColors.textSecondary),
-                        const SizedBox(width: 3),
-                        Text(context.loc.t('베스트', '베스트'),
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
-                              color: _onlyBest
-                                  ? Colors.white
-                                  : const Color(0xFF777777),
-                            )),
+                                : const Color(0xFF777777),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -400,8 +427,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 150),
                     margin: const EdgeInsets.only(right: 6),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: _onlyNew ? AppColors.primary : Colors.transparent,
                       borderRadius: BorderRadius.circular(20),
@@ -412,20 +441,24 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.fiber_new_rounded,
-                            size: 13,
+                        Icon(
+                          Icons.fiber_new_rounded,
+                          size: 13,
+                          color: _onlyNew
+                              ? Colors.white
+                              : AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          context.loc.t('신상품', '신상품'),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
                             color: _onlyNew
                                 ? Colors.white
-                                : AppColors.textSecondary),
-                        const SizedBox(width: 3),
-                        Text(context.loc.t('신상품', '신상품'),
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
-                              color: _onlyNew
-                                  ? Colors.white
-                                  : const Color(0xFF777777),
-                            )),
+                                : const Color(0xFF777777),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -436,8 +469,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
                 // [5] 나머지 카테고리 탭 (전체·단체주문 제외)
                 ...AppConstants.categories
-                    .where((cat) =>
-                        cat != context.loc.t('전체', '전체') && cat != '단체주문')
+                    .where(
+                      (cat) =>
+                          cat != context.loc.t('전체', '전체') && cat != '단체주문',
+                    )
                     .map((cat) => _buildCatTab(cat, provider)),
               ],
             ),
@@ -513,24 +548,27 @@ class _ProductListScreenState extends State<ProductListScreen> {
     final bgColor = isGroup
         ? AppColors.primary.withValues(alpha: 0.08) // 단체주문
         : isSel
-            ? AppColors.primary // 선택됨
-            : Colors.transparent; // 미선택
+        ? AppColors
+              .primary // 선택됨
+        : Colors.transparent; // 미선택
     final borderColor = isGroup
         ? AppColors.primary.withValues(alpha: 0.4)
         : isSel
-            ? AppColors.primary
-            : AppColors.border;
+        ? AppColors.primary
+        : AppColors.border;
     final textColor = isGroup
         ? AppColors.primary
         : isSel
-            ? Colors.white
-            : AppColors.textSecondary;
+        ? Colors.white
+        : AppColors.textSecondary;
 
     return GestureDetector(
       onTap: () {
         if (isGroup) {
-          Navigator.push(context,
-              MaterialPageRoute(builder: (_) => const GroupOrderOnlyScreen()));
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const GroupOrderOnlyScreen()),
+          );
           return;
         }
         setState(() {
@@ -556,17 +594,23 @@ class _ProductListScreenState extends State<ProductListScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isGroup) ...[
-              const Icon(Icons.groups_rounded,
-                  size: 13, color: AppColors.primary),
+              const Icon(
+                Icons.groups_rounded,
+                size: 13,
+                color: AppColors.primary,
+              ),
               const SizedBox(width: 4),
             ],
-            Text(cat,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight:
-                      (isSel || isGroup) ? FontWeight.w800 : FontWeight.w500,
-                  color: textColor,
-                )),
+            Text(
+              cat,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: (isSel || isGroup)
+                    ? FontWeight.w800
+                    : FontWeight.w500,
+                color: textColor,
+              ),
+            ),
           ],
         ),
       ),
@@ -611,12 +655,14 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(context.loc.t('정렬', '정렬'),
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.primary,
-                      )),
+                  child: Text(
+                    context.loc.t('정렬', '정렬'),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.primary,
+                    ),
+                  ),
                 ),
               ),
               // 구분선
@@ -633,10 +679,13 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 16),
+                      horizontal: 20,
+                      vertical: 16,
+                    ),
                     decoration: const BoxDecoration(
-                      border:
-                          Border(bottom: BorderSide(color: AppColors.border)),
+                      border: Border(
+                        bottom: BorderSide(color: AppColors.border),
+                      ),
                     ),
                     child: Row(
                       children: [
@@ -667,16 +716,18 @@ class _ProductListScreenState extends State<ProductListScreen> {
                               : null,
                         ),
                         const SizedBox(width: 14),
-                        Text(label,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : AppColors.textSecondary,
-                            )),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                            color: isSelected
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -704,8 +755,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
     if (_sortBy.isEmpty) _sortBy = sortOptions[0]['label']!;
 
     // 현재 선택된 정렬 라벨
-    final currentSortLabel =
-        _sortBy.isNotEmpty ? _sortBy : sortOptions[0]['label']!;
+    final currentSortLabel = _sortBy.isNotEmpty
+        ? _sortBy
+        : sortOptions[0]['label']!;
 
     return Container(
       color: Colors.white,
@@ -718,47 +770,62 @@ class _ProductListScreenState extends State<ProductListScreen> {
               if (_onlyBest) ...[
                 Container(
                   margin: const EdgeInsets.only(right: 6),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: Text(context.loc.t('베스트', '베스트'),
-                      style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white)),
+                  child: Text(
+                    context.loc.t('베스트', '베스트'),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ],
               if (_onlyNew) ...[
                 Container(
                   margin: const EdgeInsets.only(right: 6),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: Text(context.loc.t('신상품', '신상품'),
-                      style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primary)),
+                  child: Text(
+                    context.loc.t('신상품', '신상품'),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                  ),
                 ),
               ],
-              Text('$count${loc.productCount}',
-                  style: const TextStyle(
-                      fontSize: 12.5,
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w500)),
+              Text(
+                '$count${loc.productCount}',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
               const Spacer(),
               // ── 정렬 버튼 (바텀시트 트리거) ──
               GestureDetector(
                 onTap: _showSortBottomSheet,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceGray,
                     borderRadius: BorderRadius.circular(6),
@@ -767,8 +834,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.sort_rounded,
-                          size: 14, color: AppColors.textSecondary),
+                      const Icon(
+                        Icons.sort_rounded,
+                        size: 14,
+                        color: AppColors.textSecondary,
+                      ),
                       const SizedBox(width: 5),
                       Text(
                         currentSortLabel,
@@ -779,8 +849,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         ),
                       ),
                       const SizedBox(width: 3),
-                      const Icon(Icons.keyboard_arrow_down_rounded,
-                          size: 15, color: AppColors.textSecondary),
+                      const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 15,
+                        color: AppColors.textSecondary,
+                      ),
                     ],
                   ),
                 ),
@@ -791,8 +864,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 onTap: () =>
                     setState(() => _showPriceFilter = !_showPriceFilter),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: _activeFilterCount > 0 || _showPriceFilter
                         ? AppColors.primary
@@ -804,39 +879,50 @@ class _ProductListScreenState extends State<ProductListScreen> {
                           : AppColors.border,
                     ),
                   ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.tune_rounded,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.tune_rounded,
                         size: 14,
                         color: _activeFilterCount > 0 || _showPriceFilter
                             ? Colors.white
-                            : AppColors.textSecondary),
-                    const SizedBox(width: 5),
-                    Text(context.loc.t('필터', '필터'),
+                            : AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        context.loc.t('필터', '필터'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: _activeFilterCount > 0 || _showPriceFilter
                               ? Colors.white
                               : const Color(0xFF777777),
-                        )),
-                    if (_activeFilterCount > 0) ...[
-                      const SizedBox(width: 4),
-                      Container(
-                        width: 16,
-                        height: 16,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
                         ),
-                        child: Center(
-                            child: Text('$_activeFilterCount',
-                                style: const TextStyle(
-                                    fontSize: 9,
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.w800))),
-                      )
+                      ),
+                      if (_activeFilterCount > 0) ...[
+                        const SizedBox(width: 4),
+                        Container(
+                          width: 16,
+                          height: 16,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Text(
+                              '$_activeFilterCount',
+                              style: const TextStyle(
+                                fontSize: 9,
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ]),
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
@@ -869,7 +955,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
               physics: const BouncingScrollPhysics(),
               children: [
                 _sortQuickChip(
-                    loc.sortPopular, Icons.local_fire_department_outlined),
+                  loc.sortPopular,
+                  Icons.local_fire_department_outlined,
+                ),
                 _sortQuickChip(loc.sortLatest, Icons.schedule_rounded),
                 _sortQuickChip(loc.sortPriceLow, Icons.south_rounded),
                 _sortQuickChip(loc.sortPriceHigh, Icons.north_rounded),
@@ -888,17 +976,22 @@ class _ProductListScreenState extends State<ProductListScreen> {
       child: ChoiceChip(
         selected: selected,
         onSelected: (_) => _selectSort(label),
-        avatar: Icon(icon,
-            size: 15, color: selected ? Colors.white : AppColors.textSecondary),
+        avatar: Icon(
+          icon,
+          size: 15,
+          color: selected ? Colors.white : AppColors.textSecondary,
+        ),
         label: Text(label),
         labelStyle: TextStyle(
-            fontSize: 11.5,
-            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-            color: selected ? Colors.white : AppColors.textPrimary),
+          fontSize: 11.5,
+          fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+          color: selected ? Colors.white : AppColors.textPrimary,
+        ),
         selectedColor: AppColors.primary,
         backgroundColor: const Color(0xFFF7F7F7),
         side: BorderSide(
-            color: selected ? AppColors.primary : const Color(0xFFE5E5E5)),
+          color: selected ? AppColors.primary : const Color(0xFFE5E5E5),
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         padding: const EdgeInsets.symmetric(horizontal: 7),
         showCheckmark: false,
@@ -917,18 +1010,23 @@ class _ProductListScreenState extends State<ProductListScreen> {
         children: [
           Row(
             children: [
-              Text(loc.filterPriceRange,
-                  style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primary)),
+              Text(
+                loc.filterPriceRange,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
               const Spacer(),
               Text(
-                  '${_fmt(_minPrice)}${loc.wonUnit} ~ ${_maxPrice >= 500000 ? loc.productListPriceRange : '${_fmt(_maxPrice)}${loc.wonUnit}'}',
-                  style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w600)),
+                '${_fmt(_minPrice)}${loc.wonUnit} ~ ${_maxPrice >= 500000 ? loc.productListPriceRange : '${_fmt(_maxPrice)}${loc.wonUnit}'}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
           RangeSlider(
@@ -947,12 +1045,21 @@ class _ProductListScreenState extends State<ProductListScreen> {
           Wrap(
             spacing: 8,
             children: [
-              _filterChip(loc.filterNewOnly, _onlyNew,
-                  (v) => setState(() => _onlyNew = v)),
-              _filterChip(loc.filterSale, _onlySale,
-                  (v) => setState(() => _onlySale = v)),
-              _filterChip(loc.filterFreeShip, _onlyFreeShip,
-                  (v) => setState(() => _onlyFreeShip = v)),
+              _filterChip(
+                loc.filterNewOnly,
+                _onlyNew,
+                (v) => setState(() => _onlyNew = v),
+              ),
+              _filterChip(
+                loc.filterSale,
+                _onlySale,
+                (v) => setState(() => _onlySale = v),
+              ),
+              _filterChip(
+                loc.filterFreeShip,
+                _onlyFreeShip,
+                (v) => setState(() => _onlyFreeShip = v),
+              ),
             ],
           ),
           if (_activeFilterCount > 0) ...[
@@ -965,12 +1072,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 _onlySale = false;
                 _onlyFreeShip = false;
               }),
-              child: Text(loc.filterResetBtn,
-                  style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                      decoration: TextDecoration.underline)),
-            )
+              child: Text(
+                loc.filterResetBtn,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
           ],
         ],
       ),
@@ -978,13 +1088,19 @@ class _ProductListScreenState extends State<ProductListScreen> {
   }
 
   Widget _filterChip(
-      String label, bool selected, ValueChanged<bool> onChanged) {
+    String label,
+    bool selected,
+    ValueChanged<bool> onChanged,
+  ) {
     return FilterChip(
-      label: Text(label,
-          style: TextStyle(
-              fontSize: 11,
-              color: selected ? Colors.white : AppColors.textSecondary,
-              fontWeight: FontWeight.w600)),
+      label: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          color: selected ? Colors.white : AppColors.textSecondary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       selected: selected,
       onSelected: onChanged,
       selectedColor: AppColors.primary,
@@ -1020,8 +1136,12 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     spacing: spacing,
                     runSpacing: spacing,
                     children: visibleProducts
-                        .map((p) =>
-                            SizedBox(width: cardW, child: _buildProductCard(p)))
+                        .map(
+                          (p) => SizedBox(
+                            width: cardW,
+                            child: _buildProductCard(p),
+                          ),
+                        )
                         .toList(),
                   ),
                   _buildLoadMoreFooter(products.length),
@@ -1061,13 +1181,17 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: AppColors.primary))
+                  strokeWidth: 2,
+                  color: AppColors.primary,
+                ),
+              )
             : Text(
                 hasMore ? '아래로 내려 더 보기' : '모든 상품을 확인했습니다',
                 style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500),
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
       ),
     );
@@ -1079,8 +1203,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
         ? ((1 - p.price / p.originalPrice!) * 100).round()
         : 0;
     return GestureDetector(
-      onTap: () => Navigator.push(context,
-          MaterialPageRoute(builder: (_) => ProductDetailScreen(product: p))),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => ProductDetailScreen(product: p)),
+      ),
       child: Material(
         color: Colors.white,
         borderRadius: BorderRadius.circular(4),
@@ -1097,59 +1223,70 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     children: [
                       Positioned.fill(
                         child: p.images.isNotEmpty
-                            ? NetImage(
-                                p.images.first,
-                                fit: BoxFit.cover,
-                              )
+                            ? NetImage(p.images.first, fit: BoxFit.cover)
                             : Container(
                                 color: AppColors.surfaceGray,
-                                child: const Icon(Icons.checkroom_rounded,
-                                    color: AppColors.border, size: 48)),
+                                child: const Icon(
+                                  Icons.checkroom_rounded,
+                                  color: AppColors.border,
+                                  size: 48,
+                                ),
+                              ),
                       ),
                       // 배지들
                       if (p.isGroupOnly)
                         Positioned(
-                            top: 8,
-                            left: 8,
-                            child: _badge(context.loc.t('단체전용', '단체전용'),
-                                AppColors.textSecondary)),
+                          top: 8,
+                          left: 8,
+                          child: _badge(
+                            context.loc.t('단체전용', '단체전용'),
+                            AppColors.textSecondary,
+                          ),
+                        ),
                       if (p.isNewActive)
                         Positioned(
-                            top: p.isGroupOnly ? 32 : 8,
-                            left: 8,
-                            child: _badge('NEW', AppColors.primary)),
+                          top: p.isGroupOnly ? 32 : 8,
+                          left: 8,
+                          child: _badge('NEW', AppColors.primary),
+                        ),
                       if (discount > 0)
                         Positioned(
-                            top: p.isGroupOnly
-                                ? (p.isNewActive ? 56 : 32)
-                                : (p.isNewActive ? 32 : 8),
-                            left: 8,
-                            child: _badge('-$discount%', AppColors.error)),
+                          top: p.isGroupOnly
+                              ? (p.isNewActive ? 56 : 32)
+                              : (p.isNewActive ? 32 : 8),
+                          left: 8,
+                          child: _badge('-$discount%', AppColors.error),
+                        ),
                       if (p.isFreeShipping)
                         Positioned(
-                            bottom: 8,
-                            left: 8,
-                            child:
-                                _badge(loc.filterFreeShip, AppColors.success)),
+                          bottom: 8,
+                          left: 8,
+                          child: _badge(loc.filterFreeShip, AppColors.success),
+                        ),
                       // 찜 버튼
                       Positioned(
-                          top: 8,
-                          right: 8,
-                          child: Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.9),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.1),
-                                    blurRadius: 4)
-                              ],
-                            ),
-                            child: const Icon(Icons.favorite_border_rounded,
-                                size: 16, color: AppColors.textSecondary),
-                          )),
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.1),
+                                blurRadius: 4,
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.favorite_border_rounded,
+                            size: 16,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1163,17 +1300,22 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         Container(
                           margin: const EdgeInsets.only(bottom: 4),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(3),
                           ),
-                          child: Text(context.loc.t('단체주문_상품', '단체주문 상품'),
-                              style: const TextStyle(
-                                  color: AppColors.primary,
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.2)),
+                          child: Text(
+                            context.loc.t('단체주문_상품', '단체주문 상품'),
+                            style: const TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 8,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
                         ),
                       ],
                       SizedBox(
@@ -1183,31 +1325,38 @@ class _ProductListScreenState extends State<ProductListScreen> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
-                              height: 1.3),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                            height: 1.3,
+                          ),
                         ),
                       ),
                       if (!p.isGroupOnly) ...[
                         Container(
                           margin: const EdgeInsets.only(bottom: 5),
-                          child: const Text('기성품',
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.primary)),
+                          child: const Text(
+                            '기성품',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primary,
+                            ),
+                          ),
                         ),
                       ],
                       if (p.subCategory.isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(p.subCategory,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
-                                height: 1.3)),
+                        Text(
+                          p.subCategory,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                            height: 1.3,
+                          ),
+                        ),
                       ],
                       if (p.colors.isNotEmpty) ...[
                         const SizedBox(height: 7),
@@ -1221,27 +1370,35 @@ class _ProductListScreenState extends State<ProductListScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (p.originalPrice != null)
-                                Text('${_fmt(p.originalPrice!)}${loc.wonUnit}',
-                                    style: const TextStyle(
-                                        fontSize: 10,
-                                        color: AppColors.textSecondary,
-                                        decoration:
-                                            TextDecoration.lineThrough)),
+                                Text(
+                                  '${_fmt(p.originalPrice!)}${loc.wonUnit}',
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.textSecondary,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
                               Row(
                                 children: [
                                   if (discount > 0) ...[
-                                    Text('$discount%',
-                                        style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w900,
-                                            color: AppColors.error)),
+                                    Text(
+                                      '$discount%',
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppColors.error,
+                                      ),
+                                    ),
                                     const SizedBox(width: 4),
                                   ],
-                                  Text('${_fmt(p.price)}${loc.wonUnit}',
-                                      style: const TextStyle(
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.w900,
-                                          color: AppColors.primary)),
+                                  Text(
+                                    '${_fmt(p.price)}${loc.wonUnit}',
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],
@@ -1295,9 +1452,13 @@ class _ProductListScreenState extends State<ProductListScreen> {
           );
         }),
         if (p.colors.length > 6)
-          Text('+${p.colors.length - 6}',
-              style: const TextStyle(
-                  fontSize: 10, color: AppColors.textSecondary)),
+          Text(
+            '+${p.colors.length - 6}',
+            style: const TextStyle(
+              fontSize: 10,
+              color: AppColors.textSecondary,
+            ),
+          ),
       ],
     );
   }
@@ -1308,8 +1469,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
         ? ((1 - p.price / p.originalPrice!) * 100).round()
         : 0;
     return GestureDetector(
-      onTap: () => Navigator.push(context,
-          MaterialPageRoute(builder: (_) => ProductDetailScreen(product: p))),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => ProductDetailScreen(product: p)),
+      ),
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
@@ -1320,8 +1483,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
         child: Row(
           children: [
             ClipRRect(
-              borderRadius:
-                  const BorderRadius.horizontal(left: Radius.circular(8)),
+              borderRadius: const BorderRadius.horizontal(
+                left: Radius.circular(8),
+              ),
               child: Stack(
                 children: [
                   SizedBox(
@@ -1333,9 +1497,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   ),
                   if (discount > 0)
                     Positioned(
-                        top: 6,
-                        left: 6,
-                        child: _badge('-$discount%', AppColors.error)),
+                      top: 6,
+                      left: 6,
+                      child: _badge('-$discount%', AppColors.error),
+                    ),
                 ],
               ),
             ),
@@ -1345,69 +1510,97 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [
-                      if (p.isGroupOnly)
-                        _badge(context.loc.t('단체전용', '단체전용'),
-                            AppColors.textSecondary),
-                      if (p.isGroupOnly) const SizedBox(width: 4),
-                      if (p.isNewActive) _badge('NEW', AppColors.primary),
-                      if (p.isNewActive) const SizedBox(width: 4),
-                      if (p.isFreeShipping)
-                        _badge(loc.filterFreeShip, AppColors.success),
-                    ]),
+                    Row(
+                      children: [
+                        if (p.isGroupOnly)
+                          _badge(
+                            context.loc.t('단체전용', '단체전용'),
+                            AppColors.textSecondary,
+                          ),
+                        if (p.isGroupOnly) const SizedBox(width: 4),
+                        if (p.isNewActive) _badge('NEW', AppColors.primary),
+                        if (p.isNewActive) const SizedBox(width: 4),
+                        if (p.isFreeShipping)
+                          _badge(loc.filterFreeShip, AppColors.success),
+                      ],
+                    ),
                     if (p.isGroupOnly || p.isNewActive || p.isFreeShipping)
                       const SizedBox(height: 4),
                     if (!p.isGroupOnly)
-                      const Text('기성품',
-                          style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary)),
+                      const Text(
+                        '기성품',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                        ),
+                      ),
                     if (!p.isGroupOnly) const SizedBox(height: 3),
-                    Text(p.localizedName(_lang),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary)),
+                    Text(
+                      p.localizedName(_lang),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
                     if (p.colors.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       _buildColorDots(p),
                     ],
                     const SizedBox(height: 6),
                     if (p.originalPrice != null)
-                      Text('${_fmt(p.originalPrice!)}${loc.wonUnit}',
-                          style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
-                              decoration: TextDecoration.lineThrough)),
+                      Text(
+                        '${_fmt(p.originalPrice!)}${loc.wonUnit}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                          decoration: TextDecoration.lineThrough,
+                        ),
+                      ),
                     Row(
                       children: [
                         if (discount > 0) ...[
-                          Text('$discount%',
-                              style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppColors.error)),
+                          Text(
+                            '$discount%',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.error,
+                            ),
+                          ),
                           const SizedBox(width: 4),
                         ],
-                        Text('${_fmt(p.price)}${loc.wonUnit}',
-                            style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w900,
-                                color: AppColors.primary)),
+                        Text(
+                          '${_fmt(p.price)}${loc.wonUnit}',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.primary,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Row(children: [
-                      const Icon(Icons.star_rounded,
-                          size: 12, color: Color(0xFFFFB300)),
-                      const SizedBox(width: 2),
-                      Text('${p.rating} (${p.reviewCount})',
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 12,
+                          color: Color(0xFFFFB300),
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          '${p.rating} (${p.reviewCount})',
                           style: const TextStyle(
-                              fontSize: 11, color: AppColors.textSecondary)),
-                    ]),
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -1419,28 +1612,40 @@ class _ProductListScreenState extends State<ProductListScreen> {
   }
 
   Widget _badge(String text, Color color) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-        decoration:
-            BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
-        child: Text(text,
-            style: const TextStyle(
-                color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(3),
+    ),
+    child: Text(
+      text,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 8,
+        fontWeight: FontWeight.w900,
+      ),
+    ),
+  );
 
   Widget _buildEmptyState() {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.search_off_rounded,
-              size: 64, color: AppColors.border),
+          const Icon(
+            Icons.search_off_rounded,
+            size: 64,
+            color: AppColors.border,
+          ),
           const SizedBox(height: 16),
           Text(
             _searchQuery.isNotEmpty
                 ? loc.searchNoResult(_searchQuery)
                 : loc.noCategoryProduct,
-            style:
-                const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 16),
           TextButton(
@@ -1451,9 +1656,13 @@ class _ProductListScreenState extends State<ProductListScreen> {
               });
               context.read<ProductProvider>().setCategory(loc.catAll);
             },
-            child: Text(loc.homeAllProducts,
-                style: const TextStyle(
-                    color: AppColors.primary, fontWeight: FontWeight.w700)),
+            child: Text(
+              loc.homeAllProducts,
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ],
       ),

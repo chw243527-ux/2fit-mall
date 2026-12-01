@@ -57,8 +57,11 @@ class StoreNoticeCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(Icons.info_outline_rounded,
-                    size: r.sp(compact ? 17 : 19), color: AppColors.primary),
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: r.sp(compact ? 17 : 19),
+                  color: AppColors.primary,
+                ),
                 SizedBox(width: r.w(7)),
                 Expanded(
                   child: Text(
@@ -85,18 +88,18 @@ class StoreNoticeCard extends StatelessWidget {
             ),
             SizedBox(height: r.h(compact ? 6 : 8)),
             ..._purchaseItems.asMap().entries.map(
-                  (entry) => Padding(
-                    padding: EdgeInsets.only(bottom: r.h(compact ? 4 : 5)),
-                    child: Text(
-                      '${entry.key + 1}. ${entry.value}',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: r.sp(compact ? 10.5 : 12),
-                        height: compact ? 1.4 : 1.45,
-                      ),
-                    ),
+              (entry) => Padding(
+                padding: EdgeInsets.only(bottom: r.h(compact ? 4 : 5)),
+                child: Text(
+                  '${entry.key + 1}. ${entry.value}',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: r.sp(compact ? 10.5 : 12),
+                    height: compact ? 1.4 : 1.45,
                   ),
                 ),
+              ),
+            ),
           ],
           if (showPurchaseGuide && showAiImageGuide)
             Padding(
@@ -107,8 +110,11 @@ class StoreNoticeCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.auto_awesome_rounded,
-                    size: r.sp(compact ? 16 : 18), color: AppColors.accent),
+                Icon(
+                  Icons.auto_awesome_rounded,
+                  size: r.sp(compact ? 16 : 18),
+                  color: AppColors.accent,
+                ),
                 SizedBox(width: r.w(7)),
                 Expanded(
                   child: Text(

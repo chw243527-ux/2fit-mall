@@ -64,8 +64,10 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
     super.initState();
     _tabController = TabController(
       length: widget.subCategories.length,
-      initialIndex:
-          widget.initialTabIndex.clamp(0, widget.subCategories.length - 1),
+      initialIndex: widget.initialTabIndex.clamp(
+        0,
+        widget.subCategories.length - 1,
+      ),
       vsync: this,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -83,8 +85,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
     super.dispose();
   }
 
-  List<ProductModel> _getProducts(String filter,
-      {String? subName, String? middleName}) {
+  List<ProductModel> _getProducts(
+    String filter, {
+    String? subName,
+    String? middleName,
+  }) {
     final provider = context.watch<ProductProvider>();
     // provider.products는 다른 화면에서 선택한 카테고리로 이미 필터됐을 수
     // 있으므로, 카테고리 화면에서는 항상 전체 활성 원본에서 다시 필터링합니다.
@@ -122,19 +127,23 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
     if (_searchQuery.isNotEmpty) {
       all = all
           .where(
-              (p) => p.name.toLowerCase().contains(_searchQuery.toLowerCase()))
+            (p) => p.name.toLowerCase().contains(_searchQuery.toLowerCase()),
+          )
           .toList();
     }
     if (_selectedSize != null) {
       all = all.where((p) => p.sizes.contains(_selectedSize)).toList();
     }
-    all =
-        all.where((p) => p.price >= _minPrice && p.price <= _maxPrice).toList();
+    all = all
+        .where((p) => p.price >= _minPrice && p.price <= _maxPrice)
+        .toList();
     if (_onlySale) {
       all = all
-          .where((p) =>
-              p.isSale ||
-              (p.originalPrice != null && p.originalPrice! > p.price))
+          .where(
+            (p) =>
+                p.isSale ||
+                (p.originalPrice != null && p.originalPrice! > p.price),
+          )
           .toList();
     }
     if (_onlyFreeShipping) {
@@ -175,54 +184,55 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
   Widget build(BuildContext context) {
     if (isPcWeb(context)) return _buildPcLayout(context);
     return wrapWithPopScope(
-        context,
-        Scaffold(
-          key: _scaffoldKey,
-          backgroundColor: _bg,
-          // ── 우측 카테고리 드로어 ──
-          endDrawer: _buildCategoryDrawer(context),
-          body: NestedScrollView(
-            headerSliverBuilder: (context, innerBoxIsScrolled) => [
-              _buildSliverAppBar(),
-            ],
-            body: Column(
-              children: [
-                _buildCategoryHierarchy(),
-                _buildSortBar(),
-                Expanded(
-                  child: TabBarView(
-                    controller: _tabController,
-                    children: widget.subCategories.map((sub) {
-                      final provider = context.watch<ProductProvider>();
-                      if (provider.isLoading) {
-                        return const Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.textSecondary,
-                            strokeWidth: 1.5,
-                          ),
-                        );
-                      }
-                      final products = _getProducts(
-                        sub.filter,
-                        subName: sub.rawName ?? sub.name,
-                        middleName: sub.middleName,
+      context,
+      Scaffold(
+        key: _scaffoldKey,
+        backgroundColor: _bg,
+        // ── 우측 카테고리 드로어 ──
+        endDrawer: _buildCategoryDrawer(context),
+        body: NestedScrollView(
+          headerSliverBuilder: (context, innerBoxIsScrolled) => [
+            _buildSliverAppBar(),
+          ],
+          body: Column(
+            children: [
+              _buildCategoryHierarchy(),
+              _buildSortBar(),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: widget.subCategories.map((sub) {
+                    final provider = context.watch<ProductProvider>();
+                    if (provider.isLoading) {
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.textSecondary,
+                          strokeWidth: 1.5,
+                        ),
                       );
-                      return RefreshIndicator(
-                        color: _white,
-                        backgroundColor: _card,
-                        onRefresh: () =>
-                            context.read<ProductProvider>().refreshAll(),
-                        child: _isGridView
-                            ? _buildProductGrid(products)
-                            : _buildProductList(products),
-                      );
-                    }).toList(),
-                  ),
+                    }
+                    final products = _getProducts(
+                      sub.filter,
+                      subName: sub.rawName ?? sub.name,
+                      middleName: sub.middleName,
+                    );
+                    return RefreshIndicator(
+                      color: _white,
+                      backgroundColor: _card,
+                      onRefresh: () =>
+                          context.read<ProductProvider>().refreshAll(),
+                      child: _isGridView
+                          ? _buildProductGrid(products)
+                          : _buildProductList(products),
+                    );
+                  }).toList(),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ));
+        ),
+      ),
+    );
   }
 
   /// 대분류 페이지 안에서 현재 대분류의 중분류·소분류를 표시합니다.
@@ -276,7 +286,9 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 9, vertical: 5),
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
                         decoration: BoxDecoration(
                           color: _surface,
                           border: Border.all(color: _border),
@@ -329,8 +341,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                   const Spacer(),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child:
-                        const Icon(Icons.close_rounded, color: _grey, size: 22),
+                    child: const Icon(
+                      Icons.close_rounded,
+                      color: _grey,
+                      size: 22,
+                    ),
                   ),
                 ],
               ),
@@ -360,8 +375,9 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                                   categoryIcon: Icons.grid_view_rounded,
                                   subCategories: [
                                     SubCategory(
-                                        name: context.loc.t('전체 상품', '전체 상품'),
-                                        filter: context.loc.t('전체', '전체')),
+                                      name: context.loc.t('전체 상품', '전체 상품'),
+                                      filter: context.loc.t('전체', '전체'),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -370,18 +386,24 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 14),
+                            horizontal: 20,
+                            vertical: 14,
+                          ),
                           decoration: BoxDecoration(
                             color: isActive ? _card : Colors.transparent,
                             border: isActive
                                 ? const Border(
-                                    left: BorderSide(color: _white, width: 2))
+                                    left: BorderSide(color: _white, width: 2),
+                                  )
                                 : null,
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.grid_view_rounded,
-                                  size: 16, color: isActive ? _white : _grey),
+                              Icon(
+                                Icons.grid_view_rounded,
+                                size: 16,
+                                color: isActive ? _white : _grey,
+                              ),
                               const SizedBox(width: 12),
                               Text(
                                 context.loc.t('전체 상품', '전체 상품'),
@@ -412,7 +434,10 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
   }
 
   Widget _buildDrawerCategoryItem(
-      BuildContext context, CategoryData cat, bool isActive) {
+    BuildContext context,
+    CategoryData cat,
+    bool isActive,
+  ) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -443,11 +468,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
           ),
           child: Row(
             children: [
-              Icon(
-                cat.icon,
-                size: 18,
-                color: isActive ? _white : _grey,
-              ),
+              Icon(cat.icon, size: 18, color: isActive ? _white : _grey),
               const SizedBox(width: 14),
               Text(
                 cat.name,
@@ -486,8 +507,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
       elevation: 0,
       // 뒤로가기 버튼 (좌측)
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios_new_rounded,
-            color: _white, size: 19),
+        icon: const Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: _white,
+          size: 19,
+        ),
         onPressed: () => goBackOrHome(context),
       ),
       actions: [
@@ -505,8 +529,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
           clipBehavior: Clip.none,
           children: [
             IconButton(
-              icon: Icon(Icons.tune_rounded,
-                  color: _hasFilter ? _white : _grey, size: 22),
+              icon: Icon(
+                Icons.tune_rounded,
+                color: _hasFilter ? _white : _grey,
+                size: 22,
+              ),
               onPressed: _showFilterSheet,
             ),
             if (_hasFilter)
@@ -517,7 +544,9 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                   width: 7,
                   height: 7,
                   decoration: const BoxDecoration(
-                      color: _white, shape: BoxShape.circle),
+                    color: _white,
+                    shape: BoxShape.circle,
+                  ),
                 ),
               ),
           ],
@@ -596,37 +625,47 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
               insets: EdgeInsets.symmetric(horizontal: 4),
             ),
             labelStyle: const TextStyle(
-                fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 0.3),
-            unselectedLabelStyle:
-                const TextStyle(fontSize: 13, fontWeight: FontWeight.w400),
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.3,
+            ),
+            unselectedLabelStyle: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+            ),
             padding: EdgeInsets.zero,
             tabs: widget.subCategories
-                .map((sub) => Tab(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(sub.name),
-                          if (sub.tag != null) ...[
-                            const SizedBox(width: 4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 4, vertical: 1),
-                              decoration: BoxDecoration(
-                                color: _greyDim,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                              child: Text(
-                                sub.tag!,
-                                style: const TextStyle(
-                                    fontSize: 8,
-                                    fontWeight: FontWeight.w800,
-                                    color: _white),
+                .map(
+                  (sub) => Tab(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(sub.name),
+                        if (sub.tag != null) ...[
+                          const SizedBox(width: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _greyDim,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                            child: Text(
+                              sub.tag!,
+                              style: const TextStyle(
+                                fontSize: 8,
+                                fontWeight: FontWeight.w800,
+                                color: _white,
                               ),
                             ),
-                          ],
+                          ),
                         ],
-                      ),
-                    ))
+                      ],
+                    ),
+                  ),
+                )
                 .toList(),
           ),
         ),
@@ -666,8 +705,9 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                         e.value,
                         style: TextStyle(
                           fontSize: 12.5,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w400,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w400,
                           color: isSelected ? _white : _greyDim,
                           letterSpacing: 0.2,
                         ),
@@ -725,12 +765,15 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                 padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
                 child: Row(
                   children: [
-                    const Text('FILTER',
-                        style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                            color: _white,
-                            letterSpacing: 2.5)),
+                    const Text(
+                      'FILTER',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        color: _white,
+                        letterSpacing: 2.5,
+                      ),
+                    ),
                     const Spacer(),
                     TextButton(
                       onPressed: () {
@@ -743,13 +786,17 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                         });
                         setState(() {});
                       },
-                      child: Text(context.loc.t('초기화', '초기화'),
-                          style:
-                              const TextStyle(fontSize: 12, color: _greyDim)),
+                      child: Text(
+                        context.loc.t('초기화', '초기화'),
+                        style: const TextStyle(fontSize: 12, color: _greyDim),
+                      ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded,
-                          color: _grey, size: 20),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: _grey,
+                        size: 20,
+                      ),
                       onPressed: () => Navigator.pop(ctx),
                     ),
                   ],
@@ -779,8 +826,9 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                             decoration: BoxDecoration(
                               color: isSel ? _white : _card,
                               borderRadius: BorderRadius.circular(4),
-                              border:
-                                  Border.all(color: isSel ? _white : _border),
+                              border: Border.all(
+                                color: isSel ? _white : _border,
+                              ),
                             ),
                             child: Text(
                               s,
@@ -795,14 +843,16 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                       }).toList(),
                     ),
                     const SizedBox(height: 28),
-                    Row(children: [
-                      _filterLabel('PRICE'),
-                      const Spacer(),
-                      Text(
-                        '${_fmtPrice(_minPrice)}${loc.wonUnit} ~ ${_fmtPrice(_maxPrice)}${loc.wonUnit}',
-                        style: const TextStyle(fontSize: 12, color: _grey),
-                      ),
-                    ]),
+                    Row(
+                      children: [
+                        _filterLabel('PRICE'),
+                        const Spacer(),
+                        Text(
+                          '${_fmtPrice(_minPrice)}${loc.wonUnit} ~ ${_fmtPrice(_maxPrice)}${loc.wonUnit}',
+                          style: const TextStyle(fontSize: 12, color: _grey),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 4),
                     SliderTheme(
                       data: SliderTheme.of(context).copyWith(
@@ -811,8 +861,9 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                         thumbColor: _white,
                         overlayColor: Colors.white12,
                         trackHeight: 1.5,
-                        thumbShape:
-                            const RoundSliderThumbShape(enabledThumbRadius: 6),
+                        thumbShape: const RoundSliderThumbShape(
+                          enabledThumbRadius: 6,
+                        ),
                       ),
                       child: RangeSlider(
                         values: RangeValues(_minPrice, _maxPrice),
@@ -831,12 +882,14 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('0${loc.wonUnit2}',
-                            style:
-                                const TextStyle(fontSize: 11, color: _greyDim)),
-                        Text('300,000${loc.wonUnit2}',
-                            style:
-                                const TextStyle(fontSize: 11, color: _greyDim)),
+                        Text(
+                          '0${loc.wonUnit2}',
+                          style: const TextStyle(fontSize: 11, color: _greyDim),
+                        ),
+                        Text(
+                          '300,000${loc.wonUnit2}',
+                          style: const TextStyle(fontSize: 11, color: _greyDim),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 28),
@@ -849,13 +902,16 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                       });
                     }),
                     const SizedBox(height: 8),
-                    _filterToggleRow(loc.filterFreeShipOnly, _onlyFreeShipping,
-                        (v) {
-                      setModal(() {
-                        _onlyFreeShipping = v;
-                        setState(() {});
-                      });
-                    }),
+                    _filterToggleRow(
+                      loc.filterFreeShipOnly,
+                      _onlyFreeShipping,
+                      (v) {
+                        setModal(() {
+                          _onlyFreeShipping = v;
+                          setState(() {});
+                        });
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -871,13 +927,17 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                       foregroundColor: _bg,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6)),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
                     ),
-                    child: Text(loc.filterApply,
-                        style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1)),
+                    child: Text(
+                      loc.filterApply,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -888,15 +948,21 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
     );
   }
 
-  Widget _filterLabel(String text) => Text(text,
-      style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w900,
-          color: _greyDim,
-          letterSpacing: 2));
+  Widget _filterLabel(String text) => Text(
+    text,
+    style: const TextStyle(
+      fontSize: 11,
+      fontWeight: FontWeight.w900,
+      color: _greyDim,
+      letterSpacing: 2,
+    ),
+  );
 
   Widget _filterToggleRow(
-      String label, bool value, ValueChanged<bool> onChanged) {
+    String label,
+    bool value,
+    ValueChanged<bool> onChanged,
+  ) {
     return GestureDetector(
       onTap: () => onChanged(!value),
       child: Container(
@@ -914,8 +980,10 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
               decoration: BoxDecoration(
                 color: value ? _white : Colors.transparent,
                 borderRadius: BorderRadius.circular(3),
-                border:
-                    Border.all(color: value ? _white : _greyDim, width: 1.5),
+                border: Border.all(
+                  color: value ? _white : _greyDim,
+                  width: 1.5,
+                ),
               ),
               child: value
                   ? const Icon(Icons.check_rounded, size: 12, color: _bg)
@@ -937,142 +1005,159 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
   }
 
   String _fmtPrice(double v) => v.toInt().toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]},',
+  );
 
   // ══════════════════════════════════════════════════════
   // PC 레이아웃
   // ══════════════════════════════════════════════════════
   Widget _buildPcLayout(BuildContext context) {
     return wrapWithPopScope(
-        context,
-        Scaffold(
-          backgroundColor: _bg,
-          appBar: AppBar(
-            backgroundColor: _surface,
-            elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.chevron_left_rounded,
-                  color: _white, size: 26),
-              onPressed: () => goBackOrHome(context),
+      context,
+      Scaffold(
+        backgroundColor: _bg,
+        appBar: AppBar(
+          backgroundColor: _surface,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.chevron_left_rounded,
+              color: _white,
+              size: 26,
             ),
-            title: Text(
-              widget.categoryName.toUpperCase(),
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
-                color: _white,
-                letterSpacing: 3,
+            onPressed: () => goBackOrHome(context),
+          ),
+          title: Text(
+            widget.categoryName.toUpperCase(),
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              color: _white,
+              letterSpacing: 3,
+            ),
+          ),
+          centerTitle: false,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(44),
+            child: Container(
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: _divider)),
               ),
-            ),
-            centerTitle: false,
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(44),
-              child: Container(
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: _divider)),
+              child: TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                labelColor: _white,
+                unselectedLabelColor: _greyDim,
+                indicator: const UnderlineTabIndicator(
+                  borderSide: BorderSide(color: _white, width: 2),
+                  insets: EdgeInsets.symmetric(horizontal: 4),
                 ),
-                child: TabBar(
-                  controller: _tabController,
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  labelColor: _white,
-                  unselectedLabelColor: _greyDim,
-                  indicator: const UnderlineTabIndicator(
-                    borderSide: BorderSide(color: _white, width: 2),
-                    insets: EdgeInsets.symmetric(horizontal: 4),
-                  ),
-                  labelStyle: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700),
-                  unselectedLabelStyle: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w400),
-                  padding: EdgeInsets.zero,
-                  tabs: widget.subCategories
-                      .map((sub) => Tab(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(sub.name),
-                                if (sub.tag != null) ...[
-                                  const SizedBox(width: 4),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 4, vertical: 1),
-                                    decoration: BoxDecoration(
-                                        color: _greyDim,
-                                        borderRadius: BorderRadius.circular(2)),
-                                    child: Text(sub.tag!,
-                                        style: const TextStyle(
-                                            fontSize: 8,
-                                            fontWeight: FontWeight.w800,
-                                            color: _white)),
+                labelStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+                unselectedLabelStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                ),
+                padding: EdgeInsets.zero,
+                tabs: widget.subCategories
+                    .map(
+                      (sub) => Tab(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(sub.name),
+                            if (sub.tag != null) ...[
+                              const SizedBox(width: 4),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 1,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _greyDim,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                                child: Text(
+                                  sub.tag!,
+                                  style: const TextStyle(
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.w800,
+                                    color: _white,
                                   ),
-                                ],
-                              ],
-                            ),
-                          ))
-                      .toList(),
-                ),
-              ),
-            ),
-          ),
-          // body는 Scaffold가 tight height를 주므로 Column > Expanded 구조가 동작함
-          // Center를 body 최상위로 쓰면 자식에 unbounded height → Expanded 0px 버그
-          body: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1280),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(width: 200, child: _buildPcSidebar()),
-                    const SizedBox(width: 28),
-                    Expanded(
-                      child: Column(
-                        children: [
-                          _buildPcTopBar(),
-                          _buildCategoryHierarchy(),
-                          const SizedBox(height: 16),
-                          Expanded(
-                            child: TabBarView(
-                              controller: _tabController,
-                              children: widget.subCategories.map((sub) {
-                                final provider =
-                                    context.watch<ProductProvider>();
-                                if (provider.isLoading) {
-                                  return const Center(
-                                    child: CircularProgressIndicator(
-                                        color: Colors.white30,
-                                        strokeWidth: 1.5),
-                                  );
-                                }
-                                final products = _getProducts(
-                                  sub.filter,
-                                  subName: sub.rawName ?? sub.name,
-                                  middleName: sub.middleName,
-                                );
-                                return RefreshIndicator(
-                                  color: _white,
-                                  backgroundColor: _card,
-                                  onRefresh: () => context
-                                      .read<ProductProvider>()
-                                      .refreshAll(),
-                                  child: _buildPcProductGrid(products),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                        ],
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    )
+                    .toList(),
               ),
             ),
           ),
-        ));
+        ),
+        // body는 Scaffold가 tight height를 주므로 Column > Expanded 구조가 동작함
+        // Center를 body 최상위로 쓰면 자식에 unbounded height → Expanded 0px 버그
+        body: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1280),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 200, child: _buildPcSidebar()),
+                  const SizedBox(width: 28),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        _buildPcTopBar(),
+                        _buildCategoryHierarchy(),
+                        const SizedBox(height: 16),
+                        Expanded(
+                          child: TabBarView(
+                            controller: _tabController,
+                            children: widget.subCategories.map((sub) {
+                              final provider = context.watch<ProductProvider>();
+                              if (provider.isLoading) {
+                                return const Center(
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white30,
+                                    strokeWidth: 1.5,
+                                  ),
+                                );
+                              }
+                              final products = _getProducts(
+                                sub.filter,
+                                subName: sub.rawName ?? sub.name,
+                                middleName: sub.middleName,
+                              );
+                              return RefreshIndicator(
+                                color: _white,
+                                backgroundColor: _card,
+                                onRefresh: () => context
+                                    .read<ProductProvider>()
+                                    .refreshAll(),
+                                child: _buildPcProductGrid(products),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildPcSidebar() {
@@ -1088,12 +1173,15 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('SORT',
-              style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  color: _greyDim,
-                  letterSpacing: 2.5)),
+          const Text(
+            'SORT',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
+              color: _greyDim,
+              letterSpacing: 2.5,
+            ),
+          ),
           const SizedBox(height: 12),
           ...sortMap.entries.map((e) {
             final isSel = _sortBy == e.key;
@@ -1110,7 +1198,9 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                         shape: BoxShape.circle,
                         color: isSel ? _white : Colors.transparent,
                         border: Border.all(
-                            color: isSel ? _white : _greyDim, width: 1.5),
+                          color: isSel ? _white : _greyDim,
+                          width: 1.5,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -1130,12 +1220,15 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
           const SizedBox(height: 24),
           Container(height: 1, color: _divider),
           const SizedBox(height: 24),
-          const Text('SIZE',
-              style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  color: _greyDim,
-                  letterSpacing: 2.5)),
+          const Text(
+            'SIZE',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
+              color: _greyDim,
+              letterSpacing: 2.5,
+            ),
+          ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 6,
@@ -1168,19 +1261,24 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
           const SizedBox(height: 24),
           Container(height: 1, color: _divider),
           const SizedBox(height: 24),
-          Row(children: [
-            const Text('PRICE',
+          Row(
+            children: [
+              const Text(
+                'PRICE',
                 style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                    color: _greyDim,
-                    letterSpacing: 2.5)),
-            const Spacer(),
-            Text(
-              '${_fmtPrice(_minPrice)}~${_fmtPrice(_maxPrice)}',
-              style: const TextStyle(fontSize: 10, color: _grey),
-            ),
-          ]),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  color: _greyDim,
+                  letterSpacing: 2.5,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${_fmtPrice(_minPrice)}~${_fmtPrice(_maxPrice)}',
+                style: const TextStyle(fontSize: 10, color: _grey),
+              ),
+            ],
+          ),
           const SizedBox(height: 4),
           RangeSlider(
             values: RangeValues(_minPrice, _maxPrice),
@@ -1197,18 +1295,27 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
           const SizedBox(height: 24),
           Container(height: 1, color: _divider),
           const SizedBox(height: 24),
-          const Text('OPTIONS',
-              style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  color: _greyDim,
-                  letterSpacing: 2.5)),
+          const Text(
+            'OPTIONS',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
+              color: _greyDim,
+              letterSpacing: 2.5,
+            ),
+          ),
           const SizedBox(height: 12),
-          _sidebarToggle(loc.filterSaleOnly, _onlySale,
-              (v) => setState(() => _onlySale = v)),
+          _sidebarToggle(
+            loc.filterSaleOnly,
+            _onlySale,
+            (v) => setState(() => _onlySale = v),
+          ),
           const SizedBox(height: 8),
-          _sidebarToggle(loc.filterFreeShipOnly, _onlyFreeShipping,
-              (v) => setState(() => _onlyFreeShipping = v)),
+          _sidebarToggle(
+            loc.filterFreeShipOnly,
+            _onlyFreeShipping,
+            (v) => setState(() => _onlyFreeShipping = v),
+          ),
           const SizedBox(height: 24),
           if (_hasFilter)
             GestureDetector(
@@ -1219,11 +1326,14 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                 _onlySale = false;
                 _onlyFreeShipping = false;
               }),
-              child: Text(context.loc.t('초기화', '초기화'),
-                  style: const TextStyle(
-                      fontSize: 12,
-                      color: _greyDim,
-                      decoration: TextDecoration.underline)),
+              child: Text(
+                context.loc.t('초기화', '초기화'),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: _greyDim,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
             ),
         ],
       ),
@@ -1231,7 +1341,10 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
   }
 
   Widget _sidebarToggle(
-      String label, bool value, ValueChanged<bool> onChanged) {
+    String label,
+    bool value,
+    ValueChanged<bool> onChanged,
+  ) {
     return GestureDetector(
       onTap: () => onChanged(!value),
       child: Row(
@@ -1296,8 +1409,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                     onTap: () => setState(() => _searchQuery = ''),
                     child: const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 8),
-                      child:
-                          Icon(Icons.close_rounded, size: 16, color: _greyDim),
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: _greyDim,
+                      ),
                     ),
                   ),
               ],
@@ -1313,11 +1429,17 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
           ),
           child: Row(
             children: [
-              _pcToggleBtn(Icons.grid_view_rounded, _isGridView,
-                  () => setState(() => _isGridView = true)),
+              _pcToggleBtn(
+                Icons.grid_view_rounded,
+                _isGridView,
+                () => setState(() => _isGridView = true),
+              ),
               Container(width: 1, height: 20, color: _border),
-              _pcToggleBtn(Icons.view_list_rounded, !_isGridView,
-                  () => setState(() => _isGridView = false)),
+              _pcToggleBtn(
+                Icons.view_list_rounded,
+                !_isGridView,
+                () => setState(() => _isGridView = false),
+              ),
             ],
           ),
         ),
@@ -1402,15 +1524,20 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
     );
   }
 
-// ignore: unused_element
-  Widget _buildListItem(BuildContext context, ProductModel product,
-      {bool pc = false}) {
+  // ignore: unused_element
+  Widget _buildListItem(
+    BuildContext context,
+    ProductModel product, {
+    bool pc = false,
+  }) {
     final imgSize = pc ? 130.0 : 100.0;
     return GestureDetector(
       onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-              builder: (_) => ProductDetailScreen(product: product))),
+        context,
+        MaterialPageRoute(
+          builder: (_) => ProductDetailScreen(product: product),
+        ),
+      ),
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
@@ -1421,8 +1548,9 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
         child: Row(
           children: [
             ClipRRect(
-              borderRadius:
-                  const BorderRadius.horizontal(left: Radius.circular(8)),
+              borderRadius: const BorderRadius.horizontal(
+                left: Radius.circular(8),
+              ),
               child: SizedBox(
                 width: imgSize,
                 height: imgSize,
@@ -1430,8 +1558,12 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                     ? NetImage(product.images.first, fit: BoxFit.cover)
                     : Container(
                         color: _surface,
-                        child: const Icon(Icons.image_not_supported_outlined,
-                            color: _greyDim, size: 28)),
+                        child: const Icon(
+                          Icons.image_not_supported_outlined,
+                          color: _greyDim,
+                          size: 28,
+                        ),
+                      ),
               ),
             ),
             Expanded(
@@ -1484,12 +1616,19 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                     if (product.reviewCount > 0)
                       Row(
                         children: [
-                          const Icon(Icons.star_rounded,
-                              size: 12, color: AppColors.accent),
+                          const Icon(
+                            Icons.star_rounded,
+                            size: 12,
+                            color: AppColors.accent,
+                          ),
                           const SizedBox(width: 2),
-                          Text('${product.rating} (${product.reviewCount})',
-                              style: const TextStyle(
-                                  fontSize: 11, color: _greyDim)),
+                          Text(
+                            '${product.rating} (${product.reviewCount})',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: _greyDim,
+                            ),
+                          ),
                         ],
                       ),
                   ],
@@ -1510,12 +1649,16 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
         children: [
           const Icon(Icons.inbox_outlined, size: 48, color: _greyDim),
           const SizedBox(height: 14),
-          Text(loc.categoryNoProducts,
-              style: const TextStyle(fontSize: 14, color: _grey)),
+          Text(
+            loc.categoryNoProducts,
+            style: const TextStyle(fontSize: 14, color: _grey),
+          ),
           if (_searchQuery.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text('"$_searchQuery" ${loc.searchNoResult}',
-                style: const TextStyle(fontSize: 12, color: _greyDim)),
+            Text(
+              '"$_searchQuery" ${loc.searchNoResult}',
+              style: const TextStyle(fontSize: 12, color: _greyDim),
+            ),
           ],
         ],
       ),
@@ -1531,12 +1674,21 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
         border: Border.all(color: _border),
         borderRadius: BorderRadius.circular(2),
       ),
-      child: Text(text,
-          style: const TextStyle(
-              color: _grey, fontSize: 9, fontWeight: FontWeight.w700)),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: _grey,
+          fontSize: 9,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 
-  String _fmt(double price) => price.toStringAsFixed(0).replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+  String _fmt(double price) => price
+      .toStringAsFixed(0)
+      .replaceAllMapped(
+        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+        (m) => '${m[1]},',
+      );
 }

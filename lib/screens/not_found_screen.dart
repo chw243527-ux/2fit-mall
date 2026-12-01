@@ -65,8 +65,10 @@ class NotFoundScreen extends StatelessWidget {
 
                 // 서브 메시지
                 Text(
-                  context.loc.t('요청하신 페이지가 존재하지 않거나 이동되었을 수 있습니다',
-                      '요청하신 페이지가 존재하지 않거나\n이동되었을 수 있습니다.'),
+                  context.loc.t(
+                    '요청하신 페이지가 존재하지 않거나 이동되었을 수 있습니다',
+                    '요청하신 페이지가 존재하지 않거나\n이동되었을 수 있습니다.',
+                  ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
@@ -83,10 +85,9 @@ class NotFoundScreen extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: () {
                       // 네비게이터 스택 초기화 후 홈으로
-                      Navigator.of(context).pushNamedAndRemoveUntil(
-                        '/',
-                        (route) => false,
-                      );
+                      Navigator.of(
+                        context,
+                      ).pushNamedAndRemoveUntil('/', (route) => false);
                     },
                     icon: const Icon(Icons.home_rounded, size: 20),
                     label: Text(
@@ -117,10 +118,9 @@ class NotFoundScreen extends StatelessWidget {
                       if (Navigator.of(context).canPop()) {
                         Navigator.of(context).pop();
                       } else {
-                        Navigator.of(context).pushNamedAndRemoveUntil(
-                          '/',
-                          (route) => false,
-                        );
+                        Navigator.of(
+                          context,
+                        ).pushNamedAndRemoveUntil('/', (route) => false);
                       }
                     },
                     icon: const Icon(Icons.arrow_back_rounded, size: 20),

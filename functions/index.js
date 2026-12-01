@@ -3943,7 +3943,7 @@ exports.cancelNextrGroupPaymentLink = onRequest({ cors: PAYMENT_CORS }, async (r
 
 // ══════════════════════════════════════════════════════
 // 결제 전 단체주문 상담서 접수
-// 클라이언트 시간으로 주문번호를 만들지 않고 서버 transaction에서 발급합니다.
+// 주문서 화면에서 미리 표시한 주문번호를 서버 transaction에서 확정합니다.
 // ══════════════════════════════════════════════════════
 exports.submitGroupOrderInquiry = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -3984,12 +3984,26 @@ exports.submitGroupOrderInquiry = onRequest({ cors: PAYMENT_CORS }, async (req, 
     const dateKey = now.toISOString().slice(0, 10).replace(/-/g, '');
     const counterRef = db.collection('_counters').doc(`group_inquiry_${dateKey}`);
     const inquiryRef = db.collection('group_order_inquiries').doc();
+    const requestedOrderNumber = typeof body.orderNumber === 'string'
+      && /^GO-\d{8}-[A-Z0-9]{6}$/.test(body.orderNumber.trim())
+      ? body.orderNumber.trim()
+      : '';
     let orderNumber = '';
     await db.runTransaction(async (tx) => {
-      const counterSnap = await tx.get(counterRef);
-      const next = Number(counterSnap.data()?.value || 0) + 1;
-      tx.set(counterRef, { value: next, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-      orderNumber = `GO-${dateKey}-${String(next).padStart(4, '0')}`;
+      if (requestedOrderNumber) {
+        const duplicateSnap = await tx.get(
+          db.collection('group_order_inquiries')
+            .where('orderNumber', '==', requestedOrderNumber)
+            .limit(1),
+        );
+        if (duplicateSnap.empty) orderNumber = requestedOrderNumber;
+      }
+      if (!orderNumber) {
+        const counterSnap = await tx.get(counterRef);
+        const next = Number(counterSnap.data()?.value || 0) + 1;
+        tx.set(counterRef, { value: next, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+        orderNumber = `GO-${dateKey}-${String(next).padStart(4, '0')}`;
+      }
       tx.set(inquiryRef, {
         ...body,
         userId: auth.uid,

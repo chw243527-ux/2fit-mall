@@ -69,13 +69,13 @@ class NetImage extends StatelessWidget {
         builder: (context, constraints) {
           final measuredW = _needsMeasure(width)
               ? (constraints.maxWidth.isFinite && constraints.maxWidth > 0
-                  ? constraints.maxWidth
-                  : null)
+                    ? constraints.maxWidth
+                    : null)
               : width;
           final measuredH = _needsMeasure(height)
               ? (constraints.maxHeight.isFinite && constraints.maxHeight > 0
-                  ? constraints.maxHeight
-                  : null)
+                    ? constraints.maxHeight
+                    : null)
               : height;
 
           return _WebImage(
@@ -126,8 +126,11 @@ class NetImage extends StatelessWidget {
       height: _needsMeasure(height) ? null : height,
       color: backgroundColor ?? AppColors.surfaceGray,
       child: const Center(
-        child: Icon(Icons.broken_image_outlined,
-            color: AppColors.border, size: 28),
+        child: Icon(
+          Icons.broken_image_outlined,
+          color: AppColors.border,
+          size: 28,
+        ),
       ),
     );
   }
@@ -189,8 +192,11 @@ class _WebImage extends StatelessWidget {
         height: height,
         color: backgroundColor ?? AppColors.surfaceGray,
         child: const Center(
-          child: Icon(Icons.broken_image_outlined,
-              color: AppColors.border, size: 28),
+          child: Icon(
+            Icons.broken_image_outlined,
+            color: AppColors.border,
+            size: 28,
+          ),
         ),
       ),
     );

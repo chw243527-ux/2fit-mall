@@ -30,8 +30,9 @@ class WinterCollectionScreen extends StatelessWidget {
     final products = context.watch<ProductProvider>().products;
     final active = products.where((p) => p.isActive).toList();
     final newProducts = active.where((p) => p.isNewActive).toList();
-    final winterProducts =
-        active.where((p) => p.category == '아우터' || p.category == '세트').toList();
+    final winterProducts = active
+        .where((p) => p.category == '아우터' || p.category == '세트')
+        .toList();
     final displayProducts = [
       ...newProducts,
       ...winterProducts.where((p) => !newProducts.contains(p)),
@@ -62,13 +63,12 @@ class WinterCollectionScreen extends StatelessWidget {
                     final columns = constraints.crossAxisExtent >= 1000
                         ? 4
                         : constraints.crossAxisExtent >= 620
-                            ? 3
-                            : 2;
+                        ? 3
+                        : 2;
                     return SliverGrid(
                       delegate: SliverChildBuilderDelegate(
-                        (context, index) => ProductCard(
-                          product: displayProducts[index],
-                        ),
+                        (context, index) =>
+                            ProductCard(product: displayProducts[index]),
                         childCount: displayProducts.length,
                       ),
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -102,9 +102,8 @@ class WinterCollectionScreen extends StatelessWidget {
             // 첨부한 16:9 디자인의 텍스트·상품이 잘리지 않도록
             // 원본 비율을 그대로 표시합니다.
             fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => const ColoredBox(
-              color: Color(0xFF101C2B),
-            ),
+            errorBuilder: (_, __, ___) =>
+                const ColoredBox(color: Color(0xFF101C2B)),
           ),
         ],
       ),

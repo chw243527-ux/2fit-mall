@@ -82,16 +82,15 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
       OrderStatus.processing => AppColors.primary,
       OrderStatus.shipped => const Color(0xFF6A5ACD),
       OrderStatus.delivered ||
-      OrderStatus.purchaseConfirmed =>
-        AppColors.success,
+      OrderStatus.purchaseConfirmed => AppColors.success,
       OrderStatus.cancelled || OrderStatus.refunded => AppColors.error,
     };
   }
 
-  String _money(double value) => value
-      .toInt()
-      .toString()
-      .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
+  String _money(double value) => value.toInt().toString().replaceAllMapped(
+    RegExp(r'(\d)(?=(\d{3})+$)'),
+    (m) => '${m[1]},',
+  );
 
   String _date(DateTime value) =>
       '${value.year}.${value.month.toString().padLeft(2, '0')}.${value.day.toString().padLeft(2, '0')} '
@@ -103,7 +102,8 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
       stream: OrderService.watchAllOrders(),
       builder: (context, snapshot) {
         final orders = _filtered(snapshot.data ?? const <OrderModel>[]);
-        final isLoading = snapshot.connectionState == ConnectionState.waiting &&
+        final isLoading =
+            snapshot.connectionState == ConnectionState.waiting &&
             !snapshot.hasData;
         return Container(
           color: AppColors.background,
@@ -114,15 +114,14 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
                 child: isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : orders.isEmpty
-                        ? _buildEmpty()
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-                            itemCount: orders.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 10),
-                            itemBuilder: (_, index) =>
-                                _buildOrderCard(orders[index]),
-                          ),
+                    ? _buildEmpty()
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+                        itemCount: orders.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (_, index) =>
+                            _buildOrderCard(orders[index]),
+                      ),
               ),
             ],
           ),
@@ -142,8 +141,10 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
         );
-        final countText = Text('$count건',
-            style: const TextStyle(color: AppColors.textSecondary));
+        final countText = Text(
+          '$count건',
+          style: const TextStyle(color: AppColors.textSecondary),
+        );
         final policyButton = OutlinedButton.icon(
           onPressed: _openPolicyDialog,
           icon: const Icon(Icons.tune_rounded, size: 16),
@@ -184,7 +185,7 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
           ),
         );
         final status = DropdownButtonFormField<String>(
-          value: _statusFilter,
+          initialValue: _statusFilter,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: '주문 상태',
@@ -197,12 +198,16 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
             ),
           ),
           items: _statusOptions.entries
-              .map((entry) => DropdownMenuItem(
-                    value: entry.key,
-                    child: Text(entry.value,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12)),
-                  ))
+              .map(
+                (entry) => DropdownMenuItem(
+                  value: entry.key,
+                  child: Text(
+                    entry.value,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+              )
               .toList(),
           onChanged: (value) => setState(() => _statusFilter = value ?? 'all'),
         );
@@ -254,8 +259,9 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
             const SizedBox(height: 12),
             TextField(
               controller: discountCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
                 labelText: '단체주문 할인율',
                 suffixText: '%',
@@ -266,8 +272,9 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('취소')),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('취소'),
+          ),
           FilledButton(
             onPressed: () {
               final minimum = int.tryParse(minCtrl.text.trim());
@@ -278,13 +285,16 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
                   discount < 0 ||
                   discount > 90) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('수량과 할인율을 올바르게 입력해 주세요.')));
+                  const SnackBar(content: Text('수량과 할인율을 올바르게 입력해 주세요.')),
+                );
                 return;
               }
               Navigator.pop(
                 dialogContext,
                 GroupOrderPolicy(
-                    minimumQuantity: minimum, discountRate: discount),
+                  minimumQuantity: minimum,
+                  discountRate: discount,
+                ),
               );
             },
             child: const Text('저장'),
@@ -298,12 +308,14 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
     try {
       await GroupOrderPolicyService.savePolicy(result);
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('단체주문 정책을 저장했습니다.')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('단체주문 정책을 저장했습니다.')));
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('정책 저장 실패: $error')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('정책 저장 실패: $error')));
     }
   }
 
@@ -314,8 +326,10 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
         children: [
           Icon(Icons.groups_rounded, size: 48, color: Colors.grey.shade400),
           const SizedBox(height: 10),
-          const Text('조건에 맞는 단체주문이 없습니다',
-              style: TextStyle(color: AppColors.textSecondary)),
+          const Text(
+            '조건에 맞는 단체주문이 없습니다',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
         ],
       ),
     );
@@ -323,8 +337,8 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
 
   Widget _buildOrderCard(OrderModel order) {
     final options = order.customOptions ?? const <String, dynamic>{};
-    final teamName =
-        (order.groupName ?? options['teamName'] ?? '팀명 미입력').toString();
+    final teamName = (order.groupName ?? options['teamName'] ?? '팀명 미입력')
+        .toString();
     final manager = (options['manager'] ?? order.userName).toString();
     final phone = (options['phone'] ?? order.userPhone).toString();
     final count =
@@ -347,31 +361,41 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
             Row(
               children: [
                 Expanded(
-                  child: Text(teamName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w800)),
+                  child: Text(
+                    teamName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text(_statusLabel(order.status),
-                      style: TextStyle(
-                          color: color,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700)),
+                  child: Text(
+                    _statusLabel(order.status),
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            Text('${order.id} · ${_date(order.createdAt)}',
-                style:
-                    const TextStyle(fontSize: 11, color: AppColors.textHint)),
+            Text(
+              '${order.id} · ${_date(order.createdAt)}',
+              style: const TextStyle(fontSize: 11, color: AppColors.textHint),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 14,
@@ -387,11 +411,14 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
             const Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Text('상세 보기',
-                    style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700)),
+                Text(
+                  '상세 보기',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 SizedBox(width: 3),
                 Icon(Icons.chevron_right_rounded, size: 18),
               ],
@@ -408,9 +435,10 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
       children: [
         Icon(icon, size: 15, color: AppColors.textSecondary),
         const SizedBox(width: 4),
-        Text(text,
-            style:
-                const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        Text(
+          text,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
       ],
     );
   }
@@ -426,9 +454,9 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
               .clamp(280.0, 560.0)
               .toDouble();
           return AlertDialog(
-            title: Text(order.groupName ??
-                options['teamName']?.toString() ??
-                '단체주문 상세'),
+            title: Text(
+              order.groupName ?? options['teamName']?.toString() ?? '단체주문 상세',
+            ),
             content: SizedBox(
               width: dialogWidth,
               child: SingleChildScrollView(
@@ -438,32 +466,46 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
                     _detailLine('주문번호', order.id),
                     _detailLine('접수일시', _date(order.createdAt)),
                     _detailLine(
-                        '담당자', '${options['manager'] ?? order.userName}'),
+                      '담당자',
+                      '${options['manager'] ?? order.userName}',
+                    ),
                     _detailLine(
-                        '연락처', '${options['phone'] ?? order.userPhone}'),
+                      '연락처',
+                      '${options['phone'] ?? order.userPhone}',
+                    ),
                     _detailLine(
-                        '이메일', '${options['email'] ?? order.userEmail}'),
-                    _detailLine('인원',
-                        '${options['persons'] ?? order.groupCount ?? '-'}명'),
+                      '이메일',
+                      '${options['email'] ?? order.userEmail}',
+                    ),
+                    _detailLine(
+                      '인원',
+                      '${options['persons'] ?? order.groupCount ?? '-'}명',
+                    ),
                     _detailLine('배송지', order.userAddress),
                     _detailLine('주문금액', '₩${_money(order.totalAmount)}'),
                     if (options['memo'] != null)
                       _detailLine('메모', '${options['memo']}'),
                     const Divider(height: 28),
-                    const Text('주문 상품',
-                        style: TextStyle(fontWeight: FontWeight.w800)),
+                    const Text(
+                      '주문 상품',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
                     const SizedBox(height: 8),
-                    ...order.items.map((item) => Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: Text(
-                            '${item.productName} · ${item.color} · ${item.size} · ${item.quantity}개',
-                            softWrap: true,
-                          ),
-                        )),
+                    ...order.items.map(
+                      (item) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text(
+                          '${item.productName} · ${item.color} · ${item.size} · ${item.quantity}개',
+                          softWrap: true,
+                        ),
+                      ),
+                    ),
                     if (_isSingletOrder(order)) ...[
                       const SizedBox(height: 16),
-                      const Text('싱글렛 단체주문 주문서',
-                          style: TextStyle(fontWeight: FontWeight.w800)),
+                      const Text(
+                        '싱글렛 단체주문 주문서',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
@@ -472,16 +514,20 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
                           OutlinedButton.icon(
                             onPressed: _isGeneratingPdf
                                 ? null
-                                : () => _downloadSingletPdf(order,
-                                    productionOnly: false),
+                                : () => _downloadSingletPdf(
+                                    order,
+                                    productionOnly: false,
+                                  ),
                             icon: const Icon(Icons.picture_as_pdf, size: 17),
                             label: const Text('고객용 PDF 다운로드'),
                           ),
                           FilledButton.icon(
                             onPressed: _isGeneratingPdf
                                 ? null
-                                : () => _downloadSingletPdf(order,
-                                    productionOnly: true),
+                                : () => _downloadSingletPdf(
+                                    order,
+                                    productionOnly: true,
+                                  ),
                             icon: const Icon(Icons.factory_outlined, size: 17),
                             label: const Text('발주용 PDF 다운로드'),
                           ),
@@ -489,23 +535,29 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
                       ),
                     ],
                     const SizedBox(height: 16),
-                    const Text('상태 변경',
-                        style: TextStyle(fontWeight: FontWeight.w800)),
+                    const Text(
+                      '상태 변경',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<OrderStatus>(
-                      value: selected,
+                      initialValue: selected,
                       items: OrderStatus.values
-                          .map((status) => DropdownMenuItem(
-                                value: status,
-                                child: Text(_statusLabel(status)),
-                              ))
+                          .map(
+                            (status) => DropdownMenuItem(
+                              value: status,
+                              child: Text(_statusLabel(status)),
+                            ),
+                          )
                           .toList(),
                       onChanged: (value) {
                         if (value != null)
                           setDialogState(() => selected = value);
                       },
                       decoration: const InputDecoration(
-                          isDense: true, border: OutlineInputBorder()),
+                        isDense: true,
+                        border: OutlineInputBorder(),
+                      ),
                     ),
                   ],
                 ),
@@ -513,8 +565,9 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
             ),
             actions: [
               TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('닫기')),
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('닫기'),
+              ),
               FilledButton(
                 onPressed: selected == order.status
                     ? null
@@ -535,9 +588,9 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('상태 변경에 실패했습니다: $error')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('상태 변경에 실패했습니다: $error')));
     }
   }
 
@@ -555,13 +608,15 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
     return text.contains('싱글렛') || text.contains('singlet');
   }
 
-  Future<void> _downloadSingletPdf(OrderModel order,
-      {required bool productionOnly}) async {
+  Future<void> _downloadSingletPdf(
+    OrderModel order, {
+    required bool productionOnly,
+  }) async {
     if (!_isSingletOrder(order)) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('싱글렛 단체주문 전용 주문서가 아닙니다.'),
-        ));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('싱글렛 단체주문 전용 주문서가 아닙니다.')));
       }
       return;
     }
@@ -586,10 +641,12 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
         final directory = await getTemporaryDirectory();
         final path = '${directory.path}/$fileName';
         await File(path).writeAsBytes(bytes, flush: true);
-        await SharePlus.instance.share(ShareParams(
-          files: [XFile(path, mimeType: 'application/pdf', name: fileName)],
-          subject: '싱글렛 단체주문 $suffix 주문서',
-        ));
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(path, mimeType: 'application/pdf', name: fileName)],
+            subject: '싱글렛 단체주문 $suffix 주문서',
+          ),
+        );
       }
       await _writePdfAuditLog(
         orderId: latestOrder.id,
@@ -631,8 +688,10 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
           'documentType': documentType,
           'outcome': outcome,
           if (error != null)
-            'error':
-                error.substring(0, error.length > 500 ? 500 : error.length),
+            'error': error.substring(
+              0,
+              error.length > 500 ? 500 : error.length,
+            ),
         },
       );
     } catch (_) {
@@ -647,13 +706,21 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-              width: 78,
-              child: Text(label,
-                  style: const TextStyle(
-                      color: AppColors.textSecondary, fontSize: 12))),
+            width: 78,
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+          ),
           Expanded(
-              child: Text(value.isEmpty ? '-' : value,
-                  style: const TextStyle(fontSize: 13))),
+            child: Text(
+              value.isEmpty ? '-' : value,
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
         ],
       ),
     );
@@ -661,6 +728,6 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
 }
 
 extension on OrderModel {
-// ignore: unused_element
+  // ignore: unused_element
   int? get groupCountOrNull => groupCount;
 }

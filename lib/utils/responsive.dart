@@ -107,13 +107,7 @@ class Responsive {
     double top = 0,
     double right = 0,
     double bottom = 0,
-  }) =>
-      EdgeInsets.fromLTRB(
-        w(left),
-        h(top),
-        w(right),
-        h(bottom),
-      );
+  }) => EdgeInsets.fromLTRB(w(left), h(top), w(right), h(bottom));
 
   EdgeInsets symmetric({double h = 0, double v = 0}) =>
       EdgeInsets.symmetric(horizontal: w(h), vertical: this.h(v));

@@ -14,12 +14,26 @@
 // ══════════════════════════════════════════════════════════════
 import 'dart:async';
 import 'dart:convert';
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:js' as js;
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+import 'package:web/web.dart' as web;
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
+
+JSObject _jsObject(Map<String, JSAny?> values) {
+  final object = (globalContext['Object']! as JSFunction).callAsConstructor();
+  for (final entry in values.entries) {
+    object[entry.key] = entry.value;
+  }
+  return object;
+}
+
+JSAny? _callGlobal(String name, [List<JSAny?> arguments = const []]) {
+  if (globalContext[name] is! JSFunction) {
+    throw StateError('$name JavaScript 함수를 찾을 수 없습니다.');
+  }
+  return globalContext.callMethodVarArgs<JSAny?>(name.toJS, arguments);
+}
 
 // ─── 🔑 키 설정 ────────────────────────────────────────────────
 class TossConfig {
@@ -44,22 +58,22 @@ class TossConfig {
 // PaymentService — Payment Widget 방식
 // ══════════════════════════════════════════════════════════════
 class PaymentService {
-  // ─── Widget 초기화 (JS 호출) ──────────────────────────────────
+  // ─── Widget 초기화 (JS 호출)
   // checkout 화면 initState에서 호출 → 위젯 인스턴스 준비
   static Future<String> initWidget({
     required int amount,
     required String customerKey,
   }) async {
     final completer = Completer<String>();
-    js.context['_tossWidgetInitCallback'] = js.allowInterop((String result) {
-      if (!completer.isCompleted) completer.complete(result);
+    globalContext['_tossWidgetInitCallback'] = ((JSString result) {
+      if (!completer.isCompleted) completer.complete(result.toDart);
+    }).toJS;
+    final params = _jsObject({
+      'clientKey': TossConfig.clientKey.toJS,
+      'customerKey': customerKey.toJS,
+      'amount': amount.toJS,
     });
-    final params = js.JsObject.jsify({
-      'clientKey': TossConfig.clientKey,
-      'customerKey': customerKey,
-      'amount': amount,
-    });
-    js.context.callMethod('initTossWidget', [params]);
+    _callGlobal('initTossWidget', [params]);
     return completer.future.timeout(
       const Duration(seconds: 15),
       onTimeout: () => 'error:위젯 초기화 시간 초과',
@@ -67,13 +81,12 @@ class PaymentService {
   }
 
   // ─── Widget 렌더링 (JS 호출) ──────────────────────────────────
-  // DOM에 #payment-method, #agreement div가 준비된 후 호출
   static Future<String> renderWidget() async {
     final completer = Completer<String>();
-    js.context['_tossWidgetRenderCallback'] = js.allowInterop((String result) {
-      if (!completer.isCompleted) completer.complete(result);
-    });
-    js.context.callMethod('renderTossWidget', []);
+    globalContext['_tossWidgetRenderCallback'] = ((JSString result) {
+      if (!completer.isCompleted) completer.complete(result.toDart);
+    }).toJS;
+    _callGlobal('renderTossWidget');
     return completer.future.timeout(
       const Duration(seconds: 15),
       onTimeout: () => 'error:위젯 렌더링 시간 초과',
@@ -82,12 +95,10 @@ class PaymentService {
 
   // ─── 금액 업데이트 (쿠폰 등) ──────────────────────────────────
   static void updateWidgetAmount(int amount) {
-    final params = js.JsObject.jsify({'amount': amount});
-    js.context.callMethod('updateTossWidgetAmount', [params]);
+    _callGlobal('updateTossWidgetAmount', [amount.toJS]);
   }
 
   // ─── 결제 요청 (결제하기 버튼 → JS 호출) ──────────────────────
-  // 성공 시 successUrl 리디렉션, 취소/오류 시 'error:...' 반환
   static Future<String> submitWidget({
     required String orderId,
     required String orderName,
@@ -98,21 +109,19 @@ class PaymentService {
     required String failUrl,
   }) async {
     final completer = Completer<String>();
-    js.context['_tossWidgetSubmitCallback'] = js.allowInterop((String result) {
-      if (!completer.isCompleted) completer.complete(result);
+    globalContext['_tossWidgetSubmitCallback'] = ((JSString result) {
+      if (!completer.isCompleted) completer.complete(result.toDart);
+    }).toJS;
+    final params = _jsObject({
+      'orderId': orderId.toJS,
+      'orderName': orderName.toJS,
+      'customerName': customerName.toJS,
+      'customerEmail': customerEmail.toJS,
+      'customerMobilePhone': customerMobilePhone.toJS,
+      'successUrl': successUrl.toJS,
+      'failUrl': failUrl.toJS,
     });
-    final params = js.JsObject.jsify({
-      'orderId': orderId,
-      'orderName': orderName,
-      'customerName': customerName,
-      'customerEmail': customerEmail,
-      'customerMobilePhone': customerMobilePhone,
-      'successUrl': successUrl,
-      'failUrl': failUrl,
-    });
-    js.context.callMethod('submitTossWidget', [params]);
-    // 성공 시 successUrl로 리디렉션되어 이 future는 완료되지 않음
-    // 취소/오류 시 _tossWidgetSubmitCallback이 호출됨
+    _callGlobal('submitTossWidget', [params]);
     return completer.future.timeout(
       const Duration(minutes: 10),
       onTimeout: () => 'error:결제 시간이 초과되었습니다.',
@@ -185,7 +194,9 @@ class PaymentService {
       );
     } catch (e) {
       return const PaymentResult(
-          success: false, error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        success: false,
+        error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+      );
     }
   }
 
@@ -246,7 +257,9 @@ class PaymentService {
         );
       }
       return const PaymentResult(
-          success: false, error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        success: false,
+        error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+      );
     }
   }
 
@@ -326,7 +339,9 @@ class PaymentService {
       );
     } catch (e) {
       return const CashReceiptResult(
-          success: false, error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        success: false,
+        error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+      );
     }
   }
 
@@ -342,7 +357,8 @@ class PaymentService {
       final response = await http
           .post(
             Uri.parse(
-                'https://api.tosspayments.com/v1/payments/$paymentKey/cash-receipts'),
+              'https://api.tosspayments.com/v1/payments/$paymentKey/cash-receipts',
+            ),
             headers: {
               'Authorization': 'Basic $credentials',
               'Content-Type': 'application/json',
@@ -383,7 +399,9 @@ class PaymentService {
         );
       }
       return const CashReceiptResult(
-          success: false, error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        success: false,
+        error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+      );
     }
   }
 
@@ -414,13 +432,13 @@ class PaymentService {
 
   // ─── successUrl 생성 헬퍼 ─────────────────────────────────────
   static String buildSuccessUrl(String orderId, int amount) {
-    final baseUrl = html.window.location.origin;
+    final baseUrl = web.window.location.origin;
     return '$baseUrl/payment/success?orderId=$orderId&amount=$amount';
   }
 
   // ─── failUrl 생성 헬퍼 ────────────────────────────────────────
   static String buildFailUrl(String orderId) {
-    final baseUrl = html.window.location.origin;
+    final baseUrl = web.window.location.origin;
     return '$baseUrl/payment/fail?orderId=$orderId';
   }
 }

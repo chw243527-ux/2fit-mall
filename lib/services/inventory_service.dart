@@ -94,8 +94,10 @@ class InventoryService {
 
   /// 바코드(productCode)로 재고 조회
   static Future<InventoryModel?> fetchByBarcode(String barcode) async {
-    final snap =
-        await _products.where('productCode', isEqualTo: barcode).limit(1).get();
+    final snap = await _products
+        .where('productCode', isEqualTo: barcode)
+        .limit(1)
+        .get();
     if (snap.docs.isEmpty) return null;
     return _toInventory(snap.docs.first.id, snap.docs.first.data());
   }
@@ -126,10 +128,7 @@ class InventoryService {
         ? product.productCode
         : _generateCode(product.id);
 
-    await doc.update({
-      'stockData': stockData,
-      'productCode': code,
-    });
+    await doc.update({'stockData': stockData, 'productCode': code});
   }
 
   /// 전체 상품 일괄 동기화
@@ -141,8 +140,9 @@ class InventoryService {
   static Future<int> syncAllProducts(List<ProductModel> products) async {
     int synced = 0;
     for (final p in products) {
-      final code =
-          p.productCode.isNotEmpty ? p.productCode : _generateCode(p.id);
+      final code = p.productCode.isNotEmpty
+          ? p.productCode
+          : _generateCode(p.id);
 
       final doc = _products.doc(p.id);
       final snap = await doc.get();
@@ -170,10 +170,12 @@ class InventoryService {
           final sizeQty = p.sizeStocks.containsKey(size)
               ? p.sizeStocks[size]!
               : (p.stockCount / sizes.length).floor();
-          final perColor =
-              colors.isNotEmpty ? (sizeQty / colors.length).floor() : 0;
-          final remainder =
-              colors.isNotEmpty ? sizeQty - perColor * colors.length : 0;
+          final perColor = colors.isNotEmpty
+              ? (sizeQty / colors.length).floor()
+              : 0;
+          final remainder = colors.isNotEmpty
+              ? sizeQty - perColor * colors.length
+              : 0;
           for (int i = 0; i < colors.length; i++) {
             stockData[size]![colors[i]] = perColor + (i == 0 ? remainder : 0);
           }
@@ -200,16 +202,15 @@ class InventoryService {
     required int quantity,
     String memo = '',
     required String adminId,
-  }) =>
-      _changeStock(
-        productId: productId,
-        size: size,
-        color: color,
-        delta: quantity,
-        type: InventoryLogType.incoming,
-        memo: memo,
-        adminId: adminId,
-      );
+  }) => _changeStock(
+    productId: productId,
+    size: size,
+    color: color,
+    delta: quantity,
+    type: InventoryLogType.incoming,
+    memo: memo,
+    adminId: adminId,
+  );
 
   // ─────────────────────────────────────────────
   //  출고
@@ -221,16 +222,15 @@ class InventoryService {
     required int quantity,
     String memo = '',
     required String adminId,
-  }) =>
-      _changeStock(
-        productId: productId,
-        size: size,
-        color: color,
-        delta: -quantity,
-        type: InventoryLogType.outgoing,
-        memo: memo,
-        adminId: adminId,
-      );
+  }) => _changeStock(
+    productId: productId,
+    size: size,
+    color: color,
+    delta: -quantity,
+    type: InventoryLogType.outgoing,
+    memo: memo,
+    adminId: adminId,
+  );
 
   // ─────────────────────────────────────────────
   //  재고조정 (절대값 설정)
@@ -286,8 +286,10 @@ class InventoryService {
         nextStockData[entry.key] = colorMap;
         nextSizeStocks[entry.key] = safeQuantity * colorMap.length;
       }
-      final total =
-          nextSizeStocks.values.fold<int>(0, (total, value) => total + value);
+      final total = nextSizeStocks.values.fold<int>(
+        0,
+        (total, value) => total + value,
+      );
       tx.update(productRef, {
         'stockData': nextStockData,
         'sizeStocks': nextSizeStocks,
@@ -367,8 +369,9 @@ class InventoryService {
           if (sourceColors is Map) {
             for (final colorEntry in sourceColors.entries) {
               final value = colorEntry.value;
-              colorMap[colorEntry.key.toString()] =
-                  value is num ? value.toInt() : int.tryParse('$value') ?? 0;
+              colorMap[colorEntry.key.toString()] = value is num
+                  ? value.toInt()
+                  : int.tryParse('$value') ?? 0;
             }
           }
           nextStockData[entry.key.toString()] = colorMap;
@@ -394,14 +397,17 @@ class InventoryService {
         var sizeTotal = 0;
         if (colors is Map) {
           for (final value in colors.values) {
-            sizeTotal +=
-                value is num ? value.toInt() : int.tryParse('$value') ?? 0;
+            sizeTotal += value is num
+                ? value.toInt()
+                : int.tryParse('$value') ?? 0;
           }
         }
         nextSizeStocks[entry.key] = sizeTotal;
       }
-      totalStockAfter =
-          nextSizeStocks.values.fold(0, (total, value) => total + value);
+      totalStockAfter = nextSizeStocks.values.fold(
+        0,
+        (total, value) => total + value,
+      );
 
       tx.update(prodDoc, {
         'stockData': nextStockData,
@@ -416,22 +422,23 @@ class InventoryService {
 
       // 이력 기록 (서브컬렉션 stockLogs)
       tx.set(
-          logRef,
-          InventoryLog(
-            id: logRef.id,
-            productId: productId,
-            productName: inv.productName,
-            productCode: inv.productCode,
-            size: size,
-            color: color,
-            type: type,
-            quantity: (after - before).abs(),
-            beforeQty: before,
-            afterQty: after,
-            memo: memo,
-            adminId: adminId,
-            createdAt: DateTime.now(),
-          ).toJson());
+        logRef,
+        InventoryLog(
+          id: logRef.id,
+          productId: productId,
+          productName: inv.productName,
+          productCode: inv.productCode,
+          size: size,
+          color: color,
+          type: type,
+          quantity: (after - before).abs(),
+          beforeQty: before,
+          afterQty: after,
+          memo: memo,
+          adminId: adminId,
+          createdAt: DateTime.now(),
+        ).toJson(),
+      );
     });
     if (wasOutOfStock && totalStockAfter > 0) {
       final product = await fetchOne(productId);
@@ -455,8 +462,9 @@ class InventoryService {
     final rawStock = sourceData['stockData'];
     if (rawStock is! Map) return;
 
-    final siblings =
-        await _products.where('productCode', isEqualTo: code).get();
+    final siblings = await _products
+        .where('productCode', isEqualTo: code)
+        .get();
     final sizeStocks = <String, int>{};
     for (final entry in rawStock.entries) {
       var sizeTotal = 0;
@@ -468,8 +476,10 @@ class InventoryService {
       }
       sizeStocks[entry.key.toString()] = sizeTotal;
     }
-    final siblingTotal =
-        sizeStocks.values.fold(0, (total, value) => total + value);
+    final siblingTotal = sizeStocks.values.fold(
+      0,
+      (total, value) => total + value,
+    );
     final batch = _db.batch();
     var count = 0;
     for (final doc in siblings.docs) {
@@ -506,8 +516,10 @@ class InventoryService {
   }
 
   /// 특정 상품 이력
-  static Future<List<InventoryLog>> fetchLogsByProduct(String productId,
-      {int limit = 50}) async {
+  static Future<List<InventoryLog>> fetchLogsByProduct(
+    String productId, {
+    int limit = 50,
+  }) async {
     final snap = await _products
         .doc(productId)
         .collection('stockLogs')
@@ -543,7 +555,9 @@ class InventoryService {
   //  발주 기준 수량 업데이트
   // ─────────────────────────────────────────────
   static Future<void> updateReorderPoint(
-      String productId, int reorderPoint) async {
+    String productId,
+    int reorderPoint,
+  ) async {
     await _products.doc(productId).update({'reorderPoint': reorderPoint});
   }
 

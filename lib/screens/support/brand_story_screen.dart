@@ -28,12 +28,15 @@ class BrandStoryScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(index,
-              style: const TextStyle(
-                  color: AppColors.textHint,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2)),
+          Text(
+            index,
+            style: const TextStyle(
+              color: AppColors.textHint,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+            ),
+          ),
           const SizedBox(height: 8),
           Text(
             title,
@@ -142,7 +145,10 @@ class BrandStoryScreen extends StatelessWidget {
                 Text(
                   '움직임의 목적과 취향에 맞는 한 장이\n더 나은 하루로 이어진다고 믿습니다.',
                   style: TextStyle(
-                      color: Color(0xFFD2D0CA), fontSize: 14, height: 1.65),
+                    color: Color(0xFFD2D0CA),
+                    fontSize: 14,
+                    height: 1.65,
+                  ),
                 ),
               ],
             ),

@@ -12,11 +12,15 @@ import 'package:url_launcher/url_launcher.dart';
 import 'dart:convert';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart' as kakao;
+import 'kakao_web_login_stub.dart'
+    if (dart.library.html) 'kakao_web_login_web.dart';
 // 웹 JS interop
-import 'naver_web_stub.dart' if (dart.library.html) 'naver_web_login.dart'
+import 'naver_web_stub.dart'
+    if (dart.library.html) 'naver_web_login.dart'
     as naver_web;
 import 'auth_tab_session_stub.dart'
-    if (dart.library.html) 'auth_tab_session_web.dart' as auth_tab;
+    if (dart.library.html) 'auth_tab_session_web.dart'
+    as auth_tab;
 import '../models/models.dart';
 
 class AuthService {
@@ -42,9 +46,10 @@ class AuthService {
     final normalized = uri.host == 'naver'
         ? uri
         : (uri.scheme == 'twofitmall' && uri.path.startsWith('/naver')
-            ? Uri.parse(
-                'twofitmall://naver${uri.path.substring('/naver'.length)}${uri.hasQuery ? '?${uri.query}' : ''}')
-            : uri);
+              ? Uri.parse(
+                  'twofitmall://naver${uri.path.substring('/naver'.length)}${uri.hasQuery ? '?${uri.query}' : ''}',
+                )
+              : uri);
     if (normalized.scheme != 'twofitmall' || normalized.host != 'naver') return;
     final code = normalized.queryParameters['code'] ?? '';
     final state = uri.queryParameters['state'] ?? '';
@@ -80,14 +85,14 @@ class AuthService {
     _naverMobileCodeWaiter = waiter;
     return waiter.future
         .timeout(
-      const Duration(minutes: 5),
-      onTimeout: () => throw TimeoutException('네이버 로그인 시간이 만료되었습니다.'),
-    )
+          const Duration(minutes: 5),
+          onTimeout: () => throw TimeoutException('네이버 로그인 시간이 만료되었습니다.'),
+        )
         .whenComplete(() {
-      if (identical(_naverMobileCodeWaiter, waiter)) {
-        _naverMobileCodeWaiter = null;
-      }
-    });
+          if (identical(_naverMobileCodeWaiter, waiter)) {
+            _naverMobileCodeWaiter = null;
+          }
+        });
   }
 
   static FirebaseAuth get _auth => FirebaseAuth.instance;
@@ -273,8 +278,10 @@ class AuthService {
           }
         } catch (_) {
           if (!completer.isCompleted) {
-            completer.complete(
-                {'status': 'error', 'message': '자동 인증에 실패했습니다. 다시 시도해주세요.'});
+            completer.complete({
+              'status': 'error',
+              'message': '자동 인증에 실패했습니다. 다시 시도해주세요.',
+            });
           }
         }
       },
@@ -344,8 +351,10 @@ class AuthService {
           : await _auth.signInWithCredential(credential);
       final phoneNumber = result.user?.phoneNumber ?? '';
       if (!hadAuthenticatedUser && result.user != null) {
-        final existingProfile =
-            await _db.collection('users').doc(result.user!.uid).get();
+        final existingProfile = await _db
+            .collection('users')
+            .doc(result.user!.uid)
+            .get();
         if (existingProfile.exists) {
           await _auth.signOut();
           return {
@@ -452,10 +461,7 @@ class AuthService {
       final user = _auth.currentUser;
       final verifiedPhone = user?.phoneNumber?.trim() ?? '';
       if (user == null || verifiedPhone.isEmpty) {
-        return const AuthResult(
-          success: false,
-          error: '전화번호 본인확인을 먼저 완료해주세요.',
-        );
+        return const AuthResult(success: false, error: '전화번호 본인확인을 먼저 완료해주세요.');
       }
       if (normalizePhoneNumber(phone) != normalizePhoneNumber(verifiedPhone)) {
         return const AuthResult(
@@ -478,7 +484,9 @@ class AuthService {
       final existing = await docRef.get();
       if (existing.exists) {
         return const AuthResult(
-            success: false, error: '이미 가입된 계정입니다. 다시 로그인해주세요.');
+          success: false,
+          error: '이미 가입된 계정입니다. 다시 로그인해주세요.',
+        );
       }
       await user.updateDisplayName(name.trim());
       await user.getIdToken(true);
@@ -514,7 +522,9 @@ class AuthService {
     } on FirebaseException catch (e) {
       if (kDebugMode) debugPrint('소셜 본인확인 온보딩 저장 실패: ${e.code}');
       return const AuthResult(
-          success: false, error: '회원정보 저장에 실패했습니다. 다시 시도해주세요.');
+        success: false,
+        error: '회원정보 저장에 실패했습니다. 다시 시도해주세요.',
+      );
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
       return const AuthResult(success: false, error: '본인확인 가입 중 오류가 발생했습니다.');
@@ -554,8 +564,12 @@ class AuthService {
     final hasSpecial = password
         .split('')
         .any((c) => '!@#\$%^&*()_+-=[]{}|;:,.<>?/`~\\"\'\\\\'.contains(c));
-    final score =
-        [hasUpper, hasLower, hasDigit, hasSpecial].where((c) => c).length;
+    final score = [
+      hasUpper,
+      hasLower,
+      hasDigit,
+      hasSpecial,
+    ].where((c) => c).length;
     if (score < 2) {
       return '비밀번호는 대문자, 소문자, 숫자, 특수문자 중 2가지 이상을 포함해야 합니다.';
     }
@@ -642,8 +656,9 @@ class AuthService {
           'email': emailKey,
           'phone': verifiedPhone.isNotEmpty ? verifiedPhone : phone.trim(),
           'phoneVerified': verifiedPhone.isNotEmpty,
-          'phoneVerifiedAt':
-              verifiedPhone.isNotEmpty ? FieldValue.serverTimestamp() : null,
+          'phoneVerifiedAt': verifiedPhone.isNotEmpty
+              ? FieldValue.serverTimestamp()
+              : null,
           'isAdmin': isAdmin,
           'grade': 'bronze',
           'wishlist': <String>[],
@@ -687,7 +702,7 @@ class AuthService {
   }
 
   static Future<({bool pointsGranted, bool couponGranted})>
-      _claimWelcomeBenefits() async {
+  _claimWelcomeBenefits() async {
     const empty = (pointsGranted: false, couponGranted: false);
     try {
       final firebaseUser = _auth.currentUser;
@@ -696,7 +711,8 @@ class AuthService {
       if (idToken == null || idToken.isEmpty) return empty;
       final response = await http.post(
         Uri.parse(
-            'https://us-central1-fit-mall.cloudfunctions.net/claimWelcomeBonus'),
+          'https://us-central1-fit-mall.cloudfunctions.net/claimWelcomeBonus',
+        ),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $idToken',
@@ -753,10 +769,9 @@ class AuthService {
       // 소유자 관리자 계정의 claim이 누락된 경우 서버에서 복구합니다.
       // 관리자 claim 복구는 보조 작업입니다. 이 요청이 지연되거나 실패해도
       // 정상적인 Firebase 이메일 로그인이 화면에서 취소되지 않도록 제한 시간 내에만 기다립니다.
-      await _ensureOwnerAdminClaim(credential.user!).timeout(
-        const Duration(seconds: 8),
-        onTimeout: () {},
-      );
+      await _ensureOwnerAdminClaim(
+        credential.user!,
+      ).timeout(const Duration(seconds: 8), onTimeout: () {});
       // 관리자 custom claim은 로그인 직후 강제 갱신해야 새로 부여된 권한이 반영됩니다.
       final user = await _loadUser(uid, emailKey, forceRefreshAdminClaim: true);
       if (user == null) {
@@ -771,7 +786,9 @@ class AuthService {
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
       return const AuthResult(
-          success: false, error: '로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        success: false,
+        error: '로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+      );
     }
   }
 
@@ -780,10 +797,9 @@ class AuthService {
   static Future<void> ensureAdminClaimForCurrentUser() async {
     final firebaseUser = _auth.currentUser;
     if (firebaseUser == null) return;
-    await _ensureOwnerAdminClaim(firebaseUser).timeout(
-      const Duration(seconds: 8),
-      onTimeout: () {},
-    );
+    await _ensureOwnerAdminClaim(
+      firebaseUser,
+    ).timeout(const Duration(seconds: 8), onTimeout: () {});
   }
 
   static Future<void> _ensureOwnerAdminClaim(User firebaseUser) async {
@@ -792,7 +808,8 @@ class AuthService {
       if (idToken == null || idToken.isEmpty) return;
       final response = await http.post(
         Uri.parse(
-            'https://us-central1-fit-mall.cloudfunctions.net/ensureOwnerAdminClaim'),
+          'https://us-central1-fit-mall.cloudfunctions.net/ensureOwnerAdminClaim',
+        ),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $idToken',
@@ -830,9 +847,9 @@ class AuthService {
       if (firebaseUser == null) {
         try {
           firebaseUser = await _auth.authStateChanges().first.timeout(
-                const Duration(seconds: 5),
-                onTimeout: () => null,
-              );
+            const Duration(seconds: 5),
+            onTimeout: () => null,
+          );
         } catch (_) {}
       }
       // Firebase Auth 복원 결과와 로컬 세션을 함께 기준으로 버전을 확인합니다.
@@ -840,8 +857,11 @@ class AuthService {
         return const AuthResult(success: false);
       }
       if (firebaseUser != null) {
-        final user = await _loadUser(firebaseUser.uid, firebaseUser.email ?? '',
-            forceRefreshAdminClaim: true);
+        final user = await _loadUser(
+          firebaseUser.uid,
+          firebaseUser.email ?? '',
+          forceRefreshAdminClaim: true,
+        );
         if (user != null) {
           await _saveSession(firebaseUser.uid);
           return AuthResult(success: true, user: user);
@@ -854,8 +874,11 @@ class AuthService {
       final activeUid = _auth.currentUser?.uid;
       if (savedUid != null && activeUid != null && savedUid == activeUid) {
         final email = sessionBox.get('currentEmail') as String? ?? '';
-        final user =
-            await _loadUser(savedUid, email, forceRefreshAdminClaim: true);
+        final user = await _loadUser(
+          savedUid,
+          email,
+          forceRefreshAdminClaim: true,
+        );
         if (user != null) {
           await _saveSession(savedUid);
           return AuthResult(success: true, user: user);
@@ -938,7 +961,9 @@ class AuthService {
       final email = user?.email;
       if (user == null || email == null || email.isEmpty) {
         return const AuthResult(
-            success: false, error: '이 계정은 이메일 비밀번호 로그인을 사용하지 않습니다.');
+          success: false,
+          error: '이 계정은 이메일 비밀번호 로그인을 사용하지 않습니다.',
+        );
       }
       final credential = EmailAuthProvider.credential(
         email: email,
@@ -949,12 +974,14 @@ class AuthService {
     } on FirebaseAuthException catch (e) {
       final message =
           e.code == 'wrong-password' || e.code == 'invalid-credential'
-              ? '현재 비밀번호가 올바르지 않습니다.'
-              : '비밀번호 확인에 실패했습니다. 다시 시도해주세요.';
+          ? '현재 비밀번호가 올바르지 않습니다.'
+          : '비밀번호 확인에 실패했습니다. 다시 시도해주세요.';
       return AuthResult(success: false, error: message);
     } catch (_) {
       return const AuthResult(
-          success: false, error: '비밀번호 확인에 실패했습니다. 다시 시도해주세요.');
+        success: false,
+        error: '비밀번호 확인에 실패했습니다. 다시 시도해주세요.',
+      );
     }
   }
 
@@ -1027,11 +1054,11 @@ class AuthService {
     final stored = sessionBox.get(deviceKey);
     final emails = stored is List
         ? stored
-            .whereType<String>()
-            .map((e) => e.trim().toLowerCase())
-            .where((e) => e.isNotEmpty)
-            .toSet()
-            .toList()
+              .whereType<String>()
+              .map((e) => e.trim().toLowerCase())
+              .where((e) => e.isNotEmpty)
+              .toSet()
+              .toList()
         : <String>[];
 
     // 이전 버전의 전역 저장값은 다른 기기로 복원될 수 있으므로 사용하지 않고 삭제합니다.
@@ -1136,8 +1163,9 @@ class AuthService {
             : email;
         // Firestore Rules와 동일하게 관리자 권한은 Firebase Auth Custom Claim만 신뢰합니다.
         // users/{uid}.isAdmin은 표시용 레거시 필드이며 권한 판정에 사용하지 않습니다.
-        final isAdmin =
-            await _hasAdminClaim(forceRefresh: forceRefreshAdminClaim);
+        final isAdmin = await _hasAdminClaim(
+          forceRefresh: forceRefreshAdminClaim,
+        );
         return UserModel(
           id: uid,
           name: data['name']?.toString().trim().isNotEmpty == true
@@ -1147,22 +1175,27 @@ class AuthService {
           phone: data['phone']?.toString() ?? '',
           profileImageUrl: data['profileImageUrl']?.toString() ?? '',
           isAdmin: isAdmin,
-          memberTier: data['memberTier']?.toString() ??
+          memberTier:
+              data['memberTier']?.toString() ??
               data['grade']?.toString() ??
               'bronze',
           wishlist: (data['wishlist'] is List)
               ? (data['wishlist'] as List)
-                  .map((item) => item.toString())
-                  .toList()
+                    .map((item) => item.toString())
+                    .toList()
               : <String>[],
           createdAt:
               (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
           loginProvider: data['loginProvider']?.toString() ?? 'email',
           cashReceiptNum: data['cashReceiptNum']?.toString(),
-          orderNotificationsEnabled:
-              _asBool(data['orderNotificationsEnabled'], true),
-          marketingNotificationsEnabled:
-              _asBool(data['marketingNotificationsEnabled'], false),
+          orderNotificationsEnabled: _asBool(
+            data['orderNotificationsEnabled'],
+            true,
+          ),
+          marketingNotificationsEnabled: _asBool(
+            data['marketingNotificationsEnabled'],
+            false,
+          ),
           addresses: _parseAddresses(data['addresses']),
         );
       }
@@ -1235,7 +1268,8 @@ class AuthService {
     final sessionBox = await _getSessionBox();
     final currentVersion = await _currentAppVersion();
     final savedVersion = sessionBox.get(_sessionVersionKey) as String?;
-    final hasActiveSession = firebaseUser != null ||
+    final hasActiveSession =
+        firebaseUser != null ||
         _auth.currentUser != null ||
         sessionBox.get('currentUid') != null ||
         sessionBox.get('user') is Map;
@@ -1303,7 +1337,9 @@ class AuthService {
   }
 
   static Future<void> updateAddresses(
-      String email, List<dynamic> addresses) async {
+    String email,
+    List<dynamic> addresses,
+  ) async {
     try {
       final firebaseUser = _auth.currentUser;
       if (firebaseUser == null) return;
@@ -1509,10 +1545,12 @@ class AuthService {
             'wishlist': [],
           };
         } else {
-          docRef.update({
-            'lastLoginAt': FieldValue.serverTimestamp(),
-            'loginProvider': 'google',
-          }).catchError((_) {});
+          docRef
+              .update({
+                'lastLoginAt': FieldValue.serverTimestamp(),
+                'loginProvider': 'google',
+              })
+              .catchError((_) {});
           firestoreData = doc.data();
         }
         try {
@@ -1546,8 +1584,9 @@ class AuthService {
         marketingNotificationsEnabled:
             data['marketingNotificationsEnabled'] as bool? ?? false,
         addresses: (data['addresses'] as List? ?? [])
-            .map((a) =>
-                AddressModel.fromJson(Map<String, dynamic>.from(a as Map)))
+            .map(
+              (a) => AddressModel.fromJson(Map<String, dynamic>.from(a as Map)),
+            )
             .toList(),
       );
       // 세션 저장
@@ -1577,7 +1616,9 @@ class AuthService {
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
       return const AuthResult(
-          success: false, error: '구글 로그인에 실패했습니다. 다시 시도해 주세요.');
+        success: false,
+        error: '구글 로그인에 실패했습니다. 다시 시도해 주세요.',
+      );
     }
   }
 
@@ -1595,50 +1636,77 @@ class AuthService {
   // Android/iOS: 카카오톡 앱 또는 카카오계정 웹뷰 로그인
   static Future<AuthResult> signInWithKakao() async {
     // ── Step 1: 카카오 SDK 토큰 발급 ──────────────────────────
-    kakao.OAuthToken token;
+    String accessToken;
+    String? kakaoId;
+    String? webEmail;
+    String? webName;
+    String? webPhotoUrl;
     try {
       if (kIsWeb) {
-        // iOS Safari에서 동의 완료 후 callback이 반환되지 않는 경우에도 무기한 대기하지 않습니다.
-        token = await kakao.UserApi.instance
-            .loginWithKakaoAccount()
-            .timeout(const Duration(seconds: 45));
+        // SDK 2.x는 웹 팝업 로그인 API를 제거했으므로 기존 JavaScript SDK를 사용합니다.
+        final webResult = await loginWithKakaoWeb();
+        if (webResult == null) {
+          return const AuthResult(
+            success: false,
+            error: '카카오 웹 로그인을 사용할 수 없습니다.',
+          );
+        }
+        accessToken = webResult.accessToken;
+        kakaoId = webResult.kakaoId;
+        webEmail = webResult.email;
+        webName = webResult.name;
+        webPhotoUrl = webResult.photoUrl;
       } else {
         final isInstalled = await kakao.isKakaoTalkInstalled();
-        token = isInstalled
-            ? await kakao.UserApi.instance
-                .loginWithKakaoTalk()
-                .timeout(const Duration(seconds: 45))
-            : await kakao.UserApi.instance
-                .loginWithKakaoAccount()
-                .timeout(const Duration(seconds: 45));
+        final token = isInstalled
+            ? await kakao.UserApi.instance.loginWithKakaoTalk().timeout(
+                const Duration(seconds: 45),
+              )
+            : await kakao.UserApi.instance.loginWithKakaoAccount().timeout(
+                const Duration(seconds: 45),
+              );
+        accessToken = token.accessToken;
       }
     } on TimeoutException {
       return const AuthResult(
-          success: false, error: '카카오 로그인 응답이 지연되고 있습니다. 잠시 후 다시 시도해 주세요.');
+        success: false,
+        error: '카카오 로그인 응답이 지연되고 있습니다. 잠시 후 다시 시도해 주세요.',
+      );
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
       return const AuthResult(
-          success: false, error: '카카오 로그인에 실패했습니다. 다시 시도해주세요.');
+        success: false,
+        error: '카카오 로그인에 실패했습니다. 다시 시도해주세요.',
+      );
     }
 
     if (kDebugMode) debugPrint('✅ 카카오 토큰 발급 성공');
 
     // ── Step 2: 카카오 사용자 정보 조회 ──────────────────────
-    late String kakaoId;
     late String email;
     late String name;
     late String photoUrl;
-    try {
-      final kakaoUser = await kakao.UserApi.instance.me();
-      final kakaoAccount = kakaoUser.kakaoAccount;
-      final profile = kakaoAccount?.profile;
-      kakaoId = kakaoUser.id.toString();
-      email = kakaoAccount?.email ?? '$kakaoId@kakao.com';
-      name = profile?.nickname ?? '카카오 사용자';
-      photoUrl = profile?.profileImageUrl ?? '';
-    } catch (e) {
-      if (kDebugMode) debugPrint('client_operation_failed');
-      return const AuthResult(success: false, error: '카카오 사용자 정보를 가져올 수 없습니다.');
+    if (kIsWeb) {
+      kakaoId ??= '';
+      email = webEmail ?? '$kakaoId@kakao.com';
+      name = webName ?? '카카오 사용자';
+      photoUrl = webPhotoUrl ?? '';
+    } else {
+      try {
+        final kakaoUser = await kakao.UserApi.instance.me();
+        final kakaoAccount = kakaoUser.kakaoAccount;
+        final profile = kakaoAccount?.profile;
+        kakaoId = kakaoUser.id.toString();
+        email = kakaoAccount?.email ?? '$kakaoId@kakao.com';
+        name = profile?.nickname ?? '카카오 사용자';
+        photoUrl = profile?.profileImageUrl ?? '';
+      } catch (e) {
+        if (kDebugMode) debugPrint('client_operation_failed');
+        return const AuthResult(
+          success: false,
+          error: '카카오 사용자 정보를 가져올 수 없습니다.',
+        );
+      }
     }
 
     // ── Step 3: 서버 검증 후 Firebase Custom Token 로그인 ─────────
@@ -1649,9 +1717,10 @@ class AuthService {
       final response = await http
           .post(
             Uri.parse(
-                'https://us-central1-fit-mall.cloudfunctions.net/exchangeKakaoToken'),
+              'https://us-central1-fit-mall.cloudfunctions.net/exchangeKakaoToken',
+            ),
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'accessToken': token.accessToken}),
+            body: jsonEncode({'accessToken': accessToken}),
           )
           .timeout(const Duration(seconds: 20));
       final payload = jsonDecode(response.body) as Map<String, dynamic>;
@@ -1676,11 +1745,15 @@ class AuthService {
       }
     } on TimeoutException {
       return const AuthResult(
-          success: false, error: '카카오 인증 서버 응답이 지연되고 있습니다. 다시 시도해 주세요.');
+        success: false,
+        error: '카카오 인증 서버 응답이 지연되고 있습니다. 다시 시도해 주세요.',
+      );
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
       return const AuthResult(
-          success: false, error: '카카오 인증 서버 연결에 실패했습니다. 다시 시도해주세요.');
+        success: false,
+        error: '카카오 인증 서버 연결에 실패했습니다. 다시 시도해주세요.',
+      );
     }
 
     final user = userCred.user;
@@ -1734,12 +1807,14 @@ class AuthService {
         };
       } else {
         // 업데이트 (실패해도 계속)
-        docRef.update({
-          'lastLoginAt': FieldValue.serverTimestamp(),
-          'loginProvider': 'kakao',
-          'kakaoId': kakaoId,
-          if (photoUrl.isNotEmpty) 'profileImageUrl': photoUrl,
-        }).catchError((_) {});
+        docRef
+            .update({
+              'lastLoginAt': FieldValue.serverTimestamp(),
+              'loginProvider': 'kakao',
+              'kakaoId': kakaoId,
+              if (photoUrl.isNotEmpty) 'profileImageUrl': photoUrl,
+            })
+            .catchError((_) {});
         firestoreData = doc.data();
       }
       // 최신 데이터 다시 읽기 (실패 시 기존 데이터 사용)
@@ -1775,7 +1850,8 @@ class AuthService {
           data['marketingNotificationsEnabled'] as bool? ?? false,
       addresses: (data['addresses'] as List? ?? [])
           .map(
-              (a) => AddressModel.fromJson(Map<String, dynamic>.from(a as Map)))
+            (a) => AddressModel.fromJson(Map<String, dynamic>.from(a as Map)),
+          )
           .toList(),
     );
 
@@ -1809,7 +1885,11 @@ class AuthService {
 
   static Future<void> signOutKakao() async {
     try {
-      await kakao.UserApi.instance.logout();
+      if (kIsWeb) {
+        await logoutKakaoWeb();
+      } else {
+        await kakao.UserApi.instance.logout();
+      }
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
     }
@@ -1828,7 +1908,8 @@ class AuthService {
       // ── 앱: 외부 브라우저 + HTTPS 콜백 + twofitmall 딥링크 ──
       final startResponse = await http.post(
         Uri.parse(
-            'https://us-central1-fit-mall.cloudfunctions.net/startNaverOAuth'),
+          'https://us-central1-fit-mall.cloudfunctions.net/startNaverOAuth',
+        ),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'redirectUri': _naverRedirectUri}),
       );
@@ -1836,8 +1917,9 @@ class AuthService {
           jsonDecode(startResponse.body) as Map<String, dynamic>;
       if (startResponse.statusCode < 200 || startResponse.statusCode >= 300) {
         return AuthResult(
-            success: false,
-            error: startPayload['error'] as String? ?? '네이버 로그인을 시작할 수 없습니다.');
+          success: false,
+          error: startPayload['error'] as String? ?? '네이버 로그인을 시작할 수 없습니다.',
+        );
       }
       final authorizeUrl = startPayload['authorizeUrl'] as String?;
       if (authorizeUrl == null || authorizeUrl.isEmpty) {
@@ -1847,8 +1929,10 @@ class AuthService {
       // Otherwise a fast Naver callback can reach handleNaverDeepLink while
       // _naverMobileCodeWaiter is still null and the one-time code is lost.
       final codeFuture = _waitForNaverMobileCode();
-      if (!await launchUrl(Uri.parse(authorizeUrl),
-          mode: LaunchMode.externalApplication)) {
+      if (!await launchUrl(
+        Uri.parse(authorizeUrl),
+        mode: LaunchMode.externalApplication,
+      )) {
         return const AuthResult(success: false, error: '네이버 로그인 화면을 열 수 없습니다.');
       }
       final info = await codeFuture;
@@ -1856,34 +1940,43 @@ class AuthService {
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
       return const AuthResult(
-          success: false, error: '네이버 로그인에 실패했습니다. 다시 시도해주세요.');
+        success: false,
+        error: '네이버 로그인에 실패했습니다. 다시 시도해주세요.',
+      );
     }
   }
 
   static Future<AuthResult> _exchangeNaverCodeForFirebase(
-      Map<String, String> info) async {
+    Map<String, String> info,
+  ) async {
     final response = await http.post(
       Uri.parse(
-          'https://us-central1-fit-mall.cloudfunctions.net/exchangeNaverCode'),
+        'https://us-central1-fit-mall.cloudfunctions.net/exchangeNaverCode',
+      ),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode(info),
     );
     final payload = jsonDecode(response.body) as Map<String, dynamic>;
     if (response.statusCode < 200 || response.statusCode >= 300) {
       return AuthResult(
-          success: false,
-          error: payload['error'] as String? ?? '네이버 로그인에 실패했습니다.');
+        success: false,
+        error: payload['error'] as String? ?? '네이버 로그인에 실패했습니다.',
+      );
     }
     final customToken = payload['customToken'] as String?;
     if (customToken == null || customToken.isEmpty) {
       return const AuthResult(
-          success: false, error: 'Firebase 인증 토큰을 받지 못했습니다.');
+        success: false,
+        error: 'Firebase 인증 토큰을 받지 못했습니다.',
+      );
     }
     final credential = await _auth.signInWithCustomToken(customToken);
     final firebaseUser = credential.user;
     if (firebaseUser == null) {
       return const AuthResult(
-          success: false, error: 'Firebase 사용자 정보를 받지 못했습니다.');
+        success: false,
+        error: 'Firebase 사용자 정보를 받지 못했습니다.',
+      );
     }
     final doc = await _db.collection('users').doc(firebaseUser.uid).get();
     if (!doc.exists) {
@@ -1919,7 +2012,8 @@ class AuthService {
           data['marketingNotificationsEnabled'] as bool? ?? false,
       addresses: (data['addresses'] as List? ?? const [])
           .map(
-              (a) => AddressModel.fromJson(Map<String, dynamic>.from(a as Map)))
+            (a) => AddressModel.fromJson(Map<String, dynamic>.from(a as Map)),
+          )
           .toList(),
     );
     final box = await _getSessionBox();
@@ -1958,7 +2052,8 @@ class AuthService {
 
       final response = await http.post(
         Uri.parse(
-            'https://us-central1-fit-mall.cloudfunctions.net/exchangeNaverCode'),
+          'https://us-central1-fit-mall.cloudfunctions.net/exchangeNaverCode',
+        ),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'code': code,
@@ -1969,20 +2064,25 @@ class AuthService {
       final payload = jsonDecode(response.body) as Map<String, dynamic>;
       if (response.statusCode < 200 || response.statusCode >= 300) {
         return AuthResult(
-            success: false,
-            error: payload['error'] as String? ?? '네이버 로그인에 실패했습니다.');
+          success: false,
+          error: payload['error'] as String? ?? '네이버 로그인에 실패했습니다.',
+        );
       }
       final customToken = payload['customToken'] as String?;
       if (customToken == null || customToken.isEmpty) {
         return const AuthResult(
-            success: false, error: 'Firebase 인증 토큰을 받지 못했습니다.');
+          success: false,
+          error: 'Firebase 인증 토큰을 받지 못했습니다.',
+        );
       }
 
       final credential = await _auth.signInWithCustomToken(customToken);
       final firebaseUser = credential.user;
       if (firebaseUser == null) {
         return const AuthResult(
-            success: false, error: 'Firebase 사용자 정보를 받지 못했습니다.');
+          success: false,
+          error: 'Firebase 사용자 정보를 받지 못했습니다.',
+        );
       }
       final doc = await _db.collection('users').doc(firebaseUser.uid).get();
       if (!doc.exists) {
@@ -2017,8 +2117,9 @@ class AuthService {
         marketingNotificationsEnabled:
             data['marketingNotificationsEnabled'] as bool? ?? false,
         addresses: (data['addresses'] as List? ?? const [])
-            .map((a) =>
-                AddressModel.fromJson(Map<String, dynamic>.from(a as Map)))
+            .map(
+              (a) => AddressModel.fromJson(Map<String, dynamic>.from(a as Map)),
+            )
             .toList(),
       );
       final box = await _getSessionBox();
@@ -2043,7 +2144,9 @@ class AuthService {
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
       return const AuthResult(
-          success: false, error: '네이버 로그인에 실패했습니다. 다시 시도해주세요.');
+        success: false,
+        error: '네이버 로그인에 실패했습니다. 다시 시도해주세요.',
+      );
     }
   }
 

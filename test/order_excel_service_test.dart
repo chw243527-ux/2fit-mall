@@ -14,20 +14,17 @@ void main() {
 
   group('관리자 엑셀 주문 유형 분류', () {
     test('명시적 orderType으로 추가제작을 분류한다', () async {
-      final bytes = await OrderExcelService.generateSelectedOrdersExcel(
-        [
-          _order(
-            id: 'GRP_1756700000000',
-            orderType: 'group',
-            customOptions: {
-              'orderType': 'additional',
-              'originalOrderId': 'GRP_1756600000000',
-              'teamName': '테스트팀',
-            },
-          ),
-        ],
-        exportedAt,
-      );
+      final bytes = await OrderExcelService.generateSelectedOrdersExcel([
+        _order(
+          id: 'GRP_1756700000000',
+          orderType: 'group',
+          customOptions: {
+            'orderType': 'additional',
+            'originalOrderId': 'GRP_1756600000000',
+            'teamName': '테스트팀',
+          },
+        ),
+      ], exportedAt);
 
       final sheet = _summarySheet(bytes);
       expect(_summaryCell(sheet, 0, 1), contains('단체/커스텀: 1건'));
@@ -35,52 +32,43 @@ void main() {
     });
 
     test('구버전 추가제작 메타데이터를 추가제작으로 분류한다', () async {
-      final bytes = await OrderExcelService.generateSelectedOrdersExcel(
-        [
-          _order(
-            id: 'GRP_1756700000001',
-            orderType: 'personal',
-            customOptions: {
-              'originalOrderId': 'GRP_1756600000001',
-              'teamName': '레거시팀',
-              'persons': <Map<String, dynamic>>[
-                {'name': '홍길동', 'gender': '남'},
-              ],
-            },
-          ),
-        ],
-        exportedAt,
-      );
+      final bytes = await OrderExcelService.generateSelectedOrdersExcel([
+        _order(
+          id: 'GRP_1756700000001',
+          orderType: 'personal',
+          customOptions: {
+            'originalOrderId': 'GRP_1756600000001',
+            'teamName': '레거시팀',
+            'persons': <Map<String, dynamic>>[
+              {'name': '홍길동', 'gender': '남'},
+            ],
+          },
+        ),
+      ], exportedAt);
 
       final sheet = _summarySheet(bytes);
       expect(_summaryCell(sheet, 3, 4), contains('추가제작'));
     });
 
     test('일반 GRP 주문과 ADD가 포함된 일반 ID를 추가제작으로 오인하지 않는다', () async {
-      final bytes = await OrderExcelService.generateSelectedOrdersExcel(
-        [
-          _order(
-            id: 'GRP_1756700000002',
-            orderType: 'group',
-            customOptions: {
-              'orderType': 'group',
-              'teamName': '신규단체팀',
-              'persons': <Map<String, dynamic>>[
-                {'name': '김철수', 'gender': '남'},
-              ],
-            },
-          ),
-          _order(
-            id: 'GRP_ADDON_1756700000003',
-            orderType: 'group',
-            customOptions: {
-              'orderType': 'group',
-              'teamName': 'ADDON팀',
-            },
-          ),
-        ],
-        exportedAt,
-      );
+      final bytes = await OrderExcelService.generateSelectedOrdersExcel([
+        _order(
+          id: 'GRP_1756700000002',
+          orderType: 'group',
+          customOptions: {
+            'orderType': 'group',
+            'teamName': '신규단체팀',
+            'persons': <Map<String, dynamic>>[
+              {'name': '김철수', 'gender': '남'},
+            ],
+          },
+        ),
+        _order(
+          id: 'GRP_ADDON_1756700000003',
+          orderType: 'group',
+          customOptions: {'orderType': 'group', 'teamName': 'ADDON팀'},
+        ),
+      ], exportedAt);
 
       final sheet = _summarySheet(bytes);
       expect(_summaryCell(sheet, 3, 4), contains('단체주문'));
@@ -89,7 +77,8 @@ void main() {
 
     test('디자인 이미지 URL을 실제 엑셀 ZIP 미디어로 삽입한다', () async {
       final imageBytes = base64Decode(
-          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+      );
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response.headers.contentType = ContentType('image', 'png');
@@ -121,29 +110,28 @@ void main() {
         expect(mediaFiles, isNotEmpty);
         expect(mediaFiles.any((file) => file.content.length > 0), isTrue);
         expect(
-            archive.files
-                .any((file) => file.name == 'xl/drawings/drawing1.xml'),
-            isTrue);
+          archive.files.any((file) => file.name == 'xl/drawings/drawing1.xml'),
+          isTrue,
+        );
         expect(
-            archive.files.any((file) =>
-                file.name.contains('xl/worksheets/_rels/sheet1.xml.rels')),
-            isTrue);
+          archive.files.any(
+            (file) => file.name.contains('xl/worksheets/_rels/sheet1.xml.rels'),
+          ),
+          isTrue,
+        );
       } finally {
         await server.close(force: true);
       }
     });
 
     test('일반 기성품은 개인주문으로 분류한다', () async {
-      final bytes = await OrderExcelService.generateSelectedOrdersExcel(
-        [
-          _order(
-            id: 'ORD_1756700000004',
-            orderType: 'personal',
-            customOptions: {'productCategory': 'ready-made'},
-          ),
-        ],
-        exportedAt,
-      );
+      final bytes = await OrderExcelService.generateSelectedOrdersExcel([
+        _order(
+          id: 'ORD_1756700000004',
+          orderType: 'personal',
+          customOptions: {'productCategory': 'ready-made'},
+        ),
+      ], exportedAt);
 
       final sheet = _summarySheet(bytes);
       expect(_summaryCell(sheet, 3, 4), contains('개인주문'));

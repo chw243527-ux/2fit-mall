@@ -10,13 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 ///
 /// Google Play에서 설치된 Android 앱에서만 동작합니다.
 /// 웹·iOS·직접 설치 APK에서는 조용히 종료하며 앱의 일반 실행을 막지 않습니다.
-enum ManualUpdateResult {
-  started,
-  noUpdate,
-  storeOpened,
-  unavailable,
-  failed,
-}
+enum ManualUpdateResult { started, noUpdate, storeOpened, unavailable, failed }
 
 class InAppUpdateService {
   InAppUpdateService._();
@@ -85,7 +79,7 @@ class InAppUpdateService {
     const retryDelays = [
       Duration.zero,
       Duration(seconds: 2),
-      Duration(seconds: 5)
+      Duration(seconds: 5),
     ];
     for (final delay in retryDelays) {
       if (delay > Duration.zero) await Future<void>.delayed(delay);
@@ -209,9 +203,7 @@ class InAppUpdateService {
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
         title: const Text('업데이트가 완료되었습니다'),
-        content: const Text(
-          '새 버전을 적용하려면 앱을 다시 시작해야 합니다. 지금 앱을 다시 시작하시겠습니까?',
-        ),
+        content: const Text('새 버전을 적용하려면 앱을 다시 시작해야 합니다. 지금 앱을 다시 시작하시겠습니까?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),

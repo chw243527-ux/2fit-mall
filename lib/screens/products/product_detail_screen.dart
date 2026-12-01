@@ -58,14 +58,47 @@ class ProductDetailScreen extends StatefulWidget {
 class _ProductDetailScreenState extends State<ProductDetailScreen>
     with SingleTickerProviderStateMixin {
   bool _isGroupOrderProduct(ProductModel product) {
+    if (_isSingletSetProduct(product)) return false;
     return widget.groupOrderContext ||
         (product.isGroupOnly && !product.isReadyMade);
+  }
+
+  bool _isSingletSetProduct(ProductModel product) {
+    final label =
+        '${product.name} ${product.category} ${product.middleCategory} '
+                '${product.subCategory}'
+            .toLowerCase()
+            .replaceAll(' ', '');
+    return label.contains('싱글렛세트') ||
+        label.contains('singletset') ||
+        label.contains('싱글렛a타입세트');
   }
 
   bool _isSingletGroupProduct(ProductModel product) {
     final haystack = '${product.name} ${product.subCategory}'.toLowerCase();
     return (product.isGroupOnly || product.isGroup) &&
         (haystack.contains('싱글렛') || haystack.contains('singlet'));
+  }
+
+  /// 단체주문 시 판매자 문의로 처리하는 상품군입니다.
+  /// 싱글렛과 라운드티만 이 흐름을 사용하고, 나머지는 쇼핑몰 내부
+  /// 주문서와 결제로 진행합니다.
+  bool _usesSellerInquiryForGroupOrder(ProductModel product) {
+    final label =
+        '${product.name} ${product.category} '
+                '${product.middleCategory} ${product.subCategory}'
+            .toLowerCase()
+            .replaceAll(' ', '');
+    final isSinglet = label.contains('싱글렛') || label.contains('singlet');
+    final isRoundTee =
+        label.contains('라운드티') ||
+        label.contains('roundtee') ||
+        label.contains('roundt-shirt') ||
+        label.contains('roundtshirt');
+    return (product.isGroupOnly ||
+            product.isGroup ||
+            widget.groupOrderContext) &&
+        (isSinglet || isRoundTee);
   }
 
   /// 기존 에디토리얼 본문을 유지할 상품군입니다.
@@ -79,7 +112,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     final isSinglet = label.contains('싱글렛') || label.contains('singlet');
     if (!isSinglet) return false;
 
-    final isSet = label.contains('싱글렛세트') ||
+    final isSet =
+        label.contains('싱글렛세트') ||
         label.contains('싱글렛 세트') ||
         label.contains('singlet set');
     final isTights = label.contains('타이즈') || label.contains('tights');
@@ -416,7 +450,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     super.dispose();
   }
 
-  String _fmt(double p) => p.toStringAsFixed(0).replaceAllMapped(
+  String _fmt(double p) => p
+      .toStringAsFixed(0)
+      .replaceAllMapped(
         RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
         (m) => '${m[1]},',
       );
@@ -467,8 +503,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     final maxWidth = width >= 1200
         ? 980.0
         : width >= 600
-            ? 820.0
-            : width;
+        ? 820.0
+        : width;
 
     return wrapWithPopScope(
       context,
@@ -494,17 +530,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         children: [
                           _buildImageSlider(product),
                           _buildThumbnailBar(product),
-                          KeyedSubtree(
-                            child: _buildBasicInfo(product),
-                          ),
+                          KeyedSubtree(child: _buildBasicInfo(product)),
                           if (!_isGroupOrderProduct(product))
                             KeyedSubtree(
                               key: _keyInfo,
                               child: _buildEditorialLead(product, isAdmin),
                             ),
                           RepaintBoundary(
-                            child:
-                                _buildEditorialProductDetail(product, isAdmin),
+                            child: _buildEditorialProductDetail(
+                              product,
+                              isAdmin,
+                            ),
                           ),
                           _buildAiImageNoticeBanner(),
                           RepaintBoundary(
@@ -560,8 +596,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             onTap: () => _showLightbox(product, i),
             child: Container(
               color: Colors.white,
-              margin:
-                  EdgeInsets.only(bottom: i == images.length - 1 ? 0 : r.h(2)),
+              margin: EdgeInsets.only(
+                bottom: i == images.length - 1 ? 0 : r.h(2),
+              ),
               child: AspectRatio(
                 aspectRatio: i == 0 ? 0.82 : 1,
                 child: NetImage(
@@ -1290,11 +1327,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   Widget _imagePlaceholder() => Container(
-        color: AppColors.border,
-        child: const Center(
-          child: Icon(Icons.image_outlined, size: 80, color: AppColors.border),
-        ),
-      );
+    color: AppColors.border,
+    child: const Center(
+      child: Icon(Icons.image_outlined, size: 80, color: AppColors.border),
+    ),
+  );
 
   // ══ 상품 공유 ══
   void _shareProduct(ProductModel product) {
@@ -1304,7 +1341,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     final price = product.price > 0
         ? '₩${product.price.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}원'
         : '';
-    final text = '''[NEXTR] ${product.name}
+    final text =
+        '''[NEXTR] ${product.name}
 $price
 $productUrl
 
@@ -1489,9 +1527,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   }) async {
     final userProvider = context.read<UserProvider>();
     if (!userProvider.isLoggedIn) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.loc.loginRequired)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.loc.loginRequired)));
       await Navigator.pushNamed(context, '/login');
       return;
     }
@@ -1529,7 +1567,11 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     await Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (_) => GroupCustomOrderScreen(product: product)),
+        builder: (_) => GroupCustomOrderScreen(
+          product: product,
+          sellerInquiry: _usesSellerInquiryForGroupOrder(product),
+        ),
+      ),
     );
   }
 
@@ -1695,8 +1737,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final r = Responsive.of(context);
     final discount =
         product.originalPrice != null && product.originalPrice! > product.price
-            ? ((1 - product.price / product.originalPrice!) * 100).round()
-            : 0;
+        ? ((1 - product.price / product.originalPrice!) * 100).round()
+        : 0;
     return Container(
       color: Colors.white,
       child: Column(
@@ -2025,19 +2067,20 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   // ── 탑텐 스타일: 색상 원형 그리드 선택 UI ──
   Widget _buildToptenColorSection(ProductModel product) {
-    String selectedColor =
-        product.colors.isNotEmpty ? product.colors.first : '';
+    String selectedColor = product.colors.isNotEmpty
+        ? product.colors.first
+        : '';
     // 골지 텍스처 적용 대상: 타이즈, 단체주문 하의, 5부, 2.5부
     final sub = product.subCategory;
     final name = product.name;
     final showRib =
         _isSingletGroupProduct(product) && product.category == '하의' ||
-            sub.contains(context.loc.t('타이즈', '타이즈')) ||
-            name.contains(context.loc.t('타이즈', '타이즈')) ||
-            sub.contains(context.loc.t('k_5부', '5부')) ||
-            name.contains(context.loc.t('k_5부', '5부')) ||
-            sub.contains(context.loc.t('k_25부', '2.5부')) ||
-            name.contains(context.loc.t('k_25부', '2.5부'));
+        sub.contains(context.loc.t('타이즈', '타이즈')) ||
+        name.contains(context.loc.t('타이즈', '타이즈')) ||
+        sub.contains(context.loc.t('k_5부', '5부')) ||
+        name.contains(context.loc.t('k_5부', '5부')) ||
+        sub.contains(context.loc.t('k_25부', '2.5부')) ||
+        name.contains(context.loc.t('k_25부', '2.5부'));
 
     return StatefulBuilder(
       builder: (ctx, setSt) {
@@ -2357,8 +2400,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       style: TextStyle(
                         fontSize: r.sp(13),
                         fontWeight: sel ? FontWeight.w700 : FontWeight.w400,
-                        color:
-                            sel ? AppColors.primary : AppColors.textSecondary,
+                        color: sel
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -2404,17 +2448,21 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final customMaterial = product.material.trim();
     final hasCustomMaterial =
         customMaterial.isNotEmpty && !legacyDefaults.contains(customMaterial);
-    final isSingletSet = product.category == '세트' ||
+    final isSingletSet =
+        product.category == '세트' ||
         label.contains('싱글렛세트') ||
         label.contains('싱글렛 세트');
-    final isSingletOrRoundTee = !isSingletSet &&
+    final isSingletOrRoundTee =
+        !isSingletSet &&
         (label.contains('싱글렛') ||
             label.contains('라운드티') ||
             label.contains('라운드 티'));
-    final isGoljiTights = label.contains('골지타이즈') ||
+    final isGoljiTights =
+        label.contains('골지타이즈') ||
         label.contains('골지 타이즈') ||
         (product.category == '하의' && label.contains('골지'));
-    final isPearlWear = label.contains('크롭탑') ||
+    final isPearlWear =
+        label.contains('크롭탑') ||
         label.contains('크롭 탑') ||
         label.contains('삼각') ||
         label.contains('원피스');
@@ -2446,16 +2494,19 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final name = product.name;
 
     // ── 카테고리 판별 헬퍼 ──────────────────────────────────────
-    final isSingletSet = cat == context.loc.t('세트', '세트') ||
+    final isSingletSet =
+        cat == context.loc.t('세트', '세트') ||
         sub.contains(context.loc.t('싱글렛세트', '싱글렛세트')) ||
         name.contains(context.loc.t('싱글렛세트', '싱글렛세트')) ||
         name.contains(context.loc.t('싱글렛 세트', '싱글렛 세트'));
     // ignore: unused_local_variable
-    final isSingletTop = !isSingletSet &&
+    final isSingletTop =
+        !isSingletSet &&
         (cat == context.loc.t('상의', '상의') ||
             sub.contains(context.loc.t('싱글렛', '싱글렛')) ||
             name.contains(context.loc.t('싱글렛', '싱글렛')));
-    final isTaiz = sub.contains(context.loc.t('타이즈', '타이즈')) ||
+    final isTaiz =
+        sub.contains(context.loc.t('타이즈', '타이즈')) ||
         name.contains(context.loc.t('타이즈', '타이즈')) ||
         cat == context.loc.t('하의', '하의');
     final isGroupOnly = _isSingletGroupProduct(product);
@@ -2544,7 +2595,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       );
     } else {
       // 기성품: 타이즈·5부·2.5부는 골지, 그 외(숏츠 등)는 단색
-      final isRibBottom = sub.contains(context.loc.t('타이즈', '타이즈')) ||
+      final isRibBottom =
+          sub.contains(context.loc.t('타이즈', '타이즈')) ||
           name.contains(context.loc.t('타이즈', '타이즈')) ||
           sub.contains(context.loc.t('k_5부', '5부')) ||
           name.contains(context.loc.t('k_5부', '5부')) ||
@@ -2579,16 +2631,16 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       final lengthLabel = sub.contains('9부')
           ? '9부'
           : sub.contains(context.loc.t('k_5부', '5부'))
-              ? '5부'
-              : sub.contains(context.loc.t('k_4부', '4부'))
-                  ? '4부'
-                  : sub.contains(context.loc.t('k_3부', '3부'))
-                      ? '3부'
-                      : sub.contains(context.loc.t('k_25부', '2.5부'))
-                          ? '2.5부'
-                          : sub.contains(context.loc.t('숏쇼츠', '숏쇼츠'))
-                              ? context.loc.t('숏쇼츠', '숏쇼츠')
-                              : null;
+          ? '5부'
+          : sub.contains(context.loc.t('k_4부', '4부'))
+          ? '4부'
+          : sub.contains(context.loc.t('k_3부', '3부'))
+          ? '3부'
+          : sub.contains(context.loc.t('k_25부', '2.5부'))
+          ? '2.5부'
+          : sub.contains(context.loc.t('숏쇼츠', '숏쇼츠'))
+          ? context.loc.t('숏쇼츠', '숏쇼츠')
+          : null;
       if (lengthLabel != null) bottomLengthValue = lengthLabel;
     }
 
@@ -2933,26 +2985,26 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   // 세탁 주의사항 리스트
   // static const → runtime loc.t 사용, getter로 대체
   List<String> get _washingTips => [
-        context.loc.t(
-          '세제를_풀어_놓은_물에_담가_두지_마시고',
-          '세제를 풀어 놓은 물에 담가 두지 마시고 세탁 시 수축 및 변형 방지를 위해 찬물 세탁을 권장합니다.',
-        ),
-        context.loc.t('땀과_물에_젖었을_경우_즉시_세탁', '땀과 물에 젖었을 경우 즉시 세탁하십시오.'),
-        context.loc.t('세탁_시_지퍼나_단추를_잠근_상태', '세탁 시 지퍼나 단추를 잠근 상태에서 세탁하여 주십시오.'),
-        context.loc.t('흰색_제품과_유색_제품은_반드시', '흰색 제품과 유색 제품은 반드시 구분하여 별도 세탁하십시오.'),
-        context.loc.t(
-          '이염_방지를_위해_색상이_있는_옷',
-          '이염 방지를 위해 색상이 있는 옷은 단독 세탁 권장 드리며, 염소, xs백 제품은 사용하지 않는 것을 권장 드립니다.',
-        ),
-        context.loc.t(
-          '탈수_시_약하게_짜시고_탈수_후',
-          '탈수 시 약하게 짜시고 탈수 후 뭉친 상태로 두시면 이염이 될 수 있으니 바로 건조하여 주십시오.',
-        ),
-        context.loc.t(
-          '열풍_건조는_제품_수축의_원인',
-          '열풍 건조는 제품 수축의 원인이 될 수 있으므로 열풍 건조를 하지 마십시오.',
-        ),
-      ];
+    context.loc.t(
+      '세제를_풀어_놓은_물에_담가_두지_마시고',
+      '세제를 풀어 놓은 물에 담가 두지 마시고 세탁 시 수축 및 변형 방지를 위해 찬물 세탁을 권장합니다.',
+    ),
+    context.loc.t('땀과_물에_젖었을_경우_즉시_세탁', '땀과 물에 젖었을 경우 즉시 세탁하십시오.'),
+    context.loc.t('세탁_시_지퍼나_단추를_잠근_상태', '세탁 시 지퍼나 단추를 잠근 상태에서 세탁하여 주십시오.'),
+    context.loc.t('흰색_제품과_유색_제품은_반드시', '흰색 제품과 유색 제품은 반드시 구분하여 별도 세탁하십시오.'),
+    context.loc.t(
+      '이염_방지를_위해_색상이_있는_옷',
+      '이염 방지를 위해 색상이 있는 옷은 단독 세탁 권장 드리며, 염소, xs백 제품은 사용하지 않는 것을 권장 드립니다.',
+    ),
+    context.loc.t(
+      '탈수_시_약하게_짜시고_탈수_후',
+      '탈수 시 약하게 짜시고 탈수 후 뭉친 상태로 두시면 이염이 될 수 있으니 바로 건조하여 주십시오.',
+    ),
+    context.loc.t(
+      '열풍_건조는_제품_수축의_원인',
+      '열풍 건조는 제품 수축의 원인이 될 수 있으므로 열풍 건조를 하지 마십시오.',
+    ),
+  ];
 
   // ── 최하단 WASHING TIP 독립 섹션 (탑텐 스타일) ──
   Widget _buildWashingTipSection(ProductModel product) {
@@ -3245,8 +3297,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Icon(
                 item['icon'] as IconData,
                 size: 15,
-                color:
-                    isHighlight ? AppColors.success : AppColors.textSecondary,
+                color: isHighlight
+                    ? AppColors.success
+                    : AppColors.textSecondary,
               ),
               SizedBox(width: r.w(10)),
               SizedBox(
@@ -3265,8 +3318,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   item['value'] as String,
                   style: TextStyle(
                     fontSize: r.sp(12),
-                    color:
-                        isHighlight ? AppColors.success : AppColors.textPrimary,
+                    color: isHighlight
+                        ? AppColors.success
+                        : AppColors.textPrimary,
                     fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w500,
                     height: 1.4,
                   ),
@@ -3358,10 +3412,12 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   /// 타이즈 또는 싱글렛세트만 하의 색상 선택 배너 표시
   bool _showBottomColorBadge(ProductModel p) {
-    final isTaiz = p.category == '하의' ||
+    final isTaiz =
+        p.category == '하의' ||
         p.subCategory.contains(context.loc.t('타이즈', '타이즈')) ||
         p.name.contains(context.loc.t('타이즈', '타이즈'));
-    final isSingletSet = p.category == '세트' ||
+    final isSingletSet =
+        p.category == '세트' ||
         p.subCategory.contains(context.loc.t('싱글렛세트', '싱글렛세트')) ||
         p.subCategory.contains(context.loc.t('싱글렛 A타입세트', '싱글렛 A타입세트'));
     return isTaiz || isSingletSet;
@@ -3372,11 +3428,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   Widget _buildColorInfoBadge(ProductModel product) {
     final r = Responsive.of(context);
     // 타이즈와 싱글렛세트 모두 "하의 색상 선택" 표시
-    final isTaiz = product.category == '하의' ||
+    final isTaiz =
+        product.category == '하의' ||
         product.subCategory.contains(context.loc.t('타이즈', '타이즈')) ||
         product.name.contains(context.loc.t('타이즈', '타이즈'));
-    final label =
-        isTaiz ? context.loc.t('타이즈', '타이즈') : context.loc.t('기성품', '기성품');
+    final label = isTaiz
+        ? context.loc.t('타이즈', '타이즈')
+        : context.loc.t('기성품', '기성품');
     final subtitle = isTaiz
         ? context.loc.t('색상을 선택하세요 19가지', '색상을 선택하세요 (19가지)')
         : context.loc.t(
@@ -3490,7 +3548,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final r = Responsive.of(context);
     const lengths = AppConstants.bottomLengths;
     final product = widget.product;
-    final isSingletSet = (product.category == '세트' &&
+    final isSingletSet =
+        (product.category == '세트' &&
             (product.subCategory.contains(context.loc.t('싱글렛세트', '싱글렛세트')) ||
                 product.subCategory.contains(
                   context.loc.t('싱글렛 A타입세트', '싱글렛 A타입세트'),
@@ -3696,15 +3755,15 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     color: !isAllowed
                         ? AppColors.surfaceGray
                         : sel
-                            ? AppColors.primary
-                            : const Color(0xFFF7F8FA),
+                        ? AppColors.primary
+                        : const Color(0xFFF7F8FA),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color: !isAllowed
                           ? AppColors.border
                           : sel
-                              ? AppColors.primary
-                              : AppColors.border,
+                          ? AppColors.primary
+                          : AppColors.border,
                       width: sel ? 1.5 : 1,
                     ),
                   ),
@@ -3719,8 +3778,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           color: !isAllowed
                               ? AppColors.textHint
                               : sel
-                                  ? Colors.white
-                                  : AppColors.primary,
+                              ? Colors.white
+                              : AppColors.primary,
                         ),
                       ),
                     ],
@@ -3750,8 +3809,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         onTap: () => setState(() {
           _singletGender = code;
           // 성별 선택 시 하의길이 자동 선택 (싱글렛세트: 남=5부, 여=2.5부)
-          _selectedBottomLength =
-              code == context.loc.t('남', '남') ? '5부' : '2.5부';
+          _selectedBottomLength = code == context.loc.t('남', '남')
+              ? '5부'
+              : '2.5부';
         }),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
@@ -3921,7 +3981,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
     // ── 카테고리 판별 ──────────────────────────────────────────────
     // 싱글렛 A타입세트: 세트 카테고리 + subCategory/name에 싱글렛+A타입 포함
-    final isSingletATypeSet = (product.category == context.loc.t('세트', '세트') &&
+    final isSingletATypeSet =
+        (product.category == context.loc.t('세트', '세트') &&
             product.subCategory.contains(
               context.loc.t('싱글렛_a타입세트', '싱글렛 A타입세트'),
             )) ||
@@ -3931,13 +3992,15 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             product.name.contains(context.loc.t('a타입', 'A타입')));
 
     // 타이즈 / 하의 전체 (싱글렛세트 제외)
-    final isTaiz = !isSingletATypeSet &&
+    final isTaiz =
+        !isSingletATypeSet &&
         (product.category == context.loc.t('하의', '하의') ||
             product.subCategory.contains(context.loc.t('타이즈', '타이즈')) ||
             product.name.contains(context.loc.t('타이즈', '타이즈')));
 
     // 트레이닝세트: 세트 카테고리 + 트레이닝 포함
-    final isTrainingSet = !isSingletATypeSet &&
+    final isTrainingSet =
+        !isSingletATypeSet &&
         ((product.category == context.loc.t('세트', '세트') &&
                 product.subCategory.contains(
                   context.loc.t('트레이닝세트', '트레이닝세트'),
@@ -3956,7 +4019,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         !_isSingletGroupProduct(product) && _showBottomColorBadge(product);
 
     // 싱글렛세트 여부: 상의+하의 세트라서 "하의 색상 선택"으로 표기
-    final isSingletSet = product.category == '세트' ||
+    final isSingletSet =
+        product.category == '세트' ||
         product.subCategory.contains(context.loc.t('싱글렛세트', '싱글렛세트')) ||
         product.subCategory.contains(context.loc.t('싱글렛 A타입세트', '싱글렛 A타입세트'));
 
@@ -4416,8 +4480,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             SizedBox(height: r.h(10)),
           ],
 
-          // ── 구매방식 버튼: 단체주문 전용 → 단체주문 1개, 기성품 → 기성품 1개 ──
-          if (_isSingletGroupProduct(product)) ...[
+          // ── 구매방식 버튼: 단체주문은 카테고리별 흐름으로 분기 ──
+          if (_isGroupOrderProduct(product)) ...[
             GestureDetector(
               onTap: () => _openGroupOrderForm(product),
               child: Container(
@@ -4434,14 +4498,18 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.chat_bubble_outline_rounded,
+                    Icon(
+                      _usesSellerInquiryForGroupOrder(product)
+                          ? Icons.chat_bubble_outline_rounded
+                          : Icons.description_outlined,
                       color: Colors.white,
                       size: 18,
                     ),
                     SizedBox(height: r.h(4)),
                     Text(
-                      '판매자에게 문의하기',
+                      _usesSellerInquiryForGroupOrder(product)
+                          ? '판매자에게 문의하기'
+                          : '단체주문서 작성하기',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: r.sp(13),
@@ -4449,7 +4517,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       ),
                     ),
                     Text(
-                      loc.groupOrderSubLabel,
+                      _usesSellerInquiryForGroupOrder(product)
+                          ? loc.groupOrderSubLabel
+                          : '주문서 작성 후 쇼핑몰에서 결제',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.7),
                         fontSize: r.sp(10),
@@ -4588,8 +4658,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         vertical: r.h(10),
                       ),
                       decoration: BoxDecoration(
-                        color:
-                            sel ? AppColors.textPrimary : AppColors.background,
+                        color: sel
+                            ? AppColors.textPrimary
+                            : AppColors.background,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: sel ? AppColors.textPrimary : AppColors.border,
@@ -5059,18 +5130,21 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                               fit: BoxFit.contain,
                               loadingBuilder: (_, child, progress) =>
                                   progress == null
-                                      ? child
-                                      : const Center(
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: AppColors.primaryLight,
-                                          ),
-                                        ),
+                                  ? child
+                                  : const Center(
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.primaryLight,
+                                      ),
+                                    ),
                               errorBuilder: (_, error, stackTrace) =>
                                   const Center(
-                                child: Icon(Icons.broken_image_outlined,
-                                    color: AppColors.border, size: 28),
-                              ),
+                                    child: Icon(
+                                      Icons.broken_image_outlined,
+                                      color: AppColors.border,
+                                      size: 28,
+                                    ),
+                                  ),
                             ),
                     ),
                     Positioned(
@@ -5082,8 +5156,11 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           color: Colors.black.withValues(alpha: 0.55),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Icon(Icons.zoom_in_rounded,
-                            color: Colors.white, size: 14),
+                        child: const Icon(
+                          Icons.zoom_in_rounded,
+                          color: Colors.white,
+                          size: 14,
+                        ),
                       ),
                     ),
                     if (isAdmin)
@@ -5105,7 +5182,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             await context
                                 .read<ProductProvider>()
                                 .updateSectionImages(
-                                    product.id, 'design', newList);
+                                  product.id,
+                                  'design',
+                                  newList,
+                                );
                             if (deletedUrl.startsWith(
                                   'https://firebasestorage.googleapis.com',
                                 ) ||
@@ -5121,8 +5201,11 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                               color: AppColors.error.withValues(alpha: 0.85),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Icon(Icons.close_rounded,
-                                color: Colors.white, size: 13),
+                            child: const Icon(
+                              Icons.close_rounded,
+                              color: Colors.white,
+                              size: 13,
+                            ),
                           ),
                         ),
                       ),
@@ -5233,10 +5316,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 setState(() => _sectionImages[sectionKey] = newList);
                 // 백그라운드 저장 (나중에)
                 context.read<ProductProvider>().updateSectionImages(
-                      widget.product.id,
-                      sectionKey,
-                      newList,
-                    );
+                  widget.product.id,
+                  sectionKey,
+                  newList,
+                );
               },
               children: imgs.asMap().entries.map((e) {
                 // ignore: unused_local_variable
@@ -5334,10 +5417,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   });
                   // 백그라운드 저장 (나중에)
                   context.read<ProductProvider>().updateSectionImages(
-                        widget.product.id,
-                        sectionKey,
-                        newList,
-                      );
+                    widget.product.id,
+                    sectionKey,
+                    newList,
+                  );
                   // Firebase Storage URL이면 Storage에서도 삭제
                   if (deletedUrl.startsWith(
                         'https://firebasestorage.googleapis.com',
@@ -5568,10 +5651,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
       // 6) Firestore 자동 저장
       final ok = await context.read<ProductProvider>().updateSectionImages(
-            productId,
-            sectionKey,
-            finalUrls,
-          );
+        productId,
+        sectionKey,
+        finalUrls,
+      );
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -5644,10 +5727,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         pickedFiles: pickedFiles,
         onSave: (finalUrls) async {
           await context.read<ProductProvider>().updateSectionImages(
-                widget.product.id,
-                sectionKey,
-                finalUrls,
-              );
+            widget.product.id,
+            sectionKey,
+            finalUrls,
+          );
           if (!mounted) return;
           setState(() {
             if (finalUrls.isEmpty) {
@@ -5991,10 +6074,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final registeredKeys = _sectionOrder
         .where((key) => key != 's6' && !runflexOrder.contains(key))
         .toList();
-    final orderedKeys = <String>[
-      ...runflexOrder,
-      ...registeredKeys,
-    ];
+    final orderedKeys = <String>[...runflexOrder, ...registeredKeys];
     final sections = orderedKeys
         .where(
           (key) =>
@@ -6123,10 +6203,11 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     // 섹션 본문은 반드시 현재 상품에 저장된 내용만 사용합니다.
     // 전역 카탈로그 설명은 관리자 편집용 기본 문구일 뿐, 다른 상품의
     // 상세페이지에 콘텐츠로 상속되면 안 됩니다.
-    final description = (_productSectionDescriptions[sectionKey] ??
-            _sectionDescriptions[sectionKey] ??
-            '')
-        .trim();
+    final description =
+        (_productSectionDescriptions[sectionKey] ??
+                _sectionDescriptions[sectionKey] ??
+                '')
+            .trim();
     final title =
         (_sectionTitles[sectionKey] ?? _sectionLabels[sectionKey] ?? sectionKey)
             .trim();
@@ -6222,10 +6303,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               padding: EdgeInsets.only(top: r.h(18)),
               child: Text(
                 '이미지를 등록하면 이 위치에 상세 이미지가 세로로 표시됩니다.',
-                style: TextStyle(
-                  color: AppColors.textHint,
-                  fontSize: r.sp(12),
-                ),
+                style: TextStyle(color: AppColors.textHint, fontSize: r.sp(12)),
               ),
             ),
         ],
@@ -6455,9 +6533,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   }
 
   bool _isLoukesIvoryDown(ProductModel product) {
-    final text = '${product.id} ${product.name} ${product.productCode} '
-            '${product.description}'
-        .toLowerCase();
+    final text =
+        '${product.id} ${product.name} ${product.productCode} '
+                '${product.description}'
+            .toLowerCase();
     return product.id == 'p_1790910132831' ||
         text.contains('2261313185') ||
         (text.contains('아이보리') &&
@@ -6468,11 +6547,12 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     String sectionLabel,
     String leadCopy,
     String sizeHeadline,
-    String sizeAdvice
-  }) _categoryProfile(ProductModel product) {
+    String sizeAdvice,
+  })
+  _categoryProfile(ProductModel product) {
     final main = _inferredMainCategory(product);
-    final middle =
-        '${product.middleCategory} ${product.subCategory}'.toLowerCase();
+    final middle = '${product.middleCategory} ${product.subCategory}'
+        .toLowerCase();
     if (main == '단체주문' || product.isGroupOnly || product.isGroup) {
       return (
         sectionLabel: 'TEAM ORDER / CUSTOM MADE',
@@ -6531,7 +6611,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   }
 
   ({String label, String headline, String accent, String copy})
-      _generalEditorialCopy(ProductModel product) {
+  _generalEditorialCopy(ProductModel product) {
     final name = product.name;
 
     if (_isLoukesIvoryDown(product)) {
@@ -6704,13 +6784,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       (
         '03',
         'SEAMLESS CONSTRUCTION',
-        '이중 무봉제 압착 공법으로 바늘구멍과 다운 누출을 줄이고 방풍성을 높였습니다.'
+        '이중 무봉제 압착 공법으로 바늘구멍과 다운 누출을 줄이고 방풍성을 높였습니다.',
       ),
       ('04', '12% SPAN', '폴리우레탄 12% 혼방 원단으로 아웃도어 활동 시 편안한 신축성을 제공합니다.'),
       (
         '05',
         'HIDDEN ZIP & INNER POCKET',
-        '히든 지퍼 포켓과 넉넉한 이너 오픈 포켓으로 소지품 수납성을 높였습니다.'
+        '히든 지퍼 포켓과 넉넉한 이너 오픈 포켓으로 소지품 수납성을 높였습니다.',
       ),
     ];
     return Padding(
@@ -7531,7 +7611,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     required String adminLabel,
     required bool isAdmin,
   }) {
-    final images = _sectionImages[sectionKey] ??
+    final images =
+        _sectionImages[sectionKey] ??
         _sectionImages[_canonicalSectionKey(sectionKey)] ??
         const <String>[];
     if (!isAdmin && images.isEmpty) return const SizedBox.shrink();
@@ -7745,7 +7826,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   Widget _storedSectionDescription(String sectionKey) {
     final canonicalKey = _canonicalSectionKey(sectionKey);
-    final productDescription = _productSectionDescriptions[sectionKey] ??
+    final productDescription =
+        _productSectionDescriptions[sectionKey] ??
         _productSectionDescriptions[canonicalKey];
     final description = productDescription?.trim() ?? '';
     if (description.isEmpty) return const SizedBox.shrink();
@@ -7846,85 +7928,87 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 .asMap()
                 .entries
                 .map((entry) {
-              final r = Responsive.of(context);
+                  final r = Responsive.of(context);
 
-              final i = entry.key;
-              final t = entry.value;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (i > 0) const Divider(height: 1, color: Color(0xFFE8E8E8)),
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: r.h(18)),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: 28,
-                          child: Text(
-                            '0${i + 1}',
-                            style: TextStyle(
-                              fontSize: r.sp(11),
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.border,
-                              letterSpacing: 1,
+                  final i = entry.key;
+                  final t = entry.value;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (i > 0)
+                        const Divider(height: 1, color: Color(0xFFE8E8E8)),
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: r.h(18)),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              width: 28,
+                              child: Text(
+                                '0${i + 1}',
+                                style: TextStyle(
+                                  fontSize: r.sp(11),
+                                  fontWeight: FontWeight.w900,
+                                  color: AppColors.border,
+                                  letterSpacing: 1,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                        SizedBox(width: r.w(12)),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: r.w(7),
-                                  vertical: r.h(3),
-                                ),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: AppColors.textSecondary,
+                            SizedBox(width: r.w(12)),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: r.w(7),
+                                      vertical: r.h(3),
+                                    ),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      t['label']!,
+                                      style: TextStyle(
+                                        fontSize: r.sp(9),
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.textSecondary,
+                                        letterSpacing: 1.2,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                child: Text(
-                                  t['label']!,
-                                  style: TextStyle(
-                                    fontSize: r.sp(9),
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.textSecondary,
-                                    letterSpacing: 1.2,
+                                  SizedBox(height: r.h(8)),
+                                  Text(
+                                    t['desc']!,
+                                    style: TextStyle(
+                                      fontSize: r.sp(14),
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.primary,
+                                      height: 1.3,
+                                    ),
                                   ),
-                                ),
+                                  SizedBox(height: r.h(5)),
+                                  Text(
+                                    t['sub']!,
+                                    style: TextStyle(
+                                      fontSize: r.sp(12),
+                                      color: const Color(0xFF777777),
+                                      height: 1.6,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              SizedBox(height: r.h(8)),
-                              Text(
-                                t['desc']!,
-                                style: TextStyle(
-                                  fontSize: r.sp(14),
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.primary,
-                                  height: 1.3,
-                                ),
-                              ),
-                              SizedBox(height: r.h(5)),
-                              Text(
-                                t['sub']!,
-                                style: TextStyle(
-                                  fontSize: r.sp(12),
-                                  color: const Color(0xFF777777),
-                                  height: 1.6,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            }).toList(),
+                      ),
+                    ],
+                  );
+                })
+                .toList(),
           ),
         ),
 
@@ -8347,34 +8431,34 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             ),
           SizedBox(height: r.h(30)),
           ...notices.asMap().entries.map(
-                (entry) => Padding(
-                  padding: EdgeInsets.only(bottom: r.h(9)),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        (entry.key + 1).toString().padLeft(2, '0'),
-                        style: TextStyle(
-                          color: AppColors.accent,
-                          fontSize: r.sp(10),
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      SizedBox(width: r.w(9)),
-                      Expanded(
-                        child: Text(
-                          entry.value,
-                          style: TextStyle(
-                            fontSize: r.sp(11),
-                            color: AppColors.textSecondary,
-                            height: 1.55,
-                          ),
-                        ),
-                      ),
-                    ],
+            (entry) => Padding(
+              padding: EdgeInsets.only(bottom: r.h(9)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    (entry.key + 1).toString().padLeft(2, '0'),
+                    style: TextStyle(
+                      color: AppColors.accent,
+                      fontSize: r.sp(10),
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
-                ),
+                  SizedBox(width: r.w(9)),
+                  Expanded(
+                    child: Text(
+                      entry.value,
+                      style: TextStyle(
+                        fontSize: r.sp(11),
+                        color: AppColors.textSecondary,
+                        height: 1.55,
+                      ),
+                    ),
+                  ),
+                ],
               ),
+            ),
+          ),
         ],
       ),
     );
@@ -8440,68 +8524,40 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           ];
     final rows = isQuiltingHoodPadding
         ? <List<String>>[
-            [
-              'S (165)',
-              '❌ 미출시',
-              '❌ 미출시',
-              '❌ 미출시',
-              '❌ 생산 없음',
-              '옵션 제외 필수',
-            ],
+            ['S (165)', '❌ 미출시', '❌ 미출시', '❌ 미출시', '❌ 생산 없음', '옵션 제외 필수'],
             ['M (170)', '54.5', '68', '45', '55g', '여성 66~77 / 남성 90~95'],
             ['L (175)', '56.5', '70', '46.5', '60g', '남성 정 95 ~ 슬림 100'],
-            [
-              'XL (180) 📍촬영제품',
-              '59',
-              '72',
-              '48',
-              '65g',
-              '남성 100 (정사이즈)',
-            ],
+            ['XL (180) 📍촬영제품', '59', '72', '48', '65g', '남성 100 (정사이즈)'],
             ['2XL (185)', '61.5', '74', '49.5', '70g', '남성 105'],
             ['3XL (190)', '64', '76', '51', '75g', '남성 110'],
             ['4XL (195)', '66.5', '78', '52.5', '80g', '남성 115 이상'],
           ]
         : isDownVest
-            ? <List<String>>[
-                ['M', '56', '69', '44.5', '55g', '여성 77 / 남성 90 ~ 95'],
-                ['L', '58', '71', '46', '60g', '남성 95 ~ 정 100'],
-                [
-                  'XL 📍촬영제품',
-                  '60.5',
-                  '73',
-                  '47.5',
-                  '65g',
-                  '남성 100(여유) ~ 정 105',
-                ],
-                ['2XL', '63', '75', '49', '70g', '남성 105 (여유핏)'],
-                ['3XL', '65.5', '77', '50.5', '75g', '남성 110'],
-                ['4XL', '68', '79', '52', '80g', '남성 115 이상'],
-              ]
-            : isLoukes
-                ? <List<String>>[
-                    ['S (165)', '52', '66', '43', '60', '여성 55'],
-                    ['M (170)', '54', '68', '44.5', '61.5', '여성 66 / 남성 90'],
-                    ['L (175)', '56', '70', '46', '63', '남성 95'],
-                    [
-                      'XL (180) 📍',
-                      '58.5',
-                      '72',
-                      '47.5',
-                      '64.5',
-                      '남성 100 (정사이즈)'
-                    ],
-                    ['2XL (185)', '61', '74', '49', '66', '남성 105'],
-                    ['3XL (190)', '63.5', '76', '50.5', '67', '남성 110'],
-                  ]
-                : <List<String>>[
-                    ['S (165)', '56', '102', '45', '60', '여성 55 ~ 66 (루즈핏)'],
-                    ['M (170)', '58', '105', '47', '62', '여성 77 / 남성 95'],
-                    ['L (175)', '60', '108', '49', '64', '남성 100'],
-                    ['XL (180) 📍', '63', '112', '51', '65', '남성 105 (여유핏)'],
-                    ['2XL (185)', '66', '115', '53', '66', '남성 110 (XXL)'],
-                    ['3XL (190)', '69', '118', '55', '67', '남성 115 이상'],
-                  ];
+        ? <List<String>>[
+            ['M', '56', '69', '44.5', '55g', '여성 77 / 남성 90 ~ 95'],
+            ['L', '58', '71', '46', '60g', '남성 95 ~ 정 100'],
+            ['XL 📍촬영제품', '60.5', '73', '47.5', '65g', '남성 100(여유) ~ 정 105'],
+            ['2XL', '63', '75', '49', '70g', '남성 105 (여유핏)'],
+            ['3XL', '65.5', '77', '50.5', '75g', '남성 110'],
+            ['4XL', '68', '79', '52', '80g', '남성 115 이상'],
+          ]
+        : isLoukes
+        ? <List<String>>[
+            ['S (165)', '52', '66', '43', '60', '여성 55'],
+            ['M (170)', '54', '68', '44.5', '61.5', '여성 66 / 남성 90'],
+            ['L (175)', '56', '70', '46', '63', '남성 95'],
+            ['XL (180) 📍', '58.5', '72', '47.5', '64.5', '남성 100 (정사이즈)'],
+            ['2XL (185)', '61', '74', '49', '66', '남성 105'],
+            ['3XL (190)', '63.5', '76', '50.5', '67', '남성 110'],
+          ]
+        : <List<String>>[
+            ['S (165)', '56', '102', '45', '60', '여성 55 ~ 66 (루즈핏)'],
+            ['M (170)', '58', '105', '47', '62', '여성 77 / 남성 95'],
+            ['L (175)', '60', '108', '49', '64', '남성 100'],
+            ['XL (180) 📍', '63', '112', '51', '65', '남성 105 (여유핏)'],
+            ['2XL (185)', '66', '115', '53', '66', '남성 110 (XXL)'],
+            ['3XL (190)', '69', '118', '55', '67', '남성 115 이상'],
+          ];
     final notices = [
       if (isQuiltingHoodPadding)
         'S 사이즈는 미출시·생산되지 않아 쇼핑몰 등록 옵션에서 제외해야 합니다. 구매 가능한 옵션은 M~4XL입니다.',
@@ -8555,8 +8611,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             isQuiltingHoodPadding
                 ? 'M~4XL 성인 사이즈 기준 · S 미출시'
                 : isDownVest
-                    ? '다양한 이너 위에 여유롭게 걸치는 핏'
-                    : '패딩·롱패딩 공통 성인 사이즈 기준',
+                ? '다양한 이너 위에 여유롭게 걸치는 핏'
+                : '패딩·롱패딩 공통 성인 사이즈 기준',
             style: TextStyle(
               fontSize: r.sp(11),
               color: AppColors.textSecondary,
@@ -8591,34 +8647,34 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           ),
           SizedBox(height: r.h(22)),
           ...notices.asMap().entries.map(
-                (entry) => Padding(
-                  padding: EdgeInsets.only(bottom: r.h(9)),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        (entry.key + 1).toString().padLeft(2, '0'),
-                        style: TextStyle(
-                          color: AppColors.accent,
-                          fontSize: r.sp(10),
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      SizedBox(width: r.w(9)),
-                      Expanded(
-                        child: Text(
-                          entry.value,
-                          style: TextStyle(
-                            fontSize: r.sp(11),
-                            color: AppColors.textSecondary,
-                            height: 1.55,
-                          ),
-                        ),
-                      ),
-                    ],
+            (entry) => Padding(
+              padding: EdgeInsets.only(bottom: r.h(9)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    (entry.key + 1).toString().padLeft(2, '0'),
+                    style: TextStyle(
+                      color: AppColors.accent,
+                      fontSize: r.sp(10),
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
-                ),
+                  SizedBox(width: r.w(9)),
+                  Expanded(
+                    child: Text(
+                      entry.value,
+                      style: TextStyle(
+                        fontSize: r.sp(11),
+                        color: AppColors.textSecondary,
+                        height: 1.55,
+                      ),
+                    ),
+                  ),
+                ],
               ),
+            ),
+          ),
         ],
       ),
     );
@@ -8639,13 +8695,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           _RibTableHeader(headers: headers),
           // 데이터 행
           ...rows.asMap().entries.map(
-                (e) => _RibTableRow(
-                  values: e.value,
-                  isEven: e.key.isEven,
-                  isLast: e.key == rows.length - 1,
-                  isSizeCol: true,
-                ),
-              ),
+            (e) => _RibTableRow(
+              values: e.value,
+              isEven: e.key.isEven,
+              isLast: e.key == rows.length - 1,
+              isSizeCol: true,
+            ),
+          ),
         ],
       ),
     );
@@ -8657,8 +8713,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   Widget _buildShippingReturnNotice(ProductModel product) {
     final r = Responsive.of(context);
     final isGroup = _isGroupOrderProduct(product);
-    final preparation =
-        isGroup ? '주문 확정 후 제작·검수, 14~21일 소요' : '재고에 따라 2일에서 7일 소요';
+    final preparation = isGroup
+        ? '주문 확정 후 제작·검수, 14~21일 소요'
+        : '재고에 따라 2일에서 7일 소요';
     final manufacturedAt = product.manufacturedAt.trim().isNotEmpty
         ? product.manufacturedAt.trim()
         : '상품별 별도 표기';
@@ -8667,58 +8724,58 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         : '상품별 상품정보에 따름';
 
     Widget row(String label, String value) => Padding(
-          padding: EdgeInsets.symmetric(vertical: r.h(6)),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: r.w(92),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: r.sp(12),
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+      padding: EdgeInsets.symmetric(vertical: r.h(6)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: r.w(92),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: r.sp(12),
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
               ),
-              Expanded(
-                child: Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: r.sp(12),
-                    color: AppColors.textPrimary,
-                    height: 1.5,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        );
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: r.sp(12),
+                color: AppColors.textPrimary,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
 
     Widget card(String title, List<Widget> children) => Container(
-          margin: EdgeInsets.only(bottom: r.h(12)),
-          padding: EdgeInsets.fromLTRB(r.w(14), r.h(14), r.w(14), r.h(12)),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF7F7F7),
-            borderRadius: BorderRadius.circular(10),
+      margin: EdgeInsets.only(bottom: r.h(12)),
+      padding: EdgeInsets.fromLTRB(r.w(14), r.h(14), r.w(14), r.h(12)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F7F7),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: r.sp(16),
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: r.sp(16),
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              SizedBox(height: r.h(8)),
-              ...children,
-            ],
-          ),
-        );
+          SizedBox(height: r.h(8)),
+          ...children,
+        ],
+      ),
+    );
 
     return Container(
       color: const Color(0xFFF7F7F7),
@@ -8756,22 +8813,26 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           card('배송 안내', [
             row('상품 준비', preparation),
             row(
-                '배송비',
-                product.isFreeShipping
-                    ? '무료배송'
-                    : '${_fmt(AppConstants.standardShippingFee)}원 (${_fmt(AppConstants.freeShippingThreshold)}원 이상 구매 시 무료)'),
+              '배송비',
+              product.isFreeShipping
+                  ? '무료배송'
+                  : '${_fmt(AppConstants.standardShippingFee)}원 (${_fmt(AppConstants.freeShippingThreshold)}원 이상 구매 시 무료)',
+            ),
             row('배송 지연', '주문량·연휴·재고 상황에 따라 출고가 지연되거나 품절될 수 있습니다.'),
             row('도서·산간', '지역에 따라 추가 운임이 발생할 수 있습니다.'),
           ]),
           card('교환·반품·환불 안내', [
             row(
-                '신청 기간',
-                isGroup
-                    ? '단체 맞춤제작은 단순 변심·사이즈 변경·개인 사유로 교환·반품 불가 (의류 자체 불량·오제작·오배송·배송 중 파손은 예외)'
-                    : '상품 수령 후 7일 이내, 상품 훼손·사용 전 신청'),
+              '신청 기간',
+              isGroup
+                  ? '단체 맞춤제작은 단순 변심·사이즈 변경·개인 사유로 교환·반품 불가 (의류 자체 불량·오제작·오배송·배송 중 파손은 예외)'
+                  : '상품 수령 후 7일 이내, 상품 훼손·사용 전 신청',
+            ),
             row('반품 주소', '${AppConstants.companyAddress} (접수 전 고객센터 확인)'),
-            row('왕복 배송비',
-                '${_fmt(AppConstants.standardShippingFee * 2)}원 (단순 변심 기준)'),
+            row(
+              '왕복 배송비',
+              '${_fmt(AppConstants.standardShippingFee * 2)}원 (단순 변심 기준)',
+            ),
             row('포장 방법', '상품과 구성품을 훼손 없이 원래 포장 상태에 가깝게 재포장해 주세요.'),
             row('주의사항', '사용 흔적, 세탁, 향수·화장품 오염, 구성품 누락 시 교환·반품이 제한될 수 있습니다.'),
           ]),
@@ -9027,8 +9088,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               separatorBuilder: (_, __) => SizedBox(width: r.w(10)),
               itemBuilder: (_, index) {
                 final sibling = siblings[index];
-                final colorLabel =
-                    sibling.colors.isEmpty ? '' : sibling.colors.join(' · ');
+                final colorLabel = sibling.colors.isEmpty
+                    ? ''
+                    : sibling.colors.join(' · ');
                 return SizedBox(
                   width: r.isMobile ? 128 : 150,
                   child: GestureDetector(
@@ -9125,8 +9187,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   width: double.infinity,
                   height: 50,
                   child: OutlinedButton.icon(
-                    icon:
-                        const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                    icon: const Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 18,
+                    ),
                     label: Text(
                       '판매자에게 문의하기',
                       style: TextStyle(
@@ -9305,60 +9369,11 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   }
 
   // ─── 주문 유형 선택 모달 ────────────────────────────────────────
-  /// 단체주문 버튼 표시 여부
-  /// 허용: 타이즈(하의 전체) / 싱글렛 A타입 / 싱글렛 B타입 / 라운드티 / 싱글렛 A타입세트 / 트레이닝세트
-  /// + isGroupOnly(단체전용) / isReadyMade(기성품) 상품도 항상 표시
+  /// 단체주문 버튼 표시 여부.
+  /// 싱글렛 세트만 제외하고 단체전용 상품은 카테고리와 관계없이 표시합니다.
   bool _showGroupOrderBtn(ProductModel p) {
-    // 단체전용 or 기성품이면 무조건 표시
-    if (_isSingletGroupProduct(p) || p.isReadyMade) return true;
-
-    // 1) 타이즈 / 하의 카테고리 전체
-    final isTights = p.category == context.loc.t('하의', '하의') ||
-        p.subCategory.contains(context.loc.t('타이즈', '타이즈')) ||
-        p.name.contains(context.loc.t('타이즈', '타이즈'));
-
-    // 2) 싱글렛 A타입세트 (세트 카테고리)
-    final isSingletATypeSet = (p.category == context.loc.t('세트', '세트') &&
-            p.subCategory.contains(context.loc.t('싱글렛_a타입세트', '싱글렛 A타입세트'))) ||
-        p.subCategory.contains(context.loc.t('싱글렛 A타입세트', '싱글렛 A타입세트')) ||
-        (p.category == context.loc.t('세트', '세트') &&
-            p.name.contains(context.loc.t('싱글렛', '싱글렛')) &&
-            p.name.contains(context.loc.t('a타입', 'A타입')));
-
-    // 3) 트레이닝세트 (세트 카테고리)
-    final isTrainingSet = (p.category == context.loc.t('세트', '세트') &&
-            p.subCategory.contains(context.loc.t('트레이닝세트', '트레이닝세트'))) ||
-        p.subCategory.contains(context.loc.t('트레이닝세트', '트레이닝세트')) ||
-        (p.category == context.loc.t('세트', '세트') &&
-            p.name.contains(context.loc.t('트레이닝', '트레이닝')));
-
-    // 4) 싱글렛 A타입 (상의 카테고리)
-    final isSingletA = (p.category == context.loc.t('상의', '상의') &&
-            p.subCategory.contains(context.loc.t('싱글렛_a타입', '싱글렛 A타입'))) ||
-        (p.category == context.loc.t('상의', '상의') &&
-            p.name.contains(context.loc.t('싱글렛', '싱글렛')) &&
-            p.name.contains(context.loc.t('a타입', 'A타입')));
-
-    // 5) 싱글렛 B타입 (상의 카테고리)
-    final isSingletB = (p.category == context.loc.t('상의', '상의') &&
-            p.subCategory.contains(context.loc.t('싱글렛_b타입', '싱글렛 B타입'))) ||
-        (p.category == context.loc.t('상의', '상의') &&
-            p.name.contains(context.loc.t('싱글렛', '싱글렛')) &&
-            p.name.contains(context.loc.t('b타입', 'B타입')));
-
-    // 6) 라운드티 (상의 카테고리)
-    final isRoundTee = (p.category == context.loc.t('상의', '상의') &&
-            p.subCategory.contains(context.loc.t('라운드', '라운드'))) ||
-        (p.category == context.loc.t('상의', '상의') &&
-            p.name.contains(context.loc.t('라운드', '라운드')) &&
-            p.name.contains(context.loc.t('티', '티')));
-
-    return isTights ||
-        isSingletATypeSet ||
-        isTrainingSet ||
-        isSingletA ||
-        isSingletB ||
-        isRoundTee;
+    if (_isSingletSetProduct(p)) return false;
+    return p.isReadyMade || _isGroupOrderProduct(p);
   }
 
   // ignore: unused_element
@@ -9471,8 +9486,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                   setState(
                                     () => _singletGender =
                                         g == context.loc.t('남성', '남성')
-                                            ? '남'
-                                            : '여',
+                                        ? '남'
+                                        : '여',
                                   );
                                 }),
                                 child: AnimatedContainer(
@@ -9536,70 +9551,71 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         SizedBox(height: r.h(8)),
                         // A타입(레이서백) 카드 제거 → B타입(스쿱넥)만 표시
                         Row(
-                          children: [
-                            {
-                              'type': 'B',
-                              'label': loc.singletTypeB,
-                              'desc': loc.singletTypeBDesc,
-                            },
-                          ].map((t) {
-                            final r = Responsive.of(context);
+                          children:
+                              [
+                                {
+                                  'type': 'B',
+                                  'label': loc.singletTypeB,
+                                  'desc': loc.singletTypeBDesc,
+                                },
+                              ].map((t) {
+                                final r = Responsive.of(context);
 
-                            final isSelected = _singletType == t['type'];
-                            return Expanded(
-                              child: GestureDetector(
-                                onTap: () => setSheetState(() {
-                                  setState(() => _singletType = t['type']!);
-                                }),
-                                child: AnimatedContainer(
-                                  duration: const Duration(
-                                    milliseconds: 150,
-                                  ),
-                                  margin: EdgeInsets.only(right: r.w(8)),
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: r.h(10),
-                                    horizontal: r.w(12),
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? AppColors.primary
-                                        : Colors.white,
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? AppColors.primary
-                                          : AppColors.border,
-                                      width: isSelected ? 2 : 1,
+                                final isSelected = _singletType == t['type'];
+                                return Expanded(
+                                  child: GestureDetector(
+                                    onTap: () => setSheetState(() {
+                                      setState(() => _singletType = t['type']!);
+                                    }),
+                                    child: AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 150,
+                                      ),
+                                      margin: EdgeInsets.only(right: r.w(8)),
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: r.h(10),
+                                        horizontal: r.w(12),
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? AppColors.primary
+                                            : Colors.white,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: isSelected
+                                              ? AppColors.primary
+                                              : AppColors.border,
+                                          width: isSelected ? 2 : 1,
+                                        ),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Text(
+                                            t['label']!,
+                                            style: TextStyle(
+                                              fontSize: r.sp(13),
+                                              fontWeight: FontWeight.w800,
+                                              color: isSelected
+                                                  ? Colors.white
+                                                  : AppColors.textPrimary,
+                                            ),
+                                          ),
+                                          Text(
+                                            t['desc']!,
+                                            style: TextStyle(
+                                              fontSize: r.sp(11),
+                                              fontWeight: FontWeight.w500,
+                                              color: isSelected
+                                                  ? Colors.white70
+                                                  : AppColors.textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        t['label']!,
-                                        style: TextStyle(
-                                          fontSize: r.sp(13),
-                                          fontWeight: FontWeight.w800,
-                                          color: isSelected
-                                              ? Colors.white
-                                              : AppColors.textPrimary,
-                                        ),
-                                      ),
-                                      Text(
-                                        t['desc']!,
-                                        style: TextStyle(
-                                          fontSize: r.sp(11),
-                                          fontWeight: FontWeight.w500,
-                                          color: isSelected
-                                              ? Colors.white70
-                                              : AppColors.textSecondary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          }).toList(),
+                                );
+                              }).toList(),
                         ),
                       ],
                     ),
@@ -9658,14 +9674,24 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     ),
                   ] else
                     _orderTypeBtn(
-                      emoji: product.isReadyMade ? '📦' : '👥',
-                      title: product.isReadyMade ? '판매자에게 문의하기' : '판매자에게 문의하기',
+                      emoji: product.isReadyMade
+                          ? '📦'
+                          : _usesSellerInquiryForGroupOrder(product)
+                          ? '👥'
+                          : '📝',
+                      title: product.isReadyMade
+                          ? '판매자에게 문의하기'
+                          : _usesSellerInquiryForGroupOrder(product)
+                          ? '판매자에게 문의하기'
+                          : '단체주문서 작성하기',
                       description: product.isReadyMade
                           ? context.loc.t(
                               '기성 디자인 그대로 단체 수량으로 주문',
                               '기성 디자인 그대로 단체 수량으로 주문',
                             )
-                          : loc.orderTypeGroupCustomDesc,
+                          : _usesSellerInquiryForGroupOrder(product)
+                          ? loc.orderTypeGroupCustomDesc
+                          : '주문서를 작성하고 쇼핑몰에서 결제합니다.',
                       tags: product.isReadyMade
                           ? ['기성품', context.loc.t('빠른납기', '빠른납기')]
                           : [
@@ -9795,7 +9821,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       final existingData = existing.data();
       // 아직 발송되지 않은 신청을 다시 저장하면서 대기 상태를 초기화하지 않습니다.
       // 사용자가 반복 클릭해도 신청 1건만 유지되어 중복 알림을 방지합니다.
-      final alreadyWaiting = existing.exists &&
+      final alreadyWaiting =
+          existing.exists &&
           existingData != null &&
           existingData['notified'] != true &&
           existingData['isNotified'] != true;
@@ -9938,7 +9965,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             product: product,
             isBuyNow: isBuyNow,
             calcExtraForColor: (color) => _calcExtraForColor(product, color),
-            hideColorExtraPrice: product.isReadyMade &&
+            hideColorExtraPrice:
+                product.isReadyMade &&
                 (product.category.contains('상의') ||
                     product.subCategory.contains('싱글렛') ||
                     product.name.contains('싱글렛')) &&
@@ -9955,7 +9983,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   // 현재 선택된 색상의 추가금액 계산
   double _calcExtraForColor(ProductModel product, String color) {
-    final isSingletReadyMade = product.isReadyMade &&
+    final isSingletReadyMade =
+        product.isReadyMade &&
         (product.category.contains('상의') ||
             product.subCategory.contains('싱글렛') ||
             product.name.contains('싱글렛')) &&
@@ -9984,12 +10013,12 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     // ignore: unused_local_variable
     final extra = _calcExtraForColor(product, color);
     context.read<CartProvider>().addItem(
-          product,
-          size,
-          color,
-          quantity: qty,
-          extraPrice: extra,
-        );
+      product,
+      size,
+      color,
+      quantity: qty,
+      extraPrice: extra,
+    );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -10079,7 +10108,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         .toLowerCase()
         .replaceAll(' ', '');
     final bottomLength = p.bottomLength.toLowerCase().replaceAll(' ', '');
-    final isGroupSingletSet = p.isGroupOnly &&
+    final isGroupSingletSet =
+        p.isGroupOnly &&
         (p.category == '단체주문' || label.contains('단체주문')) &&
         (label.contains('싱글렛') || label.contains('singlet'));
     return isGroupSingletSet ||
@@ -10116,7 +10146,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   /// 하의길이 비교 섹션 표시 여부: 하의 카테고리 또는 싱글렛세트만 표시
   bool _isBottomOrSingletSetProduct(ProductModel p) {
-    final isSingletSet = (p.category == context.loc.t('세트', '세트') &&
+    final isSingletSet =
+        (p.category == context.loc.t('세트', '세트') &&
             (p.subCategory.contains(context.loc.t('싱글렛세트', '싱글렛세트')) ||
                 p.subCategory.contains(
                   context.loc.t('싱글렛 A타입세트', '싱글렛 A타입세트'),
@@ -10127,7 +10158,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         (p.category == context.loc.t('세트', '세트') &&
             p.name.contains(context.loc.t('싱글렛', '싱글렛')));
 
-    final isBottom = p.category == context.loc.t('하의', '하의') ||
+    final isBottom =
+        p.category == context.loc.t('하의', '하의') ||
         p.subCategory == context.loc.t('타이즈', '타이즈') ||
         p.name.contains(context.loc.t('타이즈', '타이즈')) ||
         p.subCategory.contains(context.loc.t('레깅스', '레깅스')) ||
@@ -10243,10 +10275,10 @@ class _PickedImagesSheetState extends State<_PickedImagesSheet> {
         final mime = ext.endsWith('.png')
             ? 'image/png'
             : ext.endsWith('.gif')
-                ? 'image/gif'
-                : ext.endsWith('.webp')
-                    ? 'image/webp'
-                    : 'image/jpeg';
+            ? 'image/gif'
+            : ext.endsWith('.webp')
+            ? 'image/webp'
+            : 'image/jpeg';
         final b64 = 'data:$mime;base64,${base64Encode(bytes)}';
         _convertedBase64.add(b64);
         if (mounted) setState(() {});
@@ -10482,11 +10514,11 @@ class _PickedImagesSheetState extends State<_PickedImagesSheet> {
                     child: GridView.builder(
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        crossAxisSpacing: 6,
-                        mainAxisSpacing: 6,
-                        childAspectRatio: 1.0,
-                      ),
+                            crossAxisCount: 3,
+                            crossAxisSpacing: 6,
+                            mainAxisSpacing: 6,
+                            childAspectRatio: 1.0,
+                          ),
                       itemCount: _allImages.length,
                       itemBuilder: (_, i) {
                         final r = Responsive.of(context);
@@ -10645,14 +10677,14 @@ class _PickedImagesSheetState extends State<_PickedImagesSheet> {
                                   'Storage 업로드 중...',
                                 )
                               : _allImages.isEmpty
-                                  ? context.loc.t('저장 이미지 없음', '저장 (이미지 없음)')
-                                  : '${_allImages.length}장 저장하기',
+                              ? context.loc.t('저장 이미지 없음', '저장 (이미지 없음)')
+                              : '${_allImages.length}장 저장하기',
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor:
                               (_allImages.isEmpty && !_isUploadingSave)
-                                  ? Colors.grey
-                                  : AppColors.primary,
+                              ? Colors.grey
+                              : AppColors.primary,
                           foregroundColor: Colors.white,
                           padding: EdgeInsets.symmetric(vertical: r.h(12)),
                           elevation: 0,
@@ -10681,7 +10713,7 @@ class _PickedImagesSheetState extends State<_PickedImagesSheet> {
 class _ReadyMadePurchaseSheet extends StatefulWidget {
   final ProductModel product;
   final void Function(String length, String size, String color, int qty)
-      onConfirm;
+  onConfirm;
   final String? initialSize;
   final String? initialColor;
 
@@ -10929,13 +10961,16 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
         : allSizes;
 
     // 성인/주니어 분리
-    final adultSizes =
-        availableSizes.where((s) => !_isJuniorSizeLabel(s)).toList();
-    final juniorSizes =
-        availableSizes.where((s) => _isJuniorSizeLabel(s)).toList();
+    final adultSizes = availableSizes
+        .where((s) => !_isJuniorSizeLabel(s))
+        .toList();
+    final juniorSizes = availableSizes
+        .where((s) => _isJuniorSizeLabel(s))
+        .toList();
     final hasBoth = adultSizes.isNotEmpty && juniorSizes.isNotEmpty;
 
-    final isBottom = _isSingletASet ||
+    final isBottom =
+        _isSingletASet ||
         widget.product.category == context.loc.t('하의', '하의') ||
         widget.product.subCategory == context.loc.t('타이즈', '타이즈') ||
         widget.product.name.contains(context.loc.t('타이즈', '타이즈'));
@@ -11010,8 +11045,10 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
                 SizedBox(width: r.w(5)),
                 Expanded(
                   child: Text(
-                    context.loc
-                        .t('기성품_재고에_따라_2일에서_7일_소요', '기성품 · 재고에 따라 2일에서 7일 소요'),
+                    context.loc.t(
+                      '기성품_재고에_따라_2일에서_7일_소요',
+                      '기성품 · 재고에 따라 2일에서 7일 소요',
+                    ),
                     style: TextStyle(
                       fontSize: r.sp(12),
                       fontWeight: FontWeight.w700,
@@ -11241,8 +11278,9 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
                               : '두툼하고 탄탄함',
                           style: TextStyle(
                             fontSize: r.sp(10),
-                            color:
-                                sel ? Colors.white70 : AppColors.textSecondary,
+                            color: sel
+                                ? Colors.white70
+                                : AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -11267,8 +11305,9 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
               const Spacer(),
               IconButton(
                 icon: const Icon(Icons.remove_circle_outline),
-                onPressed:
-                    _quantity > 1 ? () => setState(() => _quantity--) : null,
+                onPressed: _quantity > 1
+                    ? () => setState(() => _quantity--)
+                    : null,
               ),
               Text(
                 '$_quantity',
@@ -11292,11 +11331,11 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
             child: ElevatedButton(
               onPressed: _canConfirm
                   ? () => widget.onConfirm(
-                        _autoLength ?? '-',
-                        _selectedSize!,
-                        _selectedColor!,
-                        _quantity,
-                      )
+                      _autoLength ?? '-',
+                      _selectedSize!,
+                      _selectedColor!,
+                      _quantity,
+                    )
                   : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
@@ -11365,8 +11404,8 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
     final bottom = MediaQuery.of(context).padding.bottom;
     final sizes = _isQuiltingHoodPaddingProductModel(widget.product)
         ? widget.product.sizes
-            .where((s) => !_isUnavailableQuiltingHoodSize(s))
-            .toList()
+              .where((s) => !_isUnavailableQuiltingHoodSize(s))
+              .toList()
         : widget.product.sizes;
 
     return Container(
@@ -11440,47 +11479,49 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
           // 사이즈 선택 그리드 (성인/주니어 구분)
           Builder(
             builder: (context) {
-              final adultSizes =
-                  sizes.where((s) => !_isJuniorSizeLabel(s)).toList();
-              final juniorSizes =
-                  sizes.where((s) => _isJuniorSizeLabel(s)).toList();
+              final adultSizes = sizes
+                  .where((s) => !_isJuniorSizeLabel(s))
+                  .toList();
+              final juniorSizes = sizes
+                  .where((s) => _isJuniorSizeLabel(s))
+                  .toList();
               final hasBoth = adultSizes.isNotEmpty && juniorSizes.isNotEmpty;
 
               Widget chipWrap(List<String> list, Color activeColor) => Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: list.map((s) {
-                      final r = Responsive.of(context);
+                spacing: 8,
+                runSpacing: 8,
+                children: list.map((s) {
+                  final r = Responsive.of(context);
 
-                      final sel = _selectedSize == s;
-                      return GestureDetector(
-                        onTap: () => setState(() => _selectedSize = s),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 130),
-                          width: 64,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: sel ? activeColor : Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: sel ? activeColor : AppColors.border,
-                              width: sel ? 2 : 1,
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              s,
-                              style: TextStyle(
-                                fontSize: r.sp(14),
-                                fontWeight: FontWeight.w700,
-                                color: sel ? Colors.white : AppColors.primary,
-                              ),
-                            ),
+                  final sel = _selectedSize == s;
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedSize = s),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 130),
+                      width: 64,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: sel ? activeColor : Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: sel ? activeColor : AppColors.border,
+                          width: sel ? 2 : 1,
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          s,
+                          style: TextStyle(
+                            fontSize: r.sp(14),
+                            fontWeight: FontWeight.w700,
+                            color: sel ? Colors.white : AppColors.primary,
                           ),
                         ),
-                      );
-                    }).toList(),
+                      ),
+                    ),
                   );
+                }).toList(),
+              );
 
               if (hasBoth) {
                 final r = Responsive.of(context);
@@ -11673,8 +11714,8 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
                     _selectedSize == null
                         ? context.loc.t('사이즈를 선택해주세요', '사이즈를 선택해주세요')
                         : (widget.isBuyNow
-                            ? context.loc.t('바로 결제하기', '바로 결제하기')
-                            : context.loc.t('장바구니에 담기', '장바구니에 담기')),
+                              ? context.loc.t('바로 결제하기', '바로 결제하기')
+                              : context.loc.t('장바구니에 담기', '장바구니에 담기')),
                     style: TextStyle(
                       fontSize: r.sp(15),
                       fontWeight: FontWeight.w800,
@@ -11823,7 +11864,8 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
   List<String> get _allSizes {
     final raw = widget.product.sizes;
     if (raw.isNotEmpty) return raw;
-    final isJunior = widget.product.name.contains('주니어') ||
+    final isJunior =
+        widget.product.name.contains('주니어') ||
         widget.product.name.contains('Jr') ||
         widget.product.subCategory.contains(context.loc.t('주니어', '주니어'));
     return isJunior ? AppConstants.juniorSizes : AppConstants.adultSizes;
@@ -11871,10 +11913,10 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
 
   int _totalQty() => _items.fold(0, (s, e) => s + (e['qty'] as int));
   int _totalPrice() => _items.fold(0, (s, e) {
-        final base = (widget.product.price as num).toInt();
-        final extra = (e['extra'] as num).toInt();
-        return s + (base + extra) * (e['qty'] as int);
-      });
+    final base = (widget.product.price as num).toInt();
+    final extra = (e['extra'] as num).toInt();
+    return s + (base + extra) * (e['qty'] as int);
+  });
 
   String _fmt(int v) {
     final s = v.toString();
@@ -11894,8 +11936,8 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
     // 기성품 하의: 주머니 제거 선택 시 -10,000원
     final pocketDiscount =
         _isReadyMadeBottom && !_isTightsShorts && _removePocket
-            ? -10000.0
-            : 0.0;
+        ? -10000.0
+        : 0.0;
     setState(() {
       final sizeLabel = _isSetProduct
           ? context.loc.t('상의 _  하의 _', '상의 $_topSize / 하의 $_bottomSize')
@@ -12002,8 +12044,8 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                     isGroup
                         ? '단체주문 가능 상품을 추천해 드려요.'
                         : isFunctional
-                            ? '기능성 상품을 추천해 드려요.'
-                            : '함께 보면 좋은 상품을 추천해 드려요.',
+                        ? '기능성 상품을 추천해 드려요.'
+                        : '함께 보면 좋은 상품을 추천해 드려요.',
                     style: const TextStyle(color: AppColors.textSecondary),
                   ),
                 ),
@@ -12255,6 +12297,43 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                   r.h(100),
                 ),
                 children: [
+                  // ── 기성품 주문 배송 안내 ──
+                  Container(
+                    margin: EdgeInsets.only(bottom: r.h(16)),
+                    padding: EdgeInsets.all(r.w(11)),
+                    decoration: BoxDecoration(
+                      color: AppColors.info.withValues(alpha: 0.07),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: AppColors.info.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.local_shipping_outlined,
+                          size: r.sp(17),
+                          color: AppColors.info,
+                        ),
+                        SizedBox(width: r.w(7)),
+                        Expanded(
+                          child: Text(
+                            context.loc.t(
+                              '기성품_배송_안내_재고_2일_7일_추가사이즈_2_3주',
+                              '배송 안내\n기성품은 재고에 따라 결제 완료 후 영업일 2~7일 소요됩니다. S·M·L·XL 외 사이즈는 주문 후 제작·입고로 약 2~3주 소요될 수 있습니다.',
+                            ),
+                            style: TextStyle(
+                              fontSize: r.sp(11.5),
+                              height: 1.45,
+                              color: AppColors.info,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   // ══════════════════════════════
                   // [1] 싱글렛 A타입 세트: 성별 선택 → 기장 고정
                   // ══════════════════════════════
@@ -13100,17 +13179,15 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                             InkWell(
                                               onTap: (item['qty'] as int) > 1
                                                   ? () => setState(
-                                                        () => _items[idx]
-                                                                ['qty'] =
-                                                            (item['qty']
-                                                                    as int) -
-                                                                1,
-                                                      )
+                                                      () => _items[idx]['qty'] =
+                                                          (item['qty'] as int) -
+                                                          1,
+                                                    )
                                                   : null,
                                               borderRadius:
                                                   const BorderRadius.horizontal(
-                                                left: Radius.circular(6),
-                                              ),
+                                                    left: Radius.circular(6),
+                                                  ),
                                               child: Container(
                                                 width: 28,
                                                 height: 28,
@@ -13120,8 +13197,8 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                                   size: 13,
                                                   color:
                                                       (item['qty'] as int) > 1
-                                                          ? AppColors.primary
-                                                          : AppColors.border,
+                                                      ? AppColors.primary
+                                                      : AppColors.border,
                                                 ),
                                               ),
                                             ),
@@ -13145,8 +13222,8 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                               ),
                                               borderRadius:
                                                   const BorderRadius.horizontal(
-                                                right: Radius.circular(6),
-                                              ),
+                                                    right: Radius.circular(6),
+                                                  ),
                                               child: Container(
                                                 width: 28,
                                                 height: 28,
@@ -13230,7 +13307,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                       child: ElevatedButton(
                         onPressed: _canAddItem
                             ? () =>
-                                _addCurrentAndProceed(buyNow: widget.isBuyNow)
+                                  _addCurrentAndProceed(buyNow: widget.isBuyNow)
                             : null,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.border,
@@ -13242,8 +13319,8 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                         child: Text(
                           _canAddItem
                               ? (widget.isBuyNow
-                                  ? context.loc.t('바로구매', '바로구매')
-                                  : context.loc.t('장바구니_담기', '장바구니 담기'))
+                                    ? context.loc.t('바로구매', '바로구매')
+                                    : context.loc.t('장바구니_담기', '장바구니 담기'))
                               : context.loc.t(
                                   '사이즈와_색상을_선택해주세요',
                                   '사이즈와 색상을 선택해주세요',
@@ -13436,15 +13513,15 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
           color: isSoldOut
               ? AppColors.surfaceGray
               : isSelected
-                  ? activeColor
-                  : Colors.white,
+              ? activeColor
+              : Colors.white,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: isSoldOut
                 ? AppColors.border
                 : isSelected
-                    ? activeColor
-                    : AppColors.border,
+                ? activeColor
+                : AppColors.border,
           ),
         ),
         child: Column(
@@ -13457,8 +13534,8 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                 color: isSoldOut
                     ? AppColors.textHint
                     : isSelected
-                        ? Colors.white
-                        : AppColors.primary,
+                    ? Colors.white
+                    : AppColors.primary,
                 decoration: isSoldOut ? TextDecoration.lineThrough : null,
                 decorationColor: AppColors.textSecondary,
                 decorationThickness: 2,
@@ -13548,7 +13625,8 @@ class _QuickSizeColorSelectSheetState
   void initState() {
     super.initState();
     _selectedSize = widget.initialSize;
-    _selectedColor = widget.initialColor ??
+    _selectedColor =
+        widget.initialColor ??
         (widget.product.colors.isNotEmpty ? widget.product.colors.first : null);
   }
 
@@ -13571,12 +13649,13 @@ class _QuickSizeColorSelectSheetState
     final bottom = MediaQuery.of(context).padding.bottom;
     final sizes = _isQuiltingHoodPaddingProductModel(widget.product)
         ? widget.product.sizes
-            .where((s) => !_isUnavailableQuiltingHoodSize(s))
-            .toList()
+              .where((s) => !_isUnavailableQuiltingHoodSize(s))
+              .toList()
         : widget.product.sizes;
     // 골지 텍스처: 싱글렛세트 또는 타이즈(하의) 상품에만 적용
     final p = widget.product;
-    final isSingletSetHere = (p.category == context.loc.t('세트', '세트') &&
+    final isSingletSetHere =
+        (p.category == context.loc.t('세트', '세트') &&
             (p.subCategory.contains(context.loc.t('싱글렛세트', '싱글렛세트')) ||
                 p.subCategory.contains(
                   context.loc.t('싱글렛_a타입세트', '싱글렛 A타입세트'),
@@ -13586,7 +13665,8 @@ class _QuickSizeColorSelectSheetState
         p.subCategory.contains(context.loc.t('싱글렛 A타입세트', '싱글렛 A타입세트')) ||
         (p.category == context.loc.t('세트', '세트') &&
             p.name.contains(context.loc.t('싱글렛', '싱글렛')));
-    final isBottom = isSingletSetHere ||
+    final isBottom =
+        isSingletSetHere ||
         p.category == context.loc.t('하의', '하의') ||
         p.subCategory == context.loc.t('타이즈', '타이즈') ||
         p.name.contains(context.loc.t('타이즈', '타이즈'));
@@ -13658,47 +13738,49 @@ class _QuickSizeColorSelectSheetState
             SizedBox(height: r.h(10)),
             Builder(
               builder: (context) {
-                final adultSizes =
-                    sizes.where((s) => !_isJuniorSizeLabel(s)).toList();
-                final juniorSizes =
-                    sizes.where((s) => _isJuniorSizeLabel(s)).toList();
+                final adultSizes = sizes
+                    .where((s) => !_isJuniorSizeLabel(s))
+                    .toList();
+                final juniorSizes = sizes
+                    .where((s) => _isJuniorSizeLabel(s))
+                    .toList();
                 final hasBoth = adultSizes.isNotEmpty && juniorSizes.isNotEmpty;
 
                 Widget chipWrap(List<String> list, Color activeColor) => Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: list.map((s) {
-                        final r = Responsive.of(context);
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: list.map((s) {
+                    final r = Responsive.of(context);
 
-                        final sel = _selectedSize == s;
-                        return GestureDetector(
-                          onTap: () => setState(() => _selectedSize = s),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 130),
-                            width: 64,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: sel ? activeColor : Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: sel ? activeColor : AppColors.border,
-                                width: sel ? 2 : 1,
-                              ),
-                            ),
-                            child: Center(
-                              child: Text(
-                                s,
-                                style: TextStyle(
-                                  fontSize: r.sp(14),
-                                  fontWeight: FontWeight.w700,
-                                  color: sel ? Colors.white : AppColors.primary,
-                                ),
-                              ),
+                    final sel = _selectedSize == s;
+                    return GestureDetector(
+                      onTap: () => setState(() => _selectedSize = s),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 130),
+                        width: 64,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: sel ? activeColor : Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: sel ? activeColor : AppColors.border,
+                            width: sel ? 2 : 1,
+                          ),
+                        ),
+                        child: Center(
+                          child: Text(
+                            s,
+                            style: TextStyle(
+                              fontSize: r.sp(14),
+                              fontWeight: FontWeight.w700,
+                              color: sel ? Colors.white : AppColors.primary,
                             ),
                           ),
-                        );
-                      }).toList(),
+                        ),
+                      ),
                     );
+                  }).toList(),
+                );
 
                 if (hasBoth) {
                   final r = Responsive.of(context);
@@ -13874,8 +13956,9 @@ class _QuickSizeColorSelectSheetState
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      _canConfirm ? AppColors.primary : AppColors.border,
+                  backgroundColor: _canConfirm
+                      ? AppColors.primary
+                      : AppColors.border,
                   foregroundColor: Colors.white,
                   padding: EdgeInsets.symmetric(vertical: r.h(16)),
                   elevation: 0,
@@ -13885,10 +13968,10 @@ class _QuickSizeColorSelectSheetState
                 ),
                 onPressed: _canConfirm
                     ? () => widget.onConfirm(
-                          _selectedSize!,
-                          _selectedColor!,
-                          _quantity,
-                        )
+                        _selectedSize!,
+                        _selectedColor!,
+                        _quantity,
+                      )
                     : null,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -14152,7 +14235,8 @@ bool _isQuiltingHoodPaddingProductModel(ProductModel product) {
   final isQuilting =
       searchable.contains('퀼팅') || searchable.contains('quilting');
   final isHood = searchable.contains('후드') || searchable.contains('hood');
-  final isPadding = searchable.contains('패딩') ||
+  final isPadding =
+      searchable.contains('패딩') ||
       searchable.contains('padding') ||
       searchable.contains('puffer');
   return isQuilting && isHood && isPadding;
@@ -14246,8 +14330,9 @@ class _SizeChartTabsState extends State<_SizeChartTabs> {
               style: TextStyle(
                 fontSize: r.sp(12),
                 fontWeight: FontWeight.w900,
-                color:
-                    selected ? AppColors.textPrimary : AppColors.textSecondary,
+                color: selected
+                    ? AppColors.textPrimary
+                    : AppColors.textSecondary,
                 letterSpacing: 1.1,
               ),
             ),
@@ -14275,13 +14360,13 @@ class _SizeChartTabsState extends State<_SizeChartTabs> {
       children: [
         _RibTableHeader(headers: headers),
         ...rows.asMap().entries.map(
-              (entry) => _RibTableRow(
-                values: entry.value,
-                isEven: entry.key.isEven,
-                isLast: entry.key == rows.length - 1,
-                isSizeCol: true,
-              ),
-            ),
+          (entry) => _RibTableRow(
+            values: entry.value,
+            isEven: entry.key.isEven,
+            isLast: entry.key == rows.length - 1,
+            isSizeCol: true,
+          ),
+        ),
       ],
     );
   }
@@ -14382,7 +14467,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
         final avg = reviews.isEmpty
             ? 0.0
             : reviews.map((r) => r.rating).reduce((a, b) => a + b) /
-                reviews.length;
+                  reviews.length;
         final myReview = currentUid != null
             ? reviews.where((r) => r.userId == currentUid).firstOrNull
             : null;
@@ -14957,8 +15042,9 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
         final review = ReviewModel(
           id: DateTime.now().millisecondsSinceEpoch.toString(),
           userId: user.id,
-          userName:
-              user.name.isNotEmpty ? user.name : user.email.split('@').first,
+          userName: user.name.isNotEmpty
+              ? user.name
+              : user.email.split('@').first,
           productId: widget.product.id,
           rating: _rating,
           content: _contentCtrl.text.trim(),
@@ -15470,8 +15556,9 @@ class _SectionImageSliderWidget extends StatelessWidget {
             onTap: () => onTap?.call(i),
             child: Container(
               color: const Color(0xFFF9F9F9),
-              margin:
-                  EdgeInsets.only(bottom: i == imgs.length - 1 ? 0 : r.h(10)),
+              margin: EdgeInsets.only(
+                bottom: i == imgs.length - 1 ? 0 : r.h(10),
+              ),
               child: NetImage(
                 imgs[i],
                 width: double.infinity,
@@ -15539,10 +15626,12 @@ class _Section2FabricTabsWidgetState extends State<_Section2FabricTabsWidget> {
     }
 
     // 양쪽 모두 있을 때 → 탭 UI
-    final currentImgs =
-        _selectedTab == 0 ? widget.generalImgs : widget.seamlessImgs;
-    final currentOnTap =
-        _selectedTab == 0 ? widget.onTapGeneral : widget.onTapSeamless;
+    final currentImgs = _selectedTab == 0
+        ? widget.generalImgs
+        : widget.seamlessImgs;
+    final currentOnTap = _selectedTab == 0
+        ? widget.onTapGeneral
+        : widget.onTapSeamless;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -15636,8 +15725,9 @@ class _FabricTab extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           padding: EdgeInsets.symmetric(vertical: r.h(13)),
           decoration: BoxDecoration(
-            color:
-                isSelected ? activeColor.withValues(alpha: 0.06) : Colors.white,
+            color: isSelected
+                ? activeColor.withValues(alpha: 0.06)
+                : Colors.white,
             border: Border(
               bottom: BorderSide(
                 color: isSelected ? activeColor : Colors.transparent,
@@ -15707,9 +15797,10 @@ class _GroupOrderGuideSheetState extends State<_GroupOrderGuideSheet> {
   final _quantityController = TextEditingController(text: '5');
 
   String get _categoryLabel {
-    final text = '${widget.product.name} ${widget.product.category} '
-            '${widget.product.middleCategory} ${widget.product.subCategory}'
-        .toLowerCase();
+    final text =
+        '${widget.product.name} ${widget.product.category} '
+                '${widget.product.middleCategory} ${widget.product.subCategory}'
+            .toLowerCase();
     if (text.contains('바람막이') ||
         text.contains('아우터') ||
         text.contains('패딩') ||

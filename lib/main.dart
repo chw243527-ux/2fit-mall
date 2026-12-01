@@ -89,8 +89,10 @@ Future<bool> _initializeFirebaseInBackground() async {
 Future<bool>? _firebaseReadyFuture;
 
 // 관리자 전용 Cloudflare Pages 빌드에서만 true가 됩니다.
-const bool adminOnlyBuild =
-    bool.fromEnvironment('ADMIN_ONLY', defaultValue: false);
+const bool adminOnlyBuild = bool.fromEnvironment(
+  'ADMIN_ONLY',
+  defaultValue: false,
+);
 
 class _AppErrorFallback extends StatelessWidget {
   final FlutterErrorDetails details;
@@ -98,8 +100,9 @@ class _AppErrorFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final message =
-        kDebugMode ? details.exceptionAsString() : '화면을 불러오는 중 문제가 발생했습니다.';
+    final message = kDebugMode
+        ? details.exceptionAsString()
+        : '화면을 불러오는 중 문제가 발생했습니다.';
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme(),
@@ -111,12 +114,16 @@ class _AppErrorFallback extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline_rounded,
-                    size: 48, color: Color(0xFF6A1B9A)),
+                const Icon(
+                  Icons.error_outline_rounded,
+                  size: 48,
+                  color: Color(0xFF6A1B9A),
+                ),
                 const SizedBox(height: 16),
-                const Text('화면을 불러오지 못했습니다.',
-                    style:
-                        TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                const Text(
+                  '화면을 불러오지 못했습니다.',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 8),
                 const Text('잠시 후 다시 시도해 주세요.', textAlign: TextAlign.center),
                 if (kDebugMode) ...[
@@ -142,22 +149,19 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   ErrorWidget.builder = (details) => _AppErrorFallback(details: details);
 
-  // 어떤 SDK나 플랫폼 플러그인도 첫 Flutter 프레임을 막지 않도록
-  // runApp을 가장 먼저 호출합니다. 초기화는 화면 표시 후 백그라운드에서 진행합니다.
+  // Kakao SDK 2.x는 runApp() 전에 비동기 초기화가 완료되어야 합니다.
+  try {
+    await kakao.KakaoSdk.init(
+      nativeAppKey: '590de0b0412c1c14f49369bf99268914',
+      javaScriptAppKey: 'cc9800839ee51bb010cd0d7046f4b565',
+    );
+    if (kDebugMode) debugPrint('✅ KakaoSdk 초기화 성공');
+  } catch (e) {
+    if (kDebugMode) debugPrint('client_operation_failed');
+  }
   runApp(const TwoFitMallApp());
 
   Future<void>(() async {
-    // 카카오 SDK는 동기 초기화도 첫 프레임 이후에 수행합니다.
-    try {
-      kakao.KakaoSdk.init(
-        nativeAppKey: '590de0b0412c1c14f49369bf99268914',
-        javaScriptAppKey: 'cc9800839ee51bb010cd0d7046f4b565',
-      );
-      if (kDebugMode) debugPrint('✅ KakaoSdk 초기화 성공');
-    } catch (e) {
-      if (kDebugMode) debugPrint('client_operation_failed');
-    }
-
     _hiveReadyFuture = _initializeHiveInBackground();
     _firebaseReadyFuture = _initializeFirebaseInBackground();
 
@@ -185,7 +189,8 @@ Future<void> main() async {
           await CategoryService.load().timeout(const Duration(seconds: 8));
           if (kDebugMode) {
             debugPrint(
-                '✅ CategoryService 로드: ${CategoryService.mainCategories}');
+              '✅ CategoryService 로드: ${CategoryService.mainCategories}',
+            );
           }
         } catch (e) {
           if (kDebugMode) debugPrint('client_operation_failed');
@@ -350,7 +355,8 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => OrderProvider()),
         ChangeNotifierProvider<LanguageProvider>(
-            create: (_) => LanguageProvider()),
+          create: (_) => LanguageProvider(),
+        ),
         // LanguageProviderBridge로도 접근 가능하게 (context.loc 사용)
         ProxyProvider<LanguageProvider, LanguageProviderBridge>(
           update: (ctx, lp, _) => lp,
@@ -378,9 +384,9 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
         builder: (context, child) {
           final sw = MediaQuery.of(context).size.width;
           return MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: clampedTextScaler(context),
-            ),
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: clampedTextScaler(context)),
             child: Theme(
               data: AppTheme.lightTheme(screenWidth: sw),
               child: child!,
@@ -426,7 +432,8 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
           // twofitmall://naver가 앱의 404 화면으로 빠지지 않게 합니다.
           // 실제 code/state 처리는 AppLinks listener가 AuthService로 전달합니다.
           final lowerRoute = routeName.toLowerCase();
-          final isNaverDeepLink = lowerRoute.contains('twofitmall:/naver') ||
+          final isNaverDeepLink =
+              lowerRoute.contains('twofitmall:/naver') ||
               lowerRoute.startsWith('/naver') ||
               lowerRoute.startsWith('naver?') ||
               lowerRoute.contains('naver_callback');
@@ -466,9 +473,8 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
               );
             case '/checkout':
               return MaterialPageRoute(
-                builder: (ctx) => CheckoutScreen(
-                  cart: ctx.read<CartProvider>(),
-                ),
+                builder: (ctx) =>
+                    CheckoutScreen(cart: ctx.read<CartProvider>()),
                 settings: settings,
               );
             case '/group-order':
@@ -564,8 +570,9 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
             // 상품 상세 (/products/:id)
             case '/product':
               final pArgs = settings.arguments;
-              final pid =
-                  pArgs is Map ? pArgs['id'] as String? : pArgs as String?;
+              final pid = pArgs is Map
+                  ? pArgs['id'] as String?
+                  : pArgs as String?;
               if (pid != null && pid.isNotEmpty) {
                 return MaterialPageRoute(
                   builder: (_) => ProductDetailByIdScreen(productId: pid),
@@ -573,12 +580,15 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
                 );
               }
               return MaterialPageRoute(
-                  builder: (_) => const NotFoundScreen(), settings: settings);
+                builder: (_) => const NotFoundScreen(),
+                settings: settings,
+              );
             // 카테고리 (/category/:name)
             case '/category':
               final cArgs = settings.arguments;
-              final cname =
-                  cArgs is Map ? cArgs['name'] as String? : cArgs as String?;
+              final cname = cArgs is Map
+                  ? cArgs['name'] as String?
+                  : cArgs as String?;
               if (cname != null && cname.isNotEmpty) {
                 return MaterialPageRoute(
                   builder: (_) => CategoryByNameScreen(categoryName: cname),
@@ -586,7 +596,9 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
                 );
               }
               return MaterialPageRoute(
-                  builder: (_) => const NotFoundScreen(), settings: settings);
+                builder: (_) => const NotFoundScreen(),
+                settings: settings,
+              );
             // 장바구니
             case '/cart-tab':
               return MaterialPageRoute(
@@ -625,10 +637,8 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
               );
             case '/admin':
               return MaterialPageRoute(
-                builder: (_) => const LoginScreen(
-                  redirectPath: '/admin',
-                  adminOnly: true,
-                ),
+                builder: (_) =>
+                    const LoginScreen(redirectPath: '/admin', adminOnly: true),
                 settings: settings,
               );
             // 토스페이먼츠 결제 성공 콜백
@@ -666,10 +676,10 @@ class _AppScrollBehavior extends MaterialScrollBehavior {
   const _AppScrollBehavior();
   @override
   Set<PointerDeviceKind> get dragDevices => {
-        PointerDeviceKind.touch,
-        PointerDeviceKind.mouse,
-        PointerDeviceKind.trackpad,
-      };
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+  };
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) =>
       const ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
@@ -706,10 +716,12 @@ class _AppInitState extends State<_AppInit> {
       appLinks.getInitialLink().then((uri) {
         if (uri != null) AuthService.handleNaverDeepLink(uri);
       });
-      _deepLinkSub =
-          appLinks.uriLinkStream.listen(AuthService.handleNaverDeepLink);
-      _notificationTapSub =
-          FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      _deepLinkSub = appLinks.uriLinkStream.listen(
+        AuthService.handleNaverDeepLink,
+      );
+      _notificationTapSub = FirebaseMessaging.onMessageOpenedApp.listen((
+        message,
+      ) {
         if (!mounted) return;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) navigatorKey.currentState?.pushNamed('/notifications');
@@ -745,15 +757,16 @@ class _AppInitState extends State<_AppInit> {
       // 종료 상태에서 알림을 눌러 실행된 경우에도 알림센터로 이동합니다.
       RemoteMessage? initialNotification;
       try {
-        initialNotification =
-            await FirebaseMessaging.instance.getInitialMessage();
+        initialNotification = await FirebaseMessaging.instance
+            .getInitialMessage();
       } catch (e) {
         if (kDebugMode) debugPrint('client_operation_failed');
       }
       // 3초 안에 안 되면 포기하고 로그인 화면에서 처리
       final result = await AuthService.restoreSession().timeout(
-          const Duration(seconds: 3),
-          onTimeout: () => const AuthResult(success: false));
+        const Duration(seconds: 3),
+        onTimeout: () => const AuthResult(success: false),
+      );
       if (!mounted) return;
       if (result.success && result.user != null) {
         final user = result.user!;
@@ -765,11 +778,9 @@ class _AppInitState extends State<_AppInit> {
         context.read<SizeProfileProvider>().loadProfiles(user.id);
         context.read<CouponProvider>().loadValidCoupons(user.id);
         context.read<PointProvider>().loadPoints(user.id);
-        FcmService.saveTokenToFirestore(user.id).catchError(
-          (e) {
-            if (kDebugMode) debugPrint('client_operation_failed');
-          },
-        );
+        FcmService.saveTokenToFirestore(user.id).catchError((e) {
+          if (kDebugMode) debugPrint('client_operation_failed');
+        });
       }
       // 관리자용 전체 주문 백그라운드 로드
       context.read<OrderProvider>().loadAllOrders();
@@ -861,9 +872,7 @@ class _AdminAuthGateState extends State<_AdminAuthGate> {
   Widget build(BuildContext context) {
     final result = _result;
     if (result == null) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (result.success && result.user?.isAdmin == true) {
       return const AdminScreen();

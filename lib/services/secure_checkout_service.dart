@@ -73,9 +73,11 @@ class SecureCheckoutService {
     );
   }
 
-  static Future<PaymentCancellationResult> cancelPaymentIntent(String orderId,
-      {String cancelReason = '고객 요청',
-      String cancelType = 'customer_change'}) async {
+  static Future<PaymentCancellationResult> cancelPaymentIntent(
+    String orderId, {
+    String cancelReason = '고객 요청',
+    String cancelType = 'customer_change',
+  }) async {
     return _post<PaymentCancellationResult>(
       path: 'cancelSecurePayment',
       body: {
@@ -91,10 +93,8 @@ class SecureCheckoutService {
         noRefundNotice: data['noRefundNotice'] as String?,
         error: data['error'] as String?,
       ),
-      onFailure: (message) => PaymentCancellationResult(
-        success: false,
-        error: message,
-      ),
+      onFailure: (message) =>
+          PaymentCancellationResult(success: false, error: message),
     );
   }
 
@@ -140,8 +140,9 @@ class SecureCheckoutService {
       final dynamic decoded = response.body.isEmpty
           ? <String, dynamic>{}
           : jsonDecode(response.body);
-      final data =
-          decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+      final data = decoded is Map<String, dynamic>
+          ? decoded
+          : <String, dynamic>{};
       if (response.statusCode >= 200 && response.statusCode < 300) {
         return parser(data);
       }

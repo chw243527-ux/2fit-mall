@@ -15,19 +15,19 @@ class GroupOrderPolicy {
 
   double get discountMultiplier => (1 - discountRate / 100).clamp(0.0, 1.0);
 
-  bool allowsProduct(
-      {required String category,
-      required String name,
-      String subCategory = ''}) {
+  bool allowsProduct({
+    required String category,
+    required String name,
+    String subCategory = '',
+  }) {
     final haystack = '$category $subCategory $name'.toLowerCase();
     final categories = allowedCategories
         .map((value) => value.trim().toLowerCase())
         .where((value) => value.isNotEmpty)
         .toList();
-    final categoryAllowed = categories.isEmpty ||
-        categories.any(
-          (value) => haystack.contains(value),
-        );
+    final categoryAllowed =
+        categories.isEmpty ||
+        categories.any((value) => haystack.contains(value));
     if (!categoryAllowed) return false;
     final hasOtherExcludedKeyword = excludedKeywords.any((keyword) {
       final normalized = keyword.toLowerCase();
@@ -41,10 +41,14 @@ class GroupOrderPolicy {
     final rawCategories = map['allowedCategories'];
     final rawExcluded = map['excludedKeywords'];
     return GroupOrderPolicy(
-      minimumQuantity:
-          ((map['minimumQuantity'] as num?)?.toInt() ?? 5).clamp(1, 9999),
-      discountRate:
-          ((map['discountRate'] as num?)?.toDouble() ?? 0).clamp(0, 90),
+      minimumQuantity: ((map['minimumQuantity'] as num?)?.toInt() ?? 5).clamp(
+        1,
+        9999,
+      ),
+      discountRate: ((map['discountRate'] as num?)?.toDouble() ?? 0).clamp(
+        0,
+        90,
+      ),
       allowedCategories: rawCategories is List && rawCategories.isNotEmpty
           ? rawCategories.map((e) => e.toString()).toList()
           : const ['싱글렛'],
@@ -55,12 +59,12 @@ class GroupOrderPolicy {
   }
 
   Map<String, dynamic> toMap() => {
-        'minimumQuantity': minimumQuantity,
-        'discountRate': discountRate,
-        'allowedCategories': allowedCategories,
-        'excludedKeywords': excludedKeywords,
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
+    'minimumQuantity': minimumQuantity,
+    'discountRate': discountRate,
+    'allowedCategories': allowedCategories,
+    'excludedKeywords': excludedKeywords,
+    'updatedAt': FieldValue.serverTimestamp(),
+  };
 }
 
 class GroupOrderPolicyService {

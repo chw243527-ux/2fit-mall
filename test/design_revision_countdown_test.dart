@@ -9,10 +9,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: DesignRevisionCountdown(
-            deadline: deadline,
-            revisionCount: 0,
-          ),
+          body: DesignRevisionCountdown(deadline: deadline, revisionCount: 0),
         ),
       ),
     );
@@ -28,10 +25,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: DesignRevisionCountdown(
-            deadline: deadline,
-            revisionCount: 1,
-          ),
+          body: DesignRevisionCountdown(deadline: deadline, revisionCount: 1),
         ),
       ),
     );

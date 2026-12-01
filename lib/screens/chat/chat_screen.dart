@@ -119,13 +119,15 @@ class _ChatScreenState extends State<ChatScreen> {
             return;
           }
           for (final m in firestoreMsgs) {
-            _messages.add(ChatMessage(
-              text: m.text,
-              originalText: m.originalText,
-              isUser: m.isUser,
-              time: m.time,
-              isSystem: m.isSystem,
-            ));
+            _messages.add(
+              ChatMessage(
+                text: m.text,
+                originalText: m.originalText,
+                isUser: m.isUser,
+                time: m.time,
+                isSystem: m.isSystem,
+              ),
+            );
           }
         });
         _scrollToBottom();
@@ -173,7 +175,7 @@ class _ChatScreenState extends State<ChatScreen> {
       {
         'q': loc.faqOverseasShipping,
         'a': loc.faqOverseasShippingAns,
-        'icon': '🌏'
+        'icon': '🌏',
       },
       {'q': loc.faqSize, 'a': loc.faqSizeAns, 'icon': '📏'},
       {'q': loc.faqCustomOrder, 'a': loc.faqCustomOrderAns, 'icon': '🎨'},
@@ -184,7 +186,10 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _sendFaqMessage(
-      String questionText, String answerText, AppLocalizations loc) {
+    String questionText,
+    String answerText,
+    AppLocalizations loc,
+  ) {
     if (questionText == loc.faqEliteAthlete) {
       _showEliteDialog(loc);
       return;
@@ -292,9 +297,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
   void _showLoginRequiredMessage() {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(_loc.loginRequired)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(_loc.loginRequired)));
   }
 
   /// FAQ 질문을 한국어로 변환 (관리자용)
@@ -326,26 +331,37 @@ class _ChatScreenState extends State<ChatScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(children: [
-          const Icon(Icons.check_circle_outline_rounded,
-              color: AppColors.success, size: 22),
-          const SizedBox(width: 8),
-          Text(context.loc.t('상담 종료', '상담 종료'),
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        ]),
+        title: Row(
+          children: [
+            const Icon(
+              Icons.check_circle_outline_rounded,
+              color: AppColors.success,
+              size: 22,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              context.loc.t('상담 종료', '상담 종료'),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
         content: Text(
-            context.loc.t('상담을 완료로 처리하시겠습니까 종료 후에는 새 채팅을 시작하셔야 합니다',
-                '상담을 완료로 처리하시겠습니까?\n종료 후에는 새 채팅을 시작하셔야 합니다.'),
-            style: const TextStyle(fontSize: 14)),
+          context.loc.t(
+            '상담을 완료로 처리하시겠습니까 종료 후에는 새 채팅을 시작하셔야 합니다',
+            '상담을 완료로 처리하시겠습니까?\n종료 후에는 새 채팅을 시작하셔야 합니다.',
+          ),
+          style: const TextStyle(fontSize: 14),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(context.loc.t('취소', '취소'))),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(context.loc.t('취소', '취소')),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.success,
-                foregroundColor: Colors.white),
+              backgroundColor: AppColors.success,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(context.loc.t('종료하기', '종료하기')),
           ),
@@ -358,8 +374,9 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() => _isChatCompleted = true);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content:
-              Text(context.loc.t('상담이 완료되었습니다 감사합니다', '상담이 완료되었습니다. 감사합니다!')),
+          content: Text(
+            context.loc.t('상담이 완료되었습니다 감사합니다', '상담이 완료되었습니다. 감사합니다!'),
+          ),
           backgroundColor: AppColors.success,
           duration: const Duration(seconds: 3),
         ),
@@ -376,9 +393,10 @@ class _ChatScreenState extends State<ChatScreen> {
           children: [
             const Text('🏆', style: TextStyle(fontSize: 20)),
             const SizedBox(width: 8),
-            Text(loc.chatEliteTitle,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(
+              loc.chatEliteTitle,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
           ],
         ),
         content: Column(
@@ -393,15 +411,19 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               child: Column(
                 children: [
-                  const Icon(Icons.phone_in_talk_rounded,
-                      size: 40, color: Color(0xFFFF6F00)),
+                  const Icon(
+                    Icons.phone_in_talk_rounded,
+                    size: 40,
+                    color: Color(0xFFFF6F00),
+                  ),
                   const SizedBox(height: 8),
                   const Text(
                     AppConstants.eliteAthletePhone,
                     style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFFFF6F00)),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFFFF6F00),
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -415,8 +437,10 @@ class _ChatScreenState extends State<ChatScreen> {
             const SizedBox(height: 12),
             Text(
               loc.chatWeekdayHours,
-              style:
-                  const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -429,12 +453,18 @@ class _ChatScreenState extends State<ChatScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFFF6F00),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
-            icon:
-                const Icon(Icons.phone_rounded, size: 16, color: Colors.white),
-            label: Text(loc.chatCallNow,
-                style: const TextStyle(color: Colors.white)),
+            icon: const Icon(
+              Icons.phone_rounded,
+              size: 16,
+              color: Colors.white,
+            ),
+            label: Text(
+              loc.chatCallNow,
+              style: const TextStyle(color: Colors.white),
+            ),
             onPressed: () => Navigator.pop(ctx),
           ),
         ],
@@ -492,235 +522,304 @@ class _ChatScreenState extends State<ChatScreen> {
     final width = MediaQuery.of(context).size.width;
     final isPc = width >= 900; // 태블릿 포함
 
-    return wrapWithPopScope(context, Consumer<LanguageProvider>(
-      builder: (_, lp, __) {
-        final loc = lp.loc;
-        return Scaffold(
-          backgroundColor: const Color(0xFFF4F6FA),
-          appBar: AppBar(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_rounded,
-                  size: 18, color: Colors.white),
-              onPressed: () => goBackOrHome(context),
-              tooltip: loc.back,
-            ),
-            title: Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.headset_mic_rounded,
-                      color: Colors.white, size: 18),
+    return wrapWithPopScope(
+      context,
+      Consumer<LanguageProvider>(
+        builder: (_, lp, __) {
+          final loc = lp.loc;
+          return Scaffold(
+            backgroundColor: const Color(0xFFF4F6FA),
+            appBar: AppBar(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              leading: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_rounded,
+                  size: 18,
+                  color: Colors.white,
                 ),
-                const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(loc.chatTitle,
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w700)),
-                    Row(
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                              color: Color(0xFF4CAF50), shape: BoxShape.circle),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(loc.chatOnline,
-                            style: const TextStyle(
-                                fontSize: 10, color: Colors.white70)),
-                      ],
+                onPressed: () => goBackOrHome(context),
+                tooltip: loc.back,
+              ),
+              title: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
                     ),
-                  ],
+                    child: const Icon(
+                      Icons.headset_mic_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        loc.chatTitle,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF4CAF50),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            loc.chatOnline,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              actions: [
+                if (!_isChatCompleted && _roomId != null)
+                  TextButton(
+                    onPressed: () => _endConsultation(loc),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        context.loc.t('상담종료', '상담종료'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                IconButton(
+                  icon: const Icon(
+                    Icons.phone_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                  onPressed: () => _showCallDialog(loc),
+                  tooltip: loc.chatPhoneInquiry,
                 ),
               ],
             ),
-            actions: [
-              if (!_isChatCompleted && _roomId != null)
-                TextButton(
-                  onPressed: () => _endConsultation(loc),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(context.loc.t('상담종료', '상담종료'),
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700)),
-                  ),
-                ),
-              IconButton(
-                icon: const Icon(Icons.phone_rounded,
-                    color: Colors.white, size: 20),
-                onPressed: () => _showCallDialog(loc),
-                tooltip: loc.chatPhoneInquiry,
-              ),
-            ],
-          ),
-          body: isPc
-              // ── PC: 좌측 FAQ 사이드바 + 우측 채팅창
-              ? Row(
-                  children: [
-                    // 좌측 FAQ 사이드바 (320px)
-                    Container(
-                      width: 320,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        border:
-                            Border(right: BorderSide(color: AppColors.border)),
-                      ),
-                      child: Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            color: AppColors.primary,
-                            child: Row(
-                              children: [
-                                const Icon(Icons.quiz_rounded,
-                                    color: Colors.white, size: 18),
-                                const SizedBox(width: 8),
-                                Text(loc.chatQuickTitle,
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 14)),
-                              ],
-                            ),
+            body: isPc
+                // ── PC: 좌측 FAQ 사이드바 + 우측 채팅창
+                ? Row(
+                    children: [
+                      // 좌측 FAQ 사이드바 (320px)
+                      Container(
+                        width: 320,
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          border: Border(
+                            right: BorderSide(color: AppColors.border),
                           ),
-                          Expanded(
-                            child: ListView(
-                              padding: const EdgeInsets.all(12),
-                              children: _getFaqItems(loc).map((faq) {
-                                return InkWell(
-                                  onTap: () => faq['a']!.isNotEmpty
-                                      ? _sendFaqMessage(
-                                          faq['q']!, faq['a']!, loc)
-                                      : _showEliteDialog(loc),
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Container(
-                                    margin: const EdgeInsets.only(bottom: 8),
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF8F9FA),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border:
-                                          Border.all(color: AppColors.border),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Text(faq['icon']!,
-                                            style:
-                                                const TextStyle(fontSize: 18)),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(faq['q']!,
-                                              style: const TextStyle(
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w600)),
-                                        ),
-                                        const Icon(Icons.chevron_right_rounded,
-                                            size: 16,
-                                            color: AppColors.textHint),
-                                      ],
+                        ),
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              color: AppColors.primary,
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.quiz_rounded,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    loc.chatQuickTitle,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
                                     ),
                                   ),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                          // 전화 문의 버튼
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: const BoxDecoration(
-                                border: Border(
-                                    top: BorderSide(color: AppColors.border))),
-                            child: OutlinedButton.icon(
-                              onPressed: () => _showCallDialog(loc),
-                              icon: const Icon(Icons.phone_rounded, size: 16),
-                              label: Text(loc.chatPhoneInquiry),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(double.infinity, 40),
-                                side:
-                                    const BorderSide(color: AppColors.primary),
-                                foregroundColor: AppColors.primary,
+                                ],
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // 우측 채팅창
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: _messages.isEmpty
-                                ? const Center(
-                                    child: CircularProgressIndicator(
-                                        color: AppColors.primary,
-                                        strokeWidth: 2))
-                                : ListView.builder(
-                                    controller: _scrollController,
-                                    padding: const EdgeInsets.fromLTRB(
-                                        16, 12, 16, 8),
-                                    itemCount:
-                                        _messages.length + (_isTyping ? 1 : 0),
-                                    itemBuilder: (context, index) {
-                                      if (index == _messages.length) {
-                                        return _buildTypingIndicator();
-                                      }
-                                      return _buildMessageBubble(
-                                          _messages[index], loc);
-                                    },
-                                  ),
-                          ),
-                          _buildInputArea(loc),
-                        ],
-                      ),
-                    ),
-                  ],
-                )
-              // ── 모바일: 기존 레이아웃
-              : Column(
-                  children: [
-                    _buildFaqPanel(loc),
-                    Expanded(
-                      child: _messages.isEmpty
-                          ? const Center(
-                              child: CircularProgressIndicator(
-                                  color: AppColors.primary, strokeWidth: 2))
-                          : ListView.builder(
-                              controller: _scrollController,
-                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                              itemCount: _messages.length + (_isTyping ? 1 : 0),
-                              itemBuilder: (context, index) {
-                                if (index == _messages.length) {
-                                  return _buildTypingIndicator();
-                                }
-                                return _buildMessageBubble(
-                                    _messages[index], loc);
-                              },
+                            Expanded(
+                              child: ListView(
+                                padding: const EdgeInsets.all(12),
+                                children: _getFaqItems(loc).map((faq) {
+                                  return InkWell(
+                                    onTap: () => faq['a']!.isNotEmpty
+                                        ? _sendFaqMessage(
+                                            faq['q']!,
+                                            faq['a']!,
+                                            loc,
+                                          )
+                                        : _showEliteDialog(loc),
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Container(
+                                      margin: const EdgeInsets.only(bottom: 8),
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFF8F9FA),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                          color: AppColors.border,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Text(
+                                            faq['icon']!,
+                                            style: const TextStyle(
+                                              fontSize: 18,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              faq['q']!,
+                                              style: const TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                          const Icon(
+                                            Icons.chevron_right_rounded,
+                                            size: 16,
+                                            color: AppColors.textHint,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
                             ),
-                    ),
-                    _buildInputArea(loc),
-                  ],
-                ),
-        );
-      },
-    ));
+                            // 전화 문의 버튼
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: const BoxDecoration(
+                                border: Border(
+                                  top: BorderSide(color: AppColors.border),
+                                ),
+                              ),
+                              child: OutlinedButton.icon(
+                                onPressed: () => _showCallDialog(loc),
+                                icon: const Icon(Icons.phone_rounded, size: 16),
+                                label: Text(loc.chatPhoneInquiry),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(double.infinity, 40),
+                                  side: const BorderSide(
+                                    color: AppColors.primary,
+                                  ),
+                                  foregroundColor: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // 우측 채팅창
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: _messages.isEmpty
+                                  ? const Center(
+                                      child: CircularProgressIndicator(
+                                        color: AppColors.primary,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : ListView.builder(
+                                      controller: _scrollController,
+                                      padding: const EdgeInsets.fromLTRB(
+                                        16,
+                                        12,
+                                        16,
+                                        8,
+                                      ),
+                                      itemCount:
+                                          _messages.length +
+                                          (_isTyping ? 1 : 0),
+                                      itemBuilder: (context, index) {
+                                        if (index == _messages.length) {
+                                          return _buildTypingIndicator();
+                                        }
+                                        return _buildMessageBubble(
+                                          _messages[index],
+                                          loc,
+                                        );
+                                      },
+                                    ),
+                            ),
+                            _buildInputArea(loc),
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                // ── 모바일: 기존 레이아웃
+                : Column(
+                    children: [
+                      _buildFaqPanel(loc),
+                      Expanded(
+                        child: _messages.isEmpty
+                            ? const Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.primary,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : ListView.builder(
+                                controller: _scrollController,
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  12,
+                                  16,
+                                  8,
+                                ),
+                                itemCount:
+                                    _messages.length + (_isTyping ? 1 : 0),
+                                itemBuilder: (context, index) {
+                                  if (index == _messages.length) {
+                                    return _buildTypingIndicator();
+                                  }
+                                  return _buildMessageBubble(
+                                    _messages[index],
+                                    loc,
+                                  );
+                                },
+                              ),
+                      ),
+                      _buildInputArea(loc),
+                    ],
+                  ),
+          );
+        },
+      ),
+    );
   }
 
   // ────────── FAQ 패널 (항상 표시) ──────────
@@ -732,9 +831,10 @@ class _ChatScreenState extends State<ChatScreen> {
         border: const Border(bottom: BorderSide(color: AppColors.border)),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 4,
-              offset: const Offset(0, 2)),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -751,9 +851,10 @@ class _ChatScreenState extends State<ChatScreen> {
                   Text(
                     loc.chatQuickTitle,
                     style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
                   ),
                   const Spacer(),
                   Icon(
@@ -780,7 +881,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     onTap: () => _sendFaqMessage(faq['q']!, faq['a']!, loc),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: isElite
                             ? const Color(0xFFFFF3E0)
@@ -795,8 +898,10 @@ class _ChatScreenState extends State<ChatScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(faq['icon']!,
-                              style: const TextStyle(fontSize: 12)),
+                          Text(
+                            faq['icon']!,
+                            style: const TextStyle(fontSize: 12),
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             faq['q']!,
@@ -832,8 +937,9 @@ class _ChatScreenState extends State<ChatScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
-        crossAxisAlignment:
-            message.isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment: message.isUser
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: message.isUser
@@ -846,7 +952,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   width: 30,
                   height: 30,
                   decoration: const BoxDecoration(
-                      color: AppColors.primary, shape: BoxShape.circle),
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                  ),
                   child: Icon(
                     isSystem
                         ? Icons.auto_awesome_rounded
@@ -873,22 +981,25 @@ class _ChatScreenState extends State<ChatScreen> {
                           color: message.isUser
                               ? AppColors.primary
                               : (isSystem
-                                  ? AppColors.info
-                                  : AppColors.textSecondary),
+                                    ? AppColors.info
+                                    : AppColors.textSecondary),
                         ),
                       ),
                     ),
                     Container(
                       constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width * 0.72),
+                        maxWidth: MediaQuery.of(context).size.width * 0.72,
+                      ),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: message.isUser
                             ? AppColors.primary
                             : (isSystem
-                                ? const Color(0xFFEAF2FF)
-                                : Colors.white),
+                                  ? const Color(0xFFEAF2FF)
+                                  : Colors.white),
                         borderRadius: BorderRadius.only(
                           topLeft: const Radius.circular(16),
                           topRight: const Radius.circular(16),
@@ -904,9 +1015,10 @@ class _ChatScreenState extends State<ChatScreen> {
                             : Border.all(color: AppColors.border),
                         boxShadow: [
                           BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.05),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2)),
+                            color: Colors.black.withValues(alpha: 0.05),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
                         ],
                       ),
                       child: Text(
@@ -930,7 +1042,9 @@ class _ChatScreenState extends State<ChatScreen> {
                         onTap: () => showOverseasRateSheet(context),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 7),
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.info,
                             borderRadius: BorderRadius.circular(20),
@@ -938,8 +1052,11 @@ class _ChatScreenState extends State<ChatScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.table_chart_outlined,
-                                  size: 13, color: Colors.white),
+                              const Icon(
+                                Icons.table_chart_outlined,
+                                size: 13,
+                                color: Colors.white,
+                              ),
                               const SizedBox(width: 5),
                               Text(
                                 loc.t('국가별_요금표_보기', '국가별 요금표 보기'),
@@ -950,8 +1067,11 @@ class _ChatScreenState extends State<ChatScreen> {
                                 ),
                               ),
                               const SizedBox(width: 2),
-                              const Icon(Icons.chevron_right_rounded,
-                                  size: 14, color: Colors.white),
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                size: 14,
+                                color: Colors.white,
+                              ),
                             ],
                           ),
                         ),
@@ -964,22 +1084,27 @@ class _ChatScreenState extends State<ChatScreen> {
                         Text(
                           '${message.time.hour.toString().padLeft(2, '0')}:${message.time.minute.toString().padLeft(2, '0')}',
                           style: const TextStyle(
-                              fontSize: 10, color: AppColors.textHint),
+                            fontSize: 10,
+                            color: AppColors.textHint,
+                          ),
                         ),
                         // 번역된 메시지의 경우 원문 보기 버튼
                         if (hasTranslation) ...[
                           const SizedBox(width: 6),
                           GestureDetector(
-                            onTap: () => setState(() =>
-                                message.showOriginal = !message.showOriginal),
+                            onTap: () => setState(
+                              () =>
+                                  message.showOriginal = !message.showOriginal,
+                            ),
                             child: Text(
                               message.showOriginal
                                   ? loc.chatShowOriginal
                                   : loc.chatTranslatedLabel,
                               style: const TextStyle(
-                                  fontSize: 10,
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w600),
+                                fontSize: 10,
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],
@@ -1006,9 +1131,14 @@ class _ChatScreenState extends State<ChatScreen> {
             width: 30,
             height: 30,
             decoration: const BoxDecoration(
-                color: AppColors.primary, shape: BoxShape.circle),
-            child: const Icon(Icons.support_agent_rounded,
-                color: Colors.white, size: 16),
+              color: AppColors.primary,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.support_agent_rounded,
+              color: Colors.white,
+              size: 16,
+            ),
           ),
           const SizedBox(width: 8),
           Container(
@@ -1069,14 +1199,20 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.check_circle_rounded,
-                color: AppColors.success, size: 18),
+            const Icon(
+              Icons.check_circle_rounded,
+              color: AppColors.success,
+              size: 18,
+            ),
             const SizedBox(width: 6),
-            Text(context.loc.t('상담이 완료되었습니다', '상담이 완료되었습니다'),
-                style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.success,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              context.loc.t('상담이 완료되었습니다', '상담이 완료되었습니다'),
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.success,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       );
@@ -1093,9 +1229,10 @@ class _ChatScreenState extends State<ChatScreen> {
         border: const Border(top: BorderSide(color: AppColors.border)),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, -2)),
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, -2),
+          ),
         ],
       ),
       child: Row(
@@ -1105,8 +1242,10 @@ class _ChatScreenState extends State<ChatScreen> {
               controller: _messageController,
               decoration: InputDecoration(
                 hintText: loc.chatInputHint,
-                hintStyle:
-                    const TextStyle(fontSize: 14, color: AppColors.textHint),
+                hintStyle: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textHint,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
                   borderSide: const BorderSide(color: AppColors.border),
@@ -1119,8 +1258,10 @@ class _ChatScreenState extends State<ChatScreen> {
                   borderRadius: BorderRadius.circular(24),
                   borderSide: const BorderSide(color: AppColors.primary),
                 ),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 filled: true,
                 fillColor: const Color(0xFFF4F6FA),
               ),
@@ -1134,10 +1275,15 @@ class _ChatScreenState extends State<ChatScreen> {
             width: 42,
             height: 42,
             decoration: const BoxDecoration(
-                color: AppColors.primary, shape: BoxShape.circle),
+              color: AppColors.primary,
+              shape: BoxShape.circle,
+            ),
             child: IconButton(
-              icon:
-                  const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+              icon: const Icon(
+                Icons.send_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
               onPressed: () => _sendMessage(_messageController.text, loc),
             ),
           ),
@@ -1185,8 +1331,9 @@ class _AdminMsgTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment:
-            message.isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: message.isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         children: [
           if (!message.isUser)
             const Padding(
@@ -1194,8 +1341,11 @@ class _AdminMsgTile extends StatelessWidget {
               child: CircleAvatar(
                 radius: 14,
                 backgroundColor: AppColors.primary,
-                child: Icon(Icons.support_agent_rounded,
-                    size: 14, color: Colors.white),
+                child: Icon(
+                  Icons.support_agent_rounded,
+                  size: 14,
+                  color: Colors.white,
+                ),
               ),
             ),
           Flexible(
@@ -1211,44 +1361,58 @@ class _AdminMsgTile extends StatelessWidget {
                 children: [
                   if (message.isUser &&
                       message.originalText != message.text) ...[
-                    Row(children: [
-                      const Icon(Icons.translate_rounded,
-                          size: 12, color: AppColors.info),
-                      const SizedBox(width: 4),
-                      Text(loc.chatOriginalLabel,
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.translate_rounded,
+                          size: 12,
+                          color: AppColors.info,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          loc.chatOriginalLabel,
                           style: const TextStyle(
-                              fontSize: 10,
-                              color: AppColors.info,
-                              fontWeight: FontWeight.w700)),
-                    ]),
+                            fontSize: 10,
+                            color: AppColors.info,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       displayText,
                       style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w500),
+                        fontSize: 13,
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${loc.chatOriginalText}${message.text}',
                       style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                          fontStyle: FontStyle.italic),
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                   ] else
                     Text(
                       displayText,
                       style: const TextStyle(
-                          fontSize: 13, color: AppColors.textPrimary),
+                        fontSize: 13,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   const SizedBox(height: 4),
                   Text(
                     '${message.time.hour.toString().padLeft(2, '0')}:'
                     '${message.time.minute.toString().padLeft(2, '0')}',
                     style: const TextStyle(
-                        fontSize: 10, color: AppColors.textHint),
+                      fontSize: 10,
+                      color: AppColors.textHint,
+                    ),
                   ),
                 ],
               ),

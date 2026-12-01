@@ -13,10 +13,8 @@ void showImageLightbox(
   showDialog(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.95),
-    builder: (_) => ImageLightboxDialog(
-      images: images,
-      initialIndex: initialIndex,
-    ),
+    builder: (_) =>
+        ImageLightboxDialog(images: images, initialIndex: initialIndex),
   );
 }
 
@@ -60,10 +58,7 @@ class _ImageLightboxDialogState extends State<ImageLightboxDialog> {
         fit: BoxFit.contain,
       );
     }
-    return NetImage(
-      src,
-      fit: BoxFit.contain,
-    );
+    return NetImage(src, fit: BoxFit.contain);
   }
 
   @override
@@ -112,8 +107,11 @@ class _ImageLightboxDialogState extends State<ImageLightboxDialog> {
                   color: Colors.black.withValues(alpha: 0.5),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.close_rounded,
-                    color: Colors.white, size: 22),
+                child: const Icon(
+                  Icons.close_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
               ),
             ),
           ),
@@ -168,8 +166,9 @@ class _ImageLightboxDialogState extends State<ImageLightboxDialog> {
                   onTap: () {
                     if (_idx > 0) {
                       _ctrl.previousPage(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut);
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
                     }
                   },
                   child: AnimatedOpacity(
@@ -182,8 +181,11 @@ class _ImageLightboxDialogState extends State<ImageLightboxDialog> {
                         color: Colors.black.withValues(alpha: 0.4),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.chevron_left_rounded,
-                          color: Colors.white, size: 22),
+                      child: const Icon(
+                        Icons.chevron_left_rounded,
+                        color: Colors.white,
+                        size: 22,
+                      ),
                     ),
                   ),
                 ),
@@ -201,8 +203,9 @@ class _ImageLightboxDialogState extends State<ImageLightboxDialog> {
                   onTap: () {
                     if (_idx < total - 1) {
                       _ctrl.nextPage(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut);
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
                     }
                   },
                   child: AnimatedOpacity(
@@ -215,8 +218,11 @@ class _ImageLightboxDialogState extends State<ImageLightboxDialog> {
                         color: Colors.black.withValues(alpha: 0.4),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.chevron_right_rounded,
-                          color: Colors.white, size: 22),
+                      child: const Icon(
+                        Icons.chevron_right_rounded,
+                        color: Colors.white,
+                        size: 22,
+                      ),
                     ),
                   ),
                 ),
