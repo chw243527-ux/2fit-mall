@@ -46,6 +46,21 @@ service cloud.firestore {
       return isPositiveNumber(amount) && amount <= 50000000;
     }
 
+    // 관리자 화면에서도 주문 상태를 임의로 역전하거나 건너뛸 수 없도록
+    // 허용된 상태 전이만 통과시킵니다. 결제·환불 서버 함수는 Admin SDK로
+    // 동작하지만, 직접 Firestore를 수정하는 관리자 클라이언트도 동일한
+    // 운영 규칙을 따라야 합니다.
+    function isAllowedOrderStatusTransition(before, after) {
+      return before == after
+        || (before == 'pending' && after in ['confirmed', 'cancelled'])
+        || (before == 'confirmed' && after in ['processing', 'cancelled'])
+        || (before == 'processing' && after in ['shipped', 'cancelled'])
+        || (before == 'shipped' && after == 'delivered')
+        || (before == 'delivered' && after == 'purchaseConfirmed')
+        || (before == 'cancelled' && after in ['refunded', 'cancelled'])
+        || (before == 'refunded' && after == 'refunded');
+    }
+
     // 사용자 필드 검증
     function isValidUserData(data) {
       return validStr(data.name, 50)
@@ -213,7 +228,12 @@ service cloud.firestore {
       // 수정: 관리자 또는 본인 주문의 제한된 요청 필드만 허용
       // 가격·상품·결제상태·소유자·배송정보 등 핵심 주문 데이터는 고객이 변경할 수 없습니다.
       allow update: if isSignedIn() && (
-        isAdmin()
+        (isAdmin()
+          && (!('status' in request.resource.data.diff(resource.data).affectedKeys())
+              || isAllowedOrderStatusTransition(
+                resource.data.get('status', 'pending'),
+                request.resource.data.status
+              )))
         || (
           resource.data.userId == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([

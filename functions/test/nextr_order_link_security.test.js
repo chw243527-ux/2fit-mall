@@ -13,6 +13,8 @@ const {
   isMatchingPaymentLink,
   rateLimitDecision,
   buildAuditLog,
+  isAllowedOrderStatusTransition,
+  operationId,
 } = require('../nextr_order_link_security');
 
 test('normalizes Korean mobile numbers and accepts +82 format only when valid', () => {
@@ -70,6 +72,20 @@ test('enforces fixed-window rate limit decisions', () => {
   assert.deepEqual(renewed, { allowed: true, reset: true, startedAt: 61000, count: 1 });
 });
 
+test('allows only forward order status transitions', () => {
+  assert.equal(isAllowedOrderStatusTransition('pending', 'confirmed'), true);
+  assert.equal(isAllowedOrderStatusTransition('confirmed', 'processing'), true);
+  assert.equal(isAllowedOrderStatusTransition('shipped', 'delivered'), true);
+  assert.equal(isAllowedOrderStatusTransition('delivered', 'pending'), false);
+  assert.equal(isAllowedOrderStatusTransition('refunded', 'confirmed'), false);
+  assert.equal(isAllowedOrderStatusTransition('pending', 'pending'), true);
+});
+
+test('creates stable, sanitized idempotency operation IDs', () => {
+  assert.equal(operationId('refund', 'ORD-123'), 'refund_ORD-123');
+  assert.equal(operationId('refund/unsafe', 'ORD/123'), 'refundunsafe_ORD123');
+});
+
 test('builds bounded audit records without storing raw request metadata', () => {
   const record = buildAuditLog({
     action: 'nextr_order_member_link',
@@ -98,4 +114,14 @@ test('keeps the client Firebase token and audit-log security contracts wired', (
   assert.match(functions, /admin_audit_logs/);
   assert.equal((functions.match(/writeNextrOrderLinkAudit\(/g) || []).length >= 3, true);
   assert.match(functions, /nextr-guest-claim:\$\{decoded\.uid\}/);
+});
+
+test('keeps payment recovery and webhook idempotency contracts wired', () => {
+  const functions = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
+  assert.match(functions, /recovery_required/);
+  assert.match(functions, /recoveryAttempts/);
+  assert.match(functions, /refundFinalizationRequired/);
+  assert.match(functions, /crypto\.timingSafeEqual/);
+  assert.match(functions, /cleanupExpiredNextrGroupPaymentLinks/);
+  assert.match(functions, /Idempotency-Key/);
 });

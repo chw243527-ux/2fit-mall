@@ -19,6 +19,7 @@ const {
   isMatchingPaymentLink: isMatchingNextrPaymentLink,
   rateLimitDecision,
   buildAuditLog: buildNextrOrderLinkAudit,
+  operationId: nextrOperationId,
 } = require('./nextr_order_link_security');
 // Custom Token 서명 계정을 명시해 Functions 기본 계정 선택 불일치를 방지합니다.
 const FIREBASE_TOKEN_SIGNER = 'firebase-adminsdk-fbsvc@fit-mall.iam.gserviceaccount.com';
@@ -83,6 +84,31 @@ function _errorCode(error, fallback = 'unknown-error') {
     : fallback;
 }
 
+async function _recordRecoveryFailure(ref, kind, error) {
+  const code = _errorCode(error, `${kind}-failed`);
+  const snap = await ref.get().catch(() => null);
+  const current = Number(snap?.data()?.recoveryAttempts || 0);
+  const attempts = current + 1;
+  await ref.set({
+    recoveryAttempts: attempts,
+    lastRecoveryAttemptAt: FieldValue.serverTimestamp(),
+    lastRecoveryError: code,
+    requiresManualReview: attempts >= 5,
+  }, { merge: true }).catch(() => {});
+  if (attempts === 5) {
+    await db.collection('admin_notifications').doc(`recovery_${ref.id}`).set({
+      id: `recovery_${ref.id}`,
+      type: 'payment_recovery_manual_review',
+      title: '결제 복구 수동 확인 필요',
+      body: `${kind} 복구가 5회 실패했습니다. 주문 ${ref.id}를 확인해 주세요.`,
+      orderId: ref.id,
+      errorCode: code,
+      isRead: false,
+      createdAt: FieldValue.serverTimestamp(),
+    }, { merge: true }).catch(() => {});
+  }
+}
+
 // ══════════════════════════════════════════════════════
 // 1) 새 주문 접수 알림 (기존)
 // ══════════════════════════════════════════════════════
@@ -140,6 +166,17 @@ exports.onOrderStatusChanged = onDocumentUpdated(
   if (!before || !after) return;
   if (before.status === after.status) return;
   try {
+    const auditId = `status_${event.params.orderId}_${String(after.updatedAt?.seconds || Date.now())}_${String(after.status || 'unknown')}`.slice(0, 240);
+    await db.collection('admin_audit_logs').doc(auditId).set({
+      id: auditId,
+      action: 'order_status_changed',
+      orderId: event.params.orderId,
+      before: { status: before.status || null, paymentStatus: before.paymentStatus || null },
+      after: { status: after.status || null, paymentStatus: after.paymentStatus || null },
+      reason: String(after.cancelReason || after.adminMemo || '').slice(0, 300),
+      source: 'firestore_order_trigger',
+      createdAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
     const userId = after.userId || '';
     if (!userId) return;
     const notifRef = db.collection('notifications').doc();
@@ -1900,6 +1937,7 @@ exports.reconcilePendingRefunds = onSchedule('every 10 minutes', async () => {
     try {
       await _finalizePendingRefund(doc.ref);
     } catch (error) {
+      await _recordRecoveryFailure(doc.ref, 'refund-finalization', error);
       console.error('reconcilePendingRefunds failed', {
         orderId: doc.id,
         code: _errorCode(error, 'refund-finalization-failed'),
@@ -1916,7 +1954,7 @@ function _isEventCoupon(coupon) {
 }
 
 async function _restoreCommittedBenefits(tx, uid, orderId, order) {
-  const refundRef = db.collection('users').doc(uid).collection('point_history').doc(`refund_${orderId}`);
+  const refundRef = db.collection('users').doc(uid).collection('point_history').doc(nextrOperationId('refund', orderId));
   const refundSnap = await tx.get(refundRef);
   if (refundSnap.exists) return { restoredCouponIds: [], eventCouponIds: [] };
 
@@ -2078,6 +2116,7 @@ exports.reconcilePaymentIntents = onSchedule({ schedule: 'every 10 minutes', sec
       }
     } catch (error) {
       await doc.ref.update({ lastReconcileError: _errorCode(error, 'payment-reconciliation-failed'), lastReconciledAt: FieldValue.serverTimestamp() }).catch(() => {});
+      await _recordRecoveryFailure(doc.ref, 'payment-reconciliation', error);
       console.error('reconcilePaymentIntents failed', {
         intentId: doc.id,
         code: _errorCode(error, 'payment-reconciliation-failed'),
@@ -2293,7 +2332,7 @@ async function _expireBankTransferOrder(orderRef) {
       const user = await tx.get(userRef);
       const balance = Math.floor(Number(user.data()?.points || 0));
       tx.set(userRef, { points: balance + usedPoints }, { merge: true });
-      tx.set(userRef.collection('point_history').doc(`refund_${orderRef.id}`), {
+      tx.set(userRef.collection('point_history').doc(nextrOperationId('expire', orderRef.id)), {
         action: 'admin', amount: usedPoints,
         desc: `무통장입금 만료 주문 ${orderRef.id} 포인트 복구`,
         orderId: orderRef.id, createdAt: FieldValue.serverTimestamp(),
@@ -3428,6 +3467,22 @@ async function writeNextrOrderLinkAudit(data) {
     });
   }
 }
+async function writeAdminAuditLog(data) {
+  try {
+    await db.collection('admin_audit_logs').add({
+      action: String(data.action || '').slice(0, 80),
+      orderId: String(data.orderId || '').slice(0, 120),
+      adminUid: String(data.adminUid || '').slice(0, 160),
+      adminEmail: String(data.adminEmail || '').slice(0, 254),
+      before: data.before || null,
+      after: data.after || null,
+      reason: String(data.reason || '').slice(0, 300),
+      createdAt: FieldValue.serverTimestamp(),
+    });
+  } catch (error) {
+    console.error('admin audit log failed', { code: _errorCode(error, 'admin-audit-failed') });
+  }
+}
 async function nextrFindCustomerByPhone(phone) {
   const normalized = String(phone || '').trim();
   if (!normalized) return null;
@@ -3646,6 +3701,7 @@ exports.reconcileNextrGroupPaymentIntents = onSchedule('every 10 minutes', async
     try {
       await _reconcileNextrGroupIntent(doc, secret);
     } catch (error) {
+      await _recordRecoveryFailure(doc.ref, 'group-payment-recovery', error);
       console.error('reconcileNextrGroupPaymentIntents failed', {
         orderId: doc.id, code: _errorCode(error, 'group-payment-recovery-failed'),
       });
@@ -3683,6 +3739,15 @@ exports.confirmBankTransferOrder = onRequest({ cors: PAYMENT_CORS }, async (req,
         stockReserved: true,
         confirmedBy: req.adminUid, confirmedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
       });
+    });
+    await writeAdminAuditLog({
+      action: 'confirm_bank_transfer',
+      orderId,
+      adminUid: req.adminUid,
+      adminEmail: req.adminEmail,
+      before: { paymentStatus: 'awaiting_deposit' },
+      after: { paymentStatus: 'paid', status: 'confirmed' },
+      reason: '관리자 입금 확인',
     });
     res.json({ success: true, orderId, paymentStatus: 'paid' });
   } catch (error) {
@@ -3839,13 +3904,39 @@ exports.listNextrGroupPaymentLinks = onRequest({ cors: PAYMENT_CORS }, async (re
   res.json({ success: true, links: snap.docs.map((doc) => { const d = doc.data(); return { linkId: d.linkId, status: d.status, productName: d.productName, quantity: d.quantity, amount: d.amount, customerName: d.customerName, customerPhone: d.customerPhone, linkedUserId: d.linkedUserId || null, expiresAt: d.expiresAt?.toDate?.()?.toISOString() || null, orderId: d.orderId || null }; }) });
 });
 
+exports.cleanupExpiredNextrGroupPaymentLinks = onSchedule('every 15 minutes', async () => {
+  const now = new Date();
+  const links = await db.collection('nextr_group_payment_links')
+    .where('status', '==', 'active').where('expiresAt', '<=', now).limit(100).get();
+  for (const doc of links.docs) {
+    await doc.ref.update({ status: 'expired', expiredAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }).catch(() => {});
+  }
+  const intents = await db.collection('nextr_group_payment_intents')
+    .where('status', '==', 'pending').where('expiresAt', '<=', now).limit(100).get();
+  for (const doc of intents.docs) {
+    await db.runTransaction(async (tx) => {
+      const latest = await tx.get(doc.ref);
+      if (latest.data()?.status !== 'pending') return;
+      const data = latest.data() || {};
+      tx.update(doc.ref, { status: 'expired', expiredAt: FieldValue.serverTimestamp() });
+      const linkRef = db.collection('nextr_group_payment_links').doc(String(data.linkId || ''));
+      const link = await tx.get(linkRef);
+      if (link.exists && link.data()?.status === 'reserved' && link.data()?.intentOrderId === doc.id) {
+        tx.update(linkRef, { status: 'active', intentOrderId: FieldValue.delete(), intentCreatedAt: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
+      }
+    }).catch((error) => console.error('cleanupExpiredNextrGroupPaymentLinks failed', { orderId: doc.id, code: _errorCode(error, 'group-link-expiry-failed') }));
+  }
+});
+
 exports.cancelNextrGroupPaymentLink = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
   if (!(await requireAdmin(req, res))) return;
   const linkId = String(req.body?.linkId || '').trim(); if (!linkId) return res.status(400).json({ error: 'linkId required' });
+  if (!(await enforceRateLimit(req, res, `nextr-cancel:${req.adminUid}`, { limit: 30, windowMs: 10 * 60 * 1000 }))) return;
   const ref = db.collection('nextr_group_payment_links').doc(linkId); const snap = await ref.get(); if (!snap.exists) return res.status(404).json({ error: 'link not found' });
   const data = snap.data(); if (['paid', 'cancelled'].includes(data.status)) return res.status(409).json({ error: '이미 처리된 링크입니다.' });
   await ref.update({ status: 'cancelled', cancelledBy: req.adminUid, cancelledAt: FieldValue.serverTimestamp() });
+  await writeAdminAuditLog({ action: 'cancel_group_payment_link', orderId: data.orderId || '', adminUid: req.adminUid, adminEmail: req.adminEmail, before: { status: data.status }, after: { status: 'cancelled' }, reason: '관리자 결제링크 취소' });
   res.json({ success: true });
 });
 

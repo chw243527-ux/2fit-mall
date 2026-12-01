@@ -8,7 +8,6 @@ import 'dart:convert';
 import '../models/models.dart';
 import '../utils/constants.dart';
 import 'fcm_service.dart';
-import 'email_service.dart';
 
 class OrderService {
   static const _boxName = 'orders';
@@ -180,6 +179,14 @@ class OrderService {
     if (adminMemo != null) updates['adminMemo'] = adminMemo;
 
     try {
+      final current = await _db.collection('orders').doc(orderId).get();
+      final currentStatus = current.data()?['status'] as String?;
+      if (!current.exists ||
+          currentStatus == null ||
+          !_isAllowedStatusTransition(currentStatus, status.name)) {
+        throw StateError(
+            '허용되지 않은 주문 상태 전이입니다: $currentStatus → ${status.name}');
+      }
       await _db.collection('orders').doc(orderId).update(updates);
       // Hive 업데이트
       final box = await _getBox();
@@ -191,36 +198,6 @@ class OrderService {
         if (shippingCompany != null)
           updated['shippingCompany'] = shippingCompany;
         await box.put(orderId, updated);
-      }
-
-      // ── 상태 변경 알림 + 이메일 발송 ──────────────────────
-      try {
-        // Firestore에서 주문 정보 조회
-        final orderDoc = await _db.collection('orders').doc(orderId).get();
-        if (orderDoc.exists) {
-          final orderData = orderDoc.data()!;
-          final order = _orderFromFirestore(orderData, docId: orderDoc.id);
-          // FCM 알림
-          await FcmService.sendOrderStatusNotification(
-            order: order,
-            newStatus: status,
-            message: trackingNumber != null
-                ? '배송 시작! 운송장: $trackingNumber (${shippingCompany ?? ''})'
-                : null,
-          );
-          // 이메일 발송
-          EmailService.sendOrderStatusEmail(
-            order: order,
-            newStatus: status,
-            trackingNumber: trackingNumber,
-            courierName: shippingCompany,
-          ).catchError((e) {
-            if (kDebugMode) debugPrint('client_operation_failed');
-            return false;
-          });
-        }
-      } catch (e) {
-        if (kDebugMode) debugPrint('client_operation_failed');
       }
 
       if (kDebugMode) debugPrint('✅ 주문 상태+배송정보 업데이트: $orderId');
@@ -248,6 +225,14 @@ class OrderService {
 
     // 2) Firestore 업데이트
     try {
+      final current = await _db.collection('orders').doc(orderId).get();
+      final currentStatus = current.data()?['status'] as String?;
+      if (!current.exists ||
+          currentStatus == null ||
+          !_isAllowedStatusTransition(currentStatus, status.name)) {
+        throw StateError(
+            '허용되지 않은 주문 상태 전이입니다: $currentStatus → ${status.name}');
+      }
       final Map<String, dynamic> updateData = {
         'status': status.name,
         'updatedAt': FieldValue.serverTimestamp(),
@@ -265,21 +250,6 @@ class OrderService {
       await _db.collection('orders').doc(orderId).update(updateData);
       if (kDebugMode)
         debugPrint('✅ Firestore 주문 상태 업데이트: $orderId → ${status.name}');
-
-      // 3) FCM 알림 + 이메일 발송
-      try {
-        final orderDoc = await _db.collection('orders').doc(orderId).get();
-        if (orderDoc.exists) {
-          final order =
-              _orderFromFirestore(orderDoc.data()!, docId: orderDoc.id);
-          await FcmService.sendOrderStatusNotification(
-              order: order, newStatus: status);
-          EmailService.sendOrderStatusEmail(order: order, newStatus: status)
-              .catchError((e) => false);
-        }
-      } catch (e) {
-        if (kDebugMode) debugPrint('client_operation_failed');
-      }
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
       rethrow;
@@ -294,6 +264,20 @@ class OrderService {
     if (!snapshot.exists || snapshot.data()?['status'] != status.name) {
       throw StateError('주문 상태 저장 확인 실패: $orderId');
     }
+  }
+
+  static bool _isAllowedStatusTransition(String before, String after) {
+    if (before == after) return true;
+    const transitions = <String, Set<String>>{
+      'pending': {'confirmed', 'cancelled'},
+      'confirmed': {'processing', 'cancelled'},
+      'processing': {'shipped', 'cancelled'},
+      'shipped': {'delivered'},
+      'delivered': {'purchaseConfirmed'},
+      'cancelled': {'refunded', 'cancelled'},
+      'refunded': {'refunded'},
+    };
+    return transitions[before]?.contains(after) ?? false;
   }
 
   // ────────────────────────────────────────────

@@ -30,6 +30,22 @@ const { doc, getDoc, setDoc } = require('firebase/firestore');
     }));
     await assertSucceeds(getDoc(doc(user.firestore(), 'orders', 'order-a')));
     await assertFails(getDoc(doc(otherUser.firestore(), 'orders', 'order-a')));
+    await assertFails(setDoc(doc(user.firestore(), 'orders', 'order-a'), {
+      userId: 'user-a',
+      status: 'cancelled',
+    }, { merge: true }));
+    await assertFails(setDoc(doc(user.firestore(), 'orders', 'order-a'), {
+      userId: 'user-a',
+      stockReservedAt: new Date(),
+    }, { merge: true }));
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), 'orders', 'order-a'), {
+        userId: 'user-a', status: 'confirmed',
+      });
+    });
+    await assertFails(setDoc(doc(user.firestore(), 'orders', 'order-a'), {
+      userId: 'user-a', status: 'pending',
+    }, { merge: true }));
 
     console.log('Rules smoke test passed');
   } finally {

@@ -36,5 +36,9 @@ jobs:
         working-directory: functions
         run: npm ci --ignore-scripts
 
+      - name: Check Functions syntax and tests
+        working-directory: functions
+        run: npm test
+
       - name: Run security audit
         run: security/security_audit.sh

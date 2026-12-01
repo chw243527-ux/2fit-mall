@@ -8,6 +8,28 @@ const ELIGIBLE_STATUSES = new Set([
   'purchaseConfirmed',
 ]);
 
+const ORDER_STATUS_TRANSITIONS = Object.freeze({
+  pending: new Set(['confirmed', 'cancelled']),
+  confirmed: new Set(['processing', 'cancelled']),
+  processing: new Set(['shipped', 'cancelled']),
+  shipped: new Set(['delivered']),
+  delivered: new Set(['purchaseConfirmed']),
+  cancelled: new Set(['refunded', 'cancelled']),
+  refunded: new Set(['refunded']),
+});
+
+function isAllowedOrderStatusTransition(before, after) {
+  const previous = String(before || '').trim();
+  const next = String(after || '').trim();
+  return previous === next || Boolean(ORDER_STATUS_TRANSITIONS[previous]?.has(next));
+}
+
+function operationId(kind, orderId) {
+  const safeKind = String(kind || 'operation').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+  const safeOrderId = String(orderId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 120);
+  return `${safeKind}_${safeOrderId}`;
+}
+
 function normalizePhone(value) {
   const digits = String(value || '').replace(/[^0-9]/g, '');
   const normalized = digits.startsWith('82') ? `0${digits.slice(2)}` : digits;
@@ -81,4 +103,7 @@ module.exports = {
   isMatchingPaymentLink,
   rateLimitDecision,
   buildAuditLog,
+  ORDER_STATUS_TRANSITIONS,
+  isAllowedOrderStatusTransition,
+  operationId,
 };
