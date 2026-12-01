@@ -50,15 +50,17 @@ class ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return RepaintBoundary(
       child: GestureDetector(
-        onTap: onTap ??
+        onTap:
+            onTap ??
             () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => ProductDetailScreen(
-                            product: product,
-                            groupOrderContext: groupOrderContext,
-                          )),
+              context,
+              MaterialPageRoute(
+                builder: (_) => ProductDetailScreen(
+                  product: product,
+                  groupOrderContext: groupOrderContext,
                 ),
+              ),
+            ),
         child: Material(
           // Material.clipBehavior 는 Flutter에서 clip을 100% 보장
           color: AppColors.surface,
@@ -69,10 +71,7 @@ class ProductCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
-                children: [
-                  _buildImage(context),
-                  _buildInfo(context),
-                ],
+                children: [_buildImage(context), _buildInfo(context)],
               ),
             ],
           ),
@@ -85,8 +84,8 @@ class ProductCard extends StatelessWidget {
   Widget _buildImage(BuildContext context) {
     final discount =
         product.originalPrice != null && product.originalPrice! > product.price
-            ? ((1 - product.price / product.originalPrice!) * 100).round()
-            : 0;
+        ? ((1 - product.price / product.originalPrice!) * 100).round()
+        : 0;
 
     // 배지 색상 결정
     Color badgeBg;
@@ -206,8 +205,10 @@ class ProductCard extends StatelessWidget {
                 ),
                 child: Center(
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.95),
                       borderRadius: BorderRadius.circular(4),
@@ -232,8 +233,11 @@ class ProductCard extends StatelessWidget {
 
   Widget _placeholder() {
     return const Center(
-      child: Icon(Icons.image_not_supported_rounded,
-          color: AppColors.textSecondary, size: 28),
+      child: Icon(
+        Icons.image_not_supported_rounded,
+        color: AppColors.textSecondary,
+        size: 28,
+      ),
     );
   }
 
@@ -258,48 +262,54 @@ class ProductCard extends StatelessWidget {
         children: [
           // ── 단체주문 상품 / 기성품 뱃지 (showGroupBadge=false 이면 숨김) ──
           if ((hasGroupOrder || product.isReadyMade) && showGroupBadge) ...[
-            Row(children: [
-              if (hasGroupOrder)
-                Container(
-                  margin: const EdgeInsets.only(right: 3, bottom: 4),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(3),
+            Row(
+              children: [
+                if (hasGroupOrder)
+                  Container(
+                    margin: const EdgeInsets.only(right: 3, bottom: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: Text(
+                      product.isGroupOnly
+                          ? context.loc.t('단체주문_상품', '단체주문 상품')
+                          : context.loc.t('단체주문', '단체주문'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 8,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.1,
+                      ),
+                    ),
                   ),
-                  child: Text(
-                    product.isGroupOnly
-                        ? context.loc.t('단체주문_상품', '단체주문 상품')
-                        : context.loc.t('단체주문', '단체주문'),
-                    style: const TextStyle(
+                if (product.isReadyMade)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
                       color: Colors.white,
-                      fontSize: 8,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.1,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: Text(
+                      context.loc.t('기성품', '기성품'),
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 8,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.1,
+                      ),
                     ),
                   ),
-                ),
-              if (product.isReadyMade)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 4),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                  child: Text(
-                    context.loc.t('기성품', '기성품'),
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 8,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.1,
-                    ),
-                  ),
-                ),
-            ]),
+              ],
+            ),
           ],
 
           // ── 상품명: 모바일에서도 2줄 안에 정돈하고 가격 영역과 겹치지 않게 함 ──
@@ -366,8 +376,10 @@ class ProductCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 5),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 1,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(3),
@@ -401,8 +413,11 @@ class ProductCard extends StatelessWidget {
             const SizedBox(height: 4),
             Row(
               children: [
-                const Icon(Icons.star_rounded,
-                    size: 10, color: Color(0xFFFFB300)),
+                const Icon(
+                  Icons.star_rounded,
+                  size: 10,
+                  color: Color(0xFFFFB300),
+                ),
                 const SizedBox(width: 2),
                 Text(
                   '${product.rating} (${product.reviewCount})',
@@ -427,23 +442,25 @@ class ProductCard extends StatelessWidget {
       label: '등록 색상: ${product.colors.join(', ')}',
       child: Row(
         children: [
-          ...visibleColors.map((name) => Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: _colorForName(name),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: _isLightColor(name)
-                          ? AppColors.border
-                          : Colors.transparent,
-                      width: 0.8,
-                    ),
+          ...visibleColors.map(
+            (name) => Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: _colorForName(name),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: _isLightColor(name)
+                        ? AppColors.border
+                        : Colors.transparent,
+                    width: 0.8,
                   ),
                 ),
-              )),
+              ),
+            ),
+          ),
           if (extraCount > 0)
             Text(
               '+$extraCount',
@@ -507,7 +524,11 @@ class ProductCard extends StatelessWidget {
   }
 
   String _fmt(double price) {
-    return price.toStringAsFixed(0).replaceAllMapped(
-        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+    return price
+        .toStringAsFixed(0)
+        .replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (m) => '${m[1]},',
+        );
   }
 }

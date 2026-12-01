@@ -7,7 +7,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/models.dart';
 import 'notification_web_stub.dart'
-    if (dart.library.html) 'notification_web_impl.dart' as web_notif;
+    if (dart.library.html) 'notification_web_impl.dart'
+    as web_notif;
 import 'notification_service.dart';
 
 class FcmService {
@@ -44,9 +45,9 @@ class FcmService {
           settings.authorizationStatus == AuthorizationStatus.provisional) {
         // Flutter 앱과 별도로 등록되는 Firebase Service Worker가 먼저 활성화될 때까지 대기합니다.
         if (kIsWeb) {
-          await web_notif
-              .ensureServiceWorkerReady()
-              .timeout(const Duration(seconds: 10));
+          await web_notif.ensureServiceWorkerReady().timeout(
+            const Duration(seconds: 10),
+          );
         }
 
         // FCM 토큰 가져오기
@@ -64,8 +65,8 @@ class FcmService {
             final tokenPreview = _currentToken == null
                 ? 'null'
                 : (_currentToken!.length > 20
-                    ? _currentToken!.substring(0, 20)
-                    : _currentToken!);
+                      ? _currentToken!.substring(0, 20)
+                      : _currentToken!);
             debugPrint('FCM 토큰: $tokenPreview...');
           }
         } catch (e) {
@@ -74,12 +75,15 @@ class FcmService {
         }
 
         // 포그라운드 메시지 핸들러
-        _messageSubscription ??=
-            FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-          final title = message.notification?.title ??
+        _messageSubscription ??= FirebaseMessaging.onMessage.listen((
+          RemoteMessage message,
+        ) {
+          final title =
+              message.notification?.title ??
               message.data['title']?.toString() ??
               'NEXTR';
-          final body = message.notification?.body ??
+          final body =
+              message.notification?.body ??
               message.data['body']?.toString() ??
               '새로운 알림이 있습니다.';
           final serverSentAt = message.data['sentAt']?.toString();
@@ -88,22 +92,26 @@ class FcmService {
           if (serverSentAt != null && serverSentAt.isNotEmpty) {
             final parsedSentAt = DateTime.tryParse(serverSentAt);
             if (parsedSentAt != null) {
-              deliveryDelayMs =
-                  receivedAt.difference(parsedSentAt.toUtc()).inMilliseconds;
+              deliveryDelayMs = receivedAt
+                  .difference(parsedSentAt.toUtc())
+                  .inMilliseconds;
             }
           }
           if (kDebugMode) {
             debugPrint(
-                'FCM_DELIVERY_TIMING mode=foreground serverSentAt=$serverSentAt receivedAt=${receivedAt.toIso8601String()} delayMs=$deliveryDelayMs');
+              'FCM_DELIVERY_TIMING mode=foreground serverSentAt=$serverSentAt receivedAt=${receivedAt.toIso8601String()} delayMs=$deliveryDelayMs',
+            );
           }
           if (message.data['type']?.toString() == 'low_stock') {
-            AdminNotificationStore.add(AdminNotification(
-              id: 'low_stock_${message.data['productId']}_${message.data['size']}_${message.data['color']}',
-              title: title,
-              body: body,
-              time: receivedAt.toLocal(),
-              type: 'low_stock',
-            ));
+            AdminNotificationStore.add(
+              AdminNotification(
+                id: 'low_stock_${message.data['productId']}_${message.data['size']}_${message.data['color']}',
+                title: title,
+                body: body,
+                time: receivedAt.toLocal(),
+                type: 'low_stock',
+              ),
+            );
           }
           if (kIsWeb) {
             // 웹은 포그라운드 수신 시 자동으로 알림창을 띄우지 않으므로 직접 표시합니다.
@@ -115,8 +123,9 @@ class FcmService {
         });
 
         // 토큰 갱신 핸들러
-        _tokenRefreshSubscription ??=
-            messaging.onTokenRefresh.listen((newToken) async {
+        _tokenRefreshSubscription ??= messaging.onTokenRefresh.listen((
+          newToken,
+        ) async {
           _currentToken = newToken;
           final userId = FirebaseAuth.instance.currentUser?.uid;
           if (userId != null && userId.isNotEmpty) {
@@ -171,7 +180,10 @@ class FcmService {
   }
 
   static Future<bool> _isNotificationEnabled(
-      String userId, String field, bool fallback) async {
+    String userId,
+    String field,
+    bool fallback,
+  ) async {
     if (userId.isEmpty) return false;
     try {
       final snap = await _db.collection('users').doc(userId).get();
@@ -229,7 +241,10 @@ class FcmService {
           : targetOrderId;
       final body = message ?? '주문 #$sid 상태가 "$statusLabel"으로 변경되었습니다';
       if (!await _isNotificationEnabled(
-          targetUserId, 'orderNotificationsEnabled', true)) {
+        targetUserId,
+        'orderNotificationsEnabled',
+        true,
+      )) {
         if (kDebugMode) debugPrint('주문 알림 설정이 꺼져 있어 발송하지 않음: $targetUserId');
         return;
       }
@@ -300,7 +315,10 @@ class FcmService {
         final targetUserId = data['userId'] as String? ?? '';
         if (targetUserId.isEmpty) continue;
         if (!await _isNotificationEnabled(
-            targetUserId, 'orderNotificationsEnabled', true)) {
+          targetUserId,
+          'orderNotificationsEnabled',
+          true,
+        )) {
           continue;
         }
 
@@ -343,7 +361,10 @@ class FcmService {
       if (targetUserId != null) {
         // 특정 사용자 대상
         if (!await _isNotificationEnabled(
-            targetUserId, 'marketingNotificationsEnabled', false)) {
+          targetUserId,
+          'marketingNotificationsEnabled',
+          false,
+        )) {
           if (kDebugMode) debugPrint('마케팅 알림 설정이 꺼져 있어 발송하지 않음: $targetUserId');
           return true;
         }
@@ -398,23 +419,24 @@ class FcmService {
         .collection('notifications')
         .where('userId', isEqualTo: userId)
         .snapshots()
-        .map((snap) => snap.docs.map((d) => d.data()).toList()
-          ..sort((a, b) {
-            final at = a['createdAt'];
-            final bt = b['createdAt'];
-            if (at == null || bt == null) return 0;
-            return (bt as dynamic).compareTo(at);
-          }))
+        .map(
+          (snap) => snap.docs.map((d) => d.data()).toList()
+            ..sort((a, b) {
+              final at = a['createdAt'];
+              final bt = b['createdAt'];
+              if (at == null || bt == null) return 0;
+              return (bt as dynamic).compareTo(at);
+            }),
+        )
         .handleError((_) => <Map<String, dynamic>>[]);
   }
 
   // ── 알림 읽음 처리 ────────────────────────────────────
   static Future<void> markAsRead(String notifId) async {
     try {
-      await _db
-          .collection('notifications')
-          .doc(notifId)
-          .update({'isRead': true});
+      await _db.collection('notifications').doc(notifId).update({
+        'isRead': true,
+      });
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
     }

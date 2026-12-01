@@ -25,7 +25,9 @@ class _AdminCouponTabBodyState extends State<_AdminCouponTabBody> {
   String _filter = '전체'; // 전체 / 유효 / 만료
 
   String _fmt(double v) => v.toInt().toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]},',
+  );
 
   String _fmtDate(DateTime d) =>
       '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
@@ -58,15 +60,20 @@ class _AdminCouponTabBodyState extends State<_AdminCouponTabBody> {
             foregroundColor: Colors.white,
             minimumSize: const Size(44, 44),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
 
         return Container(
           width: double.infinity,
-          padding:
-              EdgeInsets.fromLTRB(20, narrow ? 14 : 16, 20, narrow ? 12 : 16),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            narrow ? 14 : 16,
+            20,
+            narrow ? 12 : 16,
+          ),
           decoration: const BoxDecoration(
             color: Colors.white,
             border: Border(bottom: BorderSide(color: AppColors.border)),
@@ -77,8 +84,11 @@ class _AdminCouponTabBodyState extends State<_AdminCouponTabBody> {
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.local_activity_rounded,
-                            color: AppColors.primary, size: 22),
+                        Icon(
+                          Icons.local_activity_rounded,
+                          color: AppColors.primary,
+                          size: 22,
+                        ),
                         SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -86,7 +96,9 @@ class _AdminCouponTabBodyState extends State<_AdminCouponTabBody> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.w700),
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -97,8 +109,11 @@ class _AdminCouponTabBodyState extends State<_AdminCouponTabBody> {
                 )
               : Row(
                   children: [
-                    const Icon(Icons.local_activity_rounded,
-                        color: AppColors.primary, size: 22),
+                    const Icon(
+                      Icons.local_activity_rounded,
+                      color: AppColors.primary,
+                      size: 22,
+                    ),
                     const SizedBox(width: 10),
                     const Expanded(
                       child: Text(
@@ -106,7 +121,9 @@ class _AdminCouponTabBodyState extends State<_AdminCouponTabBody> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w700),
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     addButton,
@@ -165,8 +182,11 @@ class _AdminCouponTabBodyState extends State<_AdminCouponTabBody> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.local_activity_outlined,
-                    size: 64, color: Colors.grey[300]),
+                Icon(
+                  Icons.local_activity_outlined,
+                  size: 64,
+                  color: Colors.grey[300],
+                ),
                 const SizedBox(height: 12),
                 Text(
                   _filter == '전체' ? '등록된 쿠폰이 없습니다.' : '해당 쿠폰이 없습니다.',
@@ -183,7 +203,9 @@ class _AdminCouponTabBodyState extends State<_AdminCouponTabBody> {
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ],
@@ -214,11 +236,13 @@ class _AdminCouponTabBodyState extends State<_AdminCouponTabBody> {
       builder: (_) => AlertDialog(
         title: const Text('쿠폰 삭제'),
         content: Text(
-            '「${c.name}」(${c.code}) 쿠폰을 삭제하시겠습니까?\n이미 적용한 사용자의 쿠폰은 영향을 받지 않습니다.'),
+          '「${c.name}」(${c.code}) 쿠폰을 삭제하시겠습니까?\n이미 적용한 사용자의 쿠폰은 영향을 받지 않습니다.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('취소')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소'),
+          ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
@@ -230,15 +254,19 @@ class _AdminCouponTabBodyState extends State<_AdminCouponTabBody> {
     if (ok != true || !context.mounted) return;
     final err = await CouponService.deleteCoupon(c.id);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(err.isEmpty ? '쿠폰이 삭제되었습니다.' : err),
-      backgroundColor: err.isEmpty ? AppColors.success : AppColors.error,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(err.isEmpty ? '쿠폰이 삭제되었습니다.' : err),
+        backgroundColor: err.isEmpty ? AppColors.success : AppColors.error,
+      ),
+    );
   }
 
   // ── 쿠폰 추가/수정 다이얼로그 ────────────────────────
   Future<void> _showCouponDialog(
-      BuildContext context, CouponModel? existing) async {
+    BuildContext context,
+    CouponModel? existing,
+  ) async {
     await showDialog(
       context: context,
       barrierDismissible: false,
@@ -268,8 +296,9 @@ class _CouponCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final valid = coupon.isValid;
-    final typeColor =
-        coupon.type == CouponType.percent ? AppColors.info : AppColors.success;
+    final typeColor = coupon.type == CouponType.percent
+        ? AppColors.info
+        : AppColors.success;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -282,9 +311,10 @@ class _CouponCard extends StatelessWidget {
         boxShadow: valid
             ? [
                 BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2))
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
               ]
             : [],
       ),
@@ -315,9 +345,10 @@ class _CouponCard extends StatelessWidget {
                     Text(
                       coupon.type == CouponType.percent ? '%' : '₩',
                       style: TextStyle(
-                          fontSize: 10,
-                          color: typeColor,
-                          fontWeight: FontWeight.w700),
+                        fontSize: 10,
+                        color: typeColor,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
@@ -331,18 +362,24 @@ class _CouponCard extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(coupon.name,
-                              style: const TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w700),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis),
+                          child: Text(
+                            coupon.name,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         const SizedBox(width: 6),
                         // 중복 사용 허용 배지
                         if (coupon.isStackable) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 2),
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFE3F2FD),
                               borderRadius: BorderRadius.circular(6),
@@ -350,15 +387,20 @@ class _CouponCard extends StatelessWidget {
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.layers_rounded,
-                                    size: 10, color: Color(0xFF1565C0)),
+                                Icon(
+                                  Icons.layers_rounded,
+                                  size: 10,
+                                  color: Color(0xFF1565C0),
+                                ),
                                 SizedBox(width: 3),
-                                Text('중복 허용',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: Color(0xFF1565C0),
-                                      fontWeight: FontWeight.w700,
-                                    )),
+                                Text(
+                                  '중복 허용',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Color(0xFF1565C0),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -367,7 +409,9 @@ class _CouponCard extends StatelessWidget {
                         if (coupon.isEvent) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 2),
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFFFF3E0),
                               borderRadius: BorderRadius.circular(6),
@@ -375,14 +419,20 @@ class _CouponCard extends StatelessWidget {
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.event_rounded,
-                                    size: 10, color: Color(0xFFE65100)),
+                                Icon(
+                                  Icons.event_rounded,
+                                  size: 10,
+                                  color: Color(0xFFE65100),
+                                ),
                                 SizedBox(width: 3),
-                                Text('이벤트',
-                                    style: TextStyle(
-                                        fontSize: 10,
-                                        color: Color(0xFFE65100),
-                                        fontWeight: FontWeight.w700)),
+                                Text(
+                                  '이벤트',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Color(0xFFE65100),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -392,7 +442,9 @@ class _CouponCard extends StatelessWidget {
                         if (coupon.isDownloadable) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 2),
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF3E5F5),
                               borderRadius: BorderRadius.circular(6),
@@ -400,8 +452,11 @@ class _CouponCard extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.download_rounded,
-                                    size: 10, color: Color(0xFF7B1FA2)),
+                                const Icon(
+                                  Icons.download_rounded,
+                                  size: 10,
+                                  color: Color(0xFF7B1FA2),
+                                ),
                                 const SizedBox(width: 3),
                                 Text(
                                   coupon.downloadLimit != null
@@ -420,7 +475,9 @@ class _CouponCard extends StatelessWidget {
                         ],
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 2),
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: valid
                                 ? const Color(0xFFE8F5E9)
@@ -445,15 +502,18 @@ class _CouponCard extends StatelessWidget {
                         Clipboard.setData(ClipboardData(text: coupon.code));
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                              content: Text('코드가 복사되었습니다.'),
-                              duration: Duration(seconds: 1)),
+                            content: Text('코드가 복사되었습니다.'),
+                            duration: Duration(seconds: 1),
+                          ),
                         );
                       },
                       child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.surfaceGray,
                               borderRadius: BorderRadius.circular(6),
@@ -461,15 +521,19 @@ class _CouponCard extends StatelessWidget {
                             child: Text(
                               coupon.code,
                               style: const TextStyle(
-                                  fontSize: 13,
-                                  fontFamily: 'monospace',
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.2),
+                                fontSize: 13,
+                                fontFamily: 'monospace',
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.2,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 4),
-                          const Icon(Icons.copy_rounded,
-                              size: 13, color: Colors.grey),
+                          const Icon(
+                            Icons.copy_rounded,
+                            size: 13,
+                            color: Colors.grey,
+                          ),
                         ],
                       ),
                     ),
@@ -478,12 +542,13 @@ class _CouponCard extends StatelessWidget {
                     Text(
                       coupon.type == CouponType.percent
                           ? '${coupon.value.toInt()}% 할인'
-                              '${coupon.maxDiscountAmount != null ? ' (최대 ${fmt(coupon.maxDiscountAmount!)}원)' : ''}'
+                                '${coupon.maxDiscountAmount != null ? ' (최대 ${fmt(coupon.maxDiscountAmount!)}원)' : ''}'
                           : '${fmt(coupon.value)}원 할인',
                       style: TextStyle(
-                          fontSize: 13,
-                          color: typeColor,
-                          fontWeight: FontWeight.w600),
+                        fontSize: 13,
+                        color: typeColor,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -493,8 +558,11 @@ class _CouponCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        const Icon(Icons.schedule_rounded,
-                            size: 11, color: Colors.grey),
+                        const Icon(
+                          Icons.schedule_rounded,
+                          size: 11,
+                          color: Colors.grey,
+                        ),
                         const SizedBox(width: 3),
                         Text(
                           coupon.startsAt != null
@@ -578,15 +646,18 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
     _codeCtrl = TextEditingController(text: e?.code ?? '');
     _nameCtrl = TextEditingController(text: e?.name ?? '');
     _valueCtrl = TextEditingController(
-        text: e != null ? e.value.toInt().toString() : '');
+      text: e != null ? e.value.toInt().toString() : '',
+    );
     _minCtrl = TextEditingController(
-        text: e != null && e.minOrderAmount > 0
-            ? e.minOrderAmount.toInt().toString()
-            : '');
+      text: e != null && e.minOrderAmount > 0
+          ? e.minOrderAmount.toInt().toString()
+          : '',
+    );
     _maxCtrl = TextEditingController(
-        text: e?.maxDiscountAmount != null
-            ? e!.maxDiscountAmount!.toInt().toString()
-            : '');
+      text: e?.maxDiscountAmount != null
+          ? e!.maxDiscountAmount!.toInt().toString()
+          : '',
+    );
     _type = e?.type ?? CouponType.fixed;
     _startsAt = e?.startsAt;
     _expiresAt = e?.expiresAt ?? DateTime.now().add(const Duration(days: 30));
@@ -594,7 +665,8 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
     _isEvent = e?.isEvent ?? false;
     _isStackable = e?.isStackable ?? false;
     _limitCtrl = TextEditingController(
-        text: e?.downloadLimit != null ? e!.downloadLimit.toString() : '');
+      text: e?.downloadLimit != null ? e!.downloadLimit.toString() : '',
+    );
   }
 
   @override
@@ -612,8 +684,8 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
     // 수정 모드에서 기존 시작일이 과거여도 선택 가능하도록 firstDate 보정
     final earliest =
         isEdit && _startsAt != null && _startsAt!.isBefore(DateTime.now())
-            ? _startsAt!
-            : DateTime.now().subtract(const Duration(days: 1));
+        ? _startsAt!
+        : DateTime.now().subtract(const Duration(days: 1));
     final picked = await showDatePicker(
       context: context,
       initialDate: _startsAt ?? DateTime.now(),
@@ -712,8 +784,10 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      insetPadding:
-          EdgeInsets.symmetric(horizontal: isWide ? 80 : 16, vertical: 24),
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: isWide ? 80 : 16,
+        vertical: 24,
+      ),
       child: Container(
         width: isWide ? 520 : double.infinity,
         constraints: const BoxConstraints(maxHeight: 680),
@@ -729,19 +803,28 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.local_activity_rounded,
-                      color: Colors.white, size: 20),
+                  const Icon(
+                    Icons.local_activity_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
-                  Text(isEdit ? '쿠폰 수정' : '쿠폰 추가',
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700)),
+                  Text(
+                    isEdit ? '쿠폰 수정' : '쿠폰 추가',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded,
-                        color: Colors.white70, size: 20),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white70,
+                      size: 20,
+                    ),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -770,8 +853,10 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                           suffixIcon: isEdit
                               ? const Tooltip(
                                   message: '코드는 수정할 수 없습니다.',
-                                  child: Icon(Icons.lock_outline_rounded,
-                                      size: 16),
+                                  child: Icon(
+                                    Icons.lock_outline_rounded,
+                                    size: 16,
+                                  ),
                                 )
                               : null,
                         ),
@@ -780,8 +865,9 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                             return '코드를 입력하세요';
                           }
                           if (!isEdit &&
-                              !RegExp(r'^[A-Z0-9_\-]+$')
-                                  .hasMatch(v!.toUpperCase().trim())) {
+                              !RegExp(
+                                r'^[A-Z0-9_\-]+$',
+                              ).hasMatch(v!.toUpperCase().trim())) {
                             return '영문·숫자·_·- 만 사용 가능합니다';
                           }
                           return null;
@@ -792,8 +878,9 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                       _label('쿠폰 이름 *'),
                       TextFormField(
                         controller: _nameCtrl,
-                        decoration:
-                            const InputDecoration(hintText: '여름 시즌 10% 할인'),
+                        decoration: const InputDecoration(
+                          hintText: '여름 시즌 10% 할인',
+                        ),
                         validator: (v) => (v == null || v.trim().isEmpty)
                             ? '이름을 입력하세요'
                             : null,
@@ -822,18 +909,19 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                       ),
                       const SizedBox(height: 14),
                       // 할인 값
-                      _label(_type == CouponType.fixed
-                          ? '할인 금액 (원) *'
-                          : '할인률 (%) *'),
+                      _label(
+                        _type == CouponType.fixed ? '할인 금액 (원) *' : '할인률 (%) *',
+                      ),
                       TextFormField(
                         controller: _valueCtrl,
                         keyboardType: TextInputType.number,
                         inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly
+                          FilteringTextInputFormatter.digitsOnly,
                         ],
                         decoration: InputDecoration(
-                          hintText:
-                              _type == CouponType.fixed ? '예) 3000' : '예) 10',
+                          hintText: _type == CouponType.fixed
+                              ? '예) 3000'
+                              : '예) 10',
                           suffixText: _type == CouponType.fixed ? '원' : '%',
                         ),
                         validator: (v) {
@@ -854,7 +942,7 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                           controller: _maxCtrl,
                           keyboardType: TextInputType.number,
                           inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly
+                            FilteringTextInputFormatter.digitsOnly,
                           ],
                           decoration: const InputDecoration(
                             hintText: '예) 5000 (미입력 시 제한 없음)',
@@ -869,7 +957,7 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                         controller: _minCtrl,
                         keyboardType: TextInputType.number,
                         inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly
+                          FilteringTextInputFormatter.digitsOnly,
                         ],
                         decoration: const InputDecoration(
                           hintText: '예) 30000 (미입력 시 제한 없음)',
@@ -892,7 +980,9 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                         ),
                         child: SwitchListTile(
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 2),
+                            horizontal: 14,
+                            vertical: 2,
+                          ),
                           title: Row(
                             children: [
                               Icon(
@@ -940,7 +1030,9 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                         ),
                         child: SwitchListTile(
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 2),
+                            horizontal: 14,
+                            vertical: 2,
+                          ),
                           title: Row(
                             children: [
                               Icon(
@@ -966,7 +1058,9 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                           subtitle: Text(
                             '일반 고객이 홈 팝업에서 직접 다운로드',
                             style: TextStyle(
-                                fontSize: 11, color: Colors.grey[600]),
+                              fontSize: 11,
+                              color: Colors.grey[600],
+                            ),
                           ),
                           value: _isDownloadable,
                           activeColor: const Color(0xFF9C27B0),
@@ -988,28 +1082,35 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                         ),
                         child: SwitchListTile(
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 2),
+                            horizontal: 14,
+                            vertical: 2,
+                          ),
                           title: Row(
                             children: [
-                              Icon(Icons.event_rounded,
-                                  size: 16,
-                                  color: _isEvent
-                                      ? const Color(0xFFEF6C00)
-                                      : Colors.grey),
+                              Icon(
+                                Icons.event_rounded,
+                                size: 16,
+                                color: _isEvent
+                                    ? const Color(0xFFEF6C00)
+                                    : Colors.grey,
+                              ),
                               const SizedBox(width: 6),
-                              Text('이벤트성 쿠폰',
-                                  style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: _isEvent
-                                          ? const Color(0xFFE65100)
-                                          : Colors.black87)),
+                              Text(
+                                '이벤트성 쿠폰',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: _isEvent
+                                      ? const Color(0xFFE65100)
+                                      : Colors.black87,
+                                ),
+                              ),
                             ],
                           ),
                           subtitle: const Text(
-                              '주문 취소·환불 시 쿠폰이 복구되지 않음을 결제 전에 안내',
-                              style:
-                                  TextStyle(fontSize: 11, color: Colors.grey)),
+                            '주문 취소·환불 시 쿠폰이 복구되지 않음을 결제 전에 안내',
+                            style: TextStyle(fontSize: 11, color: Colors.grey),
+                          ),
                           value: _isEvent,
                           activeColor: const Color(0xFFEF6C00),
                           onChanged: (v) => setState(() => _isEvent = v),
@@ -1023,7 +1124,7 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                           controller: _limitCtrl,
                           keyboardType: TextInputType.number,
                           inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly
+                            FilteringTextInputFormatter.digitsOnly,
                           ],
                           decoration: const InputDecoration(
                             hintText: '예) 100 (미입력 시 무제한)',
@@ -1042,7 +1143,9 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                               onTap: _pickStartDate,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 12),
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
                                 decoration: BoxDecoration(
                                   border: Border.all(
                                     color: _startsAt != null
@@ -1054,15 +1157,21 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('시작일',
-                                        style: TextStyle(
-                                            fontSize: 10,
-                                            color: Colors.grey[500])),
+                                    Text(
+                                      '시작일',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Colors.grey[500],
+                                      ),
+                                    ),
                                     const SizedBox(height: 3),
                                     Row(
                                       children: [
-                                        const Icon(Icons.play_arrow_rounded,
-                                            size: 13, color: Colors.grey),
+                                        const Icon(
+                                          Icons.play_arrow_rounded,
+                                          size: 13,
+                                          color: Colors.grey,
+                                        ),
                                         const SizedBox(width: 4),
                                         Text(
                                           _startsAt != null
@@ -1085,9 +1194,13 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                           ),
                           const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 8),
-                            child: Text('~',
-                                style: TextStyle(
-                                    fontSize: 18, color: Colors.grey)),
+                            child: Text(
+                              '~',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: Colors.grey,
+                              ),
+                            ),
                           ),
                           // 만료일
                           Expanded(
@@ -1095,24 +1208,33 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                               onTap: _pickExpireDate,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 12),
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                      color: const Color(0xFFBDBDBD)),
+                                    color: const Color(0xFFBDBDBD),
+                                  ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('만료일',
-                                        style: TextStyle(
-                                            fontSize: 10,
-                                            color: Colors.grey[500])),
+                                    Text(
+                                      '만료일',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Colors.grey[500],
+                                      ),
+                                    ),
                                     const SizedBox(height: 3),
                                     Row(
                                       children: [
-                                        const Icon(Icons.stop_rounded,
-                                            size: 13, color: Colors.grey),
+                                        const Icon(
+                                          Icons.stop_rounded,
+                                          size: 13,
+                                          color: Colors.grey,
+                                        ),
                                         const SizedBox(width: 4),
                                         Text(
                                           _fmtDate(_expiresAt),
@@ -1137,8 +1259,10 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                           child: TextButton.icon(
                             onPressed: () => setState(() => _startsAt = null),
                             icon: const Icon(Icons.close_rounded, size: 13),
-                            label: const Text('시작일 제거 (즉시 활성)',
-                                style: TextStyle(fontSize: 11)),
+                            label: const Text(
+                              '시작일 제거 (즉시 활성)',
+                              style: TextStyle(fontSize: 11),
+                            ),
                             style: TextButton.styleFrom(
                               foregroundColor: Colors.grey,
                               padding: EdgeInsets.zero,
@@ -1179,7 +1303,10 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: Colors.white))
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
                           : Text(isEdit ? '수정 완료' : '쿠폰 추가'),
                     ),
                   ),
@@ -1193,13 +1320,16 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
   }
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(text,
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary)),
-      );
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textSecondary,
+      ),
+    ),
+  );
 }
 
 // 할인 유형 선택 칩
@@ -1233,14 +1363,20 @@ class _TypeChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: 16, color: selected ? Colors.white : Colors.grey[600]),
+            Icon(
+              icon,
+              size: 16,
+              color: selected ? Colors.white : Colors.grey[600],
+            ),
             const SizedBox(width: 6),
-            Text(label,
-                style: TextStyle(
-                    fontSize: 13,
-                    color: selected ? Colors.white : Colors.black87,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                color: selected ? Colors.white : Colors.black87,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       ),

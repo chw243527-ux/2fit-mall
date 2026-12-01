@@ -47,7 +47,8 @@ class TranslationService {
 
   /// 캐시된 번역 확인 후 없으면 번역 (중복 요청 방지)
   static Future<Map<String, String>> translateWithCache(
-      String koreanText) async {
+    String koreanText,
+  ) async {
     final key = koreanText.trim();
     if (_cache.containsKey(key)) {
       return _cache[key]!;
@@ -61,7 +62,9 @@ class TranslationService {
 
   /// 단일 언어 번역 (LanguageProvider 런타임 번역용 — 불필요한 언어 호출 없음)
   static Future<String?> translateSingle(
-      String koreanText, String targetLangCode) async {
+    String koreanText,
+    String targetLangCode,
+  ) async {
     final key = koreanText.trim();
     if (key.isEmpty) return null;
     // 캐시에 해당 언어 번역이 있으면 즉시 반환
@@ -79,7 +82,8 @@ class TranslationService {
 
   /// 긴 텍스트 번역 (설명 등, 500자씩 분할 처리)
   static Future<Map<String, String>> translateLongText(
-      String koreanText) async {
+    String koreanText,
+  ) async {
     if (koreanText.trim().isEmpty) return {};
 
     // 500자 이하면 그냥 번역
@@ -127,20 +131,19 @@ class TranslationService {
   }) async {
     final nameResult = await translateWithCache(name);
     final descResult = await translateLongText(description);
-    return {
-      'name': nameResult,
-      'description': descResult,
-    };
+    return {'name': nameResult, 'description': descResult};
   }
 
   /// 단일 번역 요청 (내부 사용)
   static Future<String?> _translate(String text, String langPair) async {
     try {
-      final uri = Uri.parse(_baseUrl).replace(queryParameters: {
-        'q': text,
-        'langpair': langPair,
-        'de': 'fitfashionshop@app.com', // API 식별용 이메일 (할당량 증가)
-      });
+      final uri = Uri.parse(_baseUrl).replace(
+        queryParameters: {
+          'q': text,
+          'langpair': langPair,
+          'de': 'fitfashionshop@app.com', // API 식별용 이메일 (할당량 증가)
+        },
+      );
 
       final response = await http.get(uri).timeout(const Duration(seconds: 10));
 

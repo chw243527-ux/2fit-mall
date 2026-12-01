@@ -9,7 +9,8 @@ import 'package:flutter/material.dart';
 
 // 웹 전용 구현 (조건부 import)
 import 'address_search_web_stub.dart'
-    if (dart.library.html) 'address_search_web_impl.dart' as addr_web;
+    if (dart.library.html) 'address_search_web_impl.dart'
+    as addr_web;
 
 // 모바일 전용
 import 'package:webview_flutter/webview_flutter.dart';
@@ -69,13 +70,20 @@ class _AddressSearchDialog extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
-                  const Icon(Icons.location_on_rounded,
-                      color: AppColors.primary, size: 20),
+                  const Icon(
+                    Icons.location_on_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(context.loc.t('주소 검색', '주소 검색'),
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800)),
+                    child: Text(
+                      context.loc.t('주소 검색', '주소 검색'),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close_rounded, size: 22),
@@ -93,20 +101,21 @@ class _AddressSearchDialog extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               color: AppColors.accentLight,
               child: Text(
-                context.loc.t('도로명·지번·건물명으로 검색 후 선택하면 자동 입력됩니다',
-                    '도로명·지번·건물명으로 검색 후 선택하면 자동 입력됩니다.'),
+                context.loc.t(
+                  '도로명·지번·건물명으로 검색 후 선택하면 자동 입력됩니다',
+                  '도로명·지번·건물명으로 검색 후 선택하면 자동 입력됩니다.',
+                ),
                 style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w500),
+                  fontSize: 12,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             // 바디 (웹 or 모바일)
             Expanded(
               child: kIsWeb
-                  ? _AddressWebBody(
-                      onResult: (r) => Navigator.pop(context, r),
-                    )
+                  ? _AddressWebBody(onResult: (r) => Navigator.pop(context, r))
                   : _AddressMobileBody(
                       onResult: (r) => Navigator.pop(context, r),
                     ),
@@ -218,47 +227,55 @@ class _AddressMobileBodyState extends State<_AddressMobileBody> {
     super.initState();
     _ctrl = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setNavigationDelegate(NavigationDelegate(
-        onPageStarted: (_) {
-          if (mounted) setState(() => _loading = true);
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (_) {
+            if (mounted) setState(() => _loading = true);
+          },
+          onPageFinished: (_) {
+            if (mounted) setState(() => _loading = false);
+          },
+          onWebResourceError: (_) {
+            if (mounted) setState(() => _loading = false);
+          },
+        ),
+      )
+      ..addJavaScriptChannel(
+        'AddrBridge',
+        onMessageReceived: (msg) {
+          try {
+            final data = jsonDecode(msg.message) as Map<String, dynamic>;
+            final road = data['roadAddress']?.toString().trim() ?? '';
+            final jibun = data['jibunAddress']?.toString().trim() ?? '';
+            final address =
+                (data['address']?.toString().trim().isNotEmpty == true)
+                ? data['address'].toString().trim()
+                : (road.isNotEmpty ? road : jibun);
+            final result = AddressResult(
+              zonecode: data['zonecode']?.toString().trim() ?? '',
+              address: address,
+              roadAddress: road,
+              jibunAddress: jibun,
+            );
+            if (_resultSent || result.address.isEmpty) return;
+            _resultSent = true;
+            widget.onResult(result);
+          } catch (_) {}
         },
-        onPageFinished: (_) {
-          if (mounted) setState(() => _loading = false);
-        },
-        onWebResourceError: (_) {
-          if (mounted) setState(() => _loading = false);
-        },
-      ))
-      ..addJavaScriptChannel('AddrBridge', onMessageReceived: (msg) {
-        try {
-          final data = jsonDecode(msg.message) as Map<String, dynamic>;
-          final road = data['roadAddress']?.toString().trim() ?? '';
-          final jibun = data['jibunAddress']?.toString().trim() ?? '';
-          final address =
-              (data['address']?.toString().trim().isNotEmpty == true)
-                  ? data['address'].toString().trim()
-                  : (road.isNotEmpty ? road : jibun);
-          final result = AddressResult(
-            zonecode: data['zonecode']?.toString().trim() ?? '',
-            address: address,
-            roadAddress: road,
-            jibunAddress: jibun,
-          );
-          if (_resultSent || result.address.isEmpty) return;
-          _resultSent = true;
-          widget.onResult(result);
-        } catch (_) {}
-      })
+      )
       ..loadHtmlString(_html, baseUrl: 'https://nextr.co.kr/');
   }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(children: [
-      WebViewWidget(controller: _ctrl),
-      if (_loading)
-        const Center(
-            child: CircularProgressIndicator(color: AppColors.primary)),
-    ]);
+    return Stack(
+      children: [
+        WebViewWidget(controller: _ctrl),
+        if (_loading)
+          const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          ),
+      ],
+    );
   }
 }

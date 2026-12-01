@@ -361,8 +361,9 @@ class ProductModel {
   bool get isSoldOut {
     if (sizes.isNotEmpty &&
         (sizeStocks.isNotEmpty || soldOutSizes.isNotEmpty)) {
-      return sizes.every((size) =>
-          soldOutSizes.contains(size) || (sizeStocks[size] ?? 0) <= 0);
+      return sizes.every(
+        (size) => soldOutSizes.contains(size) || (sizeStocks[size] ?? 0) <= 0,
+      );
     }
     if (sizeStocks.isNotEmpty) {
       return sizeStocks.values.every((stock) => stock <= 0);
@@ -383,8 +384,18 @@ class ProductModel {
       if (raw is num) return raw != 0;
       if (raw is String) {
         final v = raw.trim().toLowerCase();
-        if (const {'true', '1', 'yes', 'y', 'on', '단체', '단체전용', '기성품', '선택'}
-            .contains(v)) return true;
+        if (const {
+          'true',
+          '1',
+          'yes',
+          'y',
+          'on',
+          '단체',
+          '단체전용',
+          '기성품',
+          '선택',
+        }.contains(v))
+          return true;
         if (const {'false', '0', 'no', 'n', 'off', '', '없음', '미선택'}.contains(v))
           return false;
       }
@@ -394,7 +405,8 @@ class ProductModel {
     double parseDouble(dynamic raw, {double fallback = 0}) {
       if (raw is num) return raw.toDouble();
       return double.tryParse(
-              raw?.toString().replaceAll(',', '').trim() ?? '') ??
+            raw?.toString().replaceAll(',', '').trim() ?? '',
+          ) ??
           fallback;
     }
 
@@ -419,8 +431,9 @@ class ProductModel {
     Map<String, int> parseIntMap(dynamic raw) {
       if (raw is! Map) return const {};
       return raw.map((key, value) {
-        final parsed =
-            value is num ? value.toInt() : int.tryParse(value.toString()) ?? 0;
+        final parsed = value is num
+            ? value.toInt()
+            : int.tryParse(value.toString()) ?? 0;
         return MapEntry(key.toString(), parsed);
       });
     }
@@ -458,8 +471,12 @@ class ProductModel {
       sizes: parseStrings(json['sizes']),
       colors: normalizedColors,
       colorPrices: (json['colorPrices'] is Map)
-          ? (json['colorPrices'] as Map).map((k, v) => MapEntry(k.toString(),
-              v is num ? v.toDouble() : double.tryParse(v.toString()) ?? 0.0))
+          ? (json['colorPrices'] as Map).map(
+              (k, v) => MapEntry(
+                k.toString(),
+                v is num ? v.toDouble() : double.tryParse(v.toString()) ?? 0.0,
+              ),
+            )
           : const {},
       colorHexes: parsedColorHexes,
       material: json['material'] as String? ?? '78% Nylon, 22% Spandex',
@@ -487,19 +504,23 @@ class ProductModel {
       rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
       reviewCount: json['reviewCount'] as int? ?? 0,
       stockCount: json['stockCount'] as int? ?? 100,
-      soldOutSizes: (json['soldOutSizes'] as List<dynamic>?)
+      soldOutSizes:
+          (json['soldOutSizes'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
           const [],
-      sizeStocks: (json['sizeStocks'] as Map<String, dynamic>?)
-              ?.map((k, v) => MapEntry(k, (v as num).toInt())) ??
+      sizeStocks:
+          (json['sizeStocks'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, (v as num).toInt()),
+          ) ??
           const {},
       stockData: () {
         final raw = json['stockData'] as Map<String, dynamic>?;
         if (raw == null) return const <String, Map<String, int>>{};
         return raw.map((size, colorRaw) {
-          final colorMap = (colorRaw as Map<String, dynamic>)
-              .map((c, q) => MapEntry(c, (q as num).toInt()));
+          final colorMap = (colorRaw as Map<String, dynamic>).map(
+            (c, q) => MapEntry(c, (q as num).toInt()),
+          );
           return MapEntry(size, colorMap);
         });
       }(),
@@ -508,8 +529,9 @@ class ProductModel {
       createdAt: DateTime.parse(json['createdAt'] as String),
       productCode: json['productCode'] as String? ?? '',
       sectionImages: parseSectionImages(json['sectionImages']),
-      sectionDescriptions:
-          parseSectionDescriptions(json['sectionDescriptions']),
+      sectionDescriptions: parseSectionDescriptions(
+        json['sectionDescriptions'],
+      ),
       nameTranslations: json['nameTranslations'] != null
           ? Map<String, String>.from(json['nameTranslations'] as Map)
           : const {},
@@ -559,8 +581,9 @@ class ProductModel {
       'stockCount': stockCount,
       'soldOutSizes': soldOutSizes,
       'sizeStocks': sizeStocks,
-      'stockData': stockData.map((size, colorMap) =>
-          MapEntry(size, Map<String, dynamic>.from(colorMap))),
+      'stockData': stockData.map(
+        (size, colorMap) => MapEntry(size, Map<String, dynamic>.from(colorMap)),
+      ),
       'salesCount': salesCount,
       'isActive': isActive,
       'createdAt': createdAt.toIso8601String(),
@@ -574,7 +597,8 @@ class ProductModel {
 
   /// 섹션 이미지만 변경한 새 ProductModel 반환
   ProductModel copyWithSectionImages(
-      Map<String, List<String>> newSectionImages) {
+    Map<String, List<String>> newSectionImages,
+  ) {
     return ProductModel(
       id: id,
       name: name,
@@ -787,8 +811,9 @@ class OrderModel {
   DateTime? get secondDesignRevisionDeadline {
     final respondedAt = firstRevisionRespondedAt;
     if (respondedAt == null) return null;
-    return respondedAt
-        .add(const Duration(days: AppConstants.customOrderModifyDays));
+    return respondedAt.add(
+      const Duration(days: AppConstants.customOrderModifyDays),
+    );
   }
 
   /// 현재 단계에서 적용되는 디자인 수정 마감일.
@@ -820,20 +845,23 @@ class OrderModel {
         .trim()
         .toLowerCase()
         .replaceAll('-', '_');
-    final explicitFlag = options['isAdditional'] == true ||
+    final explicitFlag =
+        options['isAdditional'] == true ||
         options['isAdditionalOrder'] == true ||
         options['additionalOrder'] == true;
-    final originalOrderId = (options['originalOrderId'] ??
-            options['parentOrderId'] ??
-            options['sourceOrderId'] ??
-            '')
-        .toString()
-        .trim();
+    final originalOrderId =
+        (options['originalOrderId'] ??
+                options['parentOrderId'] ??
+                options['sourceOrderId'] ??
+                '')
+            .toString()
+            .trim();
     final normalizedId = id.trim().toUpperCase();
     final explicitId =
         RegExp(r'^(?:ADD|ADDITIONAL)(?:[_-]|$)').hasMatch(normalizedId) ||
-            RegExp(r'^(?:GRP|GROUP)[_-].*(?:[_-](?:ADD|ADDITIONAL))(?:[_-]|$)')
-                .hasMatch(normalizedId);
+        RegExp(
+          r'^(?:GRP|GROUP)[_-].*(?:[_-](?:ADD|ADDITIONAL))(?:[_-]|$)',
+        ).hasMatch(normalizedId);
 
     return normalizedType == 'additional' ||
         optionType == 'additional' ||
@@ -875,7 +903,8 @@ class OrderModel {
   bool get isDesignConfirmed {
     if (designRevisionCount >= 2) return true;
     final deadline = activeDesignRevisionDeadline;
-    final stageExpired = deadline != null &&
+    final stageExpired =
+        deadline != null &&
         !DateTime.now().isBefore(deadline) &&
         (designRevisionCount == 0 || firstRevisionRespondedAt != null);
     return stageExpired ||
@@ -1212,26 +1241,26 @@ class AddressModel {
   });
 
   factory AddressModel.fromJson(Map<String, dynamic> json) => AddressModel(
-        id: json['id'] as String,
-        label: json['label'] as String? ?? '집',
-        recipient: json['recipient'] as String? ?? '',
-        phone: json['phone'] as String? ?? '',
-        zipCode: json['zipCode'] as String? ?? '',
-        address1: json['address1'] as String? ?? '',
-        address2: json['address2'] as String? ?? '',
-        isDefault: json['isDefault'] as bool? ?? false,
-      );
+    id: json['id'] as String,
+    label: json['label'] as String? ?? '집',
+    recipient: json['recipient'] as String? ?? '',
+    phone: json['phone'] as String? ?? '',
+    zipCode: json['zipCode'] as String? ?? '',
+    address1: json['address1'] as String? ?? '',
+    address2: json['address2'] as String? ?? '',
+    isDefault: json['isDefault'] as bool? ?? false,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'label': label,
-        'recipient': recipient,
-        'phone': phone,
-        'zipCode': zipCode,
-        'address1': address1,
-        'address2': address2,
-        'isDefault': isDefault,
-      };
+    'id': id,
+    'label': label,
+    'recipient': recipient,
+    'phone': phone,
+    'zipCode': zipCode,
+    'address1': address1,
+    'address2': address2,
+    'isDefault': isDefault,
+  };
 }
 
 class UserModel {
@@ -1292,12 +1321,14 @@ class UserModel {
       grade: tier,
       createdAt: json['createdAt'] != null
           ? (json['createdAt'] is String
-              ? DateTime.tryParse(json['createdAt'] as String) ?? DateTime.now()
-              : DateTime.now())
+                ? DateTime.tryParse(json['createdAt'] as String) ??
+                      DateTime.now()
+                : DateTime.now())
           : DateTime.now(),
       addresses: (json['addresses'] as List? ?? [])
           .map(
-              (a) => AddressModel.fromJson(Map<String, dynamic>.from(a as Map)))
+            (a) => AddressModel.fromJson(Map<String, dynamic>.from(a as Map)),
+          )
           .toList(),
       loginProvider: json['loginProvider'] as String? ?? 'email',
       cashReceiptNum: json['cashReceiptNum'] as String?,
@@ -1408,18 +1439,18 @@ class SizeProfile {
   }
 
   Map<String, dynamic> toJson() => {
-        'userId': userId,
-        'profileName': profileName,
-        'gender': gender,
-        'sizeType': sizeType,
-        'topSize': topSize,
-        'bottomSize': bottomSize,
-        'height': height,
-        'weight': weight,
-        'waist': waist,
-        'thigh': thigh,
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'userId': userId,
+    'profileName': profileName,
+    'gender': gender,
+    'sizeType': sizeType,
+    'topSize': topSize,
+    'bottomSize': bottomSize,
+    'height': height,
+    'weight': weight,
+    'waist': waist,
+    'thigh': thigh,
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   String get genderLabel => gender == 'male' ? '남성' : '여성';
 }
@@ -1512,28 +1543,28 @@ class BannerModel {
   }
 
   Map<String, dynamic> toFirestore() => {
-        'order': order,
-        'active': active,
-        'title': title,
-        'tag': tag,
-        'titleKo': titleKo,
-        'titleEn': titleEn,
-        'ctaKo': ctaKo,
-        'ctaEn': ctaEn,
-        'imageUrl': imageUrl,
-        if (videoUrl != null && videoUrl!.isNotEmpty) 'videoUrl': videoUrl,
-        'accentColor': accentColor,
-        'btnAction': btnAction,
-        if (startDate != null)
-          'startDate': Timestamp.fromDate(startDate!)
-        else
-          'startDate': null,
-        if (endDate != null)
-          'endDate': Timestamp.fromDate(endDate!)
-        else
-          'endDate': null,
-        'couponId': couponId,
-      };
+    'order': order,
+    'active': active,
+    'title': title,
+    'tag': tag,
+    'titleKo': titleKo,
+    'titleEn': titleEn,
+    'ctaKo': ctaKo,
+    'ctaEn': ctaEn,
+    'imageUrl': imageUrl,
+    if (videoUrl != null && videoUrl!.isNotEmpty) 'videoUrl': videoUrl,
+    'accentColor': accentColor,
+    'btnAction': btnAction,
+    if (startDate != null)
+      'startDate': Timestamp.fromDate(startDate!)
+    else
+      'startDate': null,
+    if (endDate != null)
+      'endDate': Timestamp.fromDate(endDate!)
+    else
+      'endDate': null,
+    'couponId': couponId,
+  };
 
   BannerModel copyWith({
     String? id,
@@ -1552,26 +1583,24 @@ class BannerModel {
     Object? startDate = _sentinel,
     Object? endDate = _sentinel,
     Object? couponId = _sentinel,
-  }) =>
-      BannerModel(
-        id: id ?? this.id,
-        order: order ?? this.order,
-        active: active ?? this.active,
-        title: title ?? this.title,
-        tag: tag ?? this.tag,
-        titleKo: titleKo ?? this.titleKo,
-        titleEn: titleEn ?? this.titleEn,
-        ctaKo: ctaKo ?? this.ctaKo,
-        ctaEn: ctaEn ?? this.ctaEn,
-        imageUrl: imageUrl ?? this.imageUrl,
-        videoUrl: videoUrl ?? this.videoUrl,
-        accentColor: accentColor ?? this.accentColor,
-        btnAction: btnAction ?? this.btnAction,
-        startDate:
-            startDate == _sentinel ? this.startDate : startDate as DateTime?,
-        endDate: endDate == _sentinel ? this.endDate : endDate as DateTime?,
-        couponId: couponId == _sentinel ? this.couponId : couponId as String?,
-      );
+  }) => BannerModel(
+    id: id ?? this.id,
+    order: order ?? this.order,
+    active: active ?? this.active,
+    title: title ?? this.title,
+    tag: tag ?? this.tag,
+    titleKo: titleKo ?? this.titleKo,
+    titleEn: titleEn ?? this.titleEn,
+    ctaKo: ctaKo ?? this.ctaKo,
+    ctaEn: ctaEn ?? this.ctaEn,
+    imageUrl: imageUrl ?? this.imageUrl,
+    videoUrl: videoUrl ?? this.videoUrl,
+    accentColor: accentColor ?? this.accentColor,
+    btnAction: btnAction ?? this.btnAction,
+    startDate: startDate == _sentinel ? this.startDate : startDate as DateTime?,
+    endDate: endDate == _sentinel ? this.endDate : endDate as DateTime?,
+    couponId: couponId == _sentinel ? this.couponId : couponId as String?,
+  );
 }
 
 const Object _sentinel = Object();
@@ -1699,16 +1728,15 @@ class InventoryModel {
     int? reorderPoint,
     DateTime? updatedAt,
     String? imageUrl,
-  }) =>
-      InventoryModel(
-        productId: productId,
-        productName: productName,
-        productCode: productCode,
-        imageUrl: imageUrl ?? this.imageUrl,
-        stock: stock ?? this.stock,
-        reorderPoint: reorderPoint ?? this.reorderPoint,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  }) => InventoryModel(
+    productId: productId,
+    productName: productName,
+    productCode: productCode,
+    imageUrl: imageUrl ?? this.imageUrl,
+    stock: stock ?? this.stock,
+    reorderPoint: reorderPoint ?? this.reorderPoint,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
 
   factory InventoryModel.fromJson(String id, Map<String, dynamic> json) {
     final rawStock = json['stock'] as Map<String, dynamic>? ?? {};
@@ -1731,13 +1759,15 @@ class InventoryModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'productName': productName,
-        'productCode': productCode,
-        'stock': stock.map((size, colorMap) =>
-            MapEntry(size, colorMap.map((c, q) => MapEntry(c, q)))),
-        'reorderPoint': reorderPoint,
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'productName': productName,
+    'productCode': productCode,
+    'stock': stock.map(
+      (size, colorMap) =>
+          MapEntry(size, colorMap.map((c, q) => MapEntry(c, q))),
+    ),
+    'reorderPoint': reorderPoint,
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 }
 
 /// 입출고 이력 (Firestore: inventory_logs/)
@@ -1792,17 +1822,17 @@ class InventoryLog {
       );
 
   Map<String, dynamic> toJson() => {
-        'productId': productId,
-        'productName': productName,
-        'productCode': productCode,
-        'size': size,
-        'color': color,
-        'type': type.value,
-        'quantity': quantity,
-        'beforeQty': beforeQty,
-        'afterQty': afterQty,
-        'memo': memo,
-        'adminId': adminId,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'productId': productId,
+    'productName': productName,
+    'productCode': productCode,
+    'size': size,
+    'color': color,
+    'type': type.value,
+    'quantity': quantity,
+    'beforeQty': beforeQty,
+    'afterQty': afterQty,
+    'memo': memo,
+    'adminId': adminId,
+    'createdAt': createdAt.toIso8601String(),
+  };
 }

@@ -755,8 +755,9 @@ class ProductService {
         data['id'] ??= doc.id; // doc.id 명시적 추가 (문서 내 id 필드 없을 경우 대비)
         // Firestore Timestamp → String 변환
         if (data['createdAt'] is Timestamp) {
-          data['createdAt'] =
-              (data['createdAt'] as Timestamp).toDate().toIso8601String();
+          data['createdAt'] = (data['createdAt'] as Timestamp)
+              .toDate()
+              .toIso8601String();
         }
         return ProductModel.fromJson(data);
       }).toList();
@@ -800,8 +801,10 @@ class ProductService {
       final saved = prefs.getStringList(_prefKey);
       if (saved != null && saved.isNotEmpty) {
         final loaded = saved
-            .map((s) =>
-                ProductModel.fromJson(jsonDecode(s) as Map<String, dynamic>))
+            .map(
+              (s) =>
+                  ProductModel.fromJson(jsonDecode(s) as Map<String, dynamic>),
+            )
             .toList();
         _products.clear();
         _products.addAll(loaded);
@@ -888,8 +891,9 @@ class ProductService {
       _allProducts[i] = product.copyWith(productCode: code);
       final activeIndex = _products.indexWhere((p) => p.id == product.id);
       if (activeIndex >= 0) {
-        _products[activeIndex] =
-            _products[activeIndex].copyWith(productCode: code);
+        _products[activeIndex] = _products[activeIndex].copyWith(
+          productCode: code,
+        );
       }
     }
     _cache = List.from(_products);
@@ -912,8 +916,9 @@ class ProductService {
         final data = doc.data();
         data['id'] ??= doc.id; // doc.id 명시적 추가 (문서 내 id 필드 없을 경우 대비)
         if (data['createdAt'] is Timestamp) {
-          data['createdAt'] =
-              (data['createdAt'] as Timestamp).toDate().toIso8601String();
+          data['createdAt'] = (data['createdAt'] as Timestamp)
+              .toDate()
+              .toIso8601String();
         }
         return ProductModel.fromJson(data);
       }).toList();
@@ -945,7 +950,8 @@ class ProductService {
   }
 
   static Future<List<ProductModel>> getProductsByCategory(
-      String category) async {
+    String category,
+  ) async {
     if (!_loaded) await _loadFromFirestore();
     if (category == '전체') return _products.where(_isPubliclyVisible).toList();
     if (category == '신상품') {
@@ -981,14 +987,17 @@ class ProductService {
             final data = doc.data();
             data['id'] ??= doc.id;
             if (data['createdAt'] is Timestamp) {
-              data['createdAt'] =
-                  (data['createdAt'] as Timestamp).toDate().toIso8601String();
+              data['createdAt'] = (data['createdAt'] as Timestamp)
+                  .toDate()
+                  .toIso8601String();
             }
             return ProductModel.fromJson(data);
           })
-          .where((product) =>
-              _isPubliclyVisible(product) &&
-              (product.isGroupOnly || product.isGroup))
+          .where(
+            (product) =>
+                _isPubliclyVisible(product) &&
+                (product.isGroupOnly || product.isGroup),
+          )
           .toList();
 
       if (kDebugMode) {
@@ -1020,8 +1029,9 @@ class ProductService {
             final data = Map<String, dynamic>.from(doc.data());
             data['id'] ??= doc.id;
             if (data['createdAt'] is Timestamp) {
-              data['createdAt'] =
-                  (data['createdAt'] as Timestamp).toDate().toIso8601String();
+              data['createdAt'] = (data['createdAt'] as Timestamp)
+                  .toDate()
+                  .toIso8601String();
             }
             return ProductModel.fromJson(data);
           })
@@ -1049,8 +1059,9 @@ class ProductService {
         final data = doc.data()!;
         data['id'] ??= doc.id; // doc.id 명시적 추가
         if (data['createdAt'] is Timestamp) {
-          data['createdAt'] =
-              (data['createdAt'] as Timestamp).toDate().toIso8601String();
+          data['createdAt'] = (data['createdAt'] as Timestamp)
+              .toDate()
+              .toIso8601String();
         }
         final product = ProductModel.fromJson(data);
         return _isPubliclyVisible(product) ? product : null;
@@ -1072,8 +1083,9 @@ class ProductService {
         // Firestore 문서 data()에는 doc.id가 포함되지 않으므로 명시적 추가
         data['id'] ??= doc.id;
         if (data['createdAt'] is Timestamp) {
-          data['createdAt'] =
-              (data['createdAt'] as Timestamp).toDate().toIso8601String();
+          data['createdAt'] = (data['createdAt'] as Timestamp)
+              .toDate()
+              .toIso8601String();
         }
         final fresh = ProductModel.fromJson(data);
         // 인메모리 캐시 및 로컬 SharedPreferences 갱신
@@ -1095,11 +1107,13 @@ class ProductService {
     if (query.isEmpty) return getAllProducts();
     final q = query.toLowerCase();
     return _products
-        .where((p) =>
-            _isPubliclyVisible(p) &&
-            (p.name.toLowerCase().contains(q) ||
-                p.category.toLowerCase().contains(q) ||
-                p.description.toLowerCase().contains(q)))
+        .where(
+          (p) =>
+              _isPubliclyVisible(p) &&
+              (p.name.toLowerCase().contains(q) ||
+                  p.category.toLowerCase().contains(q) ||
+                  p.description.toLowerCase().contains(q)),
+        )
         .toList();
   }
 
@@ -1129,18 +1143,21 @@ class ProductService {
         .collection('products')
         .where('isActive', isEqualTo: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) {
-              final data = Map<String, dynamic>.from(doc.data());
-              data['id'] ??= doc.id;
-              if (data['createdAt'] is Timestamp) {
-                data['createdAt'] =
-                    (data['createdAt'] as Timestamp).toDate().toIso8601String();
-              }
-              return ProductModel.fromJson(data);
-            })
-            .where(_isPubliclyVisible)
-            .toList());
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) {
+                final data = Map<String, dynamic>.from(doc.data());
+                data['id'] ??= doc.id;
+                if (data['createdAt'] is Timestamp) {
+                  data['createdAt'] = (data['createdAt'] as Timestamp)
+                      .toDate()
+                      .toIso8601String();
+                }
+                return ProductModel.fromJson(data);
+              })
+              .where(_isPubliclyVisible)
+              .toList(),
+        );
   }
 
   /// 카테고리 필터가 적용된 실시간 상품 스트림.
@@ -1193,7 +1210,8 @@ class ProductService {
           .set(safeProduct.toJson());
       if (kDebugMode)
         debugPrint(
-            '✅ Firestore 상품 등록 완료: ${safeProduct.id} (isActive=true, stockCount=${safeProduct.stockCount})');
+          '✅ Firestore 상품 등록 완료: ${safeProduct.id} (isActive=true, stockCount=${safeProduct.stockCount})',
+        );
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
     }
@@ -1296,7 +1314,10 @@ class ProductService {
 
   /// 사이즈별 재고 업데이트 (Firestore에 sizeStocks + stockCount 동시 저장)
   static Future<bool> updateStockWithSizes(
-      String productId, int newStock, Map<String, int> sizeStocks) async {
+    String productId,
+    int newStock,
+    Map<String, int> sizeStocks,
+  ) async {
     try {
       final idx = _products.indexWhere((p) => p.id == productId);
       final current = idx >= 0 ? _products[idx] : null;
@@ -1328,8 +1349,9 @@ class ProductService {
       final sizes = current?.sizes.isNotEmpty == true
           ? current!.sizes
           : sizeStocks.keys.toList();
-      final colors =
-          current?.colors.isNotEmpty == true ? current!.colors : <String>['기본'];
+      final colors = current?.colors.isNotEmpty == true
+          ? current!.colors
+          : <String>['기본'];
 
       // 사이즈별 총량을 색상×사이즈 재고로 변환합니다.
       // 기존 색상별 분배 비율은 유지하고, 기존 데이터가 없으면 색상별 균등 분배합니다.
@@ -1339,8 +1361,10 @@ class ProductService {
         final target = sizeStocks[size] ?? 0;
         if (target <= 0) soldOutSizes.add(size);
         final previous = current?.stockData[size] ?? const <String, int>{};
-        final previousTotal =
-            previous.values.fold<int>(0, (total, qty) => total + qty);
+        final previousTotal = previous.values.fold<int>(
+          0,
+          (total, qty) => total + qty,
+        );
         final perColor = <String, int>{};
         if (colors.isEmpty) continue;
         if (previousTotal > 0) {
@@ -1402,7 +1426,10 @@ class ProductService {
   }
 
   static Future<bool> updateSectionImages(
-      String productId, String sectionKey, List<String> urls) async {
+    String productId,
+    String sectionKey,
+    List<String> urls,
+  ) async {
     try {
       // 섹션관리 탭은 관리자 전용 상품 목록에서 상품을 선택할 수 있으므로
       // 일반 상품 캐시(_products)에 없다는 이유로 저장을 중단하면 안 됩니다.
@@ -1417,8 +1444,9 @@ class ProductService {
         for (final entry in raw.entries) {
           final value = entry.value;
           if (value is List) {
-            newMap[entry.key.toString()] =
-                value.map((item) => item.toString()).toList();
+            newMap[entry.key.toString()] = value
+                .map((item) => item.toString())
+                .toList();
           }
         }
       }
@@ -1445,7 +1473,10 @@ class ProductService {
   }
 
   static Future<bool> updateSectionDescription(
-      String productId, String sectionKey, String description) async {
+    String productId,
+    String sectionKey,
+    String description,
+  ) async {
     try {
       final ref = _db.collection('products').doc(productId);
       final snapshot = await ref.get();
@@ -1481,7 +1512,9 @@ class ProductService {
   }
 
   static Future<bool> updateMainImages(
-      String productId, List<String> urls) async {
+    String productId,
+    List<String> urls,
+  ) async {
     final idx = _products.indexWhere((p) => p.id == productId);
     if (idx < 0) return false;
     final p = _products[idx];
@@ -1589,10 +1622,10 @@ class ProductService {
       }
       if (data.isEmpty) return;
 
-      await _db.collection('products').doc(productId).set(
-            data,
-            SetOptions(merge: true),
-          );
+      await _db
+          .collection('products')
+          .doc(productId)
+          .set(data, SetOptions(merge: true));
       // 로컬 캐시도 업데이트
       final idx = _products.indexWhere((p) => p.id == productId);
       if (idx >= 0) {

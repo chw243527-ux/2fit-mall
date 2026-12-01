@@ -67,72 +67,87 @@ class _AdminNextrPaymentLinkTabState extends State<AdminNextrPaymentLinkTab> {
     setState(() => _loading = true);
     try {
       final result = await NextrPaymentLinkService.create(
-          productId: _product.text.trim(),
-          quantity: int.tryParse(_qty.text) ?? 0,
-          customerName: _name.text.trim(),
-          customerPhone: _phone.text.trim(),
-          deliveryAddress: _address.text.trim(),
-          memo: _memo.text.trim());
+        productId: _product.text.trim(),
+        quantity: int.tryParse(_qty.text) ?? 0,
+        customerName: _name.text.trim(),
+        customerPhone: _phone.text.trim(),
+        deliveryAddress: _address.text.trim(),
+        memo: _memo.text.trim(),
+      );
       if (mounted) {
         setState(() => _createdUrl = result['url'] as String?);
         await Clipboard.setData(ClipboardData(text: _createdUrl ?? ''));
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('결제 링크를 생성하고 클립보드에 복사했습니다.')));
+          const SnackBar(content: Text('결제 링크를 생성하고 클립보드에 복사했습니다.')),
+        );
         _load();
       }
     } catch (e) {
       if (mounted)
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(e.toString().replaceFirst('Exception: ', ''))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  String _money(dynamic v) => '${(v as num? ?? 0).toInt()}'
-      .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
+  String _money(dynamic v) => '${(v as num? ?? 0).toInt()}'.replaceAllMapped(
+    RegExp(r'(\d)(?=(\d{3})+$)'),
+    (m) => '${m[1]},',
+  );
   InputDecoration _dec(String label, {String? hint}) => InputDecoration(
-      labelText: label,
-      hintText: hint,
-      border: const OutlineInputBorder(),
-      isDense: true);
-  Widget _field(TextEditingController c, String label,
-          {String? hint, TextInputType? type, int? maxLines}) =>
-      TextField(
-          controller: c,
-          keyboardType: type,
-          maxLines: maxLines,
-          decoration: _dec(label, hint: hint));
+    labelText: label,
+    hintText: hint,
+    border: const OutlineInputBorder(),
+    isDense: true,
+  );
+  Widget _field(
+    TextEditingController c,
+    String label, {
+    String? hint,
+    TextInputType? type,
+    int? maxLines,
+  }) => TextField(
+    controller: c,
+    keyboardType: type,
+    maxLines: maxLines,
+    decoration: _dec(label, hint: hint),
+  );
 
   Widget _addressField() => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: _field(_address, '배송지',
-                hint: '주소 검색 후 상세주소를 입력하세요', maxLines: 2),
-          ),
-          const SizedBox(width: 8),
-          SizedBox(
-            height: 48,
-            child: OutlinedButton.icon(
-              onPressed: () async {
-                final result = await showAddressSearch(context);
-                if (!mounted || result == null) return;
-                setState(() {
-                  _address.text = result.zonecode.isEmpty
-                      ? result.address
-                      : '[${result.zonecode}] ${result.address}';
-                  _address.selection = TextSelection.fromPosition(
-                    TextPosition(offset: _address.text.length),
-                  );
-                });
-              },
-              icon: const Icon(Icons.search_rounded, size: 18),
-              label: const Text('주소 검색'),
-            ),
-          ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(
+        child: _field(
+          _address,
+          '배송지',
+          hint: '주소 검색 후 상세주소를 입력하세요',
+          maxLines: 2,
+        ),
+      ),
+      const SizedBox(width: 8),
+      SizedBox(
+        height: 48,
+        child: OutlinedButton.icon(
+          onPressed: () async {
+            final result = await showAddressSearch(context);
+            if (!mounted || result == null) return;
+            setState(() {
+              _address.text = result.zonecode.isEmpty
+                  ? result.address
+                  : '[${result.zonecode}] ${result.address}';
+              _address.selection = TextSelection.fromPosition(
+                TextPosition(offset: _address.text.length),
+              );
+            });
+          },
+          icon: const Icon(Icons.search_rounded, size: 18),
+          label: const Text('주소 검색'),
+        ),
+      ),
+    ],
+  );
 
   Widget _productSelector() {
     if (_productsLoading) {
@@ -161,8 +176,9 @@ class _AdminNextrPaymentLinkTabState extends State<AdminNextrPaymentLinkTab> {
           _product.text = product.id;
           _selectedProductId = product.id;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('${product.name} 상품이 선택되었습니다.')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('${product.name} 상품이 선택되었습니다.')));
       },
       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
         return TextField(
@@ -191,8 +207,11 @@ class _AdminNextrPaymentLinkTabState extends State<AdminNextrPaymentLinkTab> {
                   final product = options.elementAt(index);
                   return ListTile(
                     dense: true,
-                    title: Text(product.name,
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                    title: Text(
+                      product.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     subtitle: Text(
                       product.productCode.isEmpty
                           ? '상품 ID: ${product.id}'
@@ -250,7 +269,8 @@ class _AdminNextrPaymentLinkTabState extends State<AdminNextrPaymentLinkTab> {
                               try {
                                 final result =
                                     await NextrPaymentLinkService.searchMembers(
-                                        query.text.trim());
+                                      query.text.trim(),
+                                    );
                                 if (context.mounted) {
                                   setDialogState(() => members = result);
                                 }
@@ -268,7 +288,8 @@ class _AdminNextrPaymentLinkTabState extends State<AdminNextrPaymentLinkTab> {
                     try {
                       final result =
                           await NextrPaymentLinkService.searchMembers(
-                              query.text.trim());
+                            query.text.trim(),
+                          );
                       if (context.mounted)
                         setDialogState(() => members = result);
                     } finally {
@@ -280,8 +301,10 @@ class _AdminNextrPaymentLinkTabState extends State<AdminNextrPaymentLinkTab> {
                 ),
                 const SizedBox(height: 8),
                 if (members.isEmpty)
-                  const Text('검색 결과가 여기에 표시됩니다.',
-                      style: TextStyle(color: AppColors.textSecondary))
+                  const Text(
+                    '검색 결과가 여기에 표시됩니다.',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  )
                 else
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 240),
@@ -296,7 +319,8 @@ class _AdminNextrPaymentLinkTabState extends State<AdminNextrPaymentLinkTab> {
                           leading: const Icon(Icons.person_outline),
                           title: Text(member['name'] as String? ?? '회원'),
                           subtitle: Text(
-                              '${member['email'] ?? ''} · ${member['phone'] ?? ''}'),
+                            '${member['email'] ?? ''} · ${member['phone'] ?? ''}',
+                          ),
                           trailing: const Icon(Icons.link_rounded),
                           onTap: () async {
                             setDialogState(() => loading = true);
@@ -310,17 +334,23 @@ class _AdminNextrPaymentLinkTabState extends State<AdminNextrPaymentLinkTab> {
                               _load();
                               ScaffoldMessenger.of(this.context).showSnackBar(
                                 SnackBar(
-                                    content: Text(
-                                        '${member['name'] ?? '회원'}님에게 주문을 연결했습니다.')),
+                                  content: Text(
+                                    '${member['name'] ?? '회원'}님에게 주문을 연결했습니다.',
+                                  ),
+                                ),
                               );
                             } catch (e) {
                               if (context.mounted) {
                                 setDialogState(() => loading = false);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                      content: Text(e
-                                          .toString()
-                                          .replaceFirst('Exception: ', ''))),
+                                    content: Text(
+                                      e.toString().replaceFirst(
+                                        'Exception: ',
+                                        '',
+                                      ),
+                                    ),
+                                  ),
                                 );
                               }
                             }
@@ -334,8 +364,9 @@ class _AdminNextrPaymentLinkTabState extends State<AdminNextrPaymentLinkTab> {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('닫기')),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('닫기'),
+            ),
           ],
         ),
       ),
@@ -345,79 +376,103 @@ class _AdminNextrPaymentLinkTabState extends State<AdminNextrPaymentLinkTab> {
 
   @override
   Widget build(BuildContext context) => Container(
-      color: AppColors.background,
-      child: ListView(padding: const EdgeInsets.all(20), children: [
-        const Text('NEXTR 카드 결제 링크',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+    color: AppColors.background,
+    child: ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const Text(
+          'NEXTR 카드 결제 링크',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+        ),
         const SizedBox(height: 18),
         Card(
-            child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(children: [
-                  _productSelector(),
-                  if (_selectedProductId != null)
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 5),
-                        child: Text(
-                          '상품 문서 ID가 자동 입력되었습니다.',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary,
-                          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                _productSelector(),
+                if (_selectedProductId != null)
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 5),
+                      child: Text(
+                        '상품 문서 ID가 자동 입력되었습니다.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),
-                  const SizedBox(height: 10),
-                  _field(_qty, '수량', type: TextInputType.number),
-                  const SizedBox(height: 10),
-                  _field(_name, '고객명'),
-                  const SizedBox(height: 10),
-                  _field(_phone, '연락처', type: TextInputType.phone),
-                  const SizedBox(height: 10),
-                  _addressField(),
-                  const SizedBox(height: 10),
-                  _field(_memo, '메모(선택)'),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                          onPressed: _loading ? null : _create,
-                          child: Text(_loading ? '생성 중...' : '카드 결제 링크 생성'))),
-                  if (_createdUrl != null) ...[
-                    const SizedBox(height: 12),
-                    SelectableText(_createdUrl!,
-                        style: const TextStyle(color: AppColors.primary))
-                  ],
-                ]))),
+                  ),
+                const SizedBox(height: 10),
+                _field(_qty, '수량', type: TextInputType.number),
+                const SizedBox(height: 10),
+                _field(_name, '고객명'),
+                const SizedBox(height: 10),
+                _field(_phone, '연락처', type: TextInputType.phone),
+                const SizedBox(height: 10),
+                _addressField(),
+                const SizedBox(height: 10),
+                _field(_memo, '메모(선택)'),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: _loading ? null : _create,
+                    child: Text(_loading ? '생성 중...' : '카드 결제 링크 생성'),
+                  ),
+                ),
+                if (_createdUrl != null) ...[
+                  const SizedBox(height: 12),
+                  SelectableText(
+                    _createdUrl!,
+                    style: const TextStyle(color: AppColors.primary),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: 22),
-        const Text('최근 생성 링크',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const Text(
+          '최근 생성 링크',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
         const SizedBox(height: 8),
-        ..._links.map((link) => Card(
+        ..._links.map(
+          (link) => Card(
             child: ListTile(
-                title: Text('${link['productName']} · ${link['quantity']}장'),
-                subtitle: Text(
-                    '${link['customerName']} · ${_money(link['amount'])}원 · ${link['status']}${link['linkedUserId'] != null ? ' · 회원 연결됨' : ''}'),
-                trailing: link['status'] == 'active'
-                    ? IconButton(
-                        icon: const Icon(Icons.cancel_outlined),
-                        onPressed: () async {
-                          await NextrPaymentLinkService.cancel(
-                              link['linkId'] as String);
-                          _load();
-                        })
-                    : null,
-                onTap: () {
-                  if ((link['orderId'] as String? ?? '').isNotEmpty &&
-                      link['linkedUserId'] == null) {
-                    _showMemberLinkDialog(link);
-                  } else {
-                    Clipboard.setData(
-                        ClipboardData(text: link['linkId'] as String));
-                  }
-                }))),
-      ]));
+              title: Text('${link['productName']} · ${link['quantity']}장'),
+              subtitle: Text(
+                '${link['customerName']} · ${_money(link['amount'])}원 · ${link['status']}${link['linkedUserId'] != null ? ' · 회원 연결됨' : ''}',
+              ),
+              trailing: link['status'] == 'active'
+                  ? IconButton(
+                      icon: const Icon(Icons.cancel_outlined),
+                      onPressed: () async {
+                        await NextrPaymentLinkService.cancel(
+                          link['linkId'] as String,
+                        );
+                        _load();
+                      },
+                    )
+                  : null,
+              onTap: () {
+                if ((link['orderId'] as String? ?? '').isNotEmpty &&
+                    link['linkedUserId'] == null) {
+                  _showMemberLinkDialog(link);
+                } else {
+                  Clipboard.setData(
+                    ClipboardData(text: link['linkId'] as String),
+                  );
+                }
+              },
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

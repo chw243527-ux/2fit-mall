@@ -116,7 +116,8 @@ class _KakaoIframeWidgetState extends State<KakaoIframeWidget> {
             color: const Color(0xFFFFFFFF),
             child: const Center(
               child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary)),
+                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+              ),
             ),
           ),
       ],

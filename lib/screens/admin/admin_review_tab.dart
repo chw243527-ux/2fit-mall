@@ -95,9 +95,12 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-          content: Text(saved
+        content: Text(
+          saved
               ? (review.isBest ? '베스트 리뷰를 해제했습니다.' : '베스트 리뷰로 선정했습니다.')
-              : '베스트 상태 저장에 실패했습니다.')),
+              : '베스트 상태 저장에 실패했습니다.',
+        ),
+      ),
     );
     if (saved) await _loadReviews();
   }
@@ -149,9 +152,9 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
     );
     controller.dispose();
     if (saved == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('리뷰 답변이 저장되었습니다.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('리뷰 답변이 저장되었습니다.')));
       await _loadReviews();
     }
   }
@@ -167,10 +170,14 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
             _StarRow(r.rating),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(r.userName,
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w700),
-                  overflow: TextOverflow.ellipsis),
+              child: Text(
+                r.userName,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -182,17 +189,24 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _DetailRow(context.loc.t('상품', '상품'), productName),
-                _DetailRow(context.loc.t('사이즈', '사이즈'),
-                    r.size.isNotEmpty ? r.size : '-'),
-                _DetailRow(context.loc.t('색상', '색상'),
-                    r.color.isNotEmpty ? r.color : '-'),
+                _DetailRow(
+                  context.loc.t('사이즈', '사이즈'),
+                  r.size.isNotEmpty ? r.size : '-',
+                ),
+                _DetailRow(
+                  context.loc.t('색상', '색상'),
+                  r.color.isNotEmpty ? r.color : '-',
+                ),
                 _DetailRow(context.loc.t('작성일', '작성일'), _fmtDate(r.createdAt)),
                 const SizedBox(height: 10),
-                Text(context.loc.t('내용', '내용'),
-                    style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                        fontWeight: FontWeight.w600)),
+                Text(
+                  context.loc.t('내용', '내용'),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Container(
                   width: double.infinity,
@@ -201,16 +215,21 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
                     color: AppColors.surfaceGray,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(r.content,
-                      style: const TextStyle(fontSize: 14, height: 1.5)),
+                  child: Text(
+                    r.content,
+                    style: const TextStyle(fontSize: 14, height: 1.5),
+                  ),
                 ),
                 if (r.images.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  Text(context.loc.t('첨부 이미지', '첨부 이미지'),
-                      style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey,
-                          fontWeight: FontWeight.w600)),
+                  Text(
+                    context.loc.t('첨부 이미지', '첨부 이미지'),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   SizedBox(
                     height: 80,
@@ -220,8 +239,12 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
                       separatorBuilder: (_, __) => const SizedBox(width: 6),
                       itemBuilder: (_, i) => ClipRRect(
                         borderRadius: BorderRadius.circular(6),
-                        child: Image.network(r.images[i],
-                            width: 80, height: 80, fit: BoxFit.cover),
+                        child: Image.network(
+                          r.images[i],
+                          width: 80,
+                          height: 80,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                   ),
@@ -236,9 +259,11 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
               Navigator.pop(context);
               _toggleBestReview(r);
             },
-            icon: Icon(r.isBest
-                ? Icons.emoji_events_rounded
-                : Icons.emoji_events_outlined),
+            icon: Icon(
+              r.isBest
+                  ? Icons.emoji_events_rounded
+                  : Icons.emoji_events_outlined,
+            ),
             label: Text(r.isBest ? '베스트 해제' : '베스트 선정'),
           ),
           TextButton.icon(
@@ -250,8 +275,9 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
             label: Text(r.adminReply.isEmpty ? '답변 작성' : '답변 수정'),
           ),
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(context.loc.t('닫기', '닫기'))),
+            onPressed: () => Navigator.pop(context),
+            child: Text(context.loc.t('닫기', '닫기')),
+          ),
         ],
       ),
     );
@@ -279,15 +305,19 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
           child: Row(
             children: [
               Expanded(
-                child: Text('리뷰 관리',
-                    style:
-                        TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                child: Text(
+                  '리뷰 관리',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
               ),
-              Text('원문 보호 · 베스트 선정 · 답변 관리',
-                  style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w600)),
+              Text(
+                '원문 보호 · 베스트 선정 · 답변 관리',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
         ),
@@ -309,16 +339,23 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
                 ),
                 child: Column(
                   children: [
-                    Text(avgRating.toStringAsFixed(1),
-                        style: const TextStyle(
-                            fontSize: 36,
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.warning)),
+                    Text(
+                      avgRating.toStringAsFixed(1),
+                      style: const TextStyle(
+                        fontSize: 36,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.warning,
+                      ),
+                    ),
                     _StarRow(avgRating),
                     const SizedBox(height: 4),
-                    Text(context.loc.t('총 _개 리뷰', '총 ${_reviews.length}개 리뷰'),
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.textSecondary)),
+                    Text(
+                      context.loc.t('총 _개 리뷰', '총 ${_reviews.length}개 리뷰'),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -333,11 +370,14 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
                       padding: const EdgeInsets.symmetric(vertical: 2),
                       child: Row(
                         children: [
-                          Text('$star★',
-                              style: const TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.warning,
-                                  fontWeight: FontWeight.w600)),
+                          Text(
+                            '$star★',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.warning,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: ClipRRect(
@@ -347,18 +387,23 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
                                 minHeight: 8,
                                 backgroundColor: AppColors.border,
                                 valueColor: const AlwaysStoppedAnimation(
-                                    AppColors.warning),
+                                  AppColors.warning,
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(width: 6),
                           SizedBox(
-                              width: 28,
-                              child: Text('$cnt',
-                                  textAlign: TextAlign.right,
-                                  style: const TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.textSecondary))),
+                            width: 28,
+                            child: Text(
+                              '$cnt',
+                              textAlign: TextAlign.right,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     );
@@ -383,12 +428,19 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
                       child: TextField(
                         controller: _searchCtrl,
                         decoration: InputDecoration(
-                          hintText:
-                              context.loc.t('작성자 상품명 내용 검색', '작성자, 상품명, 내용 검색'),
+                          hintText: context.loc.t(
+                            '작성자 상품명 내용 검색',
+                            '작성자, 상품명, 내용 검색',
+                          ),
                           hintStyle: const TextStyle(
-                              fontSize: 12, color: AppColors.textHint),
-                          prefixIcon: const Icon(Icons.search,
-                              size: 16, color: AppColors.textHint),
+                            fontSize: 12,
+                            color: AppColors.textHint,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            size: 16,
+                            color: AppColors.textHint,
+                          ),
                           suffixIcon: _searchQuery.isNotEmpty
                               ? IconButton(
                                   icon: const Icon(Icons.clear, size: 14),
@@ -396,14 +448,19 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
                                     _searchCtrl.clear();
                                     setState(() => _searchQuery = '');
                                     _applyFilter();
-                                  })
+                                  },
+                                )
                               : null,
                           border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide:
-                                  const BorderSide(color: AppColors.border)),
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                              color: AppColors.border,
+                            ),
+                          ),
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 0),
+                            horizontal: 10,
+                            vertical: 0,
+                          ),
                         ),
                         style: const TextStyle(fontSize: 13),
                         onChanged: (v) {
@@ -427,25 +484,28 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
                 child: Row(
                   children: [
                     _FilterChip(
-                        label: '전체',
-                        selected: _filterRating == null,
-                        onTap: () {
-                          setState(() => _filterRating = null);
-                          _applyFilter();
-                        }),
+                      label: '전체',
+                      selected: _filterRating == null,
+                      onTap: () {
+                        setState(() => _filterRating = null);
+                        _applyFilter();
+                      },
+                    ),
                     const SizedBox(width: 4),
-                    ...[5, 4, 3, 2, 1].map((s) => Padding(
-                          padding: const EdgeInsets.only(left: 4),
-                          child: _FilterChip(
-                            label: '$s★',
-                            selected: _filterRating == s.toDouble(),
-                            color: AppColors.warning,
-                            onTap: () {
-                              setState(() => _filterRating = s.toDouble());
-                              _applyFilter();
-                            },
-                          ),
-                        )),
+                    ...[5, 4, 3, 2, 1].map(
+                      (s) => Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: _FilterChip(
+                          label: '$s★',
+                          selected: _filterRating == s.toDouble(),
+                          color: AppColors.warning,
+                          onTap: () {
+                            setState(() => _filterRating = s.toDouble());
+                            _applyFilter();
+                          },
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -458,32 +518,37 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _filtered.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.rate_review_outlined,
-                              size: 48, color: Colors.grey[300]),
-                          const SizedBox(height: 12),
-                          Text(context.loc.t('리뷰가 없습니다', '리뷰가 없습니다'),
-                              style: TextStyle(
-                                  color: Colors.grey[400], fontSize: 14)),
-                        ],
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.rate_review_outlined,
+                        size: 48,
+                        color: Colors.grey[300],
                       ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.all(12),
-                      itemCount: _filtered.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (_, i) => _ReviewCard(
-                        review: _filtered[i],
-                        productName: _productNames[_filtered[i].productId] ??
-                            _filtered[i].productId,
-                        onBest: () => _toggleBestReview(_filtered[i]),
-                        onReply: () => _showAdminReplyDialog(_filtered[i]),
-                        onTap: () => _showReviewDetail(_filtered[i]),
+                      const SizedBox(height: 12),
+                      Text(
+                        context.loc.t('리뷰가 없습니다', '리뷰가 없습니다'),
+                        style: TextStyle(color: Colors.grey[400], fontSize: 14),
                       ),
-                    ),
+                    ],
+                  ),
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.all(12),
+                  itemCount: _filtered.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (_, i) => _ReviewCard(
+                    review: _filtered[i],
+                    productName:
+                        _productNames[_filtered[i].productId] ??
+                        _filtered[i].productId,
+                    onBest: () => _toggleBestReview(_filtered[i]),
+                    onReply: () => _showAdminReplyDialog(_filtered[i]),
+                    onTap: () => _showReviewDetail(_filtered[i]),
+                  ),
+                ),
         ),
       ],
     );
@@ -521,9 +586,10 @@ class _ReviewCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 6,
-                offset: const Offset(0, 2))
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
           ],
           border: Border.all(color: AppColors.surfaceGray),
         ),
@@ -535,51 +601,67 @@ class _ReviewCard extends StatelessWidget {
                 _StarRow(review.rating),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(productName,
-                      style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.info,
-                          fontWeight: FontWeight.w600),
-                      overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    productName,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.info,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 if (review.isBest)
                   const Padding(
                     padding: EdgeInsets.only(right: 6),
-                    child: Icon(Icons.emoji_events_rounded,
-                        size: 17, color: AppColors.warning),
+                    child: Icon(
+                      Icons.emoji_events_rounded,
+                      size: 17,
+                      color: AppColors.warning,
+                    ),
                   ),
-                Text(_fmtDate(review.createdAt),
-                    style: const TextStyle(
-                        fontSize: 11, color: AppColors.textSecondary)),
+                Text(
+                  _fmtDate(review.createdAt),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 const SizedBox(width: 8),
                 IconButton(
                   icon: Icon(
-                      review.isBest
-                          ? Icons.emoji_events_rounded
-                          : Icons.emoji_events_outlined,
-                      size: 18,
-                      color: review.isBest
-                          ? AppColors.warning
-                          : AppColors.textSecondary),
+                    review.isBest
+                        ? Icons.emoji_events_rounded
+                        : Icons.emoji_events_outlined,
+                    size: 18,
+                    color: review.isBest
+                        ? AppColors.warning
+                        : AppColors.textSecondary,
+                  ),
                   tooltip: review.isBest ? '베스트 해제' : '베스트 선정',
-                  constraints:
-                      const BoxConstraints(minWidth: 32, minHeight: 32),
+                  constraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
                   padding: EdgeInsets.zero,
                   onPressed: onBest,
                 ),
                 const SizedBox(width: 2),
                 IconButton(
                   icon: Icon(
-                      review.adminReply.isEmpty
-                          ? Icons.reply_outlined
-                          : Icons.reply_rounded,
-                      size: 18,
-                      color: review.adminReply.isEmpty
-                          ? AppColors.textSecondary
-                          : AppColors.info),
+                    review.adminReply.isEmpty
+                        ? Icons.reply_outlined
+                        : Icons.reply_rounded,
+                    size: 18,
+                    color: review.adminReply.isEmpty
+                        ? AppColors.textSecondary
+                        : AppColors.info,
+                  ),
                   tooltip: review.adminReply.isEmpty ? '답변 작성' : '답변 수정',
-                  constraints:
-                      const BoxConstraints(minWidth: 32, minHeight: 32),
+                  constraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
                   padding: EdgeInsets.zero,
                   onPressed: onReply,
                 ),
@@ -589,65 +671,96 @@ class _ReviewCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceGray,
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(review.userName,
-                      style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w600)),
+                  child: Text(
+                    review.userName,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
                 if (review.size.isNotEmpty) ...[
                   const SizedBox(width: 6),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
-                        color: const Color(0xFFF0F4FF),
-                        borderRadius: BorderRadius.circular(6)),
-                    child: Text(context.loc.t('사이즈 _', '사이즈: ${review.size}'),
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.info)),
+                      color: const Color(0xFFF0F4FF),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      context.loc.t('사이즈 _', '사이즈: ${review.size}'),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.info,
+                      ),
+                    ),
                   ),
                 ],
                 if (review.color.isNotEmpty) ...[
                   const SizedBox(width: 6),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
-                        color: const Color(0xFFFFF3E0),
-                        borderRadius: BorderRadius.circular(6)),
-                    child: Text(context.loc.t('색상 _', '색상: ${review.color}'),
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.accent)),
+                      color: const Color(0xFFFFF3E0),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      context.loc.t('색상 _', '색상: ${review.color}'),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.accent,
+                      ),
+                    ),
                   ),
                 ],
               ],
             ),
             const SizedBox(height: 8),
-            Text(review.content,
-                style: const TextStyle(
-                    fontSize: 13, color: AppColors.textPrimary, height: 1.5),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis),
+            Text(
+              review.content,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textPrimary,
+                height: 1.5,
+              ),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
             if (review.adminReply.isNotEmpty) ...[
               const SizedBox(height: 8),
-              const Text('관리자 답변',
-                  style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.info,
-                      fontWeight: FontWeight.w800)),
+              const Text(
+                '관리자 답변',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppColors.info,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(review.adminReply,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 12, color: AppColors.textSecondary)),
+              Text(
+                review.adminReply,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
             ],
             if (review.images.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -659,8 +772,12 @@ class _ReviewCard extends StatelessWidget {
                   separatorBuilder: (_, __) => const SizedBox(width: 4),
                   itemBuilder: (_, i) => ClipRRect(
                     borderRadius: BorderRadius.circular(4),
-                    child: Image.network(review.images[i],
-                        width: 60, height: 60, fit: BoxFit.cover),
+                    child: Image.network(
+                      review.images[i],
+                      width: 60,
+                      height: 60,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
               ),
@@ -683,14 +800,23 @@ class _StarRow extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: List.generate(5, (i) {
         if (i < rating.floor()) {
-          return const Icon(Icons.star_rounded,
-              size: 14, color: AppColors.warning);
+          return const Icon(
+            Icons.star_rounded,
+            size: 14,
+            color: AppColors.warning,
+          );
         } else if (i < rating) {
-          return const Icon(Icons.star_half_rounded,
-              size: 14, color: AppColors.warning);
+          return const Icon(
+            Icons.star_half_rounded,
+            size: 14,
+            color: AppColors.warning,
+          );
         }
-        return const Icon(Icons.star_border_rounded,
-            size: 14, color: AppColors.border);
+        return const Icon(
+          Icons.star_border_rounded,
+          size: 14,
+          color: AppColors.border,
+        );
       }),
     );
   }
@@ -702,11 +828,12 @@ class _FilterChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final Color? color;
-  const _FilterChip(
-      {required this.label,
-      required this.selected,
-      required this.onTap,
-      this.color});
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -719,15 +846,18 @@ class _FilterChip extends StatelessWidget {
           color: selected ? c.withValues(alpha: 0.12) : AppColors.surfaceGray,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-              color: selected ? c : AppColors.border,
-              width: selected ? 1.5 : 1),
+            color: selected ? c : AppColors.border,
+            width: selected ? 1.5 : 1,
+          ),
         ),
-        child: Text(label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? c : AppColors.textSecondary,
-            )),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? c : AppColors.textSecondary,
+          ),
+        ),
       ),
     );
   }
@@ -747,16 +877,25 @@ class _DetailRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-              width: 48,
-              child: Text(label,
-                  style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w600))),
+            width: 48,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
           Expanded(
-              child: Text(value,
-                  style: const TextStyle(
-                      fontSize: 12, color: AppColors.textPrimary))),
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
         ],
       ),
     );

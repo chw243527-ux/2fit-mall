@@ -191,8 +191,10 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         barrierDismissible: true,
         builder: (_) => Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding:
-              EdgeInsets.symmetric(horizontal: r.w(40), vertical: r.h(60)),
+          insetPadding: EdgeInsets.symmetric(
+            horizontal: r.w(40),
+            vertical: r.h(60),
+          ),
           child: _CouponDownloadPopup(
             userId: userProv.user?.id,
             isPc: true,
@@ -219,8 +221,8 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   /// 쿠폰 팝업 오늘 하루 닫기 키 (유저별 분리)
   static String _couponPopupDismissKey(String? uid) =>
       uid != null && uid.isNotEmpty
-          ? 'coupon_popup_dismiss_$uid'
-          : 'coupon_popup_dismiss';
+      ? 'coupon_popup_dismiss_$uid'
+      : 'coupon_popup_dismiss';
 
   /// 오늘 이미 쿠폰 팝업을 닫았는지 확인
   Future<bool> _isCouponPopupDismissedToday(String? uid) async {
@@ -244,7 +246,9 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-          _couponPopupDismissKey(uid), DateTime.now().toIso8601String());
+        _couponPopupDismissKey(uid),
+        DateTime.now().toIso8601String(),
+      );
     } catch (_) {}
   }
 
@@ -280,8 +284,10 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         barrierDismissible: true,
         builder: (_) => Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding:
-              EdgeInsets.symmetric(horizontal: r.w(40), vertical: r.h(60)),
+          insetPadding: EdgeInsets.symmetric(
+            horizontal: r.w(40),
+            vertical: r.h(60),
+          ),
           child: popupWidget,
         ),
       );
@@ -365,9 +371,7 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       },
       child: Scaffold(
         key: _scaffoldKey,
-        drawer: AppDrawer(
-          onNavigateToMyPage: () => navigateToMyPage(),
-        ),
+        drawer: AppDrawer(onNavigateToMyPage: () => navigateToMyPage()),
         body: Column(
           children: [
             _buildUpdateBanner(),
@@ -375,22 +379,14 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               child: IndexedStack(
                 index: _currentIndex,
                 children: [
-                  HomeScreen(
-                    scaffoldKey: _scaffoldKey,
-                    onNavigate: navigateTo,
-                  ),
+                  HomeScreen(scaffoldKey: _scaffoldKey, onNavigate: navigateTo),
                   ProductListScreen(
                     onBack: () => navigateTo(0),
                     initialCategory: widget.initialCategory,
                     searchQuery: widget.initialSearch,
                   ),
-                  CartScreen(
-                    onBack: () => navigateTo(0),
-                  ),
-                  MyPageScreen(
-                    key: _myPageKey,
-                    onBack: () => navigateTo(0),
-                  ),
+                  CartScreen(onBack: () => navigateTo(0)),
+                  MyPageScreen(key: _myPageKey, onBack: () => navigateTo(0)),
                 ],
               ),
             ),
@@ -411,7 +407,8 @@ class _UpdateRequiredBanner extends StatelessWidget {
     if (!opened && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Google Play를 열 수 없습니다. 잠시 후 다시 시도해 주세요.')),
+          content: Text('Google Play를 열 수 없습니다. 잠시 후 다시 시도해 주세요.'),
+        ),
       );
     }
   }
@@ -446,8 +443,10 @@ class _UpdateRequiredBanner extends StatelessWidget {
                     SizedBox(height: 3),
                     Text('새 버전을 설치하면 더 안정적인 서비스를 이용할 수 있습니다.'),
                     SizedBox(height: 3),
-                    Text('업데이트 방법: 아래 버튼을 누른 뒤 Google Play에서 ‘업데이트’를 선택하세요.',
-                        style: TextStyle(fontSize: 12)),
+                    Text(
+                      '업데이트 방법: 아래 버튼을 누른 뒤 Google Play에서 ‘업데이트’를 선택하세요.',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   ],
                 ),
               ),
@@ -522,14 +521,22 @@ class _PcLayoutState extends State<_PcLayout> {
         drawer: _buildPcCategoryDrawer(context, loc),
         floatingActionButton: widget.currentIndex == 0
             ? FloatingActionButton.extended(
-                onPressed: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const ChatScreen())),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ChatScreen()),
+                ),
                 backgroundColor: const Color(0xFF4CAF50),
-                icon: const Icon(Icons.chat_bubble_outline_rounded,
-                    color: Colors.white),
-                label: Text(loc.pcKakaoChannel,
-                    style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w600)),
+                icon: const Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  color: Colors.white,
+                ),
+                label: Text(
+                  loc.pcKakaoChannel,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               )
             : null,
         body: Column(
@@ -551,9 +558,7 @@ class _PcLayoutState extends State<_PcLayout> {
                     initialCategory: widget.initialCategory,
                     searchQuery: widget.initialSearch,
                   ),
-                  CartScreen(
-                    onBack: () => widget.onTabChanged(0),
-                  ),
+                  CartScreen(onBack: () => widget.onTabChanged(0)),
                   MyPageScreen(
                     key: _pcMyPageKey,
                     onBack: () => widget.onTabChanged(0),
@@ -588,18 +593,27 @@ class _PcLayoutState extends State<_PcLayout> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.category_rounded,
-                        color: AppColors.textSecondary, size: 18),
+                    const Icon(
+                      Icons.category_rounded,
+                      color: AppColors.textSecondary,
+                      size: 18,
+                    ),
                     SizedBox(width: r.w(8)),
-                    Text(loc.categoryLabel,
-                        style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: r.sp(16),
-                            fontWeight: FontWeight.w800)),
+                    Text(
+                      loc.categoryLabel,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: r.sp(16),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const Spacer(),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded,
-                          color: AppColors.textSecondary, size: 20),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppColors.textSecondary,
+                        size: 20,
+                      ),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -613,7 +627,9 @@ class _PcLayoutState extends State<_PcLayout> {
                   },
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                        horizontal: r.w(14), vertical: r.h(10)),
+                      horizontal: r.w(14),
+                      vertical: r.h(10),
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceGray,
                       borderRadius: BorderRadius.circular(8),
@@ -621,17 +637,26 @@ class _PcLayoutState extends State<_PcLayout> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.person_outline_rounded,
-                            color: AppColors.textSecondary, size: 16),
+                        const Icon(
+                          Icons.person_outline_rounded,
+                          color: AppColors.textSecondary,
+                          size: 16,
+                        ),
                         SizedBox(width: r.w(8)),
-                        Text(loc.myPageLabel,
-                            style: TextStyle(
-                                color: AppColors.primary,
-                                fontSize: r.sp(13),
-                                fontWeight: FontWeight.w700)),
+                        Text(
+                          loc.myPageLabel,
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: r.sp(13),
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         const Spacer(),
-                        const Icon(Icons.chevron_right_rounded,
-                            color: AppColors.textHint, size: 16),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.textHint,
+                          size: 16,
+                        ),
                       ],
                     ),
                   ),
@@ -642,20 +667,28 @@ class _PcLayoutState extends State<_PcLayout> {
           const Divider(height: 1, color: AppColors.border),
           // 전체 상품 링크
           ListTile(
-            leading: const Icon(Icons.grid_view_rounded,
-                size: 20, color: AppColors.primary),
-            title: Text(loc.allProducts,
-                style: TextStyle(
-                    fontSize: r.sp(14),
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary)),
+            leading: const Icon(
+              Icons.grid_view_rounded,
+              size: 20,
+              color: AppColors.primary,
+            ),
+            title: Text(
+              loc.allProducts,
+              style: TextStyle(
+                fontSize: r.sp(14),
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) =>
-                          const ProductListScreen(initialCategory: '전체')));
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      const ProductListScreen(initialCategory: '전체'),
+                ),
+              );
             },
           ),
           const Divider(height: 1, indent: 16, endIndent: 16),
@@ -724,8 +757,10 @@ class _PcLanguageBtn extends StatelessWidget {
         child: GestureDetector(
           onTap: () => _showSheet(context),
           child: Container(
-            padding:
-                EdgeInsets.symmetric(horizontal: r.w(12), vertical: r.h(7)),
+            padding: EdgeInsets.symmetric(
+              horizontal: r.w(12),
+              vertical: r.h(7),
+            ),
             decoration: BoxDecoration(
               color: const Color(0xFFF7F8FA),
               borderRadius: BorderRadius.circular(8),
@@ -734,17 +769,25 @@ class _PcLanguageBtn extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(lp.language.flagEmoji,
-                    style: TextStyle(fontSize: r.sp(16))),
+                Text(
+                  lp.language.flagEmoji,
+                  style: TextStyle(fontSize: r.sp(16)),
+                ),
                 SizedBox(width: r.w(6)),
-                Text(lp.language.code,
-                    style: TextStyle(
-                        fontSize: r.sp(12),
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary)),
+                Text(
+                  lp.language.code,
+                  style: TextStyle(
+                    fontSize: r.sp(12),
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
                 SizedBox(width: r.w(4)),
-                const Icon(Icons.keyboard_arrow_down_rounded,
-                    size: 15, color: Color(0xFF777777)),
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 15,
+                  color: Color(0xFF777777),
+                ),
               ],
             ),
           ),
@@ -778,7 +821,10 @@ class _LangDialogState extends State<_LangDialog> {
             borderRadius: BorderRadius.circular(16),
             boxShadow: const [
               BoxShadow(
-                  color: Colors.black26, blurRadius: 24, offset: Offset(0, 8))
+                color: Colors.black26,
+                blurRadius: 24,
+                offset: Offset(0, 8),
+              ),
             ],
           ),
           padding: EdgeInsets.all(r.w(20)),
@@ -788,20 +834,29 @@ class _LangDialogState extends State<_LangDialog> {
               // ── 헤더 ──
               Row(
                 children: [
-                  const Icon(Icons.language_rounded,
-                      size: 18, color: AppColors.primary),
+                  const Icon(
+                    Icons.language_rounded,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
                   SizedBox(width: r.w(8)),
                   Expanded(
-                    child: Text(loc.mainLanguageSelect,
-                        style: TextStyle(
-                            fontSize: r.sp(15),
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primary)),
+                    child: Text(
+                      loc.mainLanguageSelect,
+                      style: TextStyle(
+                        fontSize: r.sp(15),
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: const Icon(Icons.close_rounded,
-                        size: 18, color: AppColors.textSecondary),
+                    child: const Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -812,7 +867,9 @@ class _LangDialogState extends State<_LangDialog> {
                   padding: EdgeInsets.only(bottom: r.h(12)),
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                        horizontal: r.w(12), vertical: r.h(8)),
+                      horizontal: r.w(12),
+                      vertical: r.h(8),
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF0F7FF),
                       borderRadius: BorderRadius.circular(8),
@@ -824,12 +881,18 @@ class _LangDialogState extends State<_LangDialog> {
                           width: 13,
                           height: 13,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: AppColors.primary),
+                            strokeWidth: 2,
+                            color: AppColors.primary,
+                          ),
                         ),
                         SizedBox(width: r.w(8)),
-                        Text(loc.t('번역_중', '번역 중...'),
-                            style: TextStyle(
-                                fontSize: r.sp(12), color: AppColors.primary)),
+                        Text(
+                          loc.t('번역_중', '번역 중...'),
+                          style: TextStyle(
+                            fontSize: r.sp(12),
+                            color: AppColors.primary,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -850,7 +913,9 @@ class _LangDialogState extends State<_LangDialog> {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
                         padding: EdgeInsets.symmetric(
-                            horizontal: r.w(16), vertical: r.h(12)),
+                          horizontal: r.w(16),
+                          vertical: r.h(12),
+                        ),
                         decoration: BoxDecoration(
                           color: isSel
                               ? AppColors.primary
@@ -864,31 +929,40 @@ class _LangDialogState extends State<_LangDialog> {
                         ),
                         child: Row(
                           children: [
-                            Text(lang.flagEmoji,
-                                style: TextStyle(fontSize: r.sp(20))),
+                            Text(
+                              lang.flagEmoji,
+                              style: TextStyle(fontSize: r.sp(20)),
+                            ),
                             SizedBox(width: r.w(12)),
                             Expanded(
-                              child: Text(lang.nativeName,
-                                  style: TextStyle(
-                                    fontSize: r.sp(14),
-                                    fontWeight: FontWeight.w700,
-                                    color: isSel
-                                        ? Colors.white
-                                        : AppColors.primary,
-                                  )),
-                            ),
-                            Text(lang.code,
+                              child: Text(
+                                lang.nativeName,
                                 style: TextStyle(
-                                  fontSize: r.sp(11),
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: r.sp(14),
+                                  fontWeight: FontWeight.w700,
                                   color: isSel
-                                      ? Colors.white70
-                                      : AppColors.textHint,
-                                )),
+                                      ? Colors.white
+                                      : AppColors.primary,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              lang.code,
+                              style: TextStyle(
+                                fontSize: r.sp(11),
+                                fontWeight: FontWeight.w600,
+                                color: isSel
+                                    ? Colors.white70
+                                    : AppColors.textHint,
+                              ),
+                            ),
                             if (isSel) ...[
                               SizedBox(width: r.w(6)),
-                              const Icon(Icons.check_rounded,
-                                  color: Colors.white, size: 16),
+                              const Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: 16,
+                              ),
                             ],
                           ],
                         ),
@@ -919,7 +993,10 @@ class _PcTopBarState extends State<_PcTopBar> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-              color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))
+            color: Color(0x14000000),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -933,7 +1010,8 @@ class _PcTopBarState extends State<_PcTopBar> {
               height: 36,
               decoration: const BoxDecoration(
                 border: Border(
-                    bottom: BorderSide(color: AppColors.border, width: 0.8)),
+                  bottom: BorderSide(color: AppColors.border, width: 0.8),
+                ),
               ),
               child: Center(
                 child: ConstrainedBox(
@@ -942,33 +1020,52 @@ class _PcTopBarState extends State<_PcTopBar> {
                     padding: EdgeInsets.symmetric(horizontal: r.w(24)),
                     child: Row(
                       children: [
-                        const Icon(Icons.local_shipping_outlined,
-                            color: AppColors.textSecondary, size: 13),
+                        const Icon(
+                          Icons.local_shipping_outlined,
+                          color: AppColors.textSecondary,
+                          size: 13,
+                        ),
                         SizedBox(width: r.w(6)),
-                        Text(loc.pcFreeShipping,
-                            style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: r.sp(12))),
+                        Text(
+                          loc.pcFreeShipping,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: r.sp(12),
+                          ),
+                        ),
                         const Spacer(),
                         _utilBtn(
-                            loc.pcCustomerCenter, Icons.headset_mic_outlined,
-                            onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => const ChatScreen()))),
+                          loc.pcCustomerCenter,
+                          Icons.headset_mic_outlined,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ChatScreen(),
+                            ),
+                          ),
+                        ),
                         SizedBox(width: r.w(24)),
-                        _utilBtn(loc.pcOrderLookup, Icons.receipt_long_outlined,
-                            onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => const OrderGuideScreen()))),
+                        _utilBtn(
+                          loc.pcOrderLookup,
+                          Icons.receipt_long_outlined,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const OrderGuideScreen(),
+                            ),
+                          ),
+                        ),
                         SizedBox(width: r.w(24)),
-                        _utilBtn(loc.pcKakaoChannel,
-                            Icons.chat_bubble_outline_rounded,
-                            onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => const ChatScreen()))),
+                        _utilBtn(
+                          loc.pcKakaoChannel,
+                          Icons.chat_bubble_outline_rounded,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ChatScreen(),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -1003,8 +1100,11 @@ class _PcTopBarState extends State<_PcTopBar> {
                               color: AppColors.surfaceGray,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Icon(Icons.menu_rounded,
-                                size: 20, color: AppColors.primary),
+                            child: const Icon(
+                              Icons.menu_rounded,
+                              size: 20,
+                              color: AppColors.primary,
+                            ),
                           ),
                         ),
                       ),
@@ -1027,9 +1127,7 @@ class _PcTopBarState extends State<_PcTopBar> {
                       SizedBox(width: isTablet ? r.w(12) : r.w(32)),
 
                       // ── 검색창 (중앙 확장) ──
-                      Expanded(
-                        child: _SearchBar(loc: loc),
-                      ),
+                      Expanded(child: _SearchBar(loc: loc)),
                       SizedBox(width: isTablet ? r.w(8) : r.w(20)),
 
                       // ── 마이페이지 아이콘 ──
@@ -1052,11 +1150,7 @@ class _PcTopBarState extends State<_PcTopBar> {
                       SizedBox(width: isTablet ? r.w(8) : r.w(16)),
 
                       // ── 구분선 ──
-                      Container(
-                        width: 1,
-                        height: 28,
-                        color: AppColors.border,
-                      ),
+                      Container(width: 1, height: 28, color: AppColors.border),
                       SizedBox(width: isTablet ? r.w(8) : r.w(16)),
 
                       // ── 언어 선택 버튼 ──
@@ -1083,11 +1177,14 @@ class _PcTopBarState extends State<_PcTopBar> {
           children: [
             Icon(icon, color: AppColors.textSecondary, size: 12),
             SizedBox(width: r.w(4)),
-            Text(label,
-                style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: r.sp(11.5),
-                    fontWeight: FontWeight.w400)),
+            Text(
+              label,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: r.sp(11.5),
+                fontWeight: FontWeight.w400,
+              ),
+            ),
           ],
         ),
       ),
@@ -1108,7 +1205,9 @@ class _PcTopBarState extends State<_PcTopBar> {
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.symmetric(
-              horizontal: compact ? r.w(7) : r.w(10), vertical: r.h(7)),
+            horizontal: compact ? r.w(7) : r.w(10),
+            vertical: r.h(7),
+          ),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(10),
@@ -1120,11 +1219,14 @@ class _PcTopBarState extends State<_PcTopBar> {
               Icon(icon, size: 22, color: AppColors.primary),
               SizedBox(height: r.h(2)),
               if (!compact)
-                Text(label,
-                    style: TextStyle(
-                        fontSize: r.sp(10),
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w400)),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: r.sp(10),
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
             ],
           ),
         ),
@@ -1147,7 +1249,9 @@ class _PcTopBarState extends State<_PcTopBar> {
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.symmetric(
-              horizontal: compact ? r.w(7) : r.w(10), vertical: r.h(7)),
+            horizontal: compact ? r.w(7) : r.w(10),
+            vertical: r.h(7),
+          ),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(10),
@@ -1165,18 +1269,23 @@ class _PcTopBarState extends State<_PcTopBar> {
                       top: -6,
                       right: -8,
                       child: Container(
-                        constraints:
-                            const BoxConstraints(minWidth: 16, minHeight: 16),
+                        constraints: const BoxConstraints(
+                          minWidth: 16,
+                          minHeight: 16,
+                        ),
                         padding: EdgeInsets.all(r.w(2)),
                         decoration: const BoxDecoration(
-                            color: AppColors.accent, shape: BoxShape.circle),
+                          color: AppColors.accent,
+                          shape: BoxShape.circle,
+                        ),
                         child: Center(
                           child: Text(
                             badge > 9 ? '9+' : '$badge',
                             style: TextStyle(
-                                color: Colors.white,
-                                fontSize: r.sp(9),
-                                fontWeight: FontWeight.w500),
+                              color: Colors.white,
+                              fontSize: r.sp(9),
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ),
@@ -1185,11 +1294,14 @@ class _PcTopBarState extends State<_PcTopBar> {
               ),
               SizedBox(height: r.h(2)),
               if (!compact)
-                Text(label,
-                    style: TextStyle(
-                        fontSize: r.sp(10),
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w400)),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: r.sp(10),
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
             ],
           ),
         ),
@@ -1218,9 +1330,7 @@ class _SearchBarState extends State<_SearchBar> {
     if (q.isEmpty) return;
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => ProductListScreen(searchQuery: q),
-      ),
+      MaterialPageRoute(builder: (_) => ProductListScreen(searchQuery: q)),
     );
   }
 
@@ -1247,8 +1357,11 @@ class _SearchBarState extends State<_SearchBar> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(width: 14),
-            const Icon(Icons.search_rounded,
-                size: 18, color: AppColors.textSecondary),
+            const Icon(
+              Icons.search_rounded,
+              size: 18,
+              color: AppColors.textSecondary,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: TextField(
@@ -1257,8 +1370,10 @@ class _SearchBarState extends State<_SearchBar> {
                 textAlignVertical: TextAlignVertical.center,
                 decoration: InputDecoration(
                   hintText: widget.loc.pcSearchHint,
-                  hintStyle:
-                      TextStyle(color: AppColors.textHint, fontSize: r.sp(13)),
+                  hintStyle: TextStyle(
+                    color: AppColors.textHint,
+                    fontSize: r.sp(13),
+                  ),
                   border: InputBorder.none,
                   isDense: true,
                   contentPadding: EdgeInsets.zero,
@@ -1282,9 +1397,10 @@ class _SearchBarState extends State<_SearchBar> {
                   child: Text(
                     widget.loc.pcSearchBtn,
                     style: TextStyle(
-                        color: Colors.white,
-                        fontSize: r.sp(12),
-                        fontWeight: FontWeight.w700),
+                      color: Colors.white,
+                      fontSize: r.sp(12),
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -1345,51 +1461,70 @@ class _PcFooter extends StatelessWidget {
                           Text(
                             loc.footerBrandDesc,
                             style: TextStyle(
-                                color: Colors.white54,
-                                fontSize: r.sp(13),
-                                height: 1.7),
+                              color: Colors.white54,
+                              fontSize: r.sp(13),
+                              height: 1.7,
+                            ),
                           ),
                           SizedBox(height: r.h(20)),
                           _footerInfoRow('🏢 ${AppConstants.companyName}', r),
                           _footerInfoRow('👤 대표자: ${AppConstants.ceoName}', r),
                           _footerInfoRow(
-                              '📍 ${AppConstants.companyAddress}', r),
+                            '📍 ${AppConstants.companyAddress}',
+                            r,
+                          ),
                           _footerInfoRow(
-                              '📋 사업자등록번호: ${AppConstants.businessRegNumber}',
-                              r),
+                            '📋 사업자등록번호: ${AppConstants.businessRegNumber}',
+                            r,
+                          ),
                           _footerInfoRow(
-                              '🛒 통신판매업신고번호: ${AppConstants.ecommerceRegNumber.isEmpty ? "심사 중" : AppConstants.ecommerceRegNumber}',
-                              r),
+                            '🛒 통신판매업신고번호: ${AppConstants.ecommerceRegNumber.isEmpty ? "심사 중" : AppConstants.ecommerceRegNumber}',
+                            r,
+                          ),
                           _footerInfoRow(
-                              '📞 ${AppConstants.customerServicePhone}', r),
+                            '📞 ${AppConstants.customerServicePhone}',
+                            r,
+                          ),
                           _footerInfoRow(
-                              '✉ ${AppConstants.customerServiceEmail}', r),
+                            '✉ ${AppConstants.customerServiceEmail}',
+                            r,
+                          ),
                           _footerInfoRow(
-                              '💬 카카오톡 ${AppConstants.kakaoTalkId}', r),
+                            '💬 카카오톡 ${AppConstants.kakaoTalkId}',
+                            r,
+                          ),
                           _footerInfoRow(
-                              '🕐 ${AppConstants.customerServiceHours.replaceAll("\n", " / ")}',
-                              r),
+                            '🕐 ${AppConstants.customerServiceHours.replaceAll("\n", " / ")}',
+                            r,
+                          ),
                           _footerInfoRow(
-                              context.loc.t('토일공휴일_휴무', '🚫 토·일·공휴일 휴무'), r),
+                            context.loc.t('토일공휴일_휴무', '🚫 토·일·공휴일 휴무'),
+                            r,
+                          ),
                           SizedBox(height: r.h(12)),
                           // ── 엘리트 선수 전용 안내 ──
                           GestureDetector(
                             onTap: () async {
                               final uri = Uri(
-                                  scheme: 'tel',
-                                  path: AppConstants.eliteAthletePhone
-                                      .replaceAll('-', ''));
+                                scheme: 'tel',
+                                path: AppConstants.eliteAthletePhone.replaceAll(
+                                  '-',
+                                  '',
+                                ),
+                              );
                               // ignore: deprecated_member_use
                               if (await canLaunchUrl(uri)) launchUrl(uri);
                             },
                             child: Container(
                               padding: EdgeInsets.symmetric(
-                                  horizontal: r.w(12), vertical: r.h(10)),
+                                horizontal: r.w(12),
+                                vertical: r.h(10),
+                              ),
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
                                   colors: [
                                     AppColors.primary,
-                                    AppColors.primaryLight
+                                    AppColors.primaryLight,
                                   ],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
@@ -1398,8 +1533,11 @@ class _PcFooter extends StatelessWidget {
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.emoji_events_rounded,
-                                      color: Colors.amber, size: 18),
+                                  const Icon(
+                                    Icons.emoji_events_rounded,
+                                    color: Colors.amber,
+                                    size: 18,
+                                  ),
                                   SizedBox(width: r.w(8)),
                                   Expanded(
                                     child: Column(
@@ -1407,25 +1545,34 @@ class _PcFooter extends StatelessWidget {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                            context.loc.t('엘리트_선수_주문_전용_상담',
-                                                '🏅 엘리트 선수 주문 전용 상담'),
-                                            style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: r.sp(11),
-                                                fontWeight: FontWeight.w800)),
+                                          context.loc.t(
+                                            '엘리트_선수_주문_전용_상담',
+                                            '🏅 엘리트 선수 주문 전용 상담',
+                                          ),
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: r.sp(11),
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
                                         SizedBox(height: r.h(2)),
-                                        Text(AppConstants.eliteAthletePhone,
-                                            style: TextStyle(
-                                                color: Colors.amber,
-                                                fontSize: r.sp(13),
-                                                fontWeight: FontWeight.w900,
-                                                letterSpacing: 0.5)),
+                                        Text(
+                                          AppConstants.eliteAthletePhone,
+                                          style: TextStyle(
+                                            color: Colors.amber,
+                                            fontSize: r.sp(13),
+                                            fontWeight: FontWeight.w900,
+                                            letterSpacing: 0.5,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
                                   Container(
                                     padding: EdgeInsets.symmetric(
-                                        horizontal: r.w(8), vertical: r.h(4)),
+                                      horizontal: r.w(8),
+                                      vertical: r.h(4),
+                                    ),
                                     decoration: BoxDecoration(
                                       color: Colors.amber,
                                       borderRadius: BorderRadius.circular(5),
@@ -1433,14 +1580,20 @@ class _PcFooter extends StatelessWidget {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(Icons.phone_rounded,
-                                            size: 12, color: Colors.black87),
+                                        const Icon(
+                                          Icons.phone_rounded,
+                                          size: 12,
+                                          color: Colors.black87,
+                                        ),
                                         SizedBox(width: r.w(3)),
-                                        Text(context.loc.t('전화', '전화'),
-                                            style: TextStyle(
-                                                fontSize: r.sp(11),
-                                                fontWeight: FontWeight.w800,
-                                                color: Colors.black87)),
+                                        Text(
+                                          context.loc.t('전화', '전화'),
+                                          style: TextStyle(
+                                            fontSize: r.sp(11),
+                                            fontWeight: FontWeight.w800,
+                                            color: Colors.black87,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -1453,18 +1606,20 @@ class _PcFooter extends StatelessWidget {
                           Row(
                             children: [
                               _socialBtn(
-                                  loc.footerKakao,
-                                  const Color(0xFFFFE000),
-                                  Colors.black,
-                                  () => Navigator.pushNamed(context, '/chat'),
-                                  r),
+                                loc.footerKakao,
+                                const Color(0xFFFFE000),
+                                Colors.black,
+                                () => Navigator.pushNamed(context, '/chat'),
+                                r,
+                              ),
                               SizedBox(width: r.w(8)),
                               _socialBtn(
-                                  loc.pcCustomerCenter,
-                                  AppColors.primary,
-                                  Colors.white,
-                                  () => Navigator.pushNamed(context, '/chat'),
-                                  r),
+                                loc.pcCustomerCenter,
+                                AppColors.primary,
+                                Colors.white,
+                                () => Navigator.pushNamed(context, '/chat'),
+                                r,
+                              ),
                             ],
                           ),
                         ],
@@ -1472,68 +1627,79 @@ class _PcFooter extends StatelessWidget {
                     ),
                     SizedBox(width: r.w(40)),
                     // 링크 그룹들
-                    _footerLinkCol(
-                      loc.footerShopGuide,
-                      [
-                        _FooterLink(
-                            loc.footerProductList, () => onTabChanged?.call(1)),
-                        _FooterLink(
-                            loc.footerDeliveryGuide,
-                            () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => const OrderGuideScreen()))),
-                        _FooterLink(
-                            loc.footerReturnPolicy,
-                            () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => const OrderGuideScreen()))),
-                        _FooterLink(
-                            loc.footerSizeGuide, () => onTabChanged?.call(1)),
-                      ],
-                      r,
-                    ),
+                    _footerLinkCol(loc.footerShopGuide, [
+                      _FooterLink(
+                        loc.footerProductList,
+                        () => onTabChanged?.call(1),
+                      ),
+                      _FooterLink(
+                        loc.footerDeliveryGuide,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const OrderGuideScreen(),
+                          ),
+                        ),
+                      ),
+                      _FooterLink(
+                        loc.footerReturnPolicy,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const OrderGuideScreen(),
+                          ),
+                        ),
+                      ),
+                      _FooterLink(
+                        loc.footerSizeGuide,
+                        () => onTabChanged?.call(1),
+                      ),
+                    ], r),
                     SizedBox(width: r.w(40)),
-                    _footerLinkCol(
-                      loc.footerOrderService,
-                      [
-                        _FooterLink(loc.footerKakaoChannel, () async {
-                          final appUrl =
-                              Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
-                          final webUrl =
-                              Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
-                          if (await canLaunchUrl(appUrl)) {
-                            await launchUrl(appUrl);
-                          } else if (await canLaunchUrl(webUrl)) {
-                            await launchUrl(webUrl,
-                                mode: LaunchMode.externalApplication);
-                          }
-                        }),
-                        _FooterLink(
-                            loc.footerOrderStatus, () => onTabChanged?.call(3)),
-                        _FooterLink(loc.navCart, () => onTabChanged?.call(2)),
-                      ],
-                      r,
-                    ),
+                    _footerLinkCol(loc.footerOrderService, [
+                      _FooterLink(loc.footerKakaoChannel, () async {
+                        final appUrl = Uri.parse(
+                          'https://pf.kakao.com/_MQxjXX/chat',
+                        );
+                        final webUrl = Uri.parse(
+                          'https://pf.kakao.com/_MQxjXX/chat',
+                        );
+                        if (await canLaunchUrl(appUrl)) {
+                          await launchUrl(appUrl);
+                        } else if (await canLaunchUrl(webUrl)) {
+                          await launchUrl(
+                            webUrl,
+                            mode: LaunchMode.externalApplication,
+                          );
+                        }
+                      }),
+                      _FooterLink(
+                        loc.footerOrderStatus,
+                        () => onTabChanged?.call(3),
+                      ),
+                      _FooterLink(loc.navCart, () => onTabChanged?.call(2)),
+                    ], r),
                     SizedBox(width: r.w(40)),
-                    _footerLinkCol(
-                      loc.footerSupport,
-                      [
-                        _FooterLink(loc.footerInquiry,
-                            () => Navigator.pushNamed(context, '/chat')),
-                        _FooterLink(
-                            loc.footerFaq,
-                            () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => const OrderGuideScreen()))),
-                        _FooterLink(loc.pcMyPage, () => onTabChanged?.call(3)),
-                        _FooterLink(loc.footerKakaoChannel,
-                            () => Navigator.pushNamed(context, '/chat')),
-                      ],
-                      r,
-                    ),
+                    _footerLinkCol(loc.footerSupport, [
+                      _FooterLink(
+                        loc.footerInquiry,
+                        () => Navigator.pushNamed(context, '/chat'),
+                      ),
+                      _FooterLink(
+                        loc.footerFaq,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const OrderGuideScreen(),
+                          ),
+                        ),
+                      ),
+                      _FooterLink(loc.pcMyPage, () => onTabChanged?.call(3)),
+                      _FooterLink(
+                        loc.footerKakaoChannel,
+                        () => Navigator.pushNamed(context, '/chat'),
+                      ),
+                    ], r),
                   ],
                 ),
                 SizedBox(height: r.h(28)),
@@ -1544,8 +1710,10 @@ class _PcFooter extends StatelessWidget {
                   children: [
                     Text(
                       AppConstants.copyright,
-                      style:
-                          TextStyle(color: Colors.white30, fontSize: r.sp(12)),
+                      style: TextStyle(
+                        color: Colors.white30,
+                        fontSize: r.sp(12),
+                      ),
                     ),
                     Row(
                       children: [
@@ -1555,7 +1723,9 @@ class _PcFooter extends StatelessWidget {
                           child: Text(
                             loc.footerTerms,
                             style: TextStyle(
-                                color: Colors.white38, fontSize: r.sp(12)),
+                              color: Colors.white38,
+                              fontSize: r.sp(12),
+                            ),
                           ),
                         ),
                         SizedBox(width: r.w(16)),
@@ -1565,9 +1735,10 @@ class _PcFooter extends StatelessWidget {
                           child: Text(
                             loc.footerPrivacy,
                             style: TextStyle(
-                                color: Colors.white38,
-                                fontSize: r.sp(12),
-                                fontWeight: FontWeight.w600),
+                              color: Colors.white38,
+                              fontSize: r.sp(12),
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         SizedBox(width: r.w(16)),
@@ -1597,13 +1768,20 @@ class _PcFooter extends StatelessWidget {
   Widget _footerInfoRow(String text, Responsive r) {
     return Padding(
       padding: EdgeInsets.only(bottom: r.h(5)),
-      child: Text(text,
-          style: TextStyle(color: Colors.white54, fontSize: r.sp(12.5))),
+      child: Text(
+        text,
+        style: TextStyle(color: Colors.white54, fontSize: r.sp(12.5)),
+      ),
     );
   }
 
   Widget _socialBtn(
-      String label, Color bg, Color fg, VoidCallback onTap, Responsive r) {
+    String label,
+    Color bg,
+    Color fg,
+    VoidCallback onTap,
+    Responsive r,
+  ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),
@@ -1613,9 +1791,14 @@ class _PcFooter extends StatelessWidget {
           color: bg,
           borderRadius: BorderRadius.circular(6),
         ),
-        child: Text(label,
-            style: TextStyle(
-                color: fg, fontSize: r.sp(12), fontWeight: FontWeight.w700)),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: fg,
+            fontSize: r.sp(12),
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }
@@ -1625,35 +1808,46 @@ class _PcFooter extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: r.sp(14))),
+          Text(
+            title,
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              fontSize: r.sp(14),
+            ),
+          ),
           SizedBox(height: r.h(14)),
-          ...links.map((link) => Padding(
-                padding: EdgeInsets.only(bottom: r.h(10)),
-                child: link.onTap != null
-                    ? InkWell(
-                        onTap: link.onTap,
-                        splashColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 6, horizontal: 2),
-                          child: Text(
-                            link.label,
-                            style: TextStyle(
-                              color: AppColors.textHint,
-                              fontSize: r.sp(13),
-                            ),
+          ...links.map(
+            (link) => Padding(
+              padding: EdgeInsets.only(bottom: r.h(10)),
+              child: link.onTap != null
+                  ? InkWell(
+                      onTap: link.onTap,
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 6,
+                          horizontal: 2,
+                        ),
+                        child: Text(
+                          link.label,
+                          style: TextStyle(
+                            color: AppColors.textHint,
+                            fontSize: r.sp(13),
                           ),
                         ),
-                      )
-                    : Text(link.label,
-                        style: TextStyle(
-                            color: Colors.white38, fontSize: r.sp(13))),
-              )),
+                      ),
+                    )
+                  : Text(
+                      link.label,
+                      style: TextStyle(
+                        color: Colors.white38,
+                        fontSize: r.sp(13),
+                      ),
+                    ),
+            ),
+          ),
         ],
       ),
     );
@@ -1706,12 +1900,14 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
     if (url.isEmpty) return;
     setState(() => _imageAspectRatio = null);
     final stream = NetworkImage(url).resolve(ImageConfiguration.empty);
-    stream.addListener(ImageStreamListener((info, _) {
-      if (!mounted) return;
-      final w = info.image.width.toDouble();
-      final h = info.image.height.toDouble();
-      if (w > 0 && h > 0) setState(() => _imageAspectRatio = w / h);
-    }));
+    stream.addListener(
+      ImageStreamListener((info, _) {
+        if (!mounted) return;
+        final w = info.image.width.toDouble();
+        final h = info.image.height.toDouble();
+        if (w > 0 && h > 0) setState(() => _imageAspectRatio = w / h);
+      }),
+    );
   }
 
   // ── 테마별 그라디언트 (이미지 없을 때 배너 배경) ──
@@ -1751,8 +1947,8 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
     // - 비율 로드 후: sheetW / ratio (최대 sh*0.80)
     final imgH = hasImage
         ? (_imageAspectRatio != null
-            ? (sheetW / _imageAspectRatio!).clamp(80.0, sh * 0.80)
-            : (sh * 0.30).clamp(120.0, 200.0))
+              ? (sheetW / _imageAspectRatio!).clamp(80.0, sh * 0.80)
+              : (sh * 0.30).clamp(120.0, 200.0))
         : (sh * 0.35).clamp(180.0, 300.0);
 
     // 팝업 외곽은 흰색 미니멀 컨셉에 맞춰 각진 사각형으로 표시한다.
@@ -1836,7 +2032,9 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
                   bottom: 14,
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                        horizontal: r.w(11), vertical: r.h(5)),
+                      horizontal: r.w(11),
+                      vertical: r.h(5),
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.50),
                       borderRadius: BorderRadius.circular(20),
@@ -1919,8 +2117,9 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
                             child: Text(
                               widget.loc.noticeDontShowToday,
                               style: TextStyle(
-                                  fontSize: r.sp(13),
-                                  fontWeight: FontWeight.w400),
+                                fontSize: r.sp(13),
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
                           ),
                         ),
@@ -1943,8 +2142,9 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
                                   ? widget.loc.noticeNext
                                   : widget.loc.noticeConfirm,
                               style: TextStyle(
-                                  fontSize: r.sp(13),
-                                  fontWeight: FontWeight.w600),
+                                fontSize: r.sp(13),
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
@@ -2061,20 +2261,27 @@ class _PcDrawerCategoryTileState extends State<_PcDrawerCategoryTile> {
       children: [
         ListTile(
           leading: Icon(cat.icon, size: 20, color: cat.color),
-          title: Text(cat.name,
-              style: TextStyle(
-                  fontSize: r.sp(13),
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary)),
+          title: Text(
+            cat.name,
+            style: TextStyle(
+              fontSize: r.sp(13),
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary,
+            ),
+          ),
           trailing: cat.subCategories.isNotEmpty
               ? Icon(
                   _expanded
                       ? Icons.expand_less_rounded
                       : Icons.expand_more_rounded,
                   size: 18,
-                  color: AppColors.textSecondary)
-              : const Icon(Icons.chevron_right_rounded,
-                  size: 18, color: AppColors.textSecondary),
+                  color: AppColors.textSecondary,
+                )
+              : const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
           onTap: () {
             if (cat.subCategories.isNotEmpty) {
               setState(() => _expanded = !_expanded);
@@ -2095,29 +2302,38 @@ class _PcDrawerCategoryTileState extends State<_PcDrawerCategoryTile> {
           },
         ),
         if (_expanded && cat.subCategories.isNotEmpty)
-          ...cat.subCategories.map((sub) => ListTile(
-                contentPadding: EdgeInsets.only(left: r.w(56), right: r.w(16)),
-                title: Text(sub.name,
-                    style: TextStyle(
-                        fontSize: r.sp(12), color: AppColors.textSecondary)),
-                trailing: const Icon(Icons.chevron_right_rounded,
-                    size: 16, color: AppColors.border),
-                dense: true,
-                onTap: () {
-                  widget.onClose();
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => CategoryDetailScreen(
-                        categoryName: cat.name,
-                        categoryColor: cat.color,
-                        categoryIcon: cat.icon,
-                        subCategories: cat.subCategories,
-                      ),
+          ...cat.subCategories.map(
+            (sub) => ListTile(
+              contentPadding: EdgeInsets.only(left: r.w(56), right: r.w(16)),
+              title: Text(
+                sub.name,
+                style: TextStyle(
+                  fontSize: r.sp(12),
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              trailing: const Icon(
+                Icons.chevron_right_rounded,
+                size: 16,
+                color: AppColors.border,
+              ),
+              dense: true,
+              onTap: () {
+                widget.onClose();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => CategoryDetailScreen(
+                      categoryName: cat.name,
+                      categoryColor: cat.color,
+                      categoryIcon: cat.icon,
+                      subCategories: cat.subCategories,
                     ),
-                  );
-                },
-              )),
+                  ),
+                );
+              },
+            ),
+          ),
         const Divider(height: 1, indent: 16, endIndent: 16),
       ],
     );
@@ -2190,8 +2406,11 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.check_circle_rounded,
-                    color: Colors.white, size: 18),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.white,
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
                 Text('「${coupon.name}」 쿠폰이 저장되었습니다!'),
               ],
@@ -2219,13 +2438,17 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
       final base = '${c.value.toInt()}% 할인';
       if (c.maxDiscountAmount != null) {
         final max = c.maxDiscountAmount!.toInt().toString().replaceAllMapped(
-            RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (m) => '${m[1]},',
+        );
         return '$base (최대 $max원)';
       }
       return base;
     } else {
       final v = c.value.toInt().toString().replaceAllMapped(
-          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+        (m) => '${m[1]},',
+      );
       return '$v원 할인';
     }
   }
@@ -2261,7 +2484,10 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
   }
 
   Widget _buildPcDialog(
-      BuildContext context, Responsive r, List<CouponModel> coupons) {
+    BuildContext context,
+    Responsive r,
+    List<CouponModel> coupons,
+  ) {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 480, maxHeight: 600),
       child: Container(
@@ -2270,9 +2496,10 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
           borderRadius: BorderRadius.zero,
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 24,
-                offset: const Offset(0, 8)),
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
           ],
         ),
         child: Column(
@@ -2288,7 +2515,10 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
   }
 
   Widget _buildMobileSheet(
-      BuildContext context, Responsive r, List<CouponModel> coupons) {
+    BuildContext context,
+    Responsive r,
+    List<CouponModel> coupons,
+  ) {
     return SafeArea(
       child: Container(
         constraints: BoxConstraints(
@@ -2340,32 +2570,42 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
               color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.local_activity_rounded,
-                color: Colors.white, size: 22),
+            child: const Icon(
+              Icons.local_activity_rounded,
+              color: Colors.white,
+              size: 22,
+            ),
           ),
           SizedBox(width: r.w(12)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('🎁 쿠폰 받아가세요!',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: r.sp(16),
-                      fontWeight: FontWeight.w800,
-                    )),
-                Text('지금 바로 다운로드하고 할인 혜택을 누리세요',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: r.sp(12),
-                    )),
+                Text(
+                  '🎁 쿠폰 받아가세요!',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: r.sp(16),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  '지금 바로 다운로드하고 할인 혜택을 누리세요',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: r.sp(12),
+                  ),
+                ),
               ],
             ),
           ),
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.close_rounded,
-                color: Colors.white70, size: 22),
+            icon: const Icon(
+              Icons.close_rounded,
+              color: Colors.white70,
+              size: 22,
+            ),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
           ),
@@ -2418,9 +2658,10 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
             ? []
             : [
                 BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2))
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
               ],
       ),
       child: Opacity(
@@ -2451,32 +2692,42 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(coupon.name,
-                        style: TextStyle(
-                          fontSize: r.sp(14),
-                          fontWeight: FontWeight.w700,
-                          color: isSoldOut ? Colors.grey : AppColors.primary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
+                    Text(
+                      coupon.name,
+                      style: TextStyle(
+                        fontSize: r.sp(14),
+                        fontWeight: FontWeight.w700,
+                        color: isSoldOut ? Colors.grey : AppColors.primary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     SizedBox(height: r.h(3)),
-                    Text(_fmtDiscount(coupon),
-                        style: TextStyle(
-                          fontSize: r.sp(13),
-                          color: accentColor,
-                          fontWeight: FontWeight.w600,
-                        )),
+                    Text(
+                      _fmtDiscount(coupon),
+                      style: TextStyle(
+                        fontSize: r.sp(13),
+                        color: accentColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     SizedBox(height: r.h(2)),
                     Row(
                       children: [
-                        Text(_fmtExpiry(coupon.expiresAt),
-                            style: TextStyle(
-                                fontSize: r.sp(11), color: Colors.grey)),
+                        Text(
+                          _fmtExpiry(coupon.expiresAt),
+                          style: TextStyle(
+                            fontSize: r.sp(11),
+                            color: Colors.grey,
+                          ),
+                        ),
                         if (remainText != null) ...[
                           const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 1),
+                              horizontal: 6,
+                              vertical: 1,
+                            ),
                             decoration: BoxDecoration(
                               color: isSoldOut
                                   ? Colors.grey.withValues(alpha: 0.1)
@@ -2488,8 +2739,9 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
                               style: TextStyle(
                                 fontSize: r.sp(10),
                                 fontWeight: FontWeight.w700,
-                                color:
-                                    isSoldOut ? Colors.grey : AppColors.accent,
+                                color: isSoldOut
+                                    ? Colors.grey
+                                    : AppColors.accent,
                               ),
                             ),
                           ),
@@ -2502,7 +2754,12 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
               SizedBox(width: r.w(10)),
               // 다운로드 버튼
               _buildDownloadButton(
-                  r, coupon, isDownloaded, isLoading, isSoldOut),
+                r,
+                coupon,
+                isDownloaded,
+                isLoading,
+                isSoldOut,
+              ),
             ],
           ),
         ),
@@ -2527,15 +2784,20 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_rounded,
-                size: 14, color: AppColors.primaryLight),
+            const Icon(
+              Icons.check_rounded,
+              size: 14,
+              color: AppColors.primaryLight,
+            ),
             SizedBox(width: r.w(4)),
-            Text('받기완료',
-                style: TextStyle(
-                  fontSize: r.sp(12),
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryLight,
-                )),
+            Text(
+              '받기완료',
+              style: TextStyle(
+                fontSize: r.sp(12),
+                fontWeight: FontWeight.w700,
+                color: AppColors.primaryLight,
+              ),
+            ),
           ],
         ),
       );
@@ -2547,12 +2809,14 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
           color: AppColors.surfaceGray,
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Text('마감',
-            style: TextStyle(
-              fontSize: r.sp(12),
-              fontWeight: FontWeight.w700,
-              color: Colors.grey,
-            )),
+        child: Text(
+          '마감',
+          style: TextStyle(
+            fontSize: r.sp(12),
+            fontWeight: FontWeight.w700,
+            color: Colors.grey,
+          ),
+        ),
       );
     }
     return GestureDetector(
@@ -2579,22 +2843,29 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
                     width: 14,
                     height: 14,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.grey),
+                      strokeWidth: 2,
+                      color: Colors.grey,
+                    ),
                   ),
                 ),
               )
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.download_rounded,
-                      size: 14, color: Colors.white),
+                  const Icon(
+                    Icons.download_rounded,
+                    size: 14,
+                    color: Colors.white,
+                  ),
                   SizedBox(width: r.w(4)),
-                  Text('받기',
-                      style: TextStyle(
-                        fontSize: r.sp(12),
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      )),
+                  Text(
+                    '받기',
+                    style: TextStyle(
+                      fontSize: r.sp(12),
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
                 ],
               ),
       ),
@@ -2626,8 +2897,10 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
               },
               style: TextButton.styleFrom(
                 foregroundColor: Colors.grey[500],
-                padding:
-                    EdgeInsets.symmetric(horizontal: r.w(8), vertical: r.h(4)),
+                padding: EdgeInsets.symmetric(
+                  horizontal: r.w(8),
+                  vertical: r.h(4),
+                ),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
@@ -2638,8 +2911,10 @@ class _CouponDownloadPopupState extends State<_CouponDownloadPopup> {
             onPressed: () => Navigator.pop(context),
             style: TextButton.styleFrom(
               foregroundColor: Colors.grey,
-              padding:
-                  EdgeInsets.symmetric(horizontal: r.w(8), vertical: r.h(4)),
+              padding: EdgeInsets.symmetric(
+                horizontal: r.w(8),
+                vertical: r.h(4),
+              ),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),

@@ -25,8 +25,8 @@ class RibTexturePainter extends CustomPainter {
     final darkAlpha = lum > 0.6
         ? 0.28 // 밝은 색
         : lum > 0.3
-            ? 0.22 // 중간
-            : 0.18; // 어두운 색
+        ? 0.22 // 중간
+        : 0.18; // 어두운 색
 
     final darkPaint = Paint()
       ..color = lum > 0.5
@@ -89,8 +89,8 @@ class RibColorSwatch extends StatelessWidget {
           color: isSelected
               ? accentColor
               : isLight
-                  ? Colors.black.withValues(alpha: 0.22)
-                  : Colors.white.withValues(alpha: 0.20),
+              ? Colors.black.withValues(alpha: 0.22)
+              : Colors.white.withValues(alpha: 0.20),
           width: isSelected ? 2.5 : 1,
         ),
         boxShadow: [
@@ -135,81 +135,81 @@ class AppColorPalette {
       'name': 'DG (다크그레이)',
       'nameEn': 'DG-DarkGray',
       'code': 'DG',
-      'hex': 0xFF424242
+      'hex': 0xFF424242,
     },
     {
       'name': 'SB (스카이블루)',
       'nameEn': 'SB-SkyBlue',
       'code': 'SB',
-      'hex': 0xFF92C9F8
+      'hex': 0xFF92C9F8,
     },
     {'name': 'B (블루)', 'nameEn': 'B-Blue', 'code': 'B', 'hex': 0xFF3A6ACD},
     {
       'name': 'DB (다크블루)',
       'nameEn': 'DB-DarkBlue',
       'code': 'DB',
-      'hex': 0xFF485685
+      'hex': 0xFF485685,
     },
     {
       'name': 'SP (스킨핑크)',
       'nameEn': 'SP-SkinPink',
       'code': 'SP',
-      'hex': 0xFFE7C6BF
+      'hex': 0xFFE7C6BF,
     },
     {
       'name': 'LP (라이트핑크)',
       'nameEn': 'LP-LightPink',
       'code': 'LP',
-      'hex': 0xFFE6A8B1
+      'hex': 0xFFE6A8B1,
     },
     {
       'name': 'IO (아이보리)',
       'nameEn': 'IO-Ivory',
       'code': 'IO',
-      'hex': 0xFFD2CEC3
+      'hex': 0xFFD2CEC3,
     },
     {
       'name': 'LG (라이트그레이)',
       'nameEn': 'LG-LightGray',
       'code': 'LG',
-      'hex': 0xFFBDBDBD
+      'hex': 0xFFBDBDBD,
     },
     {'name': 'R (레드)', 'nameEn': 'R-Red', 'code': 'R', 'hex': 0xFFE03430},
     {
       'name': 'PP (퍼플네이비)',
       'nameEn': 'PP-PurpleNavy',
       'code': 'PP',
-      'hex': 0xFF363752
+      'hex': 0xFF363752,
     },
     {
       'name': 'ND (올리브그린)',
       'nameEn': 'ND-OliveGreen',
       'code': 'ND',
-      'hex': 0xFF4B5441
+      'hex': 0xFF4B5441,
     },
     {
       'name': 'BB (틸블루)',
       'nameEn': 'BB-TealBlue',
       'code': 'BB',
-      'hex': 0xFF116977
+      'hex': 0xFF116977,
     },
     {
       'name': 'FP (형광핑크)',
       'nameEn': 'FP-FluoPink',
       'code': 'FP',
-      'hex': 0xFFFD1691
+      'hex': 0xFFFD1691,
     },
     {
       'name': 'FO (형광오렌지)',
       'nameEn': 'FO-FluoOrange',
       'code': 'FO',
-      'hex': 0xFFFE6502
+      'hex': 0xFFFE6502,
     },
     {
       'name': 'FG (형광그린)',
       'nameEn': 'FG-FluoGreen',
       'code': 'FG',
-      'hex': 0xFF7FD905
+      'hex': 0xFF7FD905,
     },
   ];
 
@@ -325,22 +325,23 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
         _select(context.loc.t('커스텀 _', '커스텀 (#$raw)'), color);
         Navigator.pop(context);
       } catch (_) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(loc.colorPickerInvalidHex)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(loc.colorPickerInvalidHex)));
       }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(loc.colorPickerHexLength)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(loc.colorPickerHexLength)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints:
-          BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.88),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.88,
+      ),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -364,28 +365,37 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
             child: Row(
               children: [
                 Flexible(
-                  child: Text(loc.colorPickerTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.w900)),
+                  child: Text(
+                    loc.colorPickerTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 10),
                 if (widget.selectedColorName != null) ...[
                   RibColorSwatch(
                     color: widget.selectedColor ?? Colors.transparent,
                     size: 20,
-                    isLight: (widget.selectedColor ?? Colors.white)
+                    isLight:
+                        (widget.selectedColor ?? Colors.white)
                             .computeLuminance() >
                         0.5,
                   ),
                   const SizedBox(width: 6),
                   Flexible(
-                    child: Text(widget.selectedColorName!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 12, color: Color(0xFF666666))),
+                    child: Text(
+                      widget.selectedColorName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF666666),
+                      ),
+                    ),
                   ),
                 ],
                 const Spacer(),
@@ -414,10 +424,14 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
               indicatorSize: TabBarIndicatorSize.tab,
               labelColor: Colors.white,
               unselectedLabelColor: const Color(0xFF555555),
-              labelStyle:
-                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-              unselectedLabelStyle:
-                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+              labelStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+              unselectedLabelStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
               dividerColor: Colors.transparent,
               tabs: [
                 Tab(text: loc.colorPickerRib19),
@@ -475,19 +489,23 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
                 accentColor: AppColors.accent,
                 isLight: isLight,
                 child: isSel
-                    ? Icon(Icons.check_rounded,
+                    ? Icon(
+                        Icons.check_rounded,
                         size: 20,
-                        color: isLight ? Colors.black87 : Colors.white)
+                        color: isLight ? Colors.black87 : Colors.white,
+                      )
                     : null,
               ),
               const SizedBox(height: 4),
-              Text(code,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w900,
-                    color: isSel ? AppColors.accent : const Color(0xFF222222),
-                  ),
-                  textAlign: TextAlign.center),
+              Text(
+                code,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w900,
+                  color: isSel ? AppColors.accent : const Color(0xFF222222),
+                ),
+                textAlign: TextAlign.center,
+              ),
               Text(
                 (c['name'] as String).split(' ').first,
                 style: TextStyle(
@@ -512,18 +530,22 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(loc.colorPickerAll,
-              style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF333333))),
+          Text(
+            loc.colorPickerAll,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF333333),
+            ),
+          ),
           const SizedBox(height: 10),
           Wrap(
             spacing: 6,
             runSpacing: 6,
             children: extended.map((color) {
               final isLight = color.computeLuminance() > 0.5;
-              final isSel = widget.selectedColor != null &&
+              final isSel =
+                  widget.selectedColor != null &&
                   widget.selectedColor!.toARGB32() == color.toARGB32();
               return GestureDetector(
                 onTap: () {
@@ -538,9 +560,11 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
                   accentColor: AppColors.accent,
                   isLight: isLight,
                   child: isSel
-                      ? Icon(Icons.check_rounded,
+                      ? Icon(
+                          Icons.check_rounded,
                           size: 14,
-                          color: isLight ? Colors.black87 : Colors.white)
+                          color: isLight ? Colors.black87 : Colors.white,
+                        )
                       : null,
                 ),
               );
@@ -548,11 +572,14 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
           ),
           const SizedBox(height: 16),
           // 색조 슬라이더 팔레트
-          Text(loc.colorPickerTone,
-              style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF333333))),
+          Text(
+            loc.colorPickerTone,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF333333),
+            ),
+          ),
           const SizedBox(height: 8),
           _HueBar(
             onColorSelected: (color) {
@@ -573,14 +600,19 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(loc.colorPickerHexInput,
-              style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF222222))),
+          Text(
+            loc.colorPickerHexInput,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF222222),
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(loc.colorPickerHexExample,
-              style: const TextStyle(fontSize: 11, color: Color(0xFF999999))),
+          Text(
+            loc.colorPickerHexExample,
+            style: const TextStyle(fontSize: 11, color: Color(0xFF999999)),
+          ),
           const SizedBox(height: 16),
           // 미리보기
           AnimatedContainer(
@@ -603,7 +635,8 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
                 children: [
                   ColoredBox(color: _previewColor),
                   CustomPaint(
-                      painter: RibTexturePainter(baseColor: _previewColor)),
+                    painter: RibTexturePainter(baseColor: _previewColor),
+                  ),
                   Center(
                     child: Text(
                       '#${_colorToHex(_previewColor)}',
@@ -626,10 +659,11 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
           TextField(
             controller: _hexCtrl,
             style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.5,
-                fontFamily: 'monospace'),
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.5,
+              fontFamily: 'monospace',
+            ),
             textCapitalization: TextCapitalization.characters,
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'[0-9A-Fa-f#]')),
@@ -660,11 +694,15 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide:
-                    const BorderSide(color: Color(0xFF1A1A1A), width: 2),
+                borderSide: const BorderSide(
+                  color: Color(0xFF1A1A1A),
+                  width: 2,
+                ),
               ),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
             ),
             onChanged: (v) {
               final raw = v.trim().replaceAll('#', '');
@@ -687,21 +725,29 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
                 backgroundColor: const Color(0xFF1A1A1A),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 elevation: 0,
               ),
-              child: Text(loc.colorPickerConfirm,
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w800)),
+              child: Text(
+                loc.colorPickerConfirm,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 20),
           // 19색 빠른 참조
-          Text(loc.goljiRef,
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF666666))),
+          Text(
+            loc.goljiRef,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF666666),
+            ),
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
@@ -757,38 +803,54 @@ class _HueBarState extends State<_HueBar> {
           onTap: () => widget.onColorSelected(_current),
           child: Container(
             height: 48,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-            ),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Stack(fit: StackFit.expand, children: [
-                ColoredBox(color: _current),
-                CustomPaint(painter: RibTexturePainter(baseColor: _current)),
-                Center(
-                  child: Text(
-                    context.loc.t('탭하여 이 색상 선택', '탭하여 이 색상 선택'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: _current.computeLuminance() > 0.5
-                          ? Colors.black54
-                          : Colors.white70,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ColoredBox(color: _current),
+                  CustomPaint(painter: RibTexturePainter(baseColor: _current)),
+                  Center(
+                    child: Text(
+                      context.loc.t('탭하여 이 색상 선택', '탭하여 이 색상 선택'),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: _current.computeLuminance() > 0.5
+                            ? Colors.black54
+                            : Colors.white70,
+                      ),
                     ),
                   ),
-                ),
-              ]),
+                ],
+              ),
             ),
           ),
         ),
         const SizedBox(height: 10),
-        _slider(context.loc.t('색조', '색조'), _hue, 0, 360,
-            (v) => setState(() => _hue = v),
-            isHue: true),
-        _slider(context.loc.t('채도', '채도'), _sat, 0, 1,
-            (v) => setState(() => _sat = v)),
-        _slider(context.loc.t('명도', '명도'), _val, 0, 1,
-            (v) => setState(() => _val = v)),
+        _slider(
+          context.loc.t('색조', '색조'),
+          _hue,
+          0,
+          360,
+          (v) => setState(() => _hue = v),
+          isHue: true,
+        ),
+        _slider(
+          context.loc.t('채도', '채도'),
+          _sat,
+          0,
+          1,
+          (v) => setState(() => _sat = v),
+        ),
+        _slider(
+          context.loc.t('명도', '명도'),
+          _val,
+          0,
+          1,
+          (v) => setState(() => _val = v),
+        ),
       ],
     );
   }
@@ -805,24 +867,31 @@ class _HueBarState extends State<_HueBar> {
       children: [
         SizedBox(
           width: 28,
-          child: Text(label,
-              style: const TextStyle(fontSize: 10, color: Color(0xFF888888))),
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 10, color: Color(0xFF888888)),
+          ),
         ),
         Expanded(
           child: isHue
               ? SliderTheme(
                   data: SliderTheme.of(context).copyWith(
                     trackHeight: 8,
-                    thumbShape:
-                        const RoundSliderThumbShape(enabledThumbRadius: 8),
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 8,
+                    ),
                     overlayShape: SliderComponentShape.noOverlay,
                   ),
                   child: Slider(
                     value: value,
                     min: min,
                     max: max,
-                    activeColor:
-                        HSVColor.fromAHSV(1.0, value, 1.0, 1.0).toColor(),
+                    activeColor: HSVColor.fromAHSV(
+                      1.0,
+                      value,
+                      1.0,
+                      1.0,
+                    ).toColor(),
                     inactiveColor: const Color(0xFFE0E0E0),
                     onChanged: onChanged,
                   ),
@@ -897,8 +966,11 @@ class ColorSelectButton extends StatelessWidget {
               ),
               const SizedBox(width: 10),
             ] else ...[
-              const Icon(Icons.palette_outlined,
-                  size: 20, color: Color(0xFF888888)),
+              const Icon(
+                Icons.palette_outlined,
+                size: 20,
+                color: Color(0xFF888888),
+              ),
               const SizedBox(width: 10),
             ],
             Expanded(
@@ -915,8 +987,11 @@ class ColorSelectButton extends StatelessWidget {
                 ),
               ),
             ),
-            const Icon(Icons.chevron_right_rounded,
-                size: 20, color: Color(0xFFAAAAAA)),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: Color(0xFFAAAAAA),
+            ),
           ],
         ),
       ),
@@ -982,8 +1057,11 @@ class _InlineColorChartState extends State<InlineColorChart>
 
   void _applyHSL() {
     final c = HSLColor.fromAHSL(
-            1.0, _hue, _sat.clamp(0.0, 1.0), _lit.clamp(0.05, 0.95))
-        .toColor();
+      1.0,
+      _hue,
+      _sat.clamp(0.0, 1.0),
+      _lit.clamp(0.05, 0.95),
+    ).toColor();
     final hex = c.toARGB32().toRadixString(16).substring(2).toUpperCase();
     widget.onColorSelected(context.loc.t('커스텀 _', '커스텀 (#$hex)'), c);
   }
@@ -1022,8 +1100,9 @@ class _InlineColorChartState extends State<InlineColorChart>
 
   void _onCodeSubmit() {
     final code = _codeCtrl.text.trim().toUpperCase();
-    final found = AppColorPalette.registeredColors
-        .where((c) => (c['code'] as String).toUpperCase() == code);
+    final found = AppColorPalette.registeredColors.where(
+      (c) => (c['code'] as String).toUpperCase() == code,
+    );
     if (found.isNotEmpty) {
       final c = found.first;
       widget.onColorSelected(c['name'] as String, Color(c['hex'] as int));
@@ -1049,8 +1128,10 @@ class _InlineColorChartState extends State<InlineColorChart>
     }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-          content: Text(
-              context.loc.t('6자리_HEX_코드를_입력해_21e929', '6자리 HEX 코드를 입력해주세요'))),
+        content: Text(
+          context.loc.t('6자리_HEX_코드를_입력해_21e929', '6자리 HEX 코드를 입력해주세요'),
+        ),
+      ),
     );
   }
 
@@ -1090,25 +1171,32 @@ class _InlineColorChartState extends State<InlineColorChart>
                 ),
               ),
               const SizedBox(width: 8),
-              Text(widget.label,
-                  style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A1A1A))),
+              Text(
+                widget.label,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1A1A1A),
+                ),
+              ),
               if (widget.required) ...const [
                 SizedBox(width: 4),
-                Text('*',
-                    style: TextStyle(
-                        color: Colors.red,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700)),
+                Text(
+                  '*',
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
               const Spacer(),
               if (widget.selectedColorName != null) ...[
                 RibColorSwatch(
                   color: widget.selectedColor ?? Colors.transparent,
                   size: 20,
-                  isLight: (widget.selectedColor ?? Colors.white)
+                  isLight:
+                      (widget.selectedColor ?? Colors.white)
                           .computeLuminance() >
                       0.5,
                   accentColor: widget.accentColor,
@@ -1117,9 +1205,10 @@ class _InlineColorChartState extends State<InlineColorChart>
                 Text(
                   widget.selectedColorName!,
                   style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: widget.accentColor),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: widget.accentColor,
+                  ),
                 ),
               ],
             ],
@@ -1141,10 +1230,14 @@ class _InlineColorChartState extends State<InlineColorChart>
               indicatorSize: TabBarIndicatorSize.tab,
               labelColor: Colors.white,
               unselectedLabelColor: const Color(0xFF666666),
-              labelStyle:
-                  const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
-              unselectedLabelStyle:
-                  const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+              labelStyle: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+              unselectedLabelStyle: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
               dividerColor: Colors.transparent,
               tabs: [
                 Tab(text: loc.colorPickerRib19),
@@ -1159,11 +1252,7 @@ class _InlineColorChartState extends State<InlineColorChart>
             height: 230,
             child: TabBarView(
               controller: _tabCtrl,
-              children: [
-                _buildRib19(),
-                _buildExtended(),
-                _buildHex(),
-              ],
+              children: [_buildRib19(), _buildExtended(), _buildHex()],
             ),
           ),
           // ── HSL 조절 패널 (TabBarView 밖 - 레이아웃 안전) ──
@@ -1195,8 +1284,10 @@ class _InlineColorChartState extends State<InlineColorChart>
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 130),
                   width: 40,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 3,
+                    horizontal: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: isSel
                         ? color.withValues(alpha: 0.10)
@@ -1217,22 +1308,25 @@ class _InlineColorChartState extends State<InlineColorChart>
                         accentColor: widget.accentColor,
                         isLight: isLight,
                         child: isSel
-                            ? Icon(Icons.check_rounded,
+                            ? Icon(
+                                Icons.check_rounded,
                                 size: 12,
-                                color: isLight ? Colors.black87 : Colors.white)
+                                color: isLight ? Colors.black87 : Colors.white,
+                              )
                             : null,
                       ),
                       const SizedBox(height: 2),
-                      Text(code,
-                          style: TextStyle(
-                            fontSize: 8.5,
-                            fontWeight:
-                                isSel ? FontWeight.w900 : FontWeight.w600,
-                            color: isSel
-                                ? widget.accentColor
-                                : const Color(0xFF444444),
-                          ),
-                          textAlign: TextAlign.center),
+                      Text(
+                        code,
+                        style: TextStyle(
+                          fontSize: 8.5,
+                          fontWeight: isSel ? FontWeight.w900 : FontWeight.w600,
+                          color: isSel
+                              ? widget.accentColor
+                              : const Color(0xFF444444),
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ],
                   ),
                 ),
@@ -1248,22 +1342,34 @@ class _InlineColorChartState extends State<InlineColorChart>
                   controller: _codeCtrl,
                   textCapitalization: TextCapitalization.characters,
                   style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                   decoration: InputDecoration(
-                    hintText:
-                        context.loc.t('코드 입력 예 K N FP', '코드 입력 (예: K, N, FP)'),
-                    hintStyle:
-                        const TextStyle(fontSize: 12, color: Color(0xFFAAAAAA)),
+                    hintText: context.loc.t(
+                      '코드 입력 예 K N FP',
+                      '코드 입력 (예: K, N, FP)',
+                    ),
+                    hintStyle: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFFAAAAAA),
+                    ),
                     isDense: true,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Color(0xFFDDDDDD))),
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFFDDDDDD)),
+                    ),
                     focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide:
-                            BorderSide(color: widget.accentColor, width: 1.5)),
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(
+                        color: widget.accentColor,
+                        width: 1.5,
+                      ),
+                    ),
                     errorText: _codeError,
                     errorStyle: const TextStyle(fontSize: 10),
                   ),
@@ -1276,16 +1382,23 @@ class _InlineColorChartState extends State<InlineColorChart>
                 style: ElevatedButton.styleFrom(
                   backgroundColor: widget.accentColor,
                   foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8)),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                   minimumSize: const Size(0, 38),
                   elevation: 0,
                 ),
-                child: Text(loc.selectBtn,
-                    style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w700)),
+                child: Text(
+                  loc.selectBtn,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
@@ -1312,8 +1425,10 @@ class _InlineColorChartState extends State<InlineColorChart>
         final isLight = color.computeLuminance() > 0.5;
         final isSel = _showAdjust && _baseColor.toARGB32() == color.toARGB32();
         return GestureDetector(
-          onTap: () => _selectBaseColor(color,
-              context.loc.t('커스텀 _color', '커스텀 (#${_colorToHex(color)})')),
+          onTap: () => _selectBaseColor(
+            color,
+            context.loc.t('커스텀 _color', '커스텀 (#${_colorToHex(color)})'),
+          ),
           child: RibColorSwatch(
             color: color,
             size: 26,
@@ -1322,8 +1437,11 @@ class _InlineColorChartState extends State<InlineColorChart>
             accentColor: widget.accentColor,
             isLight: isLight,
             child: isSel
-                ? Icon(Icons.check_rounded,
-                    size: 10, color: isLight ? Colors.black87 : Colors.white)
+                ? Icon(
+                    Icons.check_rounded,
+                    size: 10,
+                    color: isLight ? Colors.black87 : Colors.white,
+                  )
                 : null,
           ),
         );
@@ -1334,8 +1452,11 @@ class _InlineColorChartState extends State<InlineColorChart>
   // HSL 조절 패널 (TabBarView 밖 - 레이아웃 안전)
   Widget _buildHslPanel() {
     final adjColor = HSLColor.fromAHSL(
-            1.0, _hue, _sat.clamp(0.0, 1.0), _lit.clamp(0.05, 0.95))
-        .toColor();
+      1.0,
+      _hue,
+      _sat.clamp(0.0, 1.0),
+      _lit.clamp(0.05, 0.95),
+    ).toColor();
     return Container(
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -1360,26 +1481,34 @@ class _InlineColorChartState extends State<InlineColorChart>
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('#${_colorToHex(adjColor)}',
-                    style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1)),
+                child: Text(
+                  '#${_colorToHex(adjColor)}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                  ),
+                ),
               ),
               GestureDetector(
                 onTap: _applyHSL,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: widget.accentColor,
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(context.loc.t('적용', '적용'),
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700)),
+                  child: Text(
+                    context.loc.t('적용', '적용'),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -1388,15 +1517,17 @@ class _InlineColorChartState extends State<InlineColorChart>
           _SliderRow(
             label: context.loc.t('색조', '색조'),
             value: _hue / 360,
-            trackGradient: const LinearGradient(colors: [
-              Color(0xFFFF0000),
-              Color(0xFFFFFF00),
-              Color(0xFF00FF00),
-              Color(0xFF00FFFF),
-              Color(0xFF0000FF),
-              Color(0xFFFF00FF),
-              Color(0xFFFF0000),
-            ]),
+            trackGradient: const LinearGradient(
+              colors: [
+                Color(0xFFFF0000),
+                Color(0xFFFFFF00),
+                Color(0xFF00FF00),
+                Color(0xFF00FFFF),
+                Color(0xFF0000FF),
+                Color(0xFFFF00FF),
+                Color(0xFFFF0000),
+              ],
+            ),
             onChanged: (v) => setState(() {
               _hue = v * 360;
               _applyHSL();
@@ -1405,10 +1536,12 @@ class _InlineColorChartState extends State<InlineColorChart>
           _SliderRow(
             label: context.loc.t('채도', '채도'),
             value: _sat,
-            trackGradient: LinearGradient(colors: [
-              HSLColor.fromAHSL(1.0, _hue, 0.0, _lit).toColor(),
-              HSLColor.fromAHSL(1.0, _hue, 1.0, _lit).toColor(),
-            ]),
+            trackGradient: LinearGradient(
+              colors: [
+                HSLColor.fromAHSL(1.0, _hue, 0.0, _lit).toColor(),
+                HSLColor.fromAHSL(1.0, _hue, 1.0, _lit).toColor(),
+              ],
+            ),
             onChanged: (v) => setState(() {
               _sat = v;
               _applyHSL();
@@ -1417,11 +1550,13 @@ class _InlineColorChartState extends State<InlineColorChart>
           _SliderRow(
             label: context.loc.t('밝기', '밝기'),
             value: _lit,
-            trackGradient: LinearGradient(colors: [
-              Colors.black,
-              HSLColor.fromAHSL(1.0, _hue, _sat, 0.5).toColor(),
-              Colors.white,
-            ]),
+            trackGradient: LinearGradient(
+              colors: [
+                Colors.black,
+                HSLColor.fromAHSL(1.0, _hue, _sat, 0.5).toColor(),
+                Colors.white,
+              ],
+            ),
             onChanged: (v) => setState(() {
               _lit = v;
               _applyHSL();
@@ -1443,23 +1578,26 @@ class _InlineColorChartState extends State<InlineColorChart>
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: Stack(fit: StackFit.expand, children: [
-              ColoredBox(color: _hexPreview),
-              CustomPaint(painter: RibTexturePainter(baseColor: _hexPreview)),
-              Center(
-                child: Text(
-                  '#${_colorToHex(_hexPreview)}',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.5,
-                    color: _hexPreview.computeLuminance() > 0.5
-                        ? Colors.black87
-                        : Colors.white,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: _hexPreview),
+                CustomPaint(painter: RibTexturePainter(baseColor: _hexPreview)),
+                Center(
+                  child: Text(
+                    '#${_colorToHex(_hexPreview)}',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.5,
+                      color: _hexPreview.computeLuminance() > 0.5
+                          ? Colors.black87
+                          : Colors.white,
+                    ),
                   ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 10),
@@ -1474,23 +1612,32 @@ class _InlineColorChartState extends State<InlineColorChart>
                   LengthLimitingTextInputFormatter(7),
                 ],
                 style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.5,
+                ),
                 decoration: InputDecoration(
                   hintText: '#FF0000',
-                  hintStyle:
-                      const TextStyle(fontSize: 13, color: Color(0xFFCCCCCC)),
+                  hintStyle: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFFCCCCCC),
+                  ),
                   isDense: true,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFDDDDDD))),
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Color(0xFFDDDDDD)),
+                  ),
                   focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide:
-                          BorderSide(color: widget.accentColor, width: 1.5)),
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(
+                      color: widget.accentColor,
+                      width: 1.5,
+                    ),
+                  ),
                 ),
                 onChanged: (v) {
                   final raw = v.trim().replaceAll('#', '');
@@ -1510,22 +1657,31 @@ class _InlineColorChartState extends State<InlineColorChart>
               style: ElevatedButton.styleFrom(
                 backgroundColor: widget.accentColor,
                 foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 minimumSize: const Size(0, 42),
                 elevation: 0,
               ),
-              child: Text(loc.applyBtn,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700)),
+              child: Text(
+                loc.applyBtn,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         ),
         const SizedBox(height: 10),
-        Text(loc.goljiQuickRef,
-            style: const TextStyle(fontSize: 11, color: Color(0xFF888888))),
+        Text(
+          loc.goljiQuickRef,
+          style: const TextStyle(fontSize: 11, color: Color(0xFF888888)),
+        ),
         const SizedBox(height: 6),
         Wrap(
           spacing: 4,
@@ -1577,8 +1733,10 @@ class _SliderRow extends StatelessWidget {
       children: [
         SizedBox(
           width: 28,
-          child: Text(label,
-              style: const TextStyle(fontSize: 10, color: Color(0xFF666666))),
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 10, color: Color(0xFF666666)),
+          ),
         ),
         Expanded(
           child: Stack(

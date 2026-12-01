@@ -69,12 +69,7 @@ class AppConstants {
   ];
 
   // Sort Options
-  static const List<String> sortOptions = [
-    '최신순',
-    '가격 낮은 순',
-    '가격 높은 순',
-    '인기순',
-  ];
+  static const List<String> sortOptions = ['최신순', '가격 낮은 순', '가격 높은 순', '인기순'];
 
   // Size Options
   // 성인 사이즈: S~XL (기본 범위, 요구사항: S부터 XL까지)
@@ -129,7 +124,7 @@ class AppConstants {
       'name': '차콜블랙',
       'nameEn': 'CB (Charcoal Black)',
       'hex': 0xFF242424,
-      'isFree': false
+      'isFree': false,
     },
     {'name': '네이비', 'nameEn': 'N (Navy)', 'hex': 0xFF2A3668, 'isFree': false},
     {'name': '화이트', 'nameEn': 'W (White)', 'hex': 0xFFF2F2F2, 'isFree': false},
@@ -138,81 +133,81 @@ class AppConstants {
       'name': '다크그레이',
       'nameEn': 'DG (D.Gray)',
       'hex': 0xFF424242,
-      'isFree': false
+      'isFree': false,
     },
     {
       'name': '스카이블루',
       'nameEn': 'SB (Sky Blue)',
       'hex': 0xFF92C9F8,
-      'isFree': false
+      'isFree': false,
     },
     {'name': '블루', 'nameEn': 'B (Blue)', 'hex': 0xFF3A6ACD, 'isFree': false},
     {
       'name': '다크블루',
       'nameEn': 'DB (D.Blue)',
       'hex': 0xFF485685,
-      'isFree': false
+      'isFree': false,
     },
     {
       'name': '스킨핑크',
       'nameEn': 'SP (Skin Pink)',
       'hex': 0xFFE7C6BF,
-      'isFree': false
+      'isFree': false,
     },
     {
       'name': '라이트핑크',
       'nameEn': 'LP (Lt.Pink)',
       'hex': 0xFFE6A8B1,
-      'isFree': false
+      'isFree': false,
     },
     {
       'name': '아이보리',
       'nameEn': 'IO (Ivory)',
       'hex': 0xFFD2CEC3,
-      'isFree': false
+      'isFree': false,
     },
     {
       'name': '라이트그레이',
       'nameEn': 'LG (Lt.Gray)',
       'hex': 0xFFBDBDBD,
-      'isFree': false
+      'isFree': false,
     },
     {'name': '레드', 'nameEn': 'R (Red)', 'hex': 0xFFE03430, 'isFree': false},
     {
       'name': '퍼플네이비',
       'nameEn': 'PP (PP Navy)',
       'hex': 0xFF363752,
-      'isFree': false
+      'isFree': false,
     },
     {
       'name': '올리브그린',
       'nameEn': 'ND (Olive)',
       'hex': 0xFF4B5441,
-      'isFree': false
+      'isFree': false,
     },
     {
       'name': '틸블루',
       'nameEn': 'BB (Teal Blue)',
       'hex': 0xFF116977,
-      'isFree': true
+      'isFree': true,
     },
     {
       'name': '형광핑크',
       'nameEn': 'FP (Neon Pink)',
       'hex': 0xFFFD1691,
-      'isFree': false
+      'isFree': false,
     },
     {
       'name': '형광오렌지',
       'nameEn': 'FO (Neon Org)',
       'hex': 0xFFFE6502,
-      'isFree': false
+      'isFree': false,
     },
     {
       'name': '형광그린',
       'nameEn': 'FG (Neon Grn)',
       'hex': 0xFF7FD905,
-      'isFree': false
+      'isFree': false,
     },
   ];
 
@@ -223,49 +218,49 @@ class AppConstants {
       'height': '154~159',
       'weight': '44~51',
       'chest': '85',
-      'waist': '26~28'
+      'waist': '26~28',
     },
     {
       'size': 'S(90)',
       'height': '160~165',
       'weight': '52~60',
       'chest': '90',
-      'waist': '28~30'
+      'waist': '28~30',
     },
     {
       'size': 'M(95)',
       'height': '166~172',
       'weight': '61~71',
       'chest': '95',
-      'waist': '30~32'
+      'waist': '30~32',
     },
     {
       'size': 'L(100)',
       'height': '172~177',
       'weight': '72~78',
       'chest': '100',
-      'waist': '32~34'
+      'waist': '32~34',
     },
     {
       'size': 'XL(105)',
       'height': '177~182',
       'weight': '79~85',
       'chest': '105',
-      'waist': '34~36'
+      'waist': '34~36',
     },
     {
       'size': '2XL(110)',
       'height': '182~187',
       'weight': '86~91',
       'chest': '110',
-      'waist': '36~38'
+      'waist': '36~38',
     },
     {
       'size': '3XL(115)',
       'height': '187~191',
       'weight': '91~96',
       'chest': '115',
-      'waist': '38~40'
+      'waist': '38~40',
     },
   ];
 
@@ -278,7 +273,7 @@ class AppConstants {
       'size': 'J-XL(75)',
       'height': '130~139',
       'weight': '26~34',
-      'age': '10~11세'
+      'age': '10~11세',
     },
     {'size': 'J-2XL(80)', 'height': '140~153', 'weight': '35~43', 'age': ''},
   ];
@@ -318,10 +313,7 @@ class AppConstants {
   // ── 원단 소재 (심리스/일반) 선택 옵션 ──
   // 단체커스텀: 심리스(무봉제) / 일반(봉제) 선택 가능
   // 기성품: 일반(봉제)만 가능
-  static const List<String> fabricTypes = [
-    '일반 봉제',
-    '심리스 (무봉제)',
-  ];
+  static const List<String> fabricTypes = ['일반 봉제', '심리스 (무봉제)'];
 
   // ── 무게 선택 옵션 ──
   static const List<String> fabricWeights = ['80g', '90g'];
@@ -410,7 +402,7 @@ class AppConstants {
   // 싱글렛세트는 성별로 자동고정
   static const List<String> bottomLengthCategories = [
     '싱글렛 A타입',
-    '싱글렛 B타입'
+    '싱글렛 B타입',
   ]; // 상의>싱글렛 타입
 
   // 타이즈는 선택한 하위카테고리(길이)를 그대로 사용
@@ -421,7 +413,7 @@ class AppConstants {
   // ── 기성품 색상 K/PP 기본 색상 (추가비용 없음) ──
   static const List<String> freeColors = [
     'K (블랙)',
-    'BB (틸블루)'
+    'BB (틸블루)',
   ]; // K/틸블루 기본 색상 (추가비용 없음)
   static const int extraColorPrice = 20000; // K/PP 외 색상 추가비용
 

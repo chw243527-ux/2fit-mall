@@ -185,7 +185,9 @@ class PaymentService {
       );
     } catch (e) {
       return const PaymentResult(
-          success: false, error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        success: false,
+        error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+      );
     }
   }
 
@@ -246,7 +248,9 @@ class PaymentService {
         );
       }
       return const PaymentResult(
-          success: false, error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        success: false,
+        error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+      );
     }
   }
 
@@ -326,7 +330,9 @@ class PaymentService {
       );
     } catch (e) {
       return const CashReceiptResult(
-          success: false, error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        success: false,
+        error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+      );
     }
   }
 
@@ -342,7 +348,8 @@ class PaymentService {
       final response = await http
           .post(
             Uri.parse(
-                'https://api.tosspayments.com/v1/payments/$paymentKey/cash-receipts'),
+              'https://api.tosspayments.com/v1/payments/$paymentKey/cash-receipts',
+            ),
             headers: {
               'Authorization': 'Basic $credentials',
               'Content-Type': 'application/json',
@@ -383,7 +390,9 @@ class PaymentService {
         );
       }
       return const CashReceiptResult(
-          success: false, error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        success: false,
+        error: '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+      );
     }
   }
 

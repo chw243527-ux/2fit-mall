@@ -34,7 +34,7 @@ class CategoryService {
       '롱 슬리브',
       '맨투맨',
       '후드집업',
-      '트레이닝 집업'
+      '트레이닝 집업',
     ],
     '하의': ['타이즈', '남성 5부', '여성 2.5부', '숏츠', '트레이닝바지'],
     '세트': ['싱글렛세트A타입', '트레이닝복세트'],
@@ -53,19 +53,18 @@ class CategoryService {
   static Map<String, List<String>> _hiddenSubCats = <String, List<String>>{};
   static String _key(String main, String middle) => '$main::$middle';
   static Map<String, List<String>> _copy(Map<String, List<String>> source) => {
-        for (final e in source.entries) e.key: List<String>.from(e.value),
-      };
+    for (final e in source.entries) e.key: List<String>.from(e.value),
+  };
   static Map<String, List<String>> _defaultMiddles() => {
-        for (final main in defaultMainCategories)
-          main: List<String>.from(defaultMiddleCategories),
-      };
+    for (final main in defaultMainCategories)
+      main: List<String>.from(defaultMiddleCategories),
+  };
   static Map<String, List<String>> _defaultSubs() => {
-        // 기본 하위 카테고리는 일반 중위 카테고리에만 둡니다.
-        // 기성품·단체주문은 관리자가 필요에 따라 별도로 등록합니다.
-        for (final main in defaultMainCategories)
-          _key(main, '일반'):
-              List<String>.from(defaultSubCatMap[main] ?? const []),
-      };
+    // 기본 하위 카테고리는 일반 중위 카테고리에만 둡니다.
+    // 기성품·단체주문은 관리자가 필요에 따라 별도로 등록합니다.
+    for (final main in defaultMainCategories)
+      _key(main, '일반'): List<String>.from(defaultSubCatMap[main] ?? const []),
+  };
 
   static Future<void> load() async {
     try {
@@ -141,19 +140,22 @@ class CategoryService {
   static List<String> middleCatsFor(String main) =>
       List<String>.from(middleCatMap[main] ?? const ['일반']);
   static Map<String, List<String>> get subCatMap => {
-        for (final main in mainCategories) main: subCatsFor(main),
-      };
+    for (final main in mainCategories) main: subCatsFor(main),
+  };
   static List<String> subCatsFor(String main, [String middle = '일반']) =>
-      List<String>.from(_cachedSubCatMap?[_key(main, middle)] ??
-          _cachedSubCatMap?[main] ??
-          const []);
-  static List<String> visibleMiddleCatsFor(String main) => middleCatsFor(main)
-      .where((name) => !isMiddleCategoryHidden(main, name))
-      .toList();
+      List<String>.from(
+        _cachedSubCatMap?[_key(main, middle)] ??
+            _cachedSubCatMap?[main] ??
+            const [],
+      );
+  static List<String> visibleMiddleCatsFor(String main) => middleCatsFor(
+    main,
+  ).where((name) => !isMiddleCategoryHidden(main, name)).toList();
   static List<String> visibleSubCatsFor(String main, [String middle = '일반']) =>
-      subCatsFor(main, middle)
-          .where((name) => !isSubCategoryHidden(main, middle, name))
-          .toList();
+      subCatsFor(
+        main,
+        middle,
+      ).where((name) => !isSubCategoryHidden(main, middle, name)).toList();
 
   static bool isMainCategoryHidden(String name) =>
       _hiddenMainCats.contains(name);
@@ -183,31 +185,45 @@ class CategoryService {
     final hidden = List<String>.from(_hiddenMainCats);
     hidden.contains(name) ? hidden.remove(name) : hidden.add(name);
     await _saveAndCache(
-        mainCategories, middleCatMap, _cachedSubCatMap ?? _defaultSubs(),
-        hiddenMain: hidden);
+      mainCategories,
+      middleCatMap,
+      _cachedSubCatMap ?? _defaultSubs(),
+      hiddenMain: hidden,
+    );
   }
 
   static Future<void> toggleMiddleCategoryVisibility(
-      String main, String middle) async {
+    String main,
+    String middle,
+  ) async {
     final hidden = _copy(_hiddenMiddleCats);
     final list = List<String>.from(hidden[main] ?? const <String>[]);
     list.contains(middle) ? list.remove(middle) : list.add(middle);
     hidden[main] = list;
     await _saveAndCache(
-        mainCategories, middleCatMap, _cachedSubCatMap ?? _defaultSubs(),
-        hiddenMiddle: hidden);
+      mainCategories,
+      middleCatMap,
+      _cachedSubCatMap ?? _defaultSubs(),
+      hiddenMiddle: hidden,
+    );
   }
 
   static Future<void> toggleSubCategoryVisibility(
-      String main, String middle, String sub) async {
+    String main,
+    String middle,
+    String sub,
+  ) async {
     final hidden = _copy(_hiddenSubCats);
     final key = _key(main, middle);
     final list = List<String>.from(hidden[key] ?? const <String>[]);
     list.contains(sub) ? list.remove(sub) : list.add(sub);
     hidden[key] = list;
     await _saveAndCache(
-        mainCategories, middleCatMap, _cachedSubCatMap ?? _defaultSubs(),
-        hiddenSub: hidden);
+      mainCategories,
+      middleCatMap,
+      _cachedSubCatMap ?? _defaultSubs(),
+      hiddenSub: hidden,
+    );
   }
 
   static Future<void> addMainCategory(String name) async {
@@ -236,16 +252,18 @@ class CategoryService {
       final key = e.key.startsWith(prefix)
           ? '$value::${e.key.substring(prefix.length)}'
           : e.key == oldName
-              ? value
-              : e.key;
+          ? value
+          : e.key;
       subs[key] = List<String>.from(e.value);
     }
-    final hiddenMain =
-        _hiddenMainCats.map((name) => name == oldName ? value : name).toList();
+    final hiddenMain = _hiddenMainCats
+        .map((name) => name == oldName ? value : name)
+        .toList();
     final hiddenMiddle = <String, List<String>>{};
     for (final e in _hiddenMiddleCats.entries) {
-      hiddenMiddle[e.key == oldName ? value : e.key] =
-          List<String>.from(e.value);
+      hiddenMiddle[e.key == oldName ? value : e.key] = List<String>.from(
+        e.value,
+      );
     }
     final hiddenSub = <String, List<String>>{};
     for (final e in _hiddenSubCats.entries) {
@@ -255,14 +273,20 @@ class CategoryService {
           : e.key;
       hiddenSub[key] = List<String>.from(e.value);
     }
-    await _saveAndCache(mains, middles, subs,
-        hiddenMain: hiddenMain,
-        hiddenMiddle: hiddenMiddle,
-        hiddenSub: hiddenSub);
+    await _saveAndCache(
+      mains,
+      middles,
+      subs,
+      hiddenMain: hiddenMain,
+      hiddenMiddle: hiddenMiddle,
+      hiddenSub: hiddenSub,
+    );
   }
 
   static Future<void> copyMainCategory(
-      String sourceName, String newName) async {
+    String sourceName,
+    String newName,
+  ) async {
     final value = newName.trim();
     if (value.isEmpty || mainCategories.contains(value)) return;
     final mains = List<String>.from(mainCategories)..add(value);
@@ -289,10 +313,14 @@ class CategoryService {
     final hiddenMiddle = _copy(_hiddenMiddleCats)..remove(name);
     final hiddenSub = _copy(_hiddenSubCats)
       ..removeWhere((key, _) => key.startsWith('$name::') || key == name);
-    await _saveAndCache(mains, middles, subs,
-        hiddenMain: hiddenMain,
-        hiddenMiddle: hiddenMiddle,
-        hiddenSub: hiddenSub);
+    await _saveAndCache(
+      mains,
+      middles,
+      subs,
+      hiddenMain: hiddenMain,
+      hiddenMiddle: hiddenMiddle,
+      hiddenSub: hiddenSub,
+    );
   }
 
   static Future<void> addMiddleCategory(String main, String name) async {
@@ -308,7 +336,10 @@ class CategoryService {
   }
 
   static Future<void> renameMiddleCategory(
-      String main, String oldName, String newName) async {
+    String main,
+    String oldName,
+    String newName,
+  ) async {
     final value = newName.trim();
     final list = middleCatsFor(main);
     if (value.isEmpty || oldName == value || list.contains(value)) return;
@@ -320,8 +351,9 @@ class CategoryService {
       ..[_key(main, value)] = (_cachedSubCatMap?[_key(main, oldName)] ?? [])
       ..remove(_key(main, oldName));
     final hiddenMiddle = _copy(_hiddenMiddleCats);
-    final hiddenList =
-        List<String>.from(hiddenMiddle[main] ?? const <String>[]);
+    final hiddenList = List<String>.from(
+      hiddenMiddle[main] ?? const <String>[],
+    );
     if (hiddenList.remove(oldName)) hiddenList.add(value);
     hiddenMiddle[main] = hiddenList;
     final hiddenSub = _copy(_hiddenSubCats);
@@ -330,8 +362,13 @@ class CategoryService {
     if (hiddenSub.containsKey(oldKey)) {
       hiddenSub[newKey] = hiddenSub.remove(oldKey)!;
     }
-    await _saveAndCache(List<String>.from(mainCategories), middles, subs,
-        hiddenMiddle: hiddenMiddle, hiddenSub: hiddenSub);
+    await _saveAndCache(
+      List<String>.from(mainCategories),
+      middles,
+      subs,
+      hiddenMiddle: hiddenMiddle,
+      hiddenSub: hiddenSub,
+    );
   }
 
   static Future<void> removeMiddleCategory(String main, String name) async {
@@ -341,15 +378,24 @@ class CategoryService {
     final middles = _copy(middleCatMap)..[main] = list;
     final subs = _copy(_cachedSubCatMap ?? {})..remove(_key(main, name));
     final hiddenMiddle = _copy(_hiddenMiddleCats);
-    hiddenMiddle[main] =
-        List<String>.from(hiddenMiddle[main] ?? const <String>[])..remove(name);
+    hiddenMiddle[main] = List<String>.from(
+      hiddenMiddle[main] ?? const <String>[],
+    )..remove(name);
     final hiddenSub = _copy(_hiddenSubCats)..remove(_key(main, name));
-    await _saveAndCache(List<String>.from(mainCategories), middles, subs,
-        hiddenMiddle: hiddenMiddle, hiddenSub: hiddenSub);
+    await _saveAndCache(
+      List<String>.from(mainCategories),
+      middles,
+      subs,
+      hiddenMiddle: hiddenMiddle,
+      hiddenSub: hiddenSub,
+    );
   }
 
   static Future<void> copyMiddleCategory(
-      String main, String sourceName, String newName) async {
+    String main,
+    String sourceName,
+    String newName,
+  ) async {
     final value = newName.trim();
     final list = middleCatsFor(main);
     if (value.isEmpty || list.contains(value) || !list.contains(sourceName)) {
@@ -364,29 +410,44 @@ class CategoryService {
     await _saveAndCache(List<String>.from(mainCategories), middles, subs);
   }
 
-  static Future<void> addSubCategory(String main, String name,
-      [String middle = '일반']) async {
+  static Future<void> addSubCategory(
+    String main,
+    String name, [
+    String middle = '일반',
+  ]) async {
     final key = _key(main, middle);
     final subs = _copy(_cachedSubCatMap ?? {})
       ..[key] = List<String>.from(_cachedSubCatMap?[key] ?? []);
     if (subs[key]!.contains(name)) return;
     subs[key]!.add(name);
     await _saveAndCache(
-        List<String>.from(mainCategories), _copy(middleCatMap), subs);
+      List<String>.from(mainCategories),
+      _copy(middleCatMap),
+      subs,
+    );
   }
 
-  static Future<void> removeSubCategory(String main, String name,
-      [String middle = '일반']) async {
+  static Future<void> removeSubCategory(
+    String main,
+    String name, [
+    String middle = '일반',
+  ]) async {
     final key = _key(main, middle);
     final list = List<String>.from(_cachedSubCatMap?[key] ?? [])..remove(name);
     final subs = _copy(_cachedSubCatMap ?? {})..[key] = list;
     await _saveAndCache(
-        List<String>.from(mainCategories), _copy(middleCatMap), subs);
+      List<String>.from(mainCategories),
+      _copy(middleCatMap),
+      subs,
+    );
   }
 
   static Future<void> renameSubCategory(
-      String main, String oldName, String newName,
-      [String middle = '일반']) async {
+    String main,
+    String oldName,
+    String newName, [
+    String middle = '일반',
+  ]) async {
     final value = newName.trim();
     final key = _key(main, middle);
     final list = List<String>.from(_cachedSubCatMap?[key] ?? []);
@@ -397,19 +458,32 @@ class CategoryService {
     list[i] = value;
     final subs = _copy(_cachedSubCatMap ?? {})..[key] = list;
     await _saveAndCache(
-        List<String>.from(mainCategories), _copy(middleCatMap), subs);
+      List<String>.from(mainCategories),
+      _copy(middleCatMap),
+      subs,
+    );
   }
 
-  static Future<void> reorderSubCategories(String main, List<String> order,
-      [String middle = '일반']) async {
+  static Future<void> reorderSubCategories(
+    String main,
+    List<String> order, [
+    String middle = '일반',
+  ]) async {
     final subs = _copy(_cachedSubCatMap ?? {})
       ..[_key(main, middle)] = List<String>.from(order);
     await _saveAndCache(
-        List<String>.from(mainCategories), _copy(middleCatMap), subs);
+      List<String>.from(mainCategories),
+      _copy(middleCatMap),
+      subs,
+    );
   }
 
   static Future<void> copySubCategory(
-      String main, String middle, String sourceName, String newName) async {
+    String main,
+    String middle,
+    String sourceName,
+    String newName,
+  ) async {
     final value = newName.trim();
     final key = _key(main, middle);
     final list = List<String>.from(_cachedSubCatMap?[key] ?? []);
@@ -419,32 +493,49 @@ class CategoryService {
     list.add(value);
     final subs = _copy(_cachedSubCatMap ?? {})..[key] = list;
     await _saveAndCache(
-        List<String>.from(mainCategories), _copy(middleCatMap), subs);
+      List<String>.from(mainCategories),
+      _copy(middleCatMap),
+      subs,
+    );
   }
 
   static Future<void> reorderMainCategories(List<String> order) async =>
-      _saveAndCache(List<String>.from(order), _copy(middleCatMap),
-          _copy(_cachedSubCatMap ?? {}));
+      _saveAndCache(
+        List<String>.from(order),
+        _copy(middleCatMap),
+        _copy(_cachedSubCatMap ?? {}),
+      );
 
   static Future<void> resetToDefaults() async {
     final mains = List<String>.from(defaultMainCategories);
     final middles = _defaultMiddles();
     final subs = _defaultSubs();
-    await _saveAndCache(mains, middles, subs,
-        hiddenMain: <String>[],
-        hiddenMiddle: <String, List<String>>{},
-        hiddenSub: <String, List<String>>{});
+    await _saveAndCache(
+      mains,
+      middles,
+      subs,
+      hiddenMain: <String>[],
+      hiddenMiddle: <String, List<String>>{},
+      hiddenSub: <String, List<String>>{},
+    );
   }
 
-  static Future<void> _saveAndCache(List<String> mains,
-      Map<String, List<String>> middles, Map<String, List<String>> subs,
-      {List<String>? hiddenMain,
-      Map<String, List<String>>? hiddenMiddle,
-      Map<String, List<String>>? hiddenSub}) async {
-    await _save(mains, middles, subs,
-        hiddenMain: hiddenMain,
-        hiddenMiddle: hiddenMiddle,
-        hiddenSub: hiddenSub);
+  static Future<void> _saveAndCache(
+    List<String> mains,
+    Map<String, List<String>> middles,
+    Map<String, List<String>> subs, {
+    List<String>? hiddenMain,
+    Map<String, List<String>>? hiddenMiddle,
+    Map<String, List<String>>? hiddenSub,
+  }) async {
+    await _save(
+      mains,
+      middles,
+      subs,
+      hiddenMain: hiddenMain,
+      hiddenMiddle: hiddenMiddle,
+      hiddenSub: hiddenSub,
+    );
     _cachedMainCats = mains;
     _cachedMiddleCatMap = middles;
     _cachedSubCatMap = subs;
@@ -453,11 +544,14 @@ class CategoryService {
     if (hiddenSub != null) _hiddenSubCats = hiddenSub;
   }
 
-  static Future<void> _save(List<String> mains,
-      Map<String, List<String>> middles, Map<String, List<String>> subs,
-      {List<String>? hiddenMain,
-      Map<String, List<String>>? hiddenMiddle,
-      Map<String, List<String>>? hiddenSub}) async {
+  static Future<void> _save(
+    List<String> mains,
+    Map<String, List<String>> middles,
+    Map<String, List<String>> subs, {
+    List<String>? hiddenMain,
+    Map<String, List<String>>? hiddenMiddle,
+    Map<String, List<String>>? hiddenSub,
+  }) async {
     await _doc.set({
       'mainCategories': mains,
       'middleCatMap': middles,
@@ -465,7 +559,7 @@ class CategoryService {
       'hiddenMainCategories': hiddenMain ?? _hiddenMainCats,
       'hiddenMiddleCategories': hiddenMiddle ?? _hiddenMiddleCats,
       'hiddenSubCategories': hiddenSub ?? _hiddenSubCats,
-      'updatedAt': FieldValue.serverTimestamp()
+      'updatedAt': FieldValue.serverTimestamp(),
     });
   }
 

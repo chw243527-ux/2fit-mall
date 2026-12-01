@@ -98,12 +98,14 @@ List<CategoryData> getCategories(AppLocalizations loc) {
         final displayName = middle == '일반'
             ? translatedSub
             : '${loc.t(middle, middle)} · $translatedSub';
-        subList.add(SubCategory(
-          name: displayName,
-          filter: mainCat,
-          rawName: sub,
-          middleName: middle,
-        ));
+        subList.add(
+          SubCategory(
+            name: displayName,
+            filter: mainCat,
+            rawName: sub,
+            middleName: middle,
+          ),
+        );
       }
     }
     return CategoryData(
@@ -166,9 +168,9 @@ class _AppDrawerState extends State<AppDrawer> {
         'Google Play에서 설치한 Android 앱에서만 업데이트할 수 있습니다.',
       ManualUpdateResult.failed => '업데이트 확인에 실패했습니다. Play Store에서 직접 확인해 주세요.',
     };
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -188,8 +190,8 @@ class _AppDrawerState extends State<AppDrawer> {
               children: [
                 _sectionLabel('SHOP'),
                 ...categories.asMap().entries.map(
-                      (e) => _buildCategoryTile(context, e.key, e.value),
-                    ),
+                  (e) => _buildCategoryTile(context, e.key, e.value),
+                ),
                 _nikeRule(),
                 _sectionLabel('단체주문하기'),
                 _buildMenuTile(
@@ -218,8 +220,10 @@ class _AppDrawerState extends State<AppDrawer> {
                   label: loc.chatTitle,
                   onTap: () {
                     Navigator.pop(context);
-                    Navigator.push(context,
-                        MaterialPageRoute(builder: (_) => const ChatScreen()));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ChatScreen()),
+                    );
                   },
                 ),
                 _buildMenuTile(
@@ -229,9 +233,9 @@ class _AppDrawerState extends State<AppDrawer> {
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const NoticesScreen()));
+                      context,
+                      MaterialPageRoute(builder: (_) => const NoticesScreen()),
+                    );
                   },
                 ),
                 _buildMenuTile(
@@ -241,9 +245,11 @@ class _AppDrawerState extends State<AppDrawer> {
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const BrandStoryScreen()));
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const BrandStoryScreen(),
+                      ),
+                    );
                   },
                 ),
                 if (isAdmin) ...[
@@ -262,10 +268,10 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   Widget _nikeRule() => Container(
-        height: 1,
-        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        color: AppColors.border,
-      );
+    height: 1,
+    margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+    color: AppColors.border,
+  );
 
   Widget _sectionLabel(String title) {
     return Padding(
@@ -307,8 +313,9 @@ class _AppDrawerState extends State<AppDrawer> {
                     cat.name,
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight:
-                          isExpanded ? FontWeight.w800 : FontWeight.w500,
+                      fontWeight: isExpanded
+                          ? FontWeight.w800
+                          : FontWeight.w500,
                       color: isExpanded
                           ? AppColors.textPrimary
                           : AppColors.textPrimary,
@@ -362,8 +369,9 @@ class _AppDrawerState extends State<AppDrawer> {
         AnimatedCrossFade(
           firstChild: const SizedBox(width: double.infinity, height: 0),
           secondChild: _buildSubCategories(context, cat),
-          crossFadeState:
-              isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+          crossFadeState: isExpanded
+              ? CrossFadeState.showSecond
+              : CrossFadeState.showFirst,
           duration: const Duration(milliseconds: 200),
         ),
       ],
@@ -463,8 +471,9 @@ class _AppDrawerState extends State<AppDrawer> {
                       translatedMiddle,
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight:
-                            isExpanded ? FontWeight.w800 : FontWeight.w600,
+                        fontWeight: isExpanded
+                            ? FontWeight.w800
+                            : FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -528,8 +537,9 @@ class _AppDrawerState extends State<AppDrawer> {
               ),
             ),
           ),
-          ...grouped.entries
-              .map((entry) => buildMiddleRow(entry.key, entry.value)),
+          ...grouped.entries.map(
+            (entry) => buildMiddleRow(entry.key, entry.value),
+          ),
         ],
       ),
     );
@@ -578,8 +588,11 @@ class _AppDrawerState extends State<AppDrawer> {
                   ),
                 ),
               ),
-            const Icon(Icons.chevron_right_rounded,
-                size: 16, color: AppColors.border),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 16,
+              color: AppColors.border,
+            ),
           ],
         ),
       ),
@@ -604,8 +617,11 @@ class _AppDrawerState extends State<AppDrawer> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.admin_panel_settings_rounded,
-                color: AppColors.textPrimary, size: 20),
+            const Icon(
+              Icons.admin_panel_settings_rounded,
+              color: AppColors.textPrimary,
+              size: 20,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -624,13 +640,18 @@ class _AppDrawerState extends State<AppDrawer> {
                   Text(
                     loc.adminManageDesc,
                     style: const TextStyle(
-                        color: AppColors.textSecondary, fontSize: 11),
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_rounded,
-                color: AppColors.textPrimary, size: 16),
+            const Icon(
+              Icons.arrow_forward_rounded,
+              color: AppColors.textPrimary,
+              size: 16,
+            ),
           ],
         ),
       ),
@@ -664,8 +685,11 @@ class _AppDrawerState extends State<AppDrawer> {
                   ),
                   const Spacer(),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded,
-                        color: Colors.white70, size: 22),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white70,
+                      size: 22,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -677,18 +701,24 @@ class _AppDrawerState extends State<AppDrawer> {
                   widget.onNavigateToMyPage?.call();
                 },
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(8),
-                    border:
-                        Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.22),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.person_outline_rounded,
-                          color: Colors.white, size: 18),
+                      const Icon(
+                        Icons.person_outline_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                       const SizedBox(width: 10),
                       Consumer<LanguageProvider>(
                         builder: (_, lp, __) => Text(
@@ -702,8 +732,11 @@ class _AppDrawerState extends State<AppDrawer> {
                         ),
                       ),
                       const Spacer(),
-                      const Icon(Icons.arrow_forward_ios_rounded,
-                          color: Colors.white54, size: 14),
+                      const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        color: Colors.white54,
+                        size: 14,
+                      ),
                     ],
                   ),
                 ),
@@ -751,7 +784,9 @@ class _AppDrawerState extends State<AppDrawer> {
                           Text(
                             user.email,
                             style: const TextStyle(
-                                color: Colors.white60, fontSize: 11),
+                              color: Colors.white60,
+                              fontSize: 11,
+                            ),
                           ),
                         ],
                       ),
@@ -762,8 +797,10 @@ class _AppDrawerState extends State<AppDrawer> {
                 GestureDetector(
                   onTap: () {
                     Navigator.pop(context);
-                    Navigator.push(context,
-                        MaterialPageRoute(builder: (_) => const LoginScreen()));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    );
                   },
                   child: Row(
                     children: [
@@ -784,8 +821,11 @@ class _AppDrawerState extends State<AppDrawer> {
                           color: AppColors.textPrimary,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.arrow_forward_rounded,
-                            color: Colors.white, size: 13),
+                        child: const Icon(
+                          Icons.arrow_forward_rounded,
+                          color: Colors.white,
+                          size: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -883,31 +923,35 @@ class _AppDrawerState extends State<AppDrawer> {
             const Text(
               'NEXTR',
               style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2),
+                color: AppColors.textPrimary,
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2,
+              ),
             ),
             const SizedBox(height: 4),
             const Text(
               'SPORTS & FITNESS WEAR',
               style: TextStyle(
-                  color: AppColors.textHint,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2),
+                color: AppColors.textHint,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 2,
+              ),
             ),
             const SizedBox(height: 20),
             const Divider(color: AppColors.border, height: 1),
             const SizedBox(height: 20),
             Consumer<LanguageProvider>(
-                builder: (_, lp, __) => Text(
-                      lp.loc.brandDescription,
-                      style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.8,
-                          color: AppColors.textSecondary),
-                    )),
+              builder: (_, lp, __) => Text(
+                lp.loc.brandDescription,
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.8,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
             InkWell(
               onTap: () async {
@@ -919,19 +963,26 @@ class _AppDrawerState extends State<AppDrawer> {
               borderRadius: BorderRadius.circular(6),
               child: Row(
                 children: [
-                  const Icon(Icons.chat_bubble_outline_rounded,
-                      size: 14, color: AppColors.textHint),
+                  const Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    size: 14,
+                    color: AppColors.textHint,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     context.loc.t('카카오채널 문의하기', 'Contact Kakao Channel'),
                     style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                   const Spacer(),
-                  const Icon(Icons.open_in_new_rounded,
-                      size: 13, color: AppColors.textHint),
+                  const Icon(
+                    Icons.open_in_new_rounded,
+                    size: 13,
+                    color: AppColors.textHint,
+                  ),
                 ],
               ),
             ),
@@ -941,28 +992,38 @@ class _AppDrawerState extends State<AppDrawer> {
                 Icon(Icons.email_rounded, size: 14, color: AppColors.textHint),
                 SizedBox(width: 8),
                 Expanded(
-                  child: Text(AppConstants.customerServiceEmail,
-                      softWrap: true,
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary)),
+                  child: Text(
+                    AppConstants.customerServiceEmail,
+                    softWrap: true,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 6),
             Row(
               children: [
-                const Icon(Icons.access_time_rounded,
-                    size: 14, color: AppColors.textHint),
+                const Icon(
+                  Icons.access_time_rounded,
+                  size: 14,
+                  color: AppColors.textHint,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    context.loc.t('평일 10001800    토·일·공휴일 휴무',
-                        '평일 10:00-18:00  |  토·일·공휴일 휴무'),
+                    context.loc.t(
+                      '평일 10001800    토·일·공휴일 휴무',
+                      '평일 10:00-18:00  |  토·일·공휴일 휴무',
+                    ),
                     softWrap: true,
                     style: const TextStyle(
-                        fontSize: 11, color: AppColors.textSecondary),
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ],
@@ -971,9 +1032,13 @@ class _AppDrawerState extends State<AppDrawer> {
             Row(
               children: [
                 const SizedBox(width: 22),
-                Text(context.loc.t('점심시간 12001400 제외', '점심시간 12:00-14:00 제외'),
-                    style: const TextStyle(
-                        fontSize: 10, color: AppColors.textHint)),
+                Text(
+                  context.loc.t('점심시간 12001400 제외', '점심시간 12:00-14:00 제외'),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.textHint,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -988,9 +1053,7 @@ class _AppDrawerState extends State<AppDrawer> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.system_update_rounded, size: 17),
-                label: Text(
-                  _checkingUpdate ? '업데이트 확인 중...' : '업데이트 확인',
-                ),
+                label: Text(_checkingUpdate ? '업데이트 확인 중...' : '업데이트 확인'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textPrimary,
                   side: const BorderSide(color: AppColors.border),

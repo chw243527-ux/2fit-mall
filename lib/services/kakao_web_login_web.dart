@@ -59,13 +59,15 @@ Future<KakaoWebLoginResult> _requestProfile(Object api, String accessToken) {
       final photoUrl = profile == null
           ? ''
           : (js_util.getProperty<String?>(profile, 'profile_image_url') ?? '');
-      completer.complete(KakaoWebLoginResult(
-        accessToken: accessToken,
-        kakaoId: id,
-        email: email,
-        name: name,
-        photoUrl: photoUrl,
-      ));
+      completer.complete(
+        KakaoWebLoginResult(
+          accessToken: accessToken,
+          kakaoId: id,
+          email: email,
+          name: name,
+          photoUrl: photoUrl,
+        ),
+      );
     } catch (error, stackTrace) {
       completer.completeError(error, stackTrace);
     }
@@ -74,17 +76,11 @@ Future<KakaoWebLoginResult> _requestProfile(Object api, String accessToken) {
     completer.completeError(StateError('카카오 사용자 정보를 가져오지 못했습니다.'));
   });
   final properties = js_util.jsify(<String, dynamic>{
-    'property_keys': <String>[
-      'kakao_account.email',
-      'kakao_account.profile',
-    ],
+    'property_keys': <String>['kakao_account.email', 'kakao_account.profile'],
     'success': success,
     'fail': failure,
   });
-  js_util.callMethod<void>(api, 'request', <Object?>[
-    'v2/user/me',
-    properties,
-  ]);
+  js_util.callMethod<void>(api, 'request', <Object?>['v2/user/me', properties]);
   return completer.future;
 }
 

@@ -10,7 +10,8 @@ import 'package:http/http.dart' as http;
 import '../models/models.dart';
 import 'supabase_service.dart';
 import 'notification_web_stub.dart'
-    if (dart.library.html) 'notification_web_impl.dart' as web_notif;
+    if (dart.library.html) 'notification_web_impl.dart'
+    as web_notif;
 
 // ─── 서버 알림 설정 ─────────────────────────────────────────────
 // SOLAPI 자격증명과 발신번호는 Firebase Functions 서버에만 존재합니다.
@@ -82,11 +83,7 @@ class NotificationService {
   }) async {
     await _postServerNotification(
       endpoint: 'sendSolapiChatAlimtalk',
-      body: {
-        'userName': userName,
-        'message': message,
-        'language': language,
-      },
+      body: {'userName': userName, 'message': message, 'language': language},
     );
   }
 
@@ -132,11 +129,7 @@ class NotificationService {
   }) async {
     await _postServerNotification(
       endpoint: 'sendSolapiOrderNotification',
-      body: {
-        'orderId': order.id,
-        'kind': kind,
-        'params': params,
-      },
+      body: {'orderId': order.id, 'kind': kind, 'params': params},
     );
   }
 
@@ -178,7 +171,7 @@ class NotificationService {
   // ══════════════════════════════════════════════════════════════
   // 유틸 함수
   // ══════════════════════════════════════════════════════════════
-// ignore: unused_element
+  // ignore: unused_element
   static String _buildItemSummary(OrderModel order) {
     if (order.items.isEmpty) return '상품 없음';
     final first = order.items.first;
@@ -187,17 +180,19 @@ class NotificationService {
   }
 
   static String _formatPrice(double price) {
-    return price
-        .toInt()
-        .toString()
-        .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
+    return price.toInt().toString().replaceAllMapped(
+      RegExp(r'(\d)(?=(\d{3})+$)'),
+      (m) => '${m[1]},',
+    );
   }
 
   static String _buildAdminOrderEmail(OrderModel order) {
     final items = order.items
-        .map((i) =>
-            '<tr><td>${i.productName}</td><td>${i.size}</td><td>${i.color}</td>'
-            '<td>${i.quantity}</td><td>${_formatPrice(i.price * i.quantity)}원</td></tr>')
+        .map(
+          (i) =>
+              '<tr><td>${i.productName}</td><td>${i.size}</td><td>${i.color}</td>'
+              '<td>${i.quantity}</td><td>${_formatPrice(i.price * i.quantity)}원</td></tr>',
+        )
         .join('');
 
     return '''
@@ -242,7 +237,7 @@ class NotificationService {
 // ══════════════════════════════════════════════════════════════
 class AdminWebNotifier {
   static bool _permissionGranted = false;
-// ignore: unused_field
+  // ignore: unused_field
   static bool _permissionRequested = false;
 
   // ── 알림 권한 요청 ──────────────────────────────────────────
@@ -307,9 +302,10 @@ class AdminWebNotifier {
     const title = '💬 새 채팅 문의 — NEXTR';
     final body = '[$lang] $userName: $message';
     await _showBrowserNotification(
-        title: title,
-        body: body,
-        tag: 'chat_${DateTime.now().millisecondsSinceEpoch}');
+      title: title,
+      body: body,
+      tag: 'chat_${DateTime.now().millisecondsSinceEpoch}',
+    );
   }
 
   // ── 신규 주문 알림 ──────────────────────────────────────────
@@ -318,14 +314,17 @@ class AdminWebNotifier {
     required String userName,
     required double totalAmount,
   }) async {
-    final price = totalAmount
-        .toInt()
-        .toString()
-        .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
+    final price = totalAmount.toInt().toString().replaceAllMapped(
+      RegExp(r'(\d)(?=(\d{3})+$)'),
+      (m) => '${m[1]},',
+    );
     const title = '🛍️ 새 주문 접수 — NEXTR';
     final body = '주문번호: $orderId\n고객: $userName\n금액: $price원';
     await _showBrowserNotification(
-        title: title, body: body, tag: 'order_$orderId');
+      title: title,
+      body: body,
+      tag: 'order_$orderId',
+    );
   }
 
   // ── 내부: 브라우저 알림 표시 ────────────────────────────────
@@ -397,13 +396,15 @@ class AdminNotificationStore {
     String? language,
   }) {
     final lang = language ?? 'KO';
-    add(AdminNotification(
-      id: 'chat_${DateTime.now().millisecondsSinceEpoch}',
-      title: '💬 새 채팅 문의',
-      body: '[$lang] $userName: $message',
-      time: DateTime.now(),
-      type: 'chat',
-    ));
+    add(
+      AdminNotification(
+        id: 'chat_${DateTime.now().millisecondsSinceEpoch}',
+        title: '💬 새 채팅 문의',
+        body: '[$lang] $userName: $message',
+        time: DateTime.now(),
+        type: 'chat',
+      ),
+    );
     // 브라우저 알림도 함께 전송
     AdminWebNotifier.notifyChatInquiry(
       userName: userName,
@@ -417,17 +418,19 @@ class AdminNotificationStore {
     required String userName,
     required double totalAmount,
   }) {
-    final price = totalAmount
-        .toInt()
-        .toString()
-        .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
-    add(AdminNotification(
-      id: 'order_$orderId',
-      title: '🛍️ 새 주문 접수',
-      body: '$userName | $price원',
-      time: DateTime.now(),
-      type: 'order',
-    ));
+    final price = totalAmount.toInt().toString().replaceAllMapped(
+      RegExp(r'(\d)(?=(\d{3})+$)'),
+      (m) => '${m[1]},',
+    );
+    add(
+      AdminNotification(
+        id: 'order_$orderId',
+        title: '🛍️ 새 주문 접수',
+        body: '$userName | $price원',
+        time: DateTime.now(),
+        type: 'order',
+      ),
+    );
     // 브라우저 알림도 함께 전송
     AdminWebNotifier.notifyNewOrder(
       orderId: orderId,

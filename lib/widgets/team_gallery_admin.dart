@@ -40,14 +40,14 @@ class _TeamGalleryAdminState extends State<TeamGalleryAdmin> {
         successCount++;
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$successCount장 등록되었습니다.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$successCount장 등록되었습니다.')));
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('사진 등록 중 오류가 발생했습니다.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('사진 등록 중 오류가 발생했습니다.')));
       }
     } finally {
       if (mounted) setState(() => _uploading = false);
@@ -62,11 +62,13 @@ class _TeamGalleryAdminState extends State<TeamGalleryAdmin> {
         content: const Text('이 구매 팀 사진을 갤러리에서 삭제할까요?'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('취소')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('삭제')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('삭제'),
+          ),
         ],
       ),
     );
@@ -91,9 +93,10 @@ class _TeamGalleryAdminState extends State<TeamGalleryAdmin> {
             Row(
               children: [
                 const Expanded(
-                  child: Text('구매 팀 사진 갤러리',
-                      style:
-                          TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                  child: Text(
+                    '구매 팀 사진 갤러리',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
                 ),
                 FilledButton.icon(
                   onPressed: _uploading ? null : _pickAndUpload,
@@ -103,15 +106,19 @@ class _TeamGalleryAdminState extends State<TeamGalleryAdmin> {
                           height: 14,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.add_photo_alternate_outlined,
-                          size: 17),
+                      : const Icon(
+                          Icons.add_photo_alternate_outlined,
+                          size: 17,
+                        ),
                   label: const Text('사진 등록'),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            const Text('실제 구매 팀의 착용 사진을 등록하면 OUR TEAMS 화면에 공개됩니다.',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            const Text(
+              '실제 구매 팀의 착용 사진을 등록하면 OUR TEAMS 화면에 공개됩니다.',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
             const SizedBox(height: 12),
             StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
               stream: FirebaseFirestore.instance
@@ -124,9 +131,12 @@ class _TeamGalleryAdminState extends State<TeamGalleryAdmin> {
                     child: Center(child: CircularProgressIndicator()),
                   );
                 }
-                final docs = [...snapshot.data!.docs]..sort((a, b) =>
-                    (b.data()['sortOrder'] as num? ?? 0)
-                        .compareTo(a.data()['sortOrder'] as num? ?? 0));
+                final docs = [...snapshot.data!.docs]
+                  ..sort(
+                    (a, b) => (b.data()['sortOrder'] as num? ?? 0).compareTo(
+                      a.data()['sortOrder'] as num? ?? 0,
+                    ),
+                  );
                 if (docs.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.symmetric(vertical: 14),
@@ -145,8 +155,12 @@ class _TeamGalleryAdminState extends State<TeamGalleryAdmin> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(10),
-                            child: Image.network(url,
-                                width: 130, height: 100, fit: BoxFit.cover),
+                            child: Image.network(
+                              url,
+                              width: 130,
+                              height: 100,
+                              fit: BoxFit.cover,
+                            ),
                           ),
                           Positioned(
                             top: 4,
@@ -156,7 +170,8 @@ class _TeamGalleryAdminState extends State<TeamGalleryAdmin> {
                               icon: const Icon(Icons.delete_outline, size: 18),
                               color: Colors.white,
                               style: IconButton.styleFrom(
-                                  backgroundColor: Colors.black54),
+                                backgroundColor: Colors.black54,
+                              ),
                             ),
                           ),
                         ],

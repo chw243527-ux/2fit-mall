@@ -18,13 +18,15 @@ class BarcodePrintService {
       for (final color in colors) {
         final barcode = _buildBarcode(inventory.productCode, size, color);
         for (var i = 0; i < copies; i++) {
-          labels.add(_labelHtml(
-            productName: inventory.productName,
-            productCode: inventory.productCode,
-            size: size,
-            color: color,
-            barcode: barcode,
-          ));
+          labels.add(
+            _labelHtml(
+              productName: inventory.productName,
+              productCode: inventory.productCode,
+              size: size,
+              color: color,
+              barcode: barcode,
+            ),
+          );
         }
       }
     }
@@ -97,7 +99,8 @@ class BarcodePrintService {
 
   static void _openPrintWindow(List<String> labels) {
     final body = labels.join('\n');
-    final html = '''<!DOCTYPE html>
+    final html =
+        '''<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
@@ -167,7 +170,7 @@ window.onload = function() {
   w.document.write(${_jsString(html)});
   w.document.close();
 })();
-'''
+''',
     ]);
   }
 
@@ -189,13 +192,15 @@ window.onload = function() {
     final result = <BarcodeItem>[];
     for (final size in inventory.stock.keys) {
       for (final color in inventory.stock[size]!.keys) {
-        result.add(BarcodeItem(
-          productId: inventory.productId,
-          productName: inventory.productName,
-          size: size,
-          color: color,
-          barcode: _buildBarcode(inventory.productCode, size, color),
-        ));
+        result.add(
+          BarcodeItem(
+            productId: inventory.productId,
+            productName: inventory.productName,
+            size: size,
+            color: color,
+            barcode: _buildBarcode(inventory.productCode, size, color),
+          ),
+        );
       }
     }
     return result;

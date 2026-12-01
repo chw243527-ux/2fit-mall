@@ -1,11 +1,12 @@
 import '../models/models.dart';
 
 class BarcodePrintService {
-  static void printLabels(
-      {required InventoryModel inventory,
-      required List<String> sizes,
-      required List<String> colors,
-      int copies = 1}) {}
+  static void printLabels({
+    required InventoryModel inventory,
+    required List<String> sizes,
+    required List<String> colors,
+    int copies = 1,
+  }) {}
 
   static String _buildBarcode(String productCode, String size, String color) {
     final pc = productCode
@@ -31,12 +32,15 @@ class BarcodePrintService {
     final result = <BarcodeItem>[];
     for (final size in inventory.stock.keys) {
       for (final color in inventory.stock[size]!.keys) {
-        result.add(BarcodeItem(
+        result.add(
+          BarcodeItem(
             productId: inventory.productId,
             productName: inventory.productName,
             size: size,
             color: color,
-            barcode: _buildBarcode(inventory.productCode, size, color)));
+            barcode: _buildBarcode(inventory.productCode, size, color),
+          ),
+        );
       }
     }
     return result;
@@ -49,10 +53,11 @@ class BarcodeItem {
   final String size;
   final String color;
   final String barcode;
-  const BarcodeItem(
-      {required this.productId,
-      required this.productName,
-      required this.size,
-      required this.color,
-      required this.barcode});
+  const BarcodeItem({
+    required this.productId,
+    required this.productName,
+    required this.size,
+    required this.color,
+    required this.barcode,
+  });
 }

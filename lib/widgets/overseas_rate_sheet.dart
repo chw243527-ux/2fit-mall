@@ -17,7 +17,7 @@ void showOverseasRateSheet(BuildContext context) {
       'kg1': '25,500',
       'kg2': '33,000',
       'kg5': '43,000',
-      'kg10': '60,000'
+      'kg10': '60,000',
     },
     {
       'flag': '🇨🇳',
@@ -25,7 +25,7 @@ void showOverseasRateSheet(BuildContext context) {
       'kg1': '25,500',
       'kg2': '32,000',
       'kg5': '45,000',
-      'kg10': '72,000'
+      'kg10': '72,000',
     },
     {
       'flag': '🇻🇳',
@@ -33,7 +33,7 @@ void showOverseasRateSheet(BuildContext context) {
       'kg1': '20,500',
       'kg2': '26,000',
       'kg5': '40,000',
-      'kg10': '62,000'
+      'kg10': '62,000',
     },
     {
       'flag': '🇲🇾',
@@ -41,7 +41,7 @@ void showOverseasRateSheet(BuildContext context) {
       'kg1': '20,500',
       'kg2': '26,000',
       'kg5': '40,000',
-      'kg10': '62,000'
+      'kg10': '62,000',
     },
     {
       'flag': '🇸🇬',
@@ -49,7 +49,7 @@ void showOverseasRateSheet(BuildContext context) {
       'kg1': '20,500',
       'kg2': '26,000',
       'kg5': '40,000',
-      'kg10': '62,000'
+      'kg10': '62,000',
     },
     {
       'flag': '🇹🇭',
@@ -57,7 +57,7 @@ void showOverseasRateSheet(BuildContext context) {
       'kg1': '20,500',
       'kg2': '26,000',
       'kg5': '40,000',
-      'kg10': '62,000'
+      'kg10': '62,000',
     },
     {
       'flag': '🇦🇺',
@@ -65,7 +65,7 @@ void showOverseasRateSheet(BuildContext context) {
       'kg1': '29,000',
       'kg2': '40,500',
       'kg5': '70,000',
-      'kg10': '118,000'
+      'kg10': '118,000',
     },
     {
       'flag': '🇺🇸',
@@ -73,7 +73,7 @@ void showOverseasRateSheet(BuildContext context) {
       'kg1': '33,500',
       'kg2': '51,000',
       'kg5': '88,000',
-      'kg10': '156,000'
+      'kg10': '156,000',
     },
     {
       'flag': '🇨🇦',
@@ -81,7 +81,7 @@ void showOverseasRateSheet(BuildContext context) {
       'kg1': '33,000',
       'kg2': '43,000',
       'kg5': '64,500',
-      'kg10': '105,500'
+      'kg10': '105,500',
     },
     {
       'flag': '🇩🇪',
@@ -89,7 +89,7 @@ void showOverseasRateSheet(BuildContext context) {
       'kg1': '34,500',
       'kg2': '45,000',
       'kg5': '72,000',
-      'kg10': '120,000'
+      'kg10': '120,000',
     },
     {
       'flag': '🇬🇧',
@@ -97,7 +97,7 @@ void showOverseasRateSheet(BuildContext context) {
       'kg1': '34,500',
       'kg2': '45,000',
       'kg5': '72,000',
-      'kg10': '120,000'
+      'kg10': '120,000',
     },
     {
       'flag': '🇫🇷',
@@ -105,7 +105,7 @@ void showOverseasRateSheet(BuildContext context) {
       'kg1': '34,500',
       'kg2': '45,000',
       'kg5': '72,000',
-      'kg10': '120,000'
+      'kg10': '120,000',
     },
   ];
 
@@ -155,18 +155,24 @@ void showOverseasRateSheet(BuildContext context) {
                           ),
                         ),
                         Text(
-                          loc.t('ems_기준_비서류_2025',
-                              'EMS(우체국 국제특급) 비서류 기준 · 2025년'),
+                          loc.t(
+                            'ems_기준_비서류_2025',
+                            'EMS(우체국 국제특급) 비서류 기준 · 2025년',
+                          ),
                           style: const TextStyle(
-                              fontSize: 11, color: AppColors.textSecondary),
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(ctx).pop(),
-                    icon: const Icon(Icons.close_rounded,
-                        color: AppColors.textSecondary),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -182,18 +188,24 @@ void showOverseasRateSheet(BuildContext context) {
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE8F5E9),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                      color: AppColors.success.withValues(alpha: 0.5)),
+                    color: AppColors.success.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.chat_bubble_rounded,
-                        size: 18, color: AppColors.success),
+                    const Icon(
+                      Icons.chat_bubble_rounded,
+                      size: 18,
+                      color: AppColors.success,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -209,8 +221,10 @@ void showOverseasRateSheet(BuildContext context) {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            loc.t('배송비_채팅상담_부연',
-                                '부피·무게·국가에 따라 실제 요금이 달라질 수 있습니다.'),
+                            loc.t(
+                              '배송비_채팅상담_부연',
+                              '부피·무게·국가에 따라 실제 요금이 달라질 수 있습니다.',
+                            ),
                             style: const TextStyle(
                               fontSize: 11,
                               color: Color(0xFF388E3C),
@@ -222,7 +236,9 @@ void showOverseasRateSheet(BuildContext context) {
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 5),
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.success,
                         borderRadius: BorderRadius.circular(16),
@@ -247,8 +263,9 @@ void showOverseasRateSheet(BuildContext context) {
               decoration: BoxDecoration(
                 color: AppColors.accentLight,
                 borderRadius: BorderRadius.circular(10),
-                border:
-                    Border.all(color: AppColors.accent.withValues(alpha: 0.25)),
+                border: Border.all(
+                  color: AppColors.accent.withValues(alpha: 0.25),
+                ),
               ),
               child: Row(
                 children: [
@@ -286,9 +303,10 @@ void showOverseasRateSheet(BuildContext context) {
                     child: Text(
                       loc.t('국가', '국가'),
                       style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                   _th('1kg'),
@@ -310,7 +328,9 @@ void showOverseasRateSheet(BuildContext context) {
                   final won = loc.t('원', '원');
                   return Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: isEven ? const Color(0xFFF8F9FA) : Colors.white,
                       border: const Border(
@@ -325,8 +345,10 @@ void showOverseasRateSheet(BuildContext context) {
                           flex: 3,
                           child: Row(
                             children: [
-                              Text(c['flag']!,
-                                  style: const TextStyle(fontSize: 16)),
+                              Text(
+                                c['flag']!,
+                                style: const TextStyle(fontSize: 16),
+                              ),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
@@ -366,9 +388,10 @@ void showOverseasRateSheet(BuildContext context) {
                   Text(
                     loc.t('부피중량_안내_제목', '⚠️ 부피중량 계산'),
                     style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textSecondary),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -377,7 +400,10 @@ void showOverseasRateSheet(BuildContext context) {
                       '가로(cm) × 세로(cm) × 높이(cm) ÷ 6,000\n실무게와 부피중량 중 더 큰 값으로 요금 적용',
                     ),
                     style: const TextStyle(
-                        fontSize: 11, color: Color(0xFF777777), height: 1.5),
+                      fontSize: 11,
+                      color: Color(0xFF777777),
+                      height: 1.5,
+                    ),
                   ),
                 ],
               ),
@@ -399,14 +425,17 @@ void showOverseasRateSheet(BuildContext context) {
                   label: Text(
                     loc.t('채팅상담으로_배송비_문의하기', '채팅상담으로 배송비 문의하기'),
                     style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w700),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.info,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     elevation: 0,
                   ),
                 ),
@@ -420,20 +449,23 @@ void showOverseasRateSheet(BuildContext context) {
 }
 
 Widget _th(String text) => Expanded(
-      flex: 2,
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-            fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
-      ),
-    );
+  flex: 2,
+  child: Text(
+    text,
+    textAlign: TextAlign.center,
+    style: const TextStyle(
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
+      color: Colors.white,
+    ),
+  ),
+);
 
 Widget _td(String text) => Expanded(
-      flex: 2,
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
-      ),
-    );
+  flex: 2,
+  child: Text(
+    text,
+    textAlign: TextAlign.center,
+    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+  ),
+);

@@ -28,9 +28,12 @@ Future<void> ensureServiceWorkerReady() async {
 // ── 브라우저 알림 표시 ──────────────────────────────────────
 Future<void> showBrowserNotification(String title, [String body = '']) async {
   try {
-    final permission = js_util.getProperty(
-            js_util.getProperty(js.context, 'Notification'), 'permission')
-        as String?;
+    final permission =
+        js_util.getProperty(
+              js_util.getProperty(js.context, 'Notification'),
+              'permission',
+            )
+            as String?;
     if (permission != 'granted') return;
 
     // options 객체 생성
@@ -49,8 +52,10 @@ Future<void> showBrowserNotification(String title, [String body = '']) async {
     final serviceWorker = js_util.getProperty(navigator, 'serviceWorker');
     final ready = js_util.getProperty(serviceWorker, 'ready');
     final registration = await js_util.promiseToFuture<Object>(ready as Object);
-    final result =
-        js_util.callMethod(registration, 'showNotification', [title, options]);
+    final result = js_util.callMethod(registration, 'showNotification', [
+      title,
+      options,
+    ]);
     if (result != null) {
       await js_util.promiseToFuture<Object>(result as Object);
     }

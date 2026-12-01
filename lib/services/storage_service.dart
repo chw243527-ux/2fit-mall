@@ -35,7 +35,8 @@ class StorageService {
     try {
       final safeName = fileName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
       final ref = _storage.ref().child(
-          'team_gallery/${DateTime.now().millisecondsSinceEpoch}_$safeName');
+        'team_gallery/${DateTime.now().millisecondsSinceEpoch}_$safeName',
+      );
       final task = await ref.putData(
         imageBytes,
         SettableMetadata(contentType: 'image/jpeg'),
@@ -104,9 +105,9 @@ class StorageService {
   }) async {
     try {
       final sectionPath = section ?? sectionKey;
-      final ref = _storage
-          .ref()
-          .child('products/$productId/sections/$sectionPath/$fileName');
+      final ref = _storage.ref().child(
+        'products/$productId/sections/$sectionPath/$fileName',
+      );
       final task = await ref.putData(
         bytes,
         SettableMetadata(contentType: 'image/jpeg'),
@@ -153,8 +154,8 @@ class StorageService {
       final contentType = ext == 'webm'
           ? 'video/webm'
           : ext == 'mov'
-              ? 'video/quicktime'
-              : 'video/mp4';
+          ? 'video/quicktime'
+          : 'video/mp4';
 
       final ref = _storage.ref().child('banners/videos/$bannerId.$ext');
       final task = await ref.putData(
@@ -163,7 +164,7 @@ class StorageService {
           contentType: contentType,
           customMetadata: {
             'banner': bannerId,
-            'uploadedAt': DateTime.now().toIso8601String()
+            'uploadedAt': DateTime.now().toIso8601String(),
           },
         ),
       );
@@ -189,8 +190,8 @@ class StorageService {
       final contentType = ext == 'webm'
           ? 'video/webm'
           : ext == 'mov'
-              ? 'video/quicktime'
-              : 'video/mp4';
+          ? 'video/quicktime'
+          : 'video/mp4';
 
       final ref = _storage.ref().child('banners/videos/$bannerId.$ext');
       final task = ref.putData(
@@ -228,7 +229,8 @@ class StorageService {
     try {
       final ext = fileName.contains('.') ? fileName.split('.').last : 'jpg';
       final ref = _storage.ref().child(
-          'notices/$noticeId/${DateTime.now().millisecondsSinceEpoch}.$ext');
+        'notices/$noticeId/${DateTime.now().millisecondsSinceEpoch}.$ext',
+      );
       final task = ref.putData(
         imageBytes,
         SettableMetadata(contentType: 'image/${ext == 'png' ? 'png' : 'jpeg'}'),

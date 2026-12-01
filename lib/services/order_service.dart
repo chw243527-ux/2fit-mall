@@ -103,8 +103,9 @@ class OrderService {
   static Future<List<OrderModel>> getAllOrders() async {
     try {
       final snapshot = await _db.collection('orders').get();
-      final orders =
-          snapshot.docs.map((doc) => _orderFromFirestore(doc.data())).toList();
+      final orders = snapshot.docs
+          .map((doc) => _orderFromFirestore(doc.data()))
+          .toList();
       orders.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       return orders;
     } catch (e) {
@@ -133,12 +134,12 @@ class OrderService {
         .where('userId', isEqualTo: userId)
         .snapshots()
         .map((snapshot) {
-      final orders = snapshot.docs
-          .map((doc) => _orderFromFirestore(doc.data(), docId: doc.id))
-          .toList();
-      orders.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      return orders;
-    });
+          final orders = snapshot.docs
+              .map((doc) => _orderFromFirestore(doc.data(), docId: doc.id))
+              .toList();
+          orders.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          return orders;
+        });
   }
 
   // ────────────────────────────────────────────
@@ -185,7 +186,8 @@ class OrderService {
           currentStatus == null ||
           !_isAllowedStatusTransition(currentStatus, status.name)) {
         throw StateError(
-            '허용되지 않은 주문 상태 전이입니다: $currentStatus → ${status.name}');
+          '허용되지 않은 주문 상태 전이입니다: $currentStatus → ${status.name}',
+        );
       }
       await _db.collection('orders').doc(orderId).update(updates);
       // Hive 업데이트
@@ -211,7 +213,9 @@ class OrderService {
   // 주문 상태 업데이트
   // ────────────────────────────────────────────
   static Future<void> updateOrderStatus(
-      String orderId, OrderStatus status) async {
+    String orderId,
+    OrderStatus status,
+  ) async {
     // 1) Hive 업데이트
     try {
       final box = await _getBox();
@@ -231,7 +235,8 @@ class OrderService {
           currentStatus == null ||
           !_isAllowedStatusTransition(currentStatus, status.name)) {
         throw StateError(
-            '허용되지 않은 주문 상태 전이입니다: $currentStatus → ${status.name}');
+          '허용되지 않은 주문 상태 전이입니다: $currentStatus → ${status.name}',
+        );
       }
       final Map<String, dynamic> updateData = {
         'status': status.name,
@@ -258,7 +263,9 @@ class OrderService {
 
   /// 일괄 처리 등 결과 확인이 필요한 호출용 상태 업데이트.
   static Future<void> updateOrderStatusStrict(
-      String orderId, OrderStatus status) async {
+    String orderId,
+    OrderStatus status,
+  ) async {
     await updateOrderStatus(orderId, status);
     final snapshot = await _db.collection('orders').doc(orderId).get();
     if (!snapshot.exists || snapshot.data()?['status'] != status.name) {
@@ -287,8 +294,10 @@ class OrderService {
     final now = DateTime.now();
     final ts =
         '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
-    final seq =
-        (now.millisecondsSinceEpoch % 100000).toString().padLeft(5, '0');
+    final seq = (now.millisecondsSinceEpoch % 100000).toString().padLeft(
+      5,
+      '0',
+    );
     return 'ORD-$ts-$seq';
   }
 
@@ -335,8 +344,9 @@ class OrderService {
 
       // ── 관리자 알림 전송 (디자인 수정 요청) ──
       try {
-        final notifRef =
-            FirebaseFirestore.instance.collection('admin_notifications').doc();
+        final notifRef = FirebaseFirestore.instance
+            .collection('admin_notifications')
+            .doc();
         final sid = orderId.length > 8 ? orderId.substring(0, 8) : orderId;
         final changeSummary = [
           if (newColorName != null) '색상: $newColorName',
@@ -383,8 +393,9 @@ class OrderService {
     if (order.status != OrderStatus.confirmed &&
         order.status != OrderStatus.shipped &&
         order.status != OrderStatus.delivered) {
-      final autoDate = order.createdAt
-          .add(const Duration(days: AppConstants.customOrderAutoConfirmDays));
+      final autoDate = order.createdAt.add(
+        const Duration(days: AppConstants.customOrderAutoConfirmDays),
+      );
       return DateTime.now().isAfter(autoDate);
     }
     return false;
@@ -440,8 +451,8 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
       for (final doc in snap.docs) {
         final data = doc.data();
         final trackingNumber = (data['trackingNumber'] as String? ?? '').trim();
-        final shippingCompany =
-            (data['shippingCompany'] as String? ?? '').trim();
+        final shippingCompany = (data['shippingCompany'] as String? ?? '')
+            .trim();
         if (trackingNumber.isEmpty) continue;
 
         try {
@@ -454,7 +465,7 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
                   'query': query,
                   'variables': {
                     'carrierId': carrierId,
-                    'trackingNumber': trackingNumber
+                    'trackingNumber': trackingNumber,
                   },
                 }),
               )
@@ -464,8 +475,9 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
           final body = jsonDecode(resp.body) as Map<String, dynamic>;
           if (body.containsKey('errors')) continue;
 
-          final code = body['data']?['track']?['lastEvent']?['status']?['code']
-              as String?;
+          final code =
+              body['data']?['track']?['lastEvent']?['status']?['code']
+                  as String?;
           if (code == null) continue;
 
           if (code.toUpperCase() == 'DELIVERED') {
@@ -519,11 +531,13 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
   static Future<Map<String, int>> getSalesCountMap() async {
     try {
       // Firestore whereNotIn은 최대 10개 값 지원
-      final snapshot =
-          await _db.collection('orders').where('status', whereNotIn: [
-        OrderStatus.cancelled.name,
-        OrderStatus.refunded.name,
-      ]).get();
+      final snapshot = await _db
+          .collection('orders')
+          .where(
+            'status',
+            whereNotIn: [OrderStatus.cancelled.name, OrderStatus.refunded.name],
+          )
+          .get();
 
       final Map<String, int> countMap = {};
       for (final doc in snapshot.docs) {
@@ -646,16 +660,21 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
   }
 
   /// public wrapper — mypage_screen 등 외부에서 Firestore doc 파싱에 직접 사용
-  static OrderModel parseOrderFromFirestore(Map<String, dynamic> data,
-      {String? docId}) {
+  static OrderModel parseOrderFromFirestore(
+    Map<String, dynamic> data, {
+    String? docId,
+  }) {
     return _orderFromFirestore(data, docId: docId);
   }
 
-  static OrderModel _orderFromFirestore(Map<String, dynamic> data,
-      {String? docId}) {
+  static OrderModel _orderFromFirestore(
+    Map<String, dynamic> data, {
+    String? docId,
+  }) {
     // 문서 ID: 파라미터 우선, 없으면 data['id'] 사용
-    final resolvedDocId =
-        (docId?.isNotEmpty == true) ? docId! : (data['id'] as String? ?? '');
+    final resolvedDocId = (docId?.isNotEmpty == true)
+        ? docId!
+        : (data['id'] as String? ?? '');
 
     // Firestore Timestamp → DateTime 변환
     final createdAtRaw = data['createdAt'];
@@ -739,8 +758,9 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
         merged.addAll(Map<String, dynamic>.from(topDrReq));
         customOptions['designRevisionRequest'] = merged;
       } else {
-        customOptions['designRevisionRequest'] =
-            Map<String, dynamic>.from(topDrReq);
+        customOptions['designRevisionRequest'] = Map<String, dynamic>.from(
+          topDrReq,
+        );
       }
     }
 
@@ -753,7 +773,8 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
       final hasTeamName =
           (customOptions['teamName'] as String?)?.isNotEmpty == true;
       // GRP_/GROUP- 접두사이거나, persons+teamName 모두 있으면 단체주문으로 보정
-      final isGrpId = resolvedDocId.startsWith('GRP_') ||
+      final isGrpId =
+          resolvedDocId.startsWith('GRP_') ||
           resolvedDocId.startsWith('GROUP-');
       if (isGrpId || (hasPersons && hasTeamName)) {
         final optionType = (customOptions['orderType'] ?? '')
@@ -761,21 +782,25 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
             .trim()
             .toLowerCase()
             .replaceAll('-', '_');
-        final hasOriginalOrder = (customOptions['originalOrderId'] ??
-                customOptions['parentOrderId'] ??
-                customOptions['sourceOrderId'] ??
-                '')
-            .toString()
-            .trim()
-            .isNotEmpty;
-        final isAdditional = optionType == 'additional' ||
+        final hasOriginalOrder =
+            (customOptions['originalOrderId'] ??
+                    customOptions['parentOrderId'] ??
+                    customOptions['sourceOrderId'] ??
+                    '')
+                .toString()
+                .trim()
+                .isNotEmpty;
+        final isAdditional =
+            optionType == 'additional' ||
             customOptions['isAdditional'] == true ||
             customOptions['isAdditionalOrder'] == true ||
             customOptions['additionalOrder'] == true ||
             data['isAdditionalOrder'] == true ||
             hasOriginalOrder ||
-            RegExp(r'^(?:ADD|ADDITIONAL)(?:[_-]|$)', caseSensitive: false)
-                .hasMatch(resolvedDocId);
+            RegExp(
+              r'^(?:ADD|ADDITIONAL)(?:[_-]|$)',
+              caseSensitive: false,
+            ).hasMatch(resolvedDocId);
         rawOrderType = isAdditional ? 'additional' : 'group';
       }
     }
@@ -799,14 +824,14 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
       couponIds: data['couponIds'] is List
           ? List<String>.from(data['couponIds'] as List)
           : (data['couponId'] is String
-              ? [data['couponId'] as String]
-              : const []),
+                ? [data['couponId'] as String]
+                : const []),
       couponDiscount: (data['couponDiscount'] as num?)?.toDouble() ?? 0,
       couponDiscounts: data['couponDiscounts'] is List
           ? (data['couponDiscounts'] as List)
-              .whereType<num>()
-              .map((value) => value.toDouble())
-              .toList()
+                .whereType<num>()
+                .map((value) => value.toDouble())
+                .toList()
           : const [],
       usedPoints: (data['usedPoints'] as num?)?.toInt() ?? 0,
       pointDiscount: (data['pointDiscount'] as num?)?.toDouble() ?? 0,
@@ -826,8 +851,8 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
           : null,
       deliveredAt: data['deliveredAt'] != null
           ? (data['deliveredAt'] is Timestamp
-              ? (data['deliveredAt'] as Timestamp).toDate()
-              : DateTime.tryParse(data['deliveredAt'].toString()))
+                ? (data['deliveredAt'] as Timestamp).toDate()
+                : DateTime.tryParse(data['deliveredAt'].toString()))
           : null,
       paymentKey: data['paymentKey'] as String?,
       cashReceiptNum: data['cashReceiptNum'] as String?,
@@ -861,23 +886,24 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
 
     // ── 폴백: items 없을 때 customOptions / top-level 필드에서 구성
     final opts = data['customOptions'];
-    final optsMap =
-        opts is Map ? Map<String, dynamic>.from(opts) : <String, dynamic>{};
+    final optsMap = opts is Map
+        ? Map<String, dynamic>.from(opts)
+        : <String, dynamic>{};
 
     // 상품명 후보: customOptions.productName > customOptions.teamName+'단체복' > groupName+'단체복' > '주문 상품'
     final productName = (optsMap['productName'] as String?)?.isNotEmpty == true
         ? optsMap['productName'] as String
         : (data['productName'] as String?)?.isNotEmpty == true
-            ? data['productName'] as String
-            : ((optsMap['teamName'] ?? data['groupName']) as String?)
-                        ?.isNotEmpty ==
-                    true
-                ? '${optsMap['teamName'] ?? data['groupName']} 단체복'
-                : '주문 상품';
+        ? data['productName'] as String
+        : ((optsMap['teamName'] ?? data['groupName']) as String?)?.isNotEmpty ==
+              true
+        ? '${optsMap['teamName'] ?? data['groupName']} 단체복'
+        : '주문 상품';
 
     final totalAmount = (data['totalAmount'] as num?)?.toDouble() ?? 0;
     final shippingFee = (data['shippingFee'] as num?)?.toDouble() ?? 0;
-    final qty = (data['groupCount'] as num?)?.toInt() ??
+    final qty =
+        (data['groupCount'] as num?)?.toInt() ??
         (optsMap['totalCount'] as num?)?.toInt() ??
         1;
     final price = qty > 0
@@ -887,8 +913,8 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
     final imageUrl = (optsMap['productImageUrl'] as String?)?.isNotEmpty == true
         ? optsMap['productImageUrl'] as String?
         : (optsMap['designFileUrl'] as String?)?.isNotEmpty == true
-            ? optsMap['designFileUrl'] as String?
-            : null;
+        ? optsMap['designFileUrl'] as String?
+        : null;
 
     return [
       OrderItem(
@@ -923,14 +949,14 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
       couponIds: data['couponIds'] is List
           ? List<String>.from(data['couponIds'] as List)
           : (data['couponId'] is String
-              ? [data['couponId'] as String]
-              : const []),
+                ? [data['couponId'] as String]
+                : const []),
       couponDiscount: (data['couponDiscount'] as num?)?.toDouble() ?? 0,
       couponDiscounts: data['couponDiscounts'] is List
           ? (data['couponDiscounts'] as List)
-              .whereType<num>()
-              .map((value) => value.toDouble())
-              .toList()
+                .whereType<num>()
+                .map((value) => value.toDouble())
+                .toList()
           : const [],
       usedPoints: (data['usedPoints'] as num?)?.toInt() ?? 0,
       pointDiscount: (data['pointDiscount'] as num?)?.toDouble() ?? 0,
@@ -939,7 +965,8 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
       groupName: data['groupName'] as String?,
       groupCount: data['groupCount'] as int?,
       memo: data['memo'] as String?,
-      createdAt: DateTime.tryParse(data['createdAt'] as String? ?? '') ??
+      createdAt:
+          DateTime.tryParse(data['createdAt'] as String? ?? '') ??
           DateTime.now(),
       customOptions: data['customOptions'] as Map<String, dynamic>?,
       additionalOrderCount:
@@ -951,8 +978,8 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
           : null,
       deliveredAt: data['deliveredAt'] != null
           ? (data['deliveredAt'] is Timestamp
-              ? (data['deliveredAt'] as Timestamp).toDate()
-              : DateTime.tryParse(data['deliveredAt'].toString()))
+                ? (data['deliveredAt'] as Timestamp).toDate()
+                : DateTime.tryParse(data['deliveredAt'].toString()))
           : null,
       paymentKey: data['paymentKey'] as String?,
       cashReceiptNum: data['cashReceiptNum'] as String?,

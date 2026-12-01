@@ -40,8 +40,9 @@ class LanguageProvider extends ChangeNotifier
       final prefs = await SharedPreferences.getInstance();
       final code = prefs.getString(_kLangKey);
       if (code != null) {
-        final found =
-            AppLanguage.values.where((l) => l.code == code).firstOrNull;
+        final found = AppLanguage.values
+            .where((l) => l.code == code)
+            .firstOrNull;
         if (found != null && found != _language) {
           if (found == AppLanguage.korean) {
             _language = found;
@@ -51,7 +52,8 @@ class LanguageProvider extends ChangeNotifier
             _language = found;
             notifyListeners();
             _schedulePendingTranslations(
-                delay: const Duration(milliseconds: 600));
+              delay: const Duration(milliseconds: 600),
+            );
           }
         }
       }
@@ -91,18 +93,22 @@ class LanguageProvider extends ChangeNotifier
     final keys = allTexts.keys.toList();
     for (int i = 0; i < keys.length; i += batchSize) {
       final batch = keys.skip(i).take(batchSize).toList();
-      await Future.wait(batch.map((key) async {
-        final korean = allTexts[key]!;
-        if (korean.isEmpty) return;
-        if (AppLocalizations.isCached(key, langCode)) return;
-        try {
-          final translated =
-              await TranslationService.translateSingle(korean, langCode);
-          if (translated != null && translated.isNotEmpty) {
-            AppLocalizations.cacheTranslation(key, langCode, translated);
-          }
-        } catch (_) {}
-      }));
+      await Future.wait(
+        batch.map((key) async {
+          final korean = allTexts[key]!;
+          if (korean.isEmpty) return;
+          if (AppLocalizations.isCached(key, langCode)) return;
+          try {
+            final translated = await TranslationService.translateSingle(
+              korean,
+              langCode,
+            );
+            if (translated != null && translated.isNotEmpty) {
+              AppLocalizations.cacheTranslation(key, langCode, translated);
+            }
+          } catch (_) {}
+        }),
+      );
     }
 
     // 모든 번역 완료 후 언어 변경 + 단 한 번 UI 갱신
@@ -121,8 +127,9 @@ class LanguageProvider extends ChangeNotifier
   }
 
   // 백그라운드 번역 스케줄러 (신규 pending 키용)
-  void _schedulePendingTranslations(
-      {Duration delay = const Duration(milliseconds: 150)}) {
+  void _schedulePendingTranslations({
+    Duration delay = const Duration(milliseconds: 150),
+  }) {
     _translateTimer?.cancel();
     _translateTimer = Timer(delay, () async {
       await _processNewPendingTranslations();
@@ -143,21 +150,25 @@ class LanguageProvider extends ChangeNotifier
       const batchSize = 20;
       for (int i = 0; i < pending.length; i += batchSize) {
         final batch = pending.skip(i).take(batchSize).toList();
-        await Future.wait(batch.map((entry) async {
-          final key = entry.substring(0, entry.lastIndexOf(':'));
-          final korean = AppLocalizations.koreanFor(key);
-          if (korean == null || korean.isEmpty) return;
-          if (AppLocalizations.isCached(key, langCode)) return;
-          try {
-            final translated =
-                await TranslationService.translateSingle(korean, langCode);
-            if (translated != null && translated.isNotEmpty) {
-              AppLocalizations.cacheTranslation(key, langCode, translated);
+        await Future.wait(
+          batch.map((entry) async {
+            final key = entry.substring(0, entry.lastIndexOf(':'));
+            final korean = AppLocalizations.koreanFor(key);
+            if (korean == null || korean.isEmpty) return;
+            if (AppLocalizations.isCached(key, langCode)) return;
+            try {
+              final translated = await TranslationService.translateSingle(
+                korean,
+                langCode,
+              );
+              if (translated != null && translated.isNotEmpty) {
+                AppLocalizations.cacheTranslation(key, langCode, translated);
+              }
+            } catch (_) {
+              AppLocalizations.removePending(key, langCode);
             }
-          } catch (_) {
-            AppLocalizations.removePending(key, langCode);
-          }
-        }));
+          }),
+        );
       }
     } finally {
       _isTranslating = false;
@@ -202,18 +213,21 @@ class CartProvider extends ChangeNotifier {
       for (final encoded in raw) {
         final data = Map<String, dynamic>.from(jsonDecode(encoded) as Map);
         final productData = Map<String, dynamic>.from(data['product'] as Map);
-        _items.add(CartItem(
-          id: data['id']?.toString() ??
-              '${productData['id']}_${DateTime.now().microsecondsSinceEpoch}',
-          product: ProductModel.fromJson(productData),
-          selectedSize: data['size']?.toString() ?? '',
-          selectedColor: data['color']?.toString() ?? '',
-          quantity: (data['quantity'] as num?)?.toInt() ?? 1,
-          extraPrice: (data['extraPrice'] as num?)?.toDouble() ?? 0,
-          customOptions: data['customOptions'] is Map
-              ? Map<String, dynamic>.from(data['customOptions'] as Map)
-              : null,
-        ));
+        _items.add(
+          CartItem(
+            id:
+                data['id']?.toString() ??
+                '${productData['id']}_${DateTime.now().microsecondsSinceEpoch}',
+            product: ProductModel.fromJson(productData),
+            selectedSize: data['size']?.toString() ?? '',
+            selectedColor: data['color']?.toString() ?? '',
+            quantity: (data['quantity'] as num?)?.toInt() ?? 1,
+            extraPrice: (data['extraPrice'] as num?)?.toDouble() ?? 0,
+            customOptions: data['customOptions'] is Map
+                ? Map<String, dynamic>.from(data['customOptions'] as Map)
+                : null,
+          ),
+        );
       }
       if (_items.isNotEmpty) notifyListeners();
     } catch (_) {}
@@ -225,15 +239,17 @@ class CartProvider extends ChangeNotifier {
     _persistQueue = _persistQueue.then((_) async {
       final prefs = await SharedPreferences.getInstance();
       final snapshot = _items
-          .map((item) => jsonEncode({
-                'id': item.id,
-                'product': item.product.toJson(),
-                'size': item.selectedSize,
-                'color': item.selectedColor,
-                'quantity': item.quantity,
-                'extraPrice': item.extraPrice,
-                'customOptions': item.customOptions,
-              }))
+          .map(
+            (item) => jsonEncode({
+              'id': item.id,
+              'product': item.product.toJson(),
+              'size': item.selectedSize,
+              'color': item.selectedColor,
+              'quantity': item.quantity,
+              'extraPrice': item.extraPrice,
+              'customOptions': item.customOptions,
+            }),
+          )
           .toList();
       await prefs.setStringList('twofit_cart_v1', snapshot);
     });
@@ -280,24 +296,31 @@ class CartProvider extends ChangeNotifier {
 
   bool get isEmpty => _items.isEmpty;
 
-  void addItem(ProductModel product, String size, String color,
-      {int quantity = 1,
-      double extraPrice = 0,
-      Map<String, dynamic>? customOptions}) {
+  void addItem(
+    ProductModel product,
+    String size,
+    String color, {
+    int quantity = 1,
+    double extraPrice = 0,
+    Map<String, dynamic>? customOptions,
+  }) {
     // 색상×사이즈별 재고가 있으면 해당 옵션 조합을 초과하지 않도록 제한
     final optionStock = product.stockData[size]?[color];
     if (optionStock != null) {
       final existingQty = _items
-          .where((item) =>
-              item.product.id == product.id &&
-              item.selectedSize == size &&
-              item.selectedColor == color)
+          .where(
+            (item) =>
+                item.product.id == product.id &&
+                item.selectedSize == size &&
+                item.selectedColor == color,
+          )
           .fold<int>(0, (total, item) => total + item.quantity);
       quantity = quantity.clamp(0, optionStock - existingQty);
       if (quantity <= 0) return;
     }
     // 단체주문/추가제작 아이템은 항상 새로 추가 (customOptions 다를 수 있음)
-    final isGroupOrder = customOptions != null &&
+    final isGroupOrder =
+        customOptions != null &&
         (customOptions['orderType'] == 'group' ||
             customOptions['orderType'] == 'additional');
     if (!isGroupOrder) {
@@ -317,15 +340,17 @@ class CartProvider extends ChangeNotifier {
         return;
       }
     }
-    _items.add(CartItem(
-      id: '${product.id}_${size}_${color}_${DateTime.now().microsecondsSinceEpoch}',
-      product: product,
-      selectedSize: size,
-      selectedColor: color,
-      quantity: quantity,
-      extraPrice: extraPrice,
-      customOptions: customOptions,
-    ));
+    _items.add(
+      CartItem(
+        id: '${product.id}_${size}_${color}_${DateTime.now().microsecondsSinceEpoch}',
+        product: product,
+        selectedSize: size,
+        selectedColor: color,
+        quantity: quantity,
+        extraPrice: extraPrice,
+        customOptions: customOptions,
+      ),
+    );
     _persistCart();
     notifyListeners();
   }
@@ -355,8 +380,9 @@ class CartProvider extends ChangeNotifier {
         item.product.stockData[item.selectedSize]?[item.selectedColor];
     // 상품 스트림으로 최신 상품이 반영된 경우에도 장바구니 수량이
     // 현재 사이즈×색상 재고를 초과하지 않도록 제한합니다.
-    final cappedQuantity =
-        optionStock == null ? quantity : quantity.clamp(0, optionStock).toInt();
+    final cappedQuantity = optionStock == null
+        ? quantity
+        : quantity.clamp(0, optionStock).toInt();
     if (cappedQuantity <= 0) {
       removeItem(itemId);
       return;
@@ -419,7 +445,7 @@ class UserProvider extends ChangeNotifier {
   }
 
   // 관리자 FCM 토큰 등록 (Cloud Functions 트리거용)
-// ignore: unused_element
+  // ignore: unused_element
   Future<void> _registerAdminFcmToken() async {
     try {
       final messaging = FirebaseMessaging.instance;
@@ -498,19 +524,20 @@ class UserProvider extends ChangeNotifier {
           .collection('users')
           .doc(_user!.id)
           .update({
-        if (name != null) 'name': name,
-        if (nickname != null) 'nickname': nickname,
-        if (phone != null) 'phone': phone,
-        // 빈 문자열로 삭제 요청 시 → 필드 자체 삭제
-        if (cashReceiptNum != null)
-          'cashReceiptNum':
-              cashReceiptNum.isEmpty ? FieldValue.delete() : cashReceiptNum,
-        if (orderNotificationsEnabled != null)
-          'orderNotificationsEnabled': orderNotificationsEnabled,
-        if (marketingNotificationsEnabled != null)
-          'marketingNotificationsEnabled': marketingNotificationsEnabled,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+            if (name != null) 'name': name,
+            if (nickname != null) 'nickname': nickname,
+            if (phone != null) 'phone': phone,
+            // 빈 문자열로 삭제 요청 시 → 필드 자체 삭제
+            if (cashReceiptNum != null)
+              'cashReceiptNum': cashReceiptNum.isEmpty
+                  ? FieldValue.delete()
+                  : cashReceiptNum,
+            if (orderNotificationsEnabled != null)
+              'orderNotificationsEnabled': orderNotificationsEnabled,
+            if (marketingNotificationsEnabled != null)
+              'marketingNotificationsEnabled': marketingNotificationsEnabled,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
     }
@@ -539,14 +566,16 @@ class UserProvider extends ChangeNotifier {
     );
     notifyListeners();
     // Firestore 동기화 (비동기, 실패해도 UI 즉시 반영)
-    FirebaseFirestore.instance.collection('users').doc(_user!.id).update({
-      'addresses': addresses.map((a) => a.toJson()).toList(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    }).catchError(
-      (e) {
-        if (kDebugMode) debugPrint('client_operation_failed');
-      },
-    );
+    FirebaseFirestore.instance
+        .collection('users')
+        .doc(_user!.id)
+        .update({
+          'addresses': addresses.map((a) => a.toJson()).toList(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        })
+        .catchError((e) {
+          if (kDebugMode) debugPrint('client_operation_failed');
+        });
   }
 
   void toggleWishlist(String productId) {
@@ -558,11 +587,9 @@ class UserProvider extends ChangeNotifier {
     }
     notifyListeners();
     // Firestore 동기화 (비동기, 실패해도 UI는 즉시 반영)
-    WishlistService.toggleWishlist(_user!.id, productId).catchError(
-      (e) {
-        if (kDebugMode) debugPrint('client_operation_failed');
-      },
-    );
+    WishlistService.toggleWishlist(_user!.id, productId).catchError((e) {
+      if (kDebugMode) debugPrint('client_operation_failed');
+    });
   }
 
   // 로그인 시 Firestore 찜 목록 동기화
@@ -587,7 +614,7 @@ class UserProvider extends ChangeNotifier {
 class OrderProvider extends ChangeNotifier {
   final List<OrderModel> _orders = [];
   final Map<String, StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>
-      _orderSubscriptions = {};
+  _orderSubscriptions = {};
   String? _orderSaveError; // 주문 저장 실패 시 orderId 저장
 
   String? get orderSaveError => _orderSaveError;
@@ -760,15 +787,14 @@ class ReviewProvider extends ChangeNotifier {
 
   // 상품별 실시간 스트림 구독
   Stream<List<ReviewModel>> watchProductReviews(String productId) {
-    return ReviewService.watchProductReviews(productId)
-      ..listen((reviews) {
-        _cache[productId] = reviews;
-        if (reviews.isNotEmpty) {
-          _ratings[productId] =
-              reviews.fold(0.0, (s, r) => s + r.rating) / reviews.length;
-        }
-        notifyListeners();
-      });
+    return ReviewService.watchProductReviews(productId)..listen((reviews) {
+      _cache[productId] = reviews;
+      if (reviews.isNotEmpty) {
+        _ratings[productId] =
+            reviews.fold(0.0, (s, r) => s + r.rating) / reviews.length;
+      }
+      notifyListeners();
+    });
   }
 
   // 유저별 스트림 (마이페이지)
@@ -958,20 +984,40 @@ class NoticeThemeHelper {
       '연휴',
       '설날',
       '추석',
-      '크리스마스'
+      '크리스마스',
     ])) {
       return 'holiday';
     }
 
     // 이벤트
-    if (_has(text,
-        ['이벤트', '기념', '축제', '파티', '선물', '경품', '추첨', 'event', '기회', '특별'])) {
+    if (_has(text, [
+      '이벤트',
+      '기념',
+      '축제',
+      '파티',
+      '선물',
+      '경품',
+      '추첨',
+      'event',
+      '기회',
+      '특별',
+    ])) {
       return 'event';
     }
 
     // 배송
-    if (_has(text,
-        ['배송', '출고', '택배', '발송', '배달', '도착', '운송', 'delivery', '입고', '재고'])) {
+    if (_has(text, [
+      '배송',
+      '출고',
+      '택배',
+      '발송',
+      '배달',
+      '도착',
+      '운송',
+      'delivery',
+      '입고',
+      '재고',
+    ])) {
       return 'delivery';
     }
 
@@ -992,7 +1038,7 @@ class NoticeThemeHelper {
       'sale',
       '% off',
       '무료',
-      '증정'
+      '증정',
     ])) {
       return 'promo';
     }
@@ -1163,19 +1209,19 @@ class NoticeModel {
   }
 
   Map<String, dynamic> toFirestore() => {
-        'titleKo': titleKo,
-        'contentKo': contentKo,
-        'titleTranslations': titleTranslations,
-        'contentTranslations': contentTranslations,
-        'isActive': isActive,
-        'createdAt': Timestamp.fromDate(createdAt),
-        'theme': theme,
-        'imageUrl': imageUrl,
-        'startDate': startDate != null ? Timestamp.fromDate(startDate!) : null,
-        'endDate': endDate != null ? Timestamp.fromDate(endDate!) : null,
-        'showAsPopup': showAsPopup,
-        'popupPriority': popupPriority,
-      };
+    'titleKo': titleKo,
+    'contentKo': contentKo,
+    'titleTranslations': titleTranslations,
+    'contentTranslations': contentTranslations,
+    'isActive': isActive,
+    'createdAt': Timestamp.fromDate(createdAt),
+    'theme': theme,
+    'imageUrl': imageUrl,
+    'startDate': startDate != null ? Timestamp.fromDate(startDate!) : null,
+    'endDate': endDate != null ? Timestamp.fromDate(endDate!) : null,
+    'showAsPopup': showAsPopup,
+    'popupPriority': popupPriority,
+  };
 }
 
 class NoticeProvider extends ChangeNotifier {
@@ -1222,7 +1268,8 @@ class NoticeProvider extends ChangeNotifier {
         final date = DateTime.tryParse(saved);
         if (date != null) {
           final now = DateTime.now();
-          final isToday = date.year == now.year &&
+          final isToday =
+              date.year == now.year &&
               date.month == now.month &&
               date.day == now.day;
           if (isToday) {
@@ -1244,8 +1291,9 @@ class NoticeProvider extends ChangeNotifier {
   final List<NoticeModel> _notices = [];
 
   List<NoticeModel> get activeNotices {
-    final notices =
-        _notices.where((n) => n.isActive && n.isInSchedule).toList();
+    final notices = _notices
+        .where((n) => n.isActive && n.isInSchedule)
+        .toList();
     notices.sort((a, b) {
       final priority = b.popupPriority.compareTo(a.popupPriority);
       return priority != 0 ? priority : b.createdAt.compareTo(a.createdAt);
@@ -1278,7 +1326,9 @@ class NoticeProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-          _dismissKey(_currentUid), _dismissedDate!.toIso8601String());
+        _dismissKey(_currentUid),
+        _dismissedDate!.toIso8601String(),
+      );
     } catch (_) {}
     notifyListeners();
   }
@@ -1315,9 +1365,11 @@ class NoticeProvider extends ChangeNotifier {
 
   Future<void> _autoTranslateNotices(List<NoticeModel> notices) async {
     for (final notice in notices) {
-      final needsTitle = notice.titleTranslations.isEmpty ||
+      final needsTitle =
+          notice.titleTranslations.isEmpty ||
           !notice.titleTranslations.containsKey('en');
-      final needsContent = notice.contentTranslations.isEmpty ||
+      final needsContent =
+          notice.contentTranslations.isEmpty ||
           !notice.contentTranslations.containsKey('en');
       if (!needsTitle && !needsContent) continue;
       try {
@@ -1327,8 +1379,9 @@ class NoticeProvider extends ChangeNotifier {
           titleT = await TranslationService.translateWithCache(notice.titleKo);
         }
         if (needsContent && notice.contentKo.isNotEmpty) {
-          contentT =
-              await TranslationService.translateLongText(notice.contentKo);
+          contentT = await TranslationService.translateLongText(
+            notice.contentKo,
+          );
         }
         if (titleT.isNotEmpty || contentT.isNotEmpty) {
           final updateData = <String, dynamic>{};
@@ -1345,10 +1398,12 @@ class NoticeProvider extends ChangeNotifier {
               id: old.id,
               titleKo: old.titleKo,
               contentKo: old.contentKo,
-              titleTranslations:
-                  titleT.isNotEmpty ? titleT : old.titleTranslations,
-              contentTranslations:
-                  contentT.isNotEmpty ? contentT : old.contentTranslations,
+              titleTranslations: titleT.isNotEmpty
+                  ? titleT
+                  : old.titleTranslations,
+              contentTranslations: contentT.isNotEmpty
+                  ? contentT
+                  : old.contentTranslations,
               isActive: old.isActive,
               createdAt: old.createdAt,
               theme: old.theme,
@@ -1434,10 +1489,9 @@ class NoticeProvider extends ChangeNotifier {
     _notices[idx] = updated;
     notifyListeners();
     try {
-      await FirebaseFirestore.instance
-          .collection('notices')
-          .doc(id)
-          .update({'isActive': updated.isActive});
+      await FirebaseFirestore.instance.collection('notices').doc(id).update({
+        'isActive': updated.isActive,
+      });
     } catch (e) {
       // 실패 시 롤백
       _notices[idx] = old;
@@ -1498,26 +1552,30 @@ class ProductProvider extends ChangeNotifier {
   /// 카테고리 숨김 상태가 바뀐 뒤에도 이미 로드된 캐시가 고객 화면에
   /// 남지 않도록 getter 단계에서 한 번 더 공개 여부를 확인합니다.
   List<ProductModel> get products => _products
-      .where((p) =>
-          p.isActive &&
-          CategoryService.isCategoryPathVisible(
-            p.category,
-            p.middleCategory,
-            p.subCategory,
-          ))
+      .where(
+        (p) =>
+            p.isActive &&
+            CategoryService.isCategoryPathVisible(
+              p.category,
+              p.middleCategory,
+              p.subCategory,
+            ),
+      )
       .toList();
 
   /// 카테고리 화면에서 교차 이동할 때 사용할 전체 활성 상품 원본입니다.
   /// [products]는 현재 선택 카테고리로 이미 필터된 목록일 수 있습니다.
   List<ProductModel> get allActiveProducts =>
       ProductService.getAllProductsSync()
-          .where((p) =>
-              p.isActive &&
-              CategoryService.isCategoryPathVisible(
-                p.category,
-                p.middleCategory,
-                p.subCategory,
-              ))
+          .where(
+            (p) =>
+                p.isActive &&
+                CategoryService.isCategoryPathVisible(
+                  p.category,
+                  p.middleCategory,
+                  p.subCategory,
+                ),
+          )
           .toList();
 
   /// 관리자 전용: isActive 무관 전체 상품 목록
@@ -1525,13 +1583,15 @@ class ProductProvider extends ChangeNotifier {
 
   /// 단체주문 전용 상품 목록 (isGroupOnly=true, isActive=true)
   List<ProductModel> get groupOnlyProducts => _groupOnlyProducts
-      .where((p) =>
-          p.isActive &&
-          CategoryService.isCategoryPathVisible(
-            p.category,
-            p.middleCategory,
-            p.subCategory,
-          ))
+      .where(
+        (p) =>
+            p.isActive &&
+            CategoryService.isCategoryPathVisible(
+              p.category,
+              p.middleCategory,
+              p.subCategory,
+            ),
+      )
       .toList();
   bool get isLoading => _isLoading;
   bool get isAdminLoading => _isAdminLoading;
@@ -1547,21 +1607,24 @@ class ProductProvider extends ChangeNotifier {
   /// - 로드 후 실구매 이력 없으면 빈 리스트 → 섹션 숨김
   List<ProductModel> get bestProducts {
     if (!_salesCountsLoaded) return [];
-    final withSales = _products
-        .where((p) =>
-            p.isActive &&
-            CategoryService.isCategoryPathVisible(
-              p.category,
-              p.middleCategory,
-              p.subCategory,
-            ) &&
-            (_salesCountMap[p.id] ?? p.salesCount) > 0)
-        .toList()
-      ..sort((a, b) {
-        final sa = _salesCountMap[a.id] ?? a.salesCount;
-        final sb = _salesCountMap[b.id] ?? b.salesCount;
-        return sb.compareTo(sa);
-      });
+    final withSales =
+        _products
+            .where(
+              (p) =>
+                  p.isActive &&
+                  CategoryService.isCategoryPathVisible(
+                    p.category,
+                    p.middleCategory,
+                    p.subCategory,
+                  ) &&
+                  (_salesCountMap[p.id] ?? p.salesCount) > 0,
+            )
+            .toList()
+          ..sort((a, b) {
+            final sa = _salesCountMap[a.id] ?? a.salesCount;
+            final sb = _salesCountMap[b.id] ?? b.salesCount;
+            return sb.compareTo(sa);
+          });
     return withSales.take(10).toList();
   }
 
@@ -1584,8 +1647,9 @@ class ProductProvider extends ChangeNotifier {
       (allProducts) {
         final active = allProducts.where((p) => p.isActive).toList();
         _products = _filterProductsForCategory(active, _currentCategory);
-        _groupOnlyProducts =
-            active.where((p) => p.isGroupOnly || p.isGroup).toList();
+        _groupOnlyProducts = active
+            .where((p) => p.isGroupOnly || p.isGroup)
+            .toList();
         ProductService.updateCache(active);
         _isLoading = false;
         _error = null;
@@ -1601,7 +1665,9 @@ class ProductProvider extends ChangeNotifier {
   }
 
   List<ProductModel> _filterProductsForCategory(
-      List<ProductModel> products, String category) {
+    List<ProductModel> products,
+    String category,
+  ) {
     if (category == '전체') return products;
     if (category == '신상품') {
       return products.where((p) => p.isNewActive).toList();
@@ -1641,7 +1707,9 @@ class ProductProvider extends ChangeNotifier {
     final cached = ProductService.getAllProductsSync();
     if (cached.isNotEmpty) {
       _products = _filterProductsForCategory(
-          cached.where((p) => p.isActive).toList(), category);
+        cached.where((p) => p.isActive).toList(),
+        category,
+      );
       notifyListeners();
     }
     _loadCategory(category);
@@ -1661,10 +1729,12 @@ class ProductProvider extends ChangeNotifier {
     notifyListeners();
     try {
       final prods = category == '전체'
-          ? await ProductService.getAllProducts()
-              .timeout(const Duration(seconds: 12))
-          : await ProductService.getProductsByCategory(category)
-              .timeout(const Duration(seconds: 12));
+          ? await ProductService.getAllProducts().timeout(
+              const Duration(seconds: 12),
+            )
+          : await ProductService.getProductsByCategory(
+              category,
+            ).timeout(const Duration(seconds: 12));
       _products = prods;
       ProductService.updateCache(prods);
       _isLoading = false;
@@ -1687,10 +1757,12 @@ class ProductProvider extends ChangeNotifier {
   /// 번역이 없는 상품에 대해 백그라운드 자동 번역 수행
   Future<void> _autoTranslateMissingProducts(List<ProductModel> prods) async {
     for (final product in prods) {
-      final needsNameTranslation = product.nameTranslations.isEmpty ||
+      final needsNameTranslation =
+          product.nameTranslations.isEmpty ||
           !product.nameTranslations.containsKey('en') ||
           (product.nameTranslations['en']?.isEmpty ?? true);
-      final needsDescTranslation = product.descriptionTranslations.isEmpty ||
+      final needsDescTranslation =
+          product.descriptionTranslations.isEmpty ||
           !product.descriptionTranslations.containsKey('en') ||
           (product.descriptionTranslations['en']?.isEmpty ?? true);
 
@@ -1704,8 +1776,9 @@ class ProductProvider extends ChangeNotifier {
           nameT = await TranslationService.translateWithCache(product.name);
         }
         if (needsDescTranslation && product.description.isNotEmpty) {
-          descT =
-              await TranslationService.translateLongText(product.description);
+          descT = await TranslationService.translateLongText(
+            product.description,
+          );
         }
 
         if (nameT.isNotEmpty || descT.isNotEmpty) {
@@ -1864,9 +1937,15 @@ class ProductProvider extends ChangeNotifier {
 
   /// 섹션 이미지 업데이트 → 즉시 notifyListeners (상세 페이지 실시간 반영)
   Future<bool> updateSectionImages(
-      String productId, String sectionKey, List<String> urls) async {
-    final result =
-        await ProductService.updateSectionImages(productId, sectionKey, urls);
+    String productId,
+    String sectionKey,
+    List<String> urls,
+  ) async {
+    final result = await ProductService.updateSectionImages(
+      productId,
+      sectionKey,
+      urls,
+    );
     if (result) {
       final idx = _products.indexWhere((p) => p.id == productId);
       if (idx >= 0) {
@@ -1889,9 +1968,15 @@ class ProductProvider extends ChangeNotifier {
 
   /// 상품별 섹션 설명을 저장하고 관리자 상품 목록에 즉시 반영합니다.
   Future<bool> updateSectionDescription(
-      String productId, String sectionKey, String description) async {
+    String productId,
+    String sectionKey,
+    String description,
+  ) async {
     final result = await ProductService.updateSectionDescription(
-        productId, sectionKey, description);
+      productId,
+      sectionKey,
+      description,
+    );
     if (!result) return false;
     // 관리자 목록만 재조회하면 일반 사용자 상세 화면이 이미 들고 있는
     // _products의 오래된 ProductModel을 계속 사용할 수 있습니다. Firestore
@@ -1900,8 +1985,9 @@ class ProductProvider extends ChangeNotifier {
       final index = products.indexWhere((p) => p.id == productId);
       if (index < 0) return;
       final product = products[index];
-      final descriptions =
-          Map<String, String>.from(product.sectionDescriptions);
+      final descriptions = Map<String, String>.from(
+        product.sectionDescriptions,
+      );
       if (description.trim().isEmpty) {
         descriptions.remove(sectionKey);
       } else {

@@ -9,13 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-enum AppLanguage {
-  korean,
-  english,
-  japanese,
-  chinese,
-  mongolian,
-}
+enum AppLanguage { korean, english, japanese, chinese, mongolian }
 
 extension AppLanguageExt on AppLanguage {
   String get code {
@@ -26826,27 +26820,27 @@ class AppLocalizations {
       case AppLanguage.english:
         return [
           if (size.isNotEmpty) 'Size: $size',
-          if (color.isNotEmpty) 'Color: $color'
+          if (color.isNotEmpty) 'Color: $color',
         ].join(' · ');
       case AppLanguage.japanese:
         return [
           if (size.isNotEmpty) 'サイズ: $size',
-          if (color.isNotEmpty) 'カラー: $color'
+          if (color.isNotEmpty) 'カラー: $color',
         ].join(' · ');
       case AppLanguage.chinese:
         return [
           if (size.isNotEmpty) '尺码: $size',
-          if (color.isNotEmpty) '颜色: $color'
+          if (color.isNotEmpty) '颜色: $color',
         ].join(' · ');
       case AppLanguage.mongolian:
         return [
           if (size.isNotEmpty) 'Хэмжээ: $size',
-          if (color.isNotEmpty) 'Өнгө: $color'
+          if (color.isNotEmpty) 'Өнгө: $color',
         ].join(' · ');
       default:
         return [
           if (size.isNotEmpty) '사이즈: $size',
-          if (color.isNotEmpty) '색상: $color'
+          if (color.isNotEmpty) '색상: $color',
         ].join(' · ');
     }
   }
@@ -28922,7 +28916,7 @@ class AppLocalizations {
           'Tights',
           'Shorts',
           'Top',
-          'Other'
+          'Other',
         ];
       case AppLanguage.japanese:
         return ['シングレットセット', 'シングレット', 'レギンス', 'タイツ', 'ショーツ', 'トップス', 'その他'];
@@ -28936,7 +28930,7 @@ class AppLocalizations {
           'Колгот',
           'Шорт',
           'Топ',
-          'Бусад'
+          'Бусад',
         ];
       default:
         return ['싱글렛세트', '싱글렛', '레깅스', '타이즈', '숏츠', '상의', '기타'];
@@ -29284,12 +29278,12 @@ class AppLocalizations {
           [
             'Crop Top · Triangle · One-Piece\n(Bright/Pearl)',
             'Polyester 80%',
-            'Creora 20%'
+            'Creora 20%',
           ],
           [
             'Crop Top · Triangle · One-Piece\n(Aerobright/Pearl)',
             'Polyester 78%',
-            'Creora 22%'
+            'Creora 22%',
           ],
         ];
       case AppLanguage.japanese:
@@ -29313,12 +29307,12 @@ class AppLocalizations {
           [
             'Кроп топ · Гурвалжин · Нэг хэсэг\n(тод/сувд)',
             'Полиэстер 80%',
-            'Creora 20%'
+            'Creora 20%',
           ],
           [
             'Кроп топ · Гурвалжин · Нэг хэсэг\n(Aerobright/сувд)',
             'Полиэстер 78%',
-            'Creora 22%'
+            'Creora 22%',
           ],
         ];
       default:

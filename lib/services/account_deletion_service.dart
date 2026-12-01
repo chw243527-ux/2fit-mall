@@ -17,14 +17,8 @@ class AccountDeletionResult {
 
   const AccountDeletionResult.success() : this._(success: true);
 
-  const AccountDeletionResult.failure({
-    String? errorCode,
-    String? errorMessage,
-  }) : this._(
-          success: false,
-          errorCode: errorCode,
-          errorMessage: errorMessage,
-        );
+  const AccountDeletionResult.failure({String? errorCode, String? errorMessage})
+    : this._(success: false, errorCode: errorCode, errorMessage: errorMessage);
 }
 
 /// Firebase Authentication 계정과 계정에 연결된 개인정보를 서버에서 삭제합니다.

@@ -10,7 +10,7 @@ class BannerService {
   // active=true이고, 현재 시각이 startDate~endDate 범위 내인 배너만 반환
   static Stream<List<BannerModel>> watchActiveBanners() {
     return _col.where('active', isEqualTo: true).snapshots().map((snap) {
-// ignore: unused_local_variable
+      // ignore: unused_local_variable
       final now = DateTime.now();
       final list = snap.docs
           .map((d) => BannerModel.fromFirestore(d.data(), d.id))
@@ -41,7 +41,9 @@ class BannerService {
       final doc = await _col.doc(id).get();
       if (!doc.exists) return null;
       return BannerModel.fromFirestore(
-          doc.data() as Map<String, dynamic>, doc.id);
+        doc.data() as Map<String, dynamic>,
+        doc.id,
+      );
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
       return null;
@@ -61,7 +63,9 @@ class BannerService {
 
   // ── 수정 (부분 업데이트) ──────────────────────────────────
   static Future<bool> updateBanner(
-      String id, Map<String, dynamic> fields) async {
+    String id,
+    Map<String, dynamic> fields,
+  ) async {
     try {
       await _col.doc(id).update(fields);
       return true;
@@ -180,20 +184,21 @@ class BannerService {
         batch.update(_col.doc(doc.id), {'order': current + 1});
       }
       batch.set(
-          ref,
-          const BannerModel(
-            id: 'winter_puffer_main',
-            order: 0,
-            title: '겨울 신상품 화이트 패딩',
-            tag: 'WINTER NEW ARRIVALS',
-            titleKo: '겨울 신상품\n화이트 패딩',
-            titleEn: 'WINTER NEW\nARRIVALS',
-            ctaKo: '기획전 보러가기',
-            ctaEn: 'VIEW COLLECTION',
-            imageUrl: 'assets/images/winter/winter_new_arrivals_banner.jpg',
-            accentColor: 0xFF263238,
-            btnAction: 5,
-          ).toFirestore());
+        ref,
+        const BannerModel(
+          id: 'winter_puffer_main',
+          order: 0,
+          title: '겨울 신상품 화이트 패딩',
+          tag: 'WINTER NEW ARRIVALS',
+          titleKo: '겨울 신상품\n화이트 패딩',
+          titleEn: 'WINTER NEW\nARRIVALS',
+          ctaKo: '기획전 보러가기',
+          ctaEn: 'VIEW COLLECTION',
+          imageUrl: 'assets/images/winter/winter_new_arrivals_banner.jpg',
+          accentColor: 0xFF263238,
+          btnAction: 5,
+        ).toFirestore(),
+      );
       await batch.commit();
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');

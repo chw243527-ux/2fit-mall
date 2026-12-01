@@ -62,43 +62,45 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
 
     final controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setNavigationDelegate(NavigationDelegate(
-        onPageStarted: (_) {
-          if (mounted) setState(() => _loading = true);
-        },
-        onPageFinished: (_) {
-          if (mounted) setState(() => _loading = false);
-        },
-        onNavigationRequest: (request) {
-          final uri = Uri.tryParse(request.url);
-          if (uri != null &&
-              (uri.path.endsWith('/payment/success') ||
-                  uri.path.endsWith('/payment/fail') ||
-                  uri.fragment.contains('paymentKey='))) {
-            if (!_handlingResult) {
-              _handlingResult = true;
-              _loading = false;
-              _handlePaymentResult(uri);
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (_) {
+            if (mounted) setState(() => _loading = true);
+          },
+          onPageFinished: (_) {
+            if (mounted) setState(() => _loading = false);
+          },
+          onNavigationRequest: (request) {
+            final uri = Uri.tryParse(request.url);
+            if (uri != null &&
+                (uri.path.endsWith('/payment/success') ||
+                    uri.path.endsWith('/payment/fail') ||
+                    uri.fragment.contains('paymentKey='))) {
+              if (!_handlingResult) {
+                _handlingResult = true;
+                _loading = false;
+                _handlePaymentResult(uri);
+              }
+              return NavigationDecision.prevent;
             }
-            return NavigationDecision.prevent;
-          }
 
-          // Toss 결제위젯은 카드사 앱을 intent: 또는 카드사 전용 스킴으로
-          // 호출한다. 이를 WebView 안에서 navigate 하게 두면
-          // ERR_UNKNOWN_URL_SCHEME가 발생하므로 Android 외부 앱으로 전달한다.
-          final scheme = uri?.scheme.toLowerCase();
-          if (scheme != null &&
-              scheme.isNotEmpty &&
-              scheme != 'http' &&
-              scheme != 'https' &&
-              scheme != 'about' &&
-              scheme != 'data') {
-            _openExternalPaymentApp(request.url);
-            return NavigationDecision.prevent;
-          }
-          return NavigationDecision.navigate;
-        },
-      ))
+            // Toss 결제위젯은 카드사 앱을 intent: 또는 카드사 전용 스킴으로
+            // 호출한다. 이를 WebView 안에서 navigate 하게 두면
+            // ERR_UNKNOWN_URL_SCHEME가 발생하므로 Android 외부 앱으로 전달한다.
+            final scheme = uri?.scheme.toLowerCase();
+            if (scheme != null &&
+                scheme.isNotEmpty &&
+                scheme != 'http' &&
+                scheme != 'https' &&
+                scheme != 'about' &&
+                scheme != 'data') {
+              _openExternalPaymentApp(request.url);
+              return NavigationDecision.prevent;
+            }
+            return NavigationDecision.navigate;
+          },
+        ),
+      )
       ..loadRequest(widgetUri);
     _controller = controller;
   }
@@ -168,8 +170,8 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
         final fragmentUri = fragment.startsWith('/')
             ? Uri.tryParse(fragment)
             : (fragment.contains('=')
-                ? Uri(query: fragment)
-                : Uri.tryParse('/$fragment'));
+                  ? Uri(query: fragment)
+                  : Uri.tryParse('/$fragment'));
         if (fragmentUri != null) {
           params.addAll(fragmentUri.queryParameters);
         }
@@ -177,7 +179,8 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
       final paymentKey = params['paymentKey'] ?? '';
       final orderId = params['orderId'] ?? args.orderId;
       final amount = int.tryParse(params['amount'] ?? '') ?? args.amount;
-      final isFailure = uri.path.endsWith('/payment/fail') ||
+      final isFailure =
+          uri.path.endsWith('/payment/fail') ||
           fragment.startsWith('/payment/fail') ||
           params['code'] != null;
 
@@ -290,8 +293,8 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                   WebViewWidget(controller: _controller!),
                 if (_loading)
                   const Center(
-                      child:
-                          CircularProgressIndicator(color: AppColors.primary)),
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  ),
               ],
             ),
     );

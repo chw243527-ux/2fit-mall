@@ -66,16 +66,17 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
         final size = item.size.trim().isEmpty ? '미지정' : item.size.trim();
         final key = '${item.productId}::$size::$color';
         final row = rows.putIfAbsent(
-            key,
-            () => {
-                  'productId': item.productId,
-                  'name': item.productName,
-                  'size': size,
-                  'color': color,
-                  'quantity': 0,
-                  'revenue': 0.0,
-                  'orders': <String>{},
-                });
+          key,
+          () => {
+            'productId': item.productId,
+            'name': item.productName,
+            'size': size,
+            'color': color,
+            'quantity': 0,
+            'revenue': 0.0,
+            'orders': <String>{},
+          },
+        );
         row['quantity'] = (row['quantity'] as int) + item.quantity;
         row['revenue'] =
             (row['revenue'] as double) + item.price * item.quantity;
@@ -84,11 +85,16 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
     }
     final sorted = rows.values.toList()
       ..sort(
-          (a, b) => (b['revenue'] as double).compareTo(a['revenue'] as double));
-    final totalQty =
-        sorted.fold<int>(0, (total, row) => total + row['quantity'] as int);
-    final totalRevenue =
-        sorted.fold<double>(0, (total, row) => total + row['revenue']);
+        (a, b) => (b['revenue'] as double).compareTo(a['revenue'] as double),
+      );
+    final totalQty = sorted.fold<int>(
+      0,
+      (total, row) => total + row['quantity'] as int,
+    );
+    final totalRevenue = sorted.fold<double>(
+      0,
+      (total, row) => total + row['revenue'],
+    );
 
     return Container(
       margin: const EdgeInsets.only(top: 16),
@@ -97,34 +103,44 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8)
+          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            const Expanded(
-              child: Text('옵션별 판매 통계',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-            ),
-            DropdownButton<int>(
-              value: _optionPeriodDays,
-              underline: const SizedBox.shrink(),
-              items: const [7, 30, 90, 365]
-                  .map((days) => DropdownMenuItem(
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  '옵션별 판매 통계',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+              ),
+              DropdownButton<int>(
+                value: _optionPeriodDays,
+                underline: const SizedBox.shrink(),
+                items: const [7, 30, 90, 365]
+                    .map(
+                      (days) => DropdownMenuItem(
                         value: days,
-                        child: Text('최근 $days일',
-                            style: const TextStyle(fontSize: 12)),
-                      ))
-                  .toList(),
-              onChanged: (value) =>
-                  setState(() => _optionPeriodDays = value ?? 30),
-            ),
-          ]),
+                        child: Text(
+                          '최근 $days일',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) =>
+                    setState(() => _optionPeriodDays = value ?? 30),
+              ),
+            ],
+          ),
           const SizedBox(height: 6),
-          Text('판매 $totalQty개 · 매출 ₩${_fmtPrice(totalRevenue)}',
-              style: const TextStyle(fontSize: 12, color: Colors.grey)),
+          Text(
+            '판매 $totalQty개 · 매출 ₩${_fmtPrice(totalRevenue)}',
+            style: const TextStyle(fontSize: 12, color: Colors.grey),
+          ),
           const SizedBox(height: 14),
           if (sorted.isEmpty)
             const Padding(
@@ -135,8 +151,9 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: DataTable(
-                headingRowColor:
-                    const WidgetStatePropertyAll(Color(0xFFF5F6F8)),
+                headingRowColor: const WidgetStatePropertyAll(
+                  Color(0xFFF5F6F8),
+                ),
                 columns: const [
                   DataColumn(label: Text('상품')),
                   DataColumn(label: Text('사이즈')),
@@ -147,18 +164,28 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
                 ],
                 rows: sorted
                     .take(50)
-                    .map((row) => DataRow(cells: [
-                          DataCell(SizedBox(
+                    .map(
+                      (row) => DataRow(
+                        cells: [
+                          DataCell(
+                            SizedBox(
                               width: 190,
-                              child: Text(row['name'],
-                                  overflow: TextOverflow.ellipsis))),
+                              child: Text(
+                                row['name'],
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
                           DataCell(Text(row['size'])),
                           DataCell(Text(row['color'])),
                           DataCell(Text('${row['quantity']}개')),
                           DataCell(Text('₩${_fmtPrice(row['revenue'])}')),
-                          DataCell(Text(
-                              '${(row['orders'] as Set<String>).length}건')),
-                        ]))
+                          DataCell(
+                            Text('${(row['orders'] as Set<String>).length}건'),
+                          ),
+                        ],
+                      ),
+                    )
                     .toList(),
               ),
             ),
@@ -174,7 +201,7 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8)
+          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8),
         ],
       ),
       child: Row(
@@ -182,8 +209,9 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8)),
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
             child: Icon(icon, color: color, size: 18),
           ),
           const SizedBox(width: 10),
@@ -192,13 +220,19 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(title,
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
-                    overflow: TextOverflow.ellipsis),
-                Text(value,
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w800),
-                    overflow: TextOverflow.ellipsis),
+                Text(
+                  title,
+                  style: const TextStyle(fontSize: 11, color: Colors.grey),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
             ),
           ),
@@ -211,7 +245,9 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
     if (orders.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('내보낼 주문이 없습니다.'), backgroundColor: AppColors.warning),
+          content: Text('내보낼 주문이 없습니다.'),
+          backgroundColor: AppColors.warning,
+        ),
       );
       return;
     }
@@ -234,8 +270,9 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
       '독점디자인', '인쇄방식',
     ];
     for (int i = 0; i < headers.length; i++) {
-      final cell =
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+      final cell = sheet.cell(
+        CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0),
+      );
       cell.value = TextCellValue(headers[i]);
       cell.cellStyle = headerStyle;
     }
@@ -285,13 +322,13 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
         isGroup ? (opts['waistbandOption'] ?? '-') : '-',
         isGroup
             ? ((opts['waistbandColorHex'] ?? '').toString().isEmpty
-                ? '-'
-                : opts['waistbandColorHex'].toString())
+                  ? '-'
+                  : opts['waistbandColorHex'].toString())
             : '-',
         isGroup
             ? ((opts['exclusive'] == true || opts['exclusive'] == 'true')
-                ? '선택'
-                : '미선택')
+                  ? '선택'
+                  : '미선택')
             : '-',
         isGroup ? (opts['printType'] ?? '-') : '-',
       ];
@@ -301,8 +338,9 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
             : ExcelColor.fromHexString('#F5F5F5'),
       );
       for (int c = 0; c < row.length; c++) {
-        final cell = sheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: c, rowIndex: r + 1));
+        final cell = sheet.cell(
+          CellIndex.indexByColumnRow(columnIndex: c, rowIndex: r + 1),
+        );
         cell.value = TextCellValue(row[c].toString());
         cell.cellStyle = rowStyle;
       }
@@ -315,11 +353,14 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
     final myTotalRev = (totalRevenue * 0.3).roundToDouble();
     final hqTotalRev = (totalRevenue * 0.7).roundToDouble();
     final monthOrders = orders
-        .where((o) =>
-            o.createdAt.year == now.year && o.createdAt.month == now.month)
+        .where(
+          (o) => o.createdAt.year == now.year && o.createdAt.month == now.month,
+        )
         .toList();
-    final monthRevenue =
-        monthOrders.fold<double>(0, (s, o) => s + o.totalAmount);
+    final monthRevenue = monthOrders.fold<double>(
+      0,
+      (s, o) => s + o.totalAmount,
+    );
     final myMonthRev = (monthRevenue * 0.3).roundToDouble();
     final hqMonthRev = (monthRevenue * 0.7).roundToDouble();
 
@@ -347,28 +388,31 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
       [
         '평균 주문액',
         orders.isEmpty ? '₩0' : '₩${_fmtPrice(totalRevenue / orders.length)}',
-        ''
+        '',
       ],
       ['개인 주문', '${orders.where((o) => o.orderType != 'group').length}건', ''],
       ['단체 주문', '${orders.where((o) => o.orderType == 'group').length}건', ''],
       [
         '다운로드 일시',
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
-        ''
+        '',
       ],
     ];
 
     // 요약 시트 헤더 (3컬럼)
-    final h0 = summarySheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0));
+    final h0 = summarySheet.cell(
+      CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
+    );
     h0.value = TextCellValue('항목');
     h0.cellStyle = headerStyle;
-    final h1 = summarySheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 0));
+    final h1 = summarySheet.cell(
+      CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 0),
+    );
     h1.value = TextCellValue('금액 / 값');
     h1.cellStyle = headerStyle;
-    final h2 = summarySheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: 0));
+    final h2 = summarySheet.cell(
+      CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: 0),
+    );
     h2.value = TextCellValue('비율');
     h2.cellStyle = headerStyle;
 
@@ -377,8 +421,9 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
       final isMyRev = label.contains('내 매출');
       final isHqRev = label.contains('본사 매출');
       for (int c = 0; c < summaryData[r].length; c++) {
-        final cell = summarySheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: c, rowIndex: r + 1));
+        final cell = summarySheet.cell(
+          CellIndex.indexByColumnRow(columnIndex: c, rowIndex: r + 1),
+        );
         cell.value = TextCellValue(summaryData[r][c]);
         if (isMyRev) {
           cell.cellStyle = myRevStyle;
@@ -402,24 +447,35 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(children: [
-              const Icon(Icons.download_done_rounded,
-                  color: Colors.white, size: 18),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(fileName,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 12)),
-                    const Text('📂 화면 하단 다운로드 바 또는 내 PC → 다운로드 폴더 확인',
-                        style: TextStyle(fontSize: 11, color: Colors.white70)),
-                  ],
+            content: Row(
+              children: [
+                const Icon(
+                  Icons.download_done_rounded,
+                  color: Colors.white,
+                  size: 18,
                 ),
-              ),
-            ]),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        fileName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const Text(
+                        '📂 화면 하단 다운로드 바 또는 내 PC → 다운로드 폴더 확인',
+                        style: TextStyle(fontSize: 11, color: Colors.white70),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
             backgroundColor: const Color(0xFF217346),
             duration: const Duration(seconds: 6),
           ),
@@ -443,8 +499,9 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text('파일 저장 오류: $e'),
-                backgroundColor: AppColors.error),
+              content: Text('파일 저장 오류: $e'),
+              backgroundColor: AppColors.error,
+            ),
           );
         }
       }
@@ -480,15 +537,19 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
           statusCount[o.status.label] = (statusCount[o.status.label] ?? 0) + 1;
         }
 
-        final totalRevenue =
-            orders.fold<double>(0, (s, o) => s + o.totalAmount);
+        final totalRevenue = orders.fold<double>(
+          0,
+          (s, o) => s + o.totalAmount,
+        );
         final myRevenue = (totalRevenue * 0.3).roundToDouble();
         final hqRevenue = (totalRevenue * 0.7).roundToDouble();
         final todayOrders = orders
-            .where((o) =>
-                o.createdAt.year == now.year &&
-                o.createdAt.month == now.month &&
-                o.createdAt.day == now.day)
+            .where(
+              (o) =>
+                  o.createdAt.year == now.year &&
+                  o.createdAt.month == now.month &&
+                  o.createdAt.day == now.day,
+            )
             .length;
 
         return SingleChildScrollView(
@@ -498,9 +559,10 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
             children: [
               Row(
                 children: [
-                  const Text('매출 통계',
-                      style:
-                          TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                  const Text(
+                    '매출 통계',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                  ),
                   const Spacer(),
                   ElevatedButton.icon(
                     onPressed: () => _exportOrdersToExcel(orders),
@@ -510,7 +572,8 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
                       backgroundColor: const Color(0xFF217346),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ],
@@ -526,15 +589,24 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
                 mainAxisSpacing: 8,
                 childAspectRatio: 2.2,
                 children: [
-                  _statsKpiCard('총 매출', '₩${_fmtMillions(totalRevenue)}',
-                      Icons.monetization_on_rounded, const Color(0xFF4CAF50)),
                   _statsKpiCard(
-                      '내 매출 (30%)',
-                      '₩${_fmtMillions(myRevenue)}',
-                      Icons.account_balance_wallet_rounded,
-                      const Color(0xFF2196F3)),
-                  _statsKpiCard('본사 매출 (70%)', '₩${_fmtMillions(hqRevenue)}',
-                      Icons.business_rounded, const Color(0xFF9C27B0)),
+                    '총 매출',
+                    '₩${_fmtMillions(totalRevenue)}',
+                    Icons.monetization_on_rounded,
+                    const Color(0xFF4CAF50),
+                  ),
+                  _statsKpiCard(
+                    '내 매출 (30%)',
+                    '₩${_fmtMillions(myRevenue)}',
+                    Icons.account_balance_wallet_rounded,
+                    const Color(0xFF2196F3),
+                  ),
+                  _statsKpiCard(
+                    '본사 매출 (70%)',
+                    '₩${_fmtMillions(hqRevenue)}',
+                    Icons.business_rounded,
+                    const Color(0xFF9C27B0),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -547,17 +619,26 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
                 mainAxisSpacing: 8,
                 childAspectRatio: 2.2,
                 children: [
-                  _statsKpiCard('총 주문', '${orders.length}건',
-                      Icons.receipt_long_rounded, const Color(0xFF00BCD4)),
-                  _statsKpiCard('오늘 주문', '$todayOrders건', Icons.today_rounded,
-                      const Color(0xFFFF9800)),
                   _statsKpiCard(
-                      '평균 주문액',
-                      orders.isEmpty
-                          ? '₩0'
-                          : '₩${_fmtMillions(totalRevenue / orders.length)}',
-                      Icons.analytics_rounded,
-                      const Color(0xFFE91E63)),
+                    '총 주문',
+                    '${orders.length}건',
+                    Icons.receipt_long_rounded,
+                    const Color(0xFF00BCD4),
+                  ),
+                  _statsKpiCard(
+                    '오늘 주문',
+                    '$todayOrders건',
+                    Icons.today_rounded,
+                    const Color(0xFFFF9800),
+                  ),
+                  _statsKpiCard(
+                    '평균 주문액',
+                    orders.isEmpty
+                        ? '₩0'
+                        : '₩${_fmtMillions(totalRevenue / orders.length)}',
+                    Icons.analytics_rounded,
+                    const Color(0xFFE91E63),
+                  ),
                 ],
               ),
               const SizedBox(height: 24),
@@ -570,16 +651,21 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 8)
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 8,
+                    ),
                   ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('월별 매출',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w700)),
+                    const Text(
+                      '월별 매출',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     SizedBox(
                       height: 200,
@@ -588,22 +674,26 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
                           alignment: BarChartAlignment.spaceAround,
                           maxY: monthlyData.values.isEmpty
                               ? 100
-                              : (monthlyData.values
-                                          .reduce((a, b) => a > b ? a : b) *
-                                      1.2)
-                                  .clamp(1, double.infinity),
+                              : (monthlyData.values.reduce(
+                                          (a, b) => a > b ? a : b,
+                                        ) *
+                                        1.2)
+                                    .clamp(1, double.infinity),
                           barTouchData: BarTouchData(
                             touchTooltipData: BarTouchTooltipData(
                               getTooltipItem:
                                   (group, groupIndex, rod, rodIndex) {
-                                final key =
-                                    monthlyData.keys.elementAt(groupIndex);
-                                return BarTooltipItem(
-                                  '$key\n₩${_fmtMillions(rod.toY)}',
-                                  const TextStyle(
-                                      color: Colors.white, fontSize: 12),
-                                );
-                              },
+                                    final key = monthlyData.keys.elementAt(
+                                      groupIndex,
+                                    );
+                                    return BarTooltipItem(
+                                      '$key\n₩${_fmtMillions(rod.toY)}',
+                                      const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                      ),
+                                    );
+                                  },
                             ),
                           ),
                           titlesData: FlTitlesData(
@@ -614,8 +704,10 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
                                 getTitlesWidget: (value, meta) {
                                   final keys = monthlyData.keys.toList();
                                   if (value.toInt() < keys.length) {
-                                    return Text(keys[value.toInt()],
-                                        style: const TextStyle(fontSize: 11));
+                                    return Text(
+                                      keys[value.toInt()],
+                                      style: const TextStyle(fontSize: 11),
+                                    );
                                   }
                                   return const Text('');
                                 },
@@ -626,14 +718,17 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
                                 showTitles: true,
                                 reservedSize: 50,
                                 getTitlesWidget: (value, meta) => Text(
-                                    _fmtMillions(value),
-                                    style: const TextStyle(fontSize: 10)),
+                                  _fmtMillions(value),
+                                  style: const TextStyle(fontSize: 10),
+                                ),
                               ),
                             ),
                             topTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false)),
+                              sideTitles: SideTitles(showTitles: false),
+                            ),
                             rightTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false)),
+                              sideTitles: SideTitles(showTitles: false),
+                            ),
                           ),
                           gridData: const FlGridData(show: true),
                           borderData: FlBorderData(show: false),
@@ -642,18 +737,19 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
                               .asMap()
                               .entries
                               .map((entry) {
-                            return BarChartGroupData(
-                              x: entry.key,
-                              barRods: [
-                                BarChartRodData(
-                                  toY: entry.value.value,
-                                  color: AppColors.error,
-                                  width: 20,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ],
-                            );
-                          }).toList(),
+                                return BarChartGroupData(
+                                  x: entry.key,
+                                  barRods: [
+                                    BarChartRodData(
+                                      toY: entry.value.value,
+                                      color: AppColors.error,
+                                      width: 20,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                  ],
+                                );
+                              })
+                              .toList(),
                         ),
                       ),
                     ),
@@ -674,16 +770,21 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.05),
-                              blurRadius: 8)
+                            color: Colors.black.withValues(alpha: 0.05),
+                            blurRadius: 8,
+                          ),
                         ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('주문 상태 분포',
-                              style: TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w700)),
+                          const Text(
+                            '주문 상태 분포',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                           const SizedBox(height: 16),
                           SizedBox(
                             height: 180,
@@ -729,20 +830,26 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.05),
-                              blurRadius: 8)
+                            color: Colors.black.withValues(alpha: 0.05),
+                            blurRadius: 8,
+                          ),
                         ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('주문 유형별',
-                              style: TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w700)),
+                          const Text(
+                            '주문 유형별',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                           const SizedBox(height: 16),
                           ...['personal', 'group'].map((type) {
-                            final count =
-                                orders.where((o) => o.orderType == type).length;
+                            final count = orders
+                                .where((o) => o.orderType == type)
+                                .length;
                             final revenue = orders
                                 .where((o) => o.orderType == type)
                                 .fold<double>(0, (s, o) => s + o.totalAmount);
@@ -754,14 +861,17 @@ class _AdminSalesStatsTabState extends State<AdminSalesStatsTab> {
                                   Text(
                                     type == 'personal' ? '개인 주문' : '단체 주문',
                                     style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     '$count건 · ₩${_fmtMillions(revenue)}',
                                     style: const TextStyle(
-                                        fontSize: 13, color: Colors.grey),
+                                      fontSize: 13,
+                                      color: Colors.grey,
+                                    ),
                                   ),
                                   const SizedBox(height: 4),
                                   LinearProgressIndicator(
@@ -829,7 +939,8 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
     }
     final response = await http.post(
       Uri.parse(
-          'https://us-central1-fit-mall.cloudfunctions.net/setStaffAdminClaim'),
+        'https://us-central1-fit-mall.cloudfunctions.net/setStaffAdminClaim',
+      ),
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
@@ -871,8 +982,9 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                  '이미 가입된 회원의 이메일을 입력하면 관리자 권한을 부여합니다. 선택한 직급에 해당하는 관리자 기능 접근 권한이 Firebase Custom Claim에 반영되고, 변경 내용은 감사 로그에 기록됩니다.',
-                  style: TextStyle(fontSize: 13, color: Colors.grey)),
+                '이미 가입된 회원의 이메일을 입력하면 관리자 권한을 부여합니다. 선택한 직급에 해당하는 관리자 기능 접근 권한이 Firebase Custom Claim에 반영되고, 변경 내용은 감사 로그에 기록됩니다.',
+                style: TextStyle(fontSize: 13, color: Colors.grey),
+              ),
               const SizedBox(height: 12),
               TextField(
                 controller: emailCtrl,
@@ -892,8 +1004,10 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
                   prefixIcon: Icon(Icons.badge_outlined),
                 ),
                 items: _staffRoles
-                    .map((role) =>
-                        DropdownMenuItem(value: role, child: Text(role)))
+                    .map(
+                      (role) =>
+                          DropdownMenuItem(value: role, child: Text(role)),
+                    )
                     .toList(),
                 onChanged: (value) {
                   if (value != null) setDialogState(() => staffRole = value);
@@ -903,7 +1017,9 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx), child: const Text('취소')),
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('취소'),
+            ),
             ElevatedButton(
               onPressed: () async {
                 try {
@@ -983,11 +1099,14 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx), child: const Text('취소')),
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('취소'),
+            ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white),
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+              ),
               onPressed: () async {
                 try {
                   final targetUid = staff['id'] as String?;
@@ -998,9 +1117,9 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
                       .collection('users')
                       .doc(targetUid)
                       .update({
-                    'staffRole': staffRole,
-                    'staffRoleUpdatedAt': FieldValue.serverTimestamp(),
-                  });
+                        'staffRole': staffRole,
+                        'staffRoleUpdatedAt': FieldValue.serverTimestamp(),
+                      });
                   await _writeStaffAudit(
                     action: 'staff_role_changed',
                     targetUid: targetUid,
@@ -1034,10 +1153,13 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
       builder: (ctx) => AlertDialog(
         title: Text('관리자 권한 해제: ${staff['name'] ?? ''}'),
         content: Text(
-            '${staff['email']} 님의 관리자 권한과 관리자 화면 접근을 해제하시겠습니까?\n\n회원 계정과 주문 기록은 삭제되지 않으며 변경 내용은 감사 로그에 기록됩니다.'),
+          '${staff['email']} 님의 관리자 권한과 관리자 화면 접근을 해제하시겠습니까?\n\n회원 계정과 주문 기록은 삭제되지 않으며 변경 내용은 감사 로그에 기록됩니다.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('취소')),
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('취소'),
+          ),
           ElevatedButton(
             onPressed: () async {
               try {
@@ -1048,10 +1170,7 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
                 if (targetUid == FirebaseAuth.instance.currentUser?.uid) {
                   throw StateError('현재 로그인한 자신의 관리자 권한은 이 화면에서 해제할 수 없습니다.');
                 }
-                await _syncStaffAdminClaim(
-                  targetUid: targetUid,
-                  grant: false,
-                );
+                await _syncStaffAdminClaim(targetUid: targetUid, grant: false);
                 await _writeStaffAudit(
                   action: 'staff_admin_revoked',
                   targetUid: targetUid,
@@ -1061,7 +1180,8 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                        content: Text('${staff['name']} 님의 관리자 권한이 해제되었습니다')),
+                      content: Text('${staff['name']} 님의 관리자 권한이 해제되었습니다'),
+                    ),
                   );
                 }
               } catch (e) {
@@ -1091,8 +1211,9 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-        final staffList =
-            snapshot.data!.where((u) => u['isAdmin'] == true).toList();
+        final staffList = snapshot.data!
+            .where((u) => u['isAdmin'] == true)
+            .toList();
         final allUsers = snapshot.data!;
 
         return SingleChildScrollView(
@@ -1103,39 +1224,48 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
               Row(
                 children: [
                   const Expanded(
-                    child: Text('직원 계정 관리',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.w800)),
+                    child: Text(
+                      '직원 계정 관리',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 8),
-                  Builder(builder: (context) {
-                    final compact = MediaQuery.of(context).size.width < 480;
-                    return compact
-                        ? IconButton.filled(
-                            onPressed: _showAddStaffDialog,
-                            icon: const Icon(Icons.person_add_rounded),
-                            tooltip: '직원 추가',
-                            style: IconButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size(44, 44),
-                            ),
-                          )
-                        : ElevatedButton.icon(
-                            onPressed: _showAddStaffDialog,
-                            icon:
-                                const Icon(Icons.person_add_rounded, size: 16),
-                            label: const Text('직원 추가'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8)),
-                            ),
-                          );
-                  }),
+                  Builder(
+                    builder: (context) {
+                      final compact = MediaQuery.of(context).size.width < 480;
+                      return compact
+                          ? IconButton.filled(
+                              onPressed: _showAddStaffDialog,
+                              icon: const Icon(Icons.person_add_rounded),
+                              tooltip: '직원 추가',
+                              style: IconButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(44, 44),
+                              ),
+                            )
+                          : ElevatedButton.icon(
+                              onPressed: _showAddStaffDialog,
+                              icon: const Icon(
+                                Icons.person_add_rounded,
+                                size: 16,
+                              ),
+                              label: const Text('직원 추가'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            );
+                    },
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -1157,8 +1287,9 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
                     border: Border.all(color: const Color(0xFFE8E8E8)),
                     boxShadow: [
                       BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.03),
-                          blurRadius: 6)
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 6,
+                      ),
                     ],
                   ),
                   child: Row(
@@ -1168,7 +1299,9 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
                         child: Text(
                           name.isNotEmpty ? name[0] : '?',
                           style: const TextStyle(
-                              color: Colors.white, fontWeight: FontWeight.bold),
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -1178,40 +1311,56 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
                           children: [
                             Row(
                               children: [
-                                Text(name,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 15)),
+                                Text(
+                                  name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                  ),
+                                ),
                                 const SizedBox(width: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 2),
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color:
-                                        AppColors.error.withValues(alpha: 0.1),
+                                    color: AppColors.error.withValues(
+                                      alpha: 0.1,
+                                    ),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: const Text('관리자',
-                                      style: TextStyle(
-                                          color: AppColors.error,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600)),
+                                  child: const Text(
+                                    '관리자',
+                                    style: TextStyle(
+                                      color: AppColors.error,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(width: 6),
                                 Flexible(
-                                  child: Text(staffRole,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                          color: AppColors.info,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700)),
+                                  child: Text(
+                                    staffRole,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: AppColors.info,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 4),
-                            Text(email,
-                                style: const TextStyle(
-                                    fontSize: 13, color: Colors.grey)),
+                            Text(
+                              email,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.grey,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -1220,15 +1369,18 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
                         children: [
                           IconButton(
                             onPressed: () => _showStaffRoleDialog(staff),
-                            icon: const Icon(Icons.edit_outlined,
-                                color: AppColors.info),
+                            icon: const Icon(
+                              Icons.edit_outlined,
+                              color: AppColors.info,
+                            ),
                             tooltip: '직급 수정',
                           ),
                           IconButton(
                             onPressed: () => _showRevokeDialog(staff),
                             icon: const Icon(
-                                Icons.remove_circle_outline_rounded,
-                                color: AppColors.error),
+                              Icons.remove_circle_outline_rounded,
+                              color: AppColors.error,
+                            ),
                             tooltip: '권한 해제',
                           ),
                         ],
@@ -1255,8 +1407,9 @@ Future<void> exportDesignRequestsToExcel(
   if (requests.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-          content: Text('내보낼 디자인 요청이 없습니다.'),
-          backgroundColor: AppColors.warning),
+        content: Text('내보낼 디자인 요청이 없습니다.'),
+        backgroundColor: AppColors.warning,
+      ),
     );
     return;
   }
@@ -1298,8 +1451,9 @@ Future<void> exportDesignRequestsToExcel(
     '담당자',
   ];
   for (int i = 0; i < headers.length; i++) {
-    final cell =
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+    final cell = sheet.cell(
+      CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0),
+    );
     cell.value = TextCellValue(headers[i]);
     cell.cellStyle = i < 7 ? headerStyle : subHeaderStyle;
   }
@@ -1343,8 +1497,9 @@ Future<void> exportDesignRequestsToExcel(
           : ExcelColor.fromHexString('#FAF5FF'),
     );
     for (int c = 0; c < rowData.length; c++) {
-      final cell = sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: c, rowIndex: r + 1));
+      final cell = sheet.cell(
+        CellIndex.indexByColumnRow(columnIndex: c, rowIndex: r + 1),
+      );
       cell.value = TextCellValue(rowData[c]);
       cell.cellStyle = rowStyle;
     }
@@ -1364,12 +1519,14 @@ Future<void> exportDesignRequestsToExcel(
     backgroundColorHex: ExcelColor.fromHexString('#6A1B9A'),
     fontColorHex: ExcelColor.fromHexString('#FFFFFF'),
   );
-  final sh0 =
-      summary.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0));
+  final sh0 = summary.cell(
+    CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
+  );
   sh0.value = TextCellValue('항목');
   sh0.cellStyle = summaryHeaderStyle;
-  final sh1 =
-      summary.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 0));
+  final sh1 = summary.cell(
+    CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 0),
+  );
   sh1.value = TextCellValue('값');
   sh1.cellStyle = summaryHeaderStyle;
 
@@ -1382,14 +1539,16 @@ Future<void> exportDesignRequestsToExcel(
     [
       '다운로드 일시',
       '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} '
-          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}'
+          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
     ],
   ];
   for (int r = 0; r < summaryData.length; r++) {
     for (int c = 0; c < 2; c++) {
       summary
           .cell(CellIndex.indexByColumnRow(columnIndex: c, rowIndex: r + 1))
-          .value = TextCellValue(summaryData[r][c]);
+          .value = TextCellValue(
+        summaryData[r][c],
+      );
     }
   }
 
@@ -1408,16 +1567,22 @@ Future<void> exportDesignRequestsToExcel(
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Row(children: [
-            const Icon(Icons.download_done_rounded,
-                color: Colors.white, size: 18),
-            const SizedBox(width: 8),
-            Text('$fileName 다운로드 완료'),
-          ]),
+          content: Row(
+            children: [
+              const Icon(
+                Icons.download_done_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text('$fileName 다운로드 완료'),
+            ],
+          ),
           backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
     }
@@ -1428,20 +1593,23 @@ Future<void> exportDesignRequestsToExcel(
       await file.writeAsBytes(uint8List);
       await SharePlus.instance.share(
         ShareParams(
-            files: [XFile(file.path, mimeType: mimeType)],
-            subject: 'NEXTR 디자인요청'),
+          files: [XFile(file.path, mimeType: mimeType)],
+          subject: 'NEXTR 디자인요청',
+        ),
       );
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('저장 실패: $e'), backgroundColor: AppColors.error),
+            content: Text('저장 실패: $e'),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     }
   }
 
   // fmtPrice 사용 억제
-// ignore: dead_code
+  // ignore: dead_code
   if (false) fmtPrice(0);
 }

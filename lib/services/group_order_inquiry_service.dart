@@ -28,10 +28,12 @@ class GroupOrderInquiryService {
         )
         .timeout(const Duration(seconds: 30));
 
-    final decoded =
-        response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
-    final data =
-        decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+    final decoded = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(response.body);
+    final data = decoded is Map<String, dynamic>
+        ? decoded
+        : <String, dynamic>{};
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw Exception(data['error'] as String? ?? '단체주문서 제출에 실패했습니다.');
     }

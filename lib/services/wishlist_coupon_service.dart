@@ -58,9 +58,9 @@ class CouponService {
         .snapshots()
         .map((snap) => snap.docs.map((d) => _parse(d.id, d.data())).toList())
         .handleError((e) {
-      if (kDebugMode) debugPrint('client_operation_failed');
-      return <CouponModel>[];
-    });
+          if (kDebugMode) debugPrint('client_operation_failed');
+          return <CouponModel>[];
+        });
   }
 
   /// 쿠폰 생성
@@ -215,10 +215,15 @@ class CouponService {
 
   /// 전체 유효 쿠폰 실시간 스트림 (checkout에서 보유 쿠폰 목록 표시)
   static Stream<List<CouponModel>> watchValidCoupons() {
-    return _db.collection('public_coupons').snapshots().map((snap) => snap.docs
-        .map((d) => _parse(d.id, d.data()))
-        .where((c) => c.isValid)
-        .toList());
+    return _db
+        .collection('public_coupons')
+        .snapshots()
+        .map(
+          (snap) => snap.docs
+              .map((d) => _parse(d.id, d.data()))
+              .where((c) => c.isValid)
+              .toList(),
+        );
   }
 
   /// 다운로드 가능한 공개 쿠폰 스트림 (홈 팝업용)
@@ -227,14 +232,16 @@ class CouponService {
         .collection('public_coupons')
         .where('isDownloadable', isEqualTo: true)
         .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => _parse(d.id, d.data()))
-            .where((c) => c.canDownload)
-            .toList())
+        .map(
+          (snap) => snap.docs
+              .map((d) => _parse(d.id, d.data()))
+              .where((c) => c.canDownload)
+              .toList(),
+        )
         .handleError((e) {
-      if (kDebugMode) debugPrint('client_operation_failed');
-      return <CouponModel>[];
-    });
+          if (kDebugMode) debugPrint('client_operation_failed');
+          return <CouponModel>[];
+        });
   }
 
   /// 사용자가 이미 다운로드한 쿠폰 ID 목록
@@ -260,16 +267,17 @@ class CouponService {
         .collection('coupons')
         .snapshots()
         .map((snap) {
-      final coupons = snap.docs
-          .map((doc) => _parse(doc.id, doc.data()))
-          .where((coupon) => coupon.isValid && !coupon.isUsed)
-          .toList();
-      coupons.sort((a, b) => a.expiresAt.compareTo(b.expiresAt));
-      return coupons;
-    }).handleError((e) {
-      if (kDebugMode) debugPrint('client_operation_failed');
-      return <CouponModel>[];
-    });
+          final coupons = snap.docs
+              .map((doc) => _parse(doc.id, doc.data()))
+              .where((coupon) => coupon.isValid && !coupon.isUsed)
+              .toList();
+          coupons.sort((a, b) => a.expiresAt.compareTo(b.expiresAt));
+          return coupons;
+        })
+        .handleError((e) {
+          if (kDebugMode) debugPrint('client_operation_failed');
+          return <CouponModel>[];
+        });
   }
 
   /// 사용자 쿠폰 다운로드는 서버가 공개 여부·다운로드 수·중복을 검증해 발급합니다.
@@ -335,11 +343,13 @@ class CouponService {
           ? (data['maxDiscountAmount'] as num).toDouble()
           : null,
       startsAt: (data['startsAt'] as Timestamp?)?.toDate(),
-      expiresAt: (data['expiresAt'] as Timestamp?)?.toDate() ??
+      expiresAt:
+          (data['expiresAt'] as Timestamp?)?.toDate() ??
           DateTime.now().add(const Duration(days: 30)),
       isUsed: data['isUsed'] as bool? ?? false,
       isDownloadable: data['isDownloadable'] as bool? ?? false,
-      isEvent: data['isEvent'] == true ||
+      isEvent:
+          data['isEvent'] == true ||
           data['eventCoupon'] == true ||
           data['couponType'] == 'event' ||
           data['category'] == 'event',

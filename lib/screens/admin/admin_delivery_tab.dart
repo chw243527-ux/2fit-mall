@@ -89,25 +89,28 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
 
         // 배송 관련 주문만 (접수 대기·취소·환불 제외)
         // 결제 확인 주문도 포함해야 관리자가 제작을 시작할 수 있습니다.
-        final deliveryOrders = allOrders
-            .where(
-              (o) =>
-                  o.status != OrderStatus.pending &&
-                  o.status != OrderStatus.cancelled &&
-                  o.status != OrderStatus.refunded,
-            )
-            .toList()
-          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        final deliveryOrders =
+            allOrders
+                .where(
+                  (o) =>
+                      o.status != OrderStatus.pending &&
+                      o.status != OrderStatus.cancelled &&
+                      o.status != OrderStatus.refunded,
+                )
+                .toList()
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
         // 검색 필터
         final filtered = deliveryOrders.where((o) {
           final q = _searchQuery.toLowerCase();
-          final matchSearch = q.isEmpty ||
+          final matchSearch =
+              q.isEmpty ||
               o.id.toLowerCase().contains(q) ||
               o.userName.toLowerCase().contains(q) ||
               o.userPhone.contains(q) ||
               (o.customOptions?['trackingNumber'] as String? ?? '').contains(q);
-          final matchStatus = _statusFilter == null ||
+          final matchStatus =
+              _statusFilter == null ||
               (_statusFilter == OrderStatus.processing &&
                   (o.status == OrderStatus.confirmed ||
                       o.status == OrderStatus.processing)) ||
@@ -118,12 +121,15 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
         // 탭별 카운트
         final cntAll = deliveryOrders.length;
         final cntReady = deliveryOrders
-            .where((o) =>
-                o.status == OrderStatus.confirmed ||
-                o.status == OrderStatus.processing)
+            .where(
+              (o) =>
+                  o.status == OrderStatus.confirmed ||
+                  o.status == OrderStatus.processing,
+            )
             .length;
-        final cntShipping =
-            deliveryOrders.where((o) => o.status == OrderStatus.shipped).length;
+        final cntShipping = deliveryOrders
+            .where((o) => o.status == OrderStatus.shipped)
+            .length;
         final cntDone = deliveryOrders
             .where((o) => o.status == OrderStatus.delivered)
             .length;
@@ -147,8 +153,10 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
                 indicatorColor: _kAccent,
                 labelColor: Colors.white,
                 unselectedLabelColor: Colors.white54,
-                labelStyle:
-                    const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                labelStyle: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
                 tabs: [
                   Tab(text: '전체 ($cntAll)'),
                   Tab(text: '출고준비 ($cntReady)'),
@@ -186,33 +194,36 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
 
             // ── 주문 목록
             Expanded(
-              child: snap.connectionState == ConnectionState.waiting &&
+              child:
+                  snap.connectionState == ConnectionState.waiting &&
                       snap.data == null
                   ? const Center(
-                      child: CircularProgressIndicator(color: _kPrimary))
+                      child: CircularProgressIndicator(color: _kPrimary),
+                    )
                   : filtered.isEmpty
-                      ? _EmptyState(statusFilter: _statusFilter)
-                      : ListView.builder(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
-                          itemCount: filtered.length,
-                          itemBuilder: (_, i) => _DeliveryCard(
-                            order: filtered[i],
-                            selectMode: _selectMode,
-                            selected: _selected.contains(filtered[i].id),
-                            onSelectChanged: (v) => setState(() {
-                              if (v == true) {
-                                _selected.add(filtered[i].id);
-                              } else {
-                                _selected.remove(filtered[i].id);
-                              }
-                            }),
-                            onStatusChanged: (order, status) =>
-                                _changeStatus(order, status),
-                            onTrackingInput: (order) =>
-                                _showTrackingDialog(order),
-                          ),
-                        ),
+                  ? _EmptyState(statusFilter: _statusFilter)
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      itemCount: filtered.length,
+                      itemBuilder: (_, i) => _DeliveryCard(
+                        order: filtered[i],
+                        selectMode: _selectMode,
+                        selected: _selected.contains(filtered[i].id),
+                        onSelectChanged: (v) => setState(() {
+                          if (v == true) {
+                            _selected.add(filtered[i].id);
+                          } else {
+                            _selected.remove(filtered[i].id);
+                          }
+                        }),
+                        onStatusChanged: (order, status) =>
+                            _changeStatus(order, status),
+                        onTrackingInput: (order) => _showTrackingDialog(order),
+                      ),
+                    ),
             ),
           ],
         );
@@ -232,15 +243,19 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
     );
     if (!mounted) return;
     context.read<OrderProvider>().updateOrderStatus(order.id, newStatus);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('${order.userName} 주문 → ${newStatus.label}'),
-      backgroundColor: _kPrimary,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${order.userName} 주문 → ${newStatus.label}'),
+        backgroundColor: _kPrimary,
+      ),
+    );
   }
 
   // ── 운송장 입력 다이얼로그
-  Future<void> _showTrackingDialog(OrderModel order,
-      {OrderStatus? presetStatus}) async {
+  Future<void> _showTrackingDialog(
+    OrderModel order, {
+    OrderStatus? presetStatus,
+  }) async {
     // Firestore에서 기존 운송장 정보 가져오기
     String initCompany = '한진택배';
     String initTracking = '';
@@ -251,7 +266,8 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
           .doc(order.id)
           .get();
       if (doc.exists) {
-        initCompany = doc.data()?['shippingCompany'] as String? ??
+        initCompany =
+            doc.data()?['shippingCompany'] as String? ??
             context.loc.t('한진택배', '한진택배');
         initTracking = doc.data()?['trackingNumber'] as String? ?? '';
         initMemo = doc.data()?['adminMemo'] as String? ?? '';
@@ -284,11 +300,17 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
           );
           if (!mounted) return;
           context.read<OrderProvider>().updateOrderStatus(order.id, status);
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(context.loc.t('배송 정보 저장  운송장 _  미입력  trackingNum',
-                '배송 정보 저장 ✅ 운송장: ${trackingNum.isEmpty ? "미입력" : trackingNum}')),
-            backgroundColor: _kPrimary,
-          ));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                context.loc.t(
+                  '배송 정보 저장  운송장 _  미입력  trackingNum',
+                  '배송 정보 저장 ✅ 운송장: ${trackingNum.isEmpty ? "미입력" : trackingNum}',
+                ),
+              ),
+              backgroundColor: _kPrimary,
+            ),
+          );
         },
       ),
     );
@@ -296,7 +318,9 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
 
   // ── 일괄 상태 변경
   Future<void> _bulkUpdateStatus(
-      List<OrderModel> filtered, OrderStatus newStatus) async {
+    List<OrderModel> filtered,
+    OrderStatus newStatus,
+  ) async {
     final targets = filtered.where((o) => _selected.contains(o.id)).toList();
     if (targets.isEmpty) return;
 
@@ -310,17 +334,24 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('${newStatus.label} 일괄 변경'),
-        content: Text(context.loc.t('선택한 _건을 _으로 변경하시겠습니까',
-            '선택한 ${targets.length}건을 "${newStatus.label}"으로 변경하시겠습니까?')),
+        content: Text(
+          context.loc.t(
+            '선택한 _건을 _으로 변경하시겠습니까',
+            '선택한 ${targets.length}건을 "${newStatus.label}"으로 변경하시겠습니까?',
+          ),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(context.loc.t('취소', '취소'))),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(context.loc.t('취소', '취소')),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: _kPrimary),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(context.loc.t('변경', '변경'),
-                style: const TextStyle(color: Colors.white)),
+            child: Text(
+              context.loc.t('변경', '변경'),
+              style: const TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -329,7 +360,9 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
 
     for (final o in targets) {
       await OrderService.updateOrderStatusWithTracking(
-          orderId: o.id, status: newStatus);
+        orderId: o.id,
+        status: newStatus,
+      );
       if (mounted) {
         context.read<OrderProvider>().updateOrderStatus(o.id, newStatus);
       }
@@ -339,10 +372,12 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
       _selectMode = false;
     });
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('${targets.length}건 → ${newStatus.label} 일괄 변경 완료'),
-        backgroundColor: _kPrimary,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${targets.length}건 → ${newStatus.label} 일괄 변경 완료'),
+          backgroundColor: _kPrimary,
+        ),
+      );
     }
   }
 
@@ -364,9 +399,10 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
                 shippingCompany: entry.company,
               );
               if (mounted) {
-                context
-                    .read<OrderProvider>()
-                    .updateOrderStatus(entry.orderId, OrderStatus.shipped);
+                context.read<OrderProvider>().updateOrderStatus(
+                  entry.orderId,
+                  OrderStatus.shipped,
+                );
               }
               count++;
             }
@@ -376,10 +412,12 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
             _selected.clear();
             _selectMode = false;
           });
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('$count건 운송장 등록 및 배송중 처리 완료'),
-            backgroundColor: _kPrimary,
-          ));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('$count건 운송장 등록 및 배송중 처리 완료'),
+              backgroundColor: _kPrimary,
+            ),
+          );
         },
       ),
     );
@@ -405,17 +443,33 @@ class _SummaryBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       child: Row(
         children: [
-          _statCard(context.loc.t('전체', '전체'), cntAll,
-              Icons.local_shipping_rounded, Colors.white70),
+          _statCard(
+            context.loc.t('전체', '전체'),
+            cntAll,
+            Icons.local_shipping_rounded,
+            Colors.white70,
+          ),
           const SizedBox(width: 8),
-          _statCard(context.loc.t('출고준비', '출고준비'), cntReady,
-              Icons.inventory_2_rounded, _kReady),
+          _statCard(
+            context.loc.t('출고준비', '출고준비'),
+            cntReady,
+            Icons.inventory_2_rounded,
+            _kReady,
+          ),
           const SizedBox(width: 8),
-          _statCard(context.loc.t('배송중', '배송중'), cntShipping,
-              Icons.local_shipping_rounded, _kShipping),
+          _statCard(
+            context.loc.t('배송중', '배송중'),
+            cntShipping,
+            Icons.local_shipping_rounded,
+            _kShipping,
+          ),
           const SizedBox(width: 8),
-          _statCard(context.loc.t('완료', '완료'), cntDone,
-              Icons.check_circle_rounded, _kDelivered),
+          _statCard(
+            context.loc.t('완료', '완료'),
+            cntDone,
+            Icons.check_circle_rounded,
+            _kDelivered,
+          ),
         ],
       ),
     );
@@ -434,11 +488,18 @@ class _SummaryBar extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 18),
             const SizedBox(height: 4),
-            Text('$count',
-                style: TextStyle(
-                    color: color, fontSize: 20, fontWeight: FontWeight.w900)),
-            Text(label,
-                style: const TextStyle(color: Colors.white60, fontSize: 10)),
+            Text(
+              '$count',
+              style: TextStyle(
+                color: color,
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white60, fontSize: 10),
+            ),
           ],
         ),
       ),
@@ -485,8 +546,10 @@ class _SearchActionBar extends StatelessWidget {
             controller: ctrl,
             onChanged: onChanged,
             decoration: InputDecoration(
-              hintText: context.loc
-                  .t('주문번호  이름  연락처  운송장 번호 검색', '주문번호 / 이름 / 연락처 / 운송장 번호 검색'),
+              hintText: context.loc.t(
+                '주문번호  이름  연락처  운송장 번호 검색',
+                '주문번호 / 이름 / 연락처 / 운송장 번호 검색',
+              ),
               hintStyle: const TextStyle(fontSize: 12),
               prefixIcon: const Icon(Icons.search, size: 18, color: _kGrey),
               suffixIcon: ctrl.text.isNotEmpty
@@ -500,8 +563,10 @@ class _SearchActionBar extends StatelessWidget {
                   : null,
               filled: true,
               fillColor: Colors.white,
-              contentPadding:
-                  const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 8,
+                horizontal: 12,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide(color: Colors.grey.shade300),
@@ -528,8 +593,12 @@ class _SearchActionBar extends StatelessWidget {
               ),
               if (selectMode) ...[
                 const SizedBox(width: 6),
-                _actionBtn(context.loc.t('전체선택', '전체선택'), Icons.select_all,
-                    _kGrey, onSelectAll),
+                _actionBtn(
+                  context.loc.t('전체선택', '전체선택'),
+                  Icons.select_all,
+                  _kGrey,
+                  onSelectAll,
+                ),
                 const SizedBox(width: 6),
                 _actionBtn(
                   context.loc.t('배송중_', '배송중($selectedCount)'),
@@ -549,9 +618,10 @@ class _SearchActionBar extends StatelessWidget {
               Text(
                 context.loc.t('총 _', '총 $totalFiltered건'),
                 style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey.shade600,
-                    fontWeight: FontWeight.w600),
+                  fontSize: 12,
+                  color: Colors.grey.shade600,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -561,7 +631,11 @@ class _SearchActionBar extends StatelessWidget {
   }
 
   Widget _actionBtn(
-      String label, IconData icon, Color color, VoidCallback? onTap) {
+    String label,
+    IconData icon,
+    Color color,
+    VoidCallback? onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -572,21 +646,28 @@ class _SearchActionBar extends StatelessWidget {
               : color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-              color: onTap == null
-                  ? Colors.grey.shade300
-                  : color.withValues(alpha: 0.4)),
+            color: onTap == null
+                ? Colors.grey.shade300
+                : color.withValues(alpha: 0.4),
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: 13, color: onTap == null ? Colors.grey.shade400 : color),
+            Icon(
+              icon,
+              size: 13,
+              color: onTap == null ? Colors.grey.shade400 : color,
+            ),
             const SizedBox(width: 4),
-            Text(label,
-                style: TextStyle(
-                    fontSize: 11,
-                    color: onTap == null ? Colors.grey.shade400 : color,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                color: onTap == null ? Colors.grey.shade400 : color,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       ),
@@ -642,15 +723,16 @@ class _DeliveryCard extends StatelessWidget {
               color: selected
                   ? _kPrimary
                   : (isShipping
-                      ? _kShipping.withValues(alpha: 0.3)
-                      : Colors.grey.shade200),
+                        ? _kShipping.withValues(alpha: 0.3)
+                        : Colors.grey.shade200),
               width: selected ? 1.5 : 1,
             ),
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2)),
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
             ],
           ),
           child: Column(
@@ -670,19 +752,23 @@ class _DeliveryCard extends StatelessWidget {
                     // 상태 뱃지
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: statusColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                            color: statusColor.withValues(alpha: 0.3)),
+                          color: statusColor.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Text(
                         order.status.label,
                         style: TextStyle(
-                            fontSize: 11,
-                            color: statusColor,
-                            fontWeight: FontWeight.w700),
+                          fontSize: 11,
+                          color: statusColor,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -691,7 +777,9 @@ class _DeliveryCard extends StatelessWidget {
                         order.orderType == 'additional')
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: _kPrimary.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(4),
@@ -701,17 +789,20 @@ class _DeliveryCard extends StatelessWidget {
                               ? context.loc.t('추가제작', '추가제작')
                               : context.loc.t('단체', '단체'),
                           style: const TextStyle(
-                              fontSize: 10,
-                              color: _kPrimary,
-                              fontWeight: FontWeight.w600),
+                            fontSize: 10,
+                            color: _kPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     const Spacer(),
                     // 날짜
                     Text(
                       _fmtDate(order.createdAt),
-                      style:
-                          TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.grey.shade500,
+                      ),
                     ),
                   ],
                 ),
@@ -732,21 +823,26 @@ class _DeliveryCard extends StatelessWidget {
                               // 주문자 + 연락처
                               Row(
                                 children: [
-                                  const Icon(Icons.person_rounded,
-                                      size: 13, color: _kGrey),
+                                  const Icon(
+                                    Icons.person_rounded,
+                                    size: 13,
+                                    color: _kGrey,
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
                                     order.userName,
                                     style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
                                     _fmtPhone(order.userPhone),
                                     style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey.shade600),
+                                      fontSize: 12,
+                                      color: Colors.grey.shade600,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -754,27 +850,40 @@ class _DeliveryCard extends StatelessWidget {
                               // 주문 ID
                               Row(
                                 children: [
-                                  const Icon(Icons.receipt_rounded,
-                                      size: 12, color: _kGrey),
+                                  const Icon(
+                                    Icons.receipt_rounded,
+                                    size: 12,
+                                    color: _kGrey,
+                                  ),
                                   const SizedBox(width: 4),
                                   Expanded(
                                     child: GestureDetector(
                                       onTap: () {
                                         Clipboard.setData(
-                                            ClipboardData(text: order.id));
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
+                                          ClipboardData(text: order.id),
+                                        );
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
                                           SnackBar(
-                                              content: Text(context.loc
-                                                  .t('주문번호 복사됨', '주문번호 복사됨')),
-                                              duration:
-                                                  const Duration(seconds: 1)),
+                                            content: Text(
+                                              context.loc.t(
+                                                '주문번호 복사됨',
+                                                '주문번호 복사됨',
+                                              ),
+                                            ),
+                                            duration: const Duration(
+                                              seconds: 1,
+                                            ),
+                                          ),
                                         );
                                       },
                                       child: Text(
                                         order.id,
                                         style: const TextStyle(
-                                            fontSize: 11, color: _kGrey),
+                                          fontSize: 11,
+                                          color: _kGrey,
+                                        ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
@@ -785,8 +894,11 @@ class _DeliveryCard extends StatelessWidget {
                               // 배송지
                               Row(
                                 children: [
-                                  const Icon(Icons.location_on_rounded,
-                                      size: 12, color: _kGrey),
+                                  const Icon(
+                                    Icons.location_on_rounded,
+                                    size: 12,
+                                    color: _kGrey,
+                                  ),
                                   const SizedBox(width: 4),
                                   Expanded(
                                     child: Text(
@@ -794,8 +906,9 @@ class _DeliveryCard extends StatelessWidget {
                                           ? context.loc.t('배송지 없음', '배송지 없음')
                                           : order.userAddress,
                                       style: TextStyle(
-                                          fontSize: 11,
-                                          color: Colors.grey.shade600),
+                                        fontSize: 11,
+                                        color: Colors.grey.shade600,
+                                      ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
@@ -811,14 +924,17 @@ class _DeliveryCard extends StatelessWidget {
                             Text(
                               '${_fmtWon(order.totalAmount)}원',
                               style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: _kPrimary),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: _kPrimary,
+                              ),
                             ),
                             Text(
                               order.paymentMethod,
                               style: TextStyle(
-                                  fontSize: 11, color: Colors.grey.shade500),
+                                fontSize: 11,
+                                color: Colors.grey.shade500,
+                              ),
                             ),
                           ],
                         ),
@@ -845,16 +961,22 @@ class _DeliveryCard extends StatelessWidget {
                         shippingCompany: shippingCompany,
                         onCopy: () {
                           Clipboard.setData(
-                              ClipboardData(text: trackingNumber));
+                            ClipboardData(text: trackingNumber),
+                          );
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                                content: Text(
-                                    context.loc.t('운송장 번호 복사됨', '운송장 번호 복사됨')),
-                                duration: const Duration(seconds: 1)),
+                              content: Text(
+                                context.loc.t('운송장 번호 복사됨', '운송장 번호 복사됨'),
+                              ),
+                              duration: const Duration(seconds: 1),
+                            ),
                           );
                         },
                         onTrack: () => _launchTracking(
-                            context, trackingNumber, shippingCompany),
+                          context,
+                          trackingNumber,
+                          shippingCompany,
+                        ),
                       ),
                     ],
 
@@ -863,7 +985,9 @@ class _DeliveryCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.amber.shade50,
                           borderRadius: BorderRadius.circular(6),
@@ -871,13 +995,20 @@ class _DeliveryCard extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.sticky_note_2_rounded,
-                                size: 13, color: AppColors.warning),
+                            const Icon(
+                              Icons.sticky_note_2_rounded,
+                              size: 13,
+                              color: AppColors.warning,
+                            ),
                             const SizedBox(width: 6),
                             Expanded(
-                              child: Text(adminMemo,
-                                  style: const TextStyle(
-                                      fontSize: 12, color: Colors.brown)),
+                              child: Text(
+                                adminMemo,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.brown,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -889,7 +1020,11 @@ class _DeliveryCard extends StatelessWidget {
 
               // ── 액션 버튼 행
               const Divider(
-                  height: 16, thickness: 0.5, indent: 12, endIndent: 12),
+                height: 16,
+                thickness: 0.5,
+                indent: 12,
+                endIndent: 12,
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
                 child: Row(
@@ -911,27 +1046,32 @@ class _DeliveryCard extends StatelessWidget {
                     if (!isDelivered) ...[
                       if (order.status == OrderStatus.confirmed)
                         _cardBtn(
-                            context.loc.t('제작 시작', '제작 시작'),
-                            Icons.play_circle_outline_rounded,
-                            _kReady,
-                            () =>
-                                onStatusChanged(order, OrderStatus.processing)),
+                          context.loc.t('제작 시작', '제작 시작'),
+                          Icons.play_circle_outline_rounded,
+                          _kReady,
+                          () => onStatusChanged(order, OrderStatus.processing),
+                        ),
                       if (order.status == OrderStatus.processing)
                         _cardBtn(
-                            context.loc.t('배송중 처리', '배송중 처리'),
-                            Icons.local_shipping_rounded,
-                            _kShipping,
-                            () => onStatusChanged(order, OrderStatus.shipped)),
+                          context.loc.t('배송중 처리', '배송중 처리'),
+                          Icons.local_shipping_rounded,
+                          _kShipping,
+                          () => onStatusChanged(order, OrderStatus.shipped),
+                        ),
                       if (isShipping)
                         _cardBtn(
-                            context.loc.t('배송완료 처리', '배송완료 처리'),
-                            Icons.check_circle_rounded,
-                            _kDelivered,
-                            () =>
-                                onStatusChanged(order, OrderStatus.delivered)),
+                          context.loc.t('배송완료 처리', '배송완료 처리'),
+                          Icons.check_circle_rounded,
+                          _kDelivered,
+                          () => onStatusChanged(order, OrderStatus.delivered),
+                        ),
                     ] else
-                      _cardBtn(context.loc.t('배송완료', '배송완료 ✓'),
-                          Icons.check_circle_rounded, _kDelivered, null),
+                      _cardBtn(
+                        context.loc.t('배송완료', '배송완료 ✓'),
+                        Icons.check_circle_rounded,
+                        _kDelivered,
+                        null,
+                      ),
 
                     const Spacer(),
 
@@ -942,7 +1082,10 @@ class _DeliveryCard extends StatelessWidget {
                         Icons.open_in_new_rounded,
                         AppColors.primary.withValues(alpha: 0.82),
                         () => _launchTracking(
-                            context, trackingNumber, shippingCompany),
+                          context,
+                          trackingNumber,
+                          shippingCompany,
+                        ),
                       ),
                   ],
                 ),
@@ -973,7 +1116,11 @@ class _DeliveryCard extends StatelessWidget {
   }
 
   Widget _cardBtn(
-      String label, IconData icon, Color color, VoidCallback? onTap) {
+    String label,
+    IconData icon,
+    Color color,
+    VoidCallback? onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -984,21 +1131,28 @@ class _DeliveryCard extends StatelessWidget {
               : color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-              color: onTap == null
-                  ? Colors.grey.shade300
-                  : color.withValues(alpha: 0.4)),
+            color: onTap == null
+                ? Colors.grey.shade300
+                : color.withValues(alpha: 0.4),
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: 13, color: onTap == null ? Colors.grey.shade400 : color),
+            Icon(
+              icon,
+              size: 13,
+              color: onTap == null ? Colors.grey.shade400 : color,
+            ),
             const SizedBox(width: 4),
-            Text(label,
-                style: TextStyle(
-                    fontSize: 11,
-                    color: onTap == null ? Colors.grey.shade400 : color,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                color: onTap == null ? Colors.grey.shade400 : color,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       ),
@@ -1006,7 +1160,10 @@ class _DeliveryCard extends StatelessWidget {
   }
 
   static void _launchTracking(
-      BuildContext context, String trackingNumber, String company) async {
+    BuildContext context,
+    String trackingNumber,
+    String company,
+  ) async {
     String url;
     final lowerCompany = company.toLowerCase();
     if (lowerCompany.contains(context.loc.t('한진', '한진'))) {
@@ -1034,18 +1191,19 @@ class _DeliveryCard extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(context.loc.t('브라우저 열기 실패 _', '브라우저 열기 실패: $e'))),
+            content: Text(context.loc.t('브라우저 열기 실패 _', '브라우저 열기 실패: $e')),
+          ),
         );
       }
     }
   }
 
   static Color _statusColor(OrderStatus s) => switch (s) {
-        OrderStatus.processing => _kReady,
-        OrderStatus.shipped => _kShipping,
-        OrderStatus.delivered => _kDelivered,
-        _ => _kGrey,
-      };
+    OrderStatus.processing => _kReady,
+    OrderStatus.shipped => _kShipping,
+    OrderStatus.delivered => _kDelivered,
+    _ => _kGrey,
+  };
 
   static String _fmtDate(DateTime d) =>
       '${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
@@ -1102,17 +1260,21 @@ class _TrackingInfo extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (shippingCompany.isNotEmpty)
-                  Text(shippingCompany,
-                      style: const TextStyle(
-                          fontSize: 11,
-                          color: _kShipping,
-                          fontWeight: FontWeight.w600)),
+                  Text(
+                    shippingCompany,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: _kShipping,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 Text(
                   trackingNumber,
                   style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: _kPrimary),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: _kPrimary,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -1134,11 +1296,14 @@ class _TrackingInfo extends StatelessWidget {
                 color: _kShipping,
                 borderRadius: BorderRadius.circular(5),
               ),
-              child: Text(context.loc.t('조회', '조회'),
-                  style: const TextStyle(
-                      fontSize: 11,
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700)),
+              child: Text(
+                context.loc.t('조회', '조회'),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
         ],
@@ -1198,15 +1363,20 @@ class _TrackingDialogState extends State<_TrackingDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.loc.t('배송 정보 입력', '배송 정보 입력'),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 16)),
+                Text(
+                  context.loc.t('배송 정보 입력', '배송 정보 입력'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
                 Text(
                   '${widget.order.userName} · ${widget.order.id}',
                   style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey.shade600,
-                      fontWeight: FontWeight.w400),
+                    fontSize: 11,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
               ],
             ),
@@ -1221,11 +1391,14 @@ class _TrackingDialogState extends State<_TrackingDialog> {
             const SizedBox(height: 4),
 
             // 택배사 선택
-            Text(context.loc.t('택배사', '택배사'),
-                style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: _kPrimary)),
+            Text(
+              context.loc.t('택배사', '택배사'),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: _kPrimary,
+              ),
+            ),
             const SizedBox(height: 6),
             Wrap(
               spacing: 6,
@@ -1235,21 +1408,25 @@ class _TrackingDialogState extends State<_TrackingDialog> {
                 return GestureDetector(
                   onTap: () => setState(() => widget.companyCtrl.text = c),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: isSelected ? _kPrimary : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                          color: isSelected ? _kPrimary : Colors.grey.shade300),
+                        color: isSelected ? _kPrimary : Colors.grey.shade300,
+                      ),
                     ),
                     child: Text(
                       c,
                       style: TextStyle(
                         fontSize: 12,
                         color: isSelected ? Colors.white : Colors.grey.shade700,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w400,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w400,
                       ),
                     ),
                   ),
@@ -1263,8 +1440,9 @@ class _TrackingDialogState extends State<_TrackingDialog> {
               controller: widget.companyCtrl,
               decoration: InputDecoration(
                 labelText: context.loc.t('택배사 직접 입력', '택배사 직접 입력'),
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 isDense: true,
               ),
               onChanged: (_) => setState(() {}),
@@ -1277,8 +1455,9 @@ class _TrackingDialogState extends State<_TrackingDialog> {
               decoration: InputDecoration(
                 labelText: context.loc.t('운송장 번호', '운송장 번호'),
                 hintText: context.loc.t('숫자 입력', '숫자 입력'),
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 isDense: true,
                 suffixIcon: widget.trackingCtrl.text.isNotEmpty
                     ? IconButton(
@@ -1295,49 +1474,56 @@ class _TrackingDialogState extends State<_TrackingDialog> {
             const SizedBox(height: 12),
 
             // 배송 상태 선택
-            Text(context.loc.t('배송 상태', '배송 상태'),
-                style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: _kPrimary)),
+            Text(
+              context.loc.t('배송 상태', '배송 상태'),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: _kPrimary,
+              ),
+            ),
             const SizedBox(height: 6),
             Row(
-              children: [
-                OrderStatus.processing,
-                OrderStatus.shipped,
-                OrderStatus.delivered,
-              ].map((s) {
-                final selected = _selectedStatus == s;
-                final color = _statusColor(s);
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: GestureDetector(
-                      onTap: () => setState(() => _selectedStatus = s),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 7),
-                        decoration: BoxDecoration(
-                          color: selected ? color : Colors.grey.shade50,
-                          borderRadius: BorderRadius.circular(7),
-                          border: Border.all(
-                              color: selected ? color : Colors.grey.shade200),
-                        ),
-                        child: Text(
-                          s.label,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color:
-                                selected ? Colors.white : Colors.grey.shade600,
-                            fontWeight:
-                                selected ? FontWeight.w700 : FontWeight.w400,
+              children:
+                  [
+                    OrderStatus.processing,
+                    OrderStatus.shipped,
+                    OrderStatus.delivered,
+                  ].map((s) {
+                    final selected = _selectedStatus == s;
+                    final color = _statusColor(s);
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: GestureDetector(
+                          onTap: () => setState(() => _selectedStatus = s),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 7),
+                            decoration: BoxDecoration(
+                              color: selected ? color : Colors.grey.shade50,
+                              borderRadius: BorderRadius.circular(7),
+                              border: Border.all(
+                                color: selected ? color : Colors.grey.shade200,
+                              ),
+                            ),
+                            child: Text(
+                              s.label,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: selected
+                                    ? Colors.white
+                                    : Colors.grey.shade600,
+                                fontWeight: selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                );
-              }).toList(),
+                    );
+                  }).toList(),
             ),
             const SizedBox(height: 12),
 
@@ -1347,8 +1533,9 @@ class _TrackingDialogState extends State<_TrackingDialog> {
               decoration: InputDecoration(
                 labelText: context.loc.t('관리자 메모 선택', '관리자 메모 (선택)'),
                 hintText: context.loc.t('내부 참고 메모', '내부 참고 메모'),
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 isDense: true,
               ),
               maxLines: 2,
@@ -1368,8 +1555,10 @@ class _TrackingDialogState extends State<_TrackingDialog> {
                   side: BorderSide(color: Colors.grey.shade300),
                   padding: const EdgeInsets.symmetric(vertical: 10),
                 ),
-                child: Text(context.loc.t('취소', '취소'),
-                    style: const TextStyle(color: Colors.grey)),
+                child: Text(
+                  context.loc.t('취소', '취소'),
+                  style: const TextStyle(color: Colors.grey),
+                ),
               ),
             ),
             const SizedBox(width: 10),
@@ -1387,17 +1576,25 @@ class _TrackingDialogState extends State<_TrackingDialog> {
                   backgroundColor: _kPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8)),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
                 child: _saving
                     ? const SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white))
-                    : Text(context.loc.t('저장', '저장'),
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        context.loc.t('저장', '저장'),
                         style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w700)),
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
               ),
             ),
           ],
@@ -1407,11 +1604,11 @@ class _TrackingDialogState extends State<_TrackingDialog> {
   }
 
   static Color _statusColor(OrderStatus s) => switch (s) {
-        OrderStatus.processing => _kReady,
-        OrderStatus.shipped => _kShipping,
-        OrderStatus.delivered => _kDelivered,
-        _ => _kGrey,
-      };
+    OrderStatus.processing => _kReady,
+    OrderStatus.shipped => _kShipping,
+    OrderStatus.delivered => _kDelivered,
+    _ => _kGrey,
+  };
 }
 
 String _adminCarrierIdFromName(String name) {
@@ -1436,13 +1633,14 @@ class _BulkEntry {
   String company;
   String trackingNumber;
   // ignore: unused_element
-  _BulkEntry(
-      {required this.orderId,
-      required this.userName,
-// ignore: unused_element_parameter
-      this.company = '한진택배',
-// ignore: unused_element_parameter
-      this.trackingNumber = ''});
+  _BulkEntry({
+    required this.orderId,
+    required this.userName,
+    // ignore: unused_element_parameter
+    this.company = '한진택배',
+    // ignore: unused_element_parameter
+    this.trackingNumber = '',
+  });
 }
 
 class _BulkTrackingDialog extends StatefulWidget {
@@ -1495,8 +1693,10 @@ class _BulkTrackingDialogState extends State<_BulkTrackingDialog> {
       final entry = _entries[i];
       final normalized = entry.trackingNumber.replaceAll(RegExp(r'[- ]'), '');
       if (!RegExp(r'^\d{8,16}$').hasMatch(normalized)) {
-        _validationMessages[i] =
-            context.loc.t('운송장번호_형식오류', '송장번호는 숫자 8~16자리여야 합니다.');
+        _validationMessages[i] = context.loc.t(
+          '운송장번호_형식오류',
+          '송장번호는 숫자 8~16자리여야 합니다.',
+        );
         _validatedRows.add(i);
         continue;
       }
@@ -1516,7 +1716,7 @@ class _BulkTrackingDialogState extends State<_BulkTrackingDialog> {
             }''',
                 'variables': {
                   'carrierId': carrierId,
-                  'trackingNumber': normalized
+                  'trackingNumber': normalized,
                 },
               }),
             )
@@ -1525,11 +1725,15 @@ class _BulkTrackingDialogState extends State<_BulkTrackingDialog> {
         final track = body['data']?['track'];
         _validationMessages[i] = response.statusCode == 200 && track != null
             ? context.loc.t('운송장번호_조회가능', '조회 가능한 송장번호입니다.')
-            : context.loc.t('운송장번호_형식정상_배송대기',
-                '형식은 정상입니다. 택배사 등록 전이거나 배송정보를 기다리는 중일 수 있습니다.');
+            : context.loc.t(
+                '운송장번호_형식정상_배송대기',
+                '형식은 정상입니다. 택배사 등록 전이거나 배송정보를 기다리는 중일 수 있습니다.',
+              );
       } catch (_) {
         _validationMessages[i] = context.loc.t(
-            '운송장번호_형식정상_API확인불가', '형식은 정상입니다. 배송조회 서버 확인은 잠시 후 다시 시도할 수 있습니다.');
+          '운송장번호_형식정상_API확인불가',
+          '형식은 정상입니다. 배송조회 서버 확인은 잠시 후 다시 시도할 수 있습니다.',
+        );
       }
       _validatedRows.add(i);
       if (mounted) setState(() {});
@@ -1545,9 +1749,10 @@ class _BulkTrackingDialogState extends State<_BulkTrackingDialog> {
         children: [
           const Icon(Icons.local_shipping_rounded, color: _kShipping, size: 22),
           const SizedBox(width: 8),
-          Text(context.loc.t('운송장 일괄 입력 _건', '운송장 일괄 입력 (${_entries.length}건)'),
-              style:
-                  const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          Text(
+            context.loc.t('운송장 일괄 입력 _건', '운송장 일괄 입력 (${_entries.length}건)'),
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          ),
         ],
       ),
       content: SizedBox(
@@ -1558,38 +1763,50 @@ class _BulkTrackingDialogState extends State<_BulkTrackingDialog> {
             // 일괄 택배사 설정 버튼
             Row(
               children: [
-                Text(context.loc.t('일괄 택배사', '일괄 택배사:'),
-                    style: const TextStyle(
-                        fontSize: 12, fontWeight: FontWeight.w600)),
+                Text(
+                  context.loc.t('일괄 택배사', '일괄 택배사:'),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(width: 8),
                 ...[
                   context.loc.t('한진택배', '한진택배'),
-                  context.loc.t('롯데택배', '롯데택배')
-                ].map((c) => Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: GestureDetector(
-                        onTap: () => setState(() {
-                          for (final e in _entries) {
-                            e.company = c;
-                          }
-                        }),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: _kPrimary.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(5),
-                            border: Border.all(
-                                color: _kPrimary.withValues(alpha: 0.2)),
+                  context.loc.t('롯데택배', '롯데택배'),
+                ].map(
+                  (c) => Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: GestureDetector(
+                      onTap: () => setState(() {
+                        for (final e in _entries) {
+                          e.company = c;
+                        }
+                      }),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _kPrimary.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(
+                            color: _kPrimary.withValues(alpha: 0.2),
                           ),
-                          child: Text(c,
-                              style: const TextStyle(
-                                  fontSize: 11,
-                                  color: _kPrimary,
-                                  fontWeight: FontWeight.w600)),
+                        ),
+                        child: Text(
+                          c,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: _kPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    )),
+                    ),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -1607,7 +1824,8 @@ class _BulkTrackingDialogState extends State<_BulkTrackingDialog> {
                       ? const SizedBox(
                           width: 14,
                           height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2))
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Icon(Icons.verified_outlined, size: 16),
                   label: Text(context.loc.t('일괄_검증', '일괄 검증')),
                 ),
@@ -1635,10 +1853,14 @@ class _BulkTrackingDialogState extends State<_BulkTrackingDialog> {
                       children: [
                         SizedBox(
                           width: 80,
-                          child: Text(e.userName,
-                              style: const TextStyle(
-                                  fontSize: 12, fontWeight: FontWeight.w600),
-                              overflow: TextOverflow.ellipsis),
+                          child: Text(
+                            e.userName,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -1647,14 +1869,17 @@ class _BulkTrackingDialogState extends State<_BulkTrackingDialog> {
                             decoration: InputDecoration(
                               hintText: context.loc.t('운송장 번호', '운송장 번호'),
                               border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(6)),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
                               isDense: true,
                               contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 8),
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
                             ),
                             keyboardType: TextInputType.number,
                             inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly
+                              FilteringTextInputFormatter.digitsOnly,
                             ],
                             onChanged: (v) {
                               e.trackingNumber = v;
@@ -1680,8 +1905,10 @@ class _BulkTrackingDialogState extends State<_BulkTrackingDialog> {
             Expanded(
               child: OutlinedButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(context.loc.t('취소', '취소'),
-                    style: const TextStyle(color: Colors.grey)),
+                child: Text(
+                  context.loc.t('취소', '취소'),
+                  style: const TextStyle(color: Colors.grey),
+                ),
               ),
             ),
             const SizedBox(width: 10),
@@ -1696,17 +1923,28 @@ class _BulkTrackingDialogState extends State<_BulkTrackingDialog> {
                         if (_validatedRows.length != _entries.length) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                                content: Text(context.loc
-                                    .t('일괄검증먼저', '모든 송장번호를 먼저 일괄 검증해 주세요.'))),
+                              content: Text(
+                                context.loc.t(
+                                  '일괄검증먼저',
+                                  '모든 송장번호를 먼저 일괄 검증해 주세요.',
+                                ),
+                              ),
+                            ),
                           );
                           return;
                         }
-                        if (_validationMessages.values
-                            .any((m) => m.contains('오류'))) {
+                        if (_validationMessages.values.any(
+                          (m) => m.contains('오류'),
+                        )) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                                content: Text(context.loc
-                                    .t('송장번호수정필요', '오류가 있는 송장번호를 수정해 주세요.'))),
+                              content: Text(
+                                context.loc.t(
+                                  '송장번호수정필요',
+                                  '오류가 있는 송장번호를 수정해 주세요.',
+                                ),
+                              ),
+                            ),
                           );
                           return;
                         }
@@ -1718,17 +1956,25 @@ class _BulkTrackingDialogState extends State<_BulkTrackingDialog> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _kPrimary,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8)),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
                 child: _saving
                     ? const SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white))
-                    : Text(context.loc.t('일괄 저장', '일괄 저장'),
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        context.loc.t('일괄 저장', '일괄 저장'),
                         style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w700)),
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
               ),
             ),
           ],
@@ -1754,11 +2000,16 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.local_shipping_outlined,
-              size: 64, color: Colors.grey.shade300),
+          Icon(
+            Icons.local_shipping_outlined,
+            size: 64,
+            color: Colors.grey.shade300,
+          ),
           const SizedBox(height: 16),
-          Text(label,
-              style: TextStyle(fontSize: 15, color: Colors.grey.shade500)),
+          Text(
+            label,
+            style: TextStyle(fontSize: 15, color: Colors.grey.shade500),
+          ),
         ],
       ),
     );

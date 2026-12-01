@@ -80,22 +80,29 @@ class PointHistory {
       desc: d['desc'] as String? ?? '',
       orderId: d['orderId'] as String?,
       createdAt: createdAt,
-      expiresAt: (d['expiresAt'] as Timestamp?)?.toDate() ??
+      expiresAt:
+          (d['expiresAt'] as Timestamp?)?.toDate() ??
           (action == PointActionType.earn || action == PointActionType.admin
-              ? DateTime(createdAt.year + 1, createdAt.month, createdAt.day,
-                  createdAt.hour, createdAt.minute, createdAt.second)
+              ? DateTime(
+                  createdAt.year + 1,
+                  createdAt.month,
+                  createdAt.day,
+                  createdAt.hour,
+                  createdAt.minute,
+                  createdAt.second,
+                )
               : null),
     );
   }
 
   Map<String, dynamic> toDoc() => {
-        'action': action.key,
-        'amount': amount,
-        'desc': desc,
-        if (orderId != null) 'orderId': orderId,
-        'createdAt': Timestamp.fromDate(createdAt),
-        if (expiresAt != null) 'expiresAt': Timestamp.fromDate(expiresAt!),
-      };
+    'action': action.key,
+    'amount': amount,
+    'desc': desc,
+    if (orderId != null) 'orderId': orderId,
+    'createdAt': Timestamp.fromDate(createdAt),
+    if (expiresAt != null) 'expiresAt': Timestamp.fromDate(expiresAt!),
+  };
 }
 
 // ── 포인트 서비스 ────────────────────────────────────────────
@@ -125,12 +132,15 @@ class PointService {
         .orderBy('createdAt', descending: true)
         .limit(50)
         .snapshots()
-        .map((snap) =>
-            snap.docs.map((d) => PointHistory.fromDoc(d.id, d.data())).toList())
+        .map(
+          (snap) => snap.docs
+              .map((d) => PointHistory.fromDoc(d.id, d.data()))
+              .toList(),
+        )
         .handleError((e) {
-      if (kDebugMode) debugPrint('client_operation_failed');
-      return <PointHistory>[];
-    });
+          if (kDebugMode) debugPrint('client_operation_failed');
+          return <PointHistory>[];
+        });
   }
 
   // ── 주문 완료 시 1% 자동 적립 ─────────────────────────
@@ -156,16 +166,17 @@ class PointService {
         final prev = (snap.data()?['points'] as num?)?.toInt() ?? 0;
         txn.update(userRef, {'points': prev + earned});
         txn.set(
-            histRef,
-            PointHistory(
-              id: histRef.id,
-              action: PointActionType.earn,
-              amount: earned,
-              desc: '주문 $orderId 구매 적립 (1%)',
-              orderId: orderId,
-              createdAt: DateTime.now(),
-              expiresAt: DateTime.now().add(const Duration(days: 365)),
-            ).toDoc());
+          histRef,
+          PointHistory(
+            id: histRef.id,
+            action: PointActionType.earn,
+            amount: earned,
+            desc: '주문 $orderId 구매 적립 (1%)',
+            orderId: orderId,
+            createdAt: DateTime.now(),
+            expiresAt: DateTime.now().add(const Duration(days: 365)),
+          ).toDoc(),
+        );
       });
 
       if (kDebugMode) {
@@ -198,15 +209,16 @@ class PointService {
         final prev = (snap.data()?['points'] as num?)?.toInt() ?? 0;
         txn.update(userRef, {'points': prev + amount});
         txn.set(
-            histRef,
-            PointHistory(
-              id: histRef.id,
-              action: PointActionType.admin,
-              amount: amount,
-              desc: '관리자 적립: ${reason.trim()}',
-              createdAt: DateTime.now(),
-              expiresAt: DateTime.now().add(const Duration(days: 365)),
-            ).toDoc());
+          histRef,
+          PointHistory(
+            id: histRef.id,
+            action: PointActionType.admin,
+            amount: amount,
+            desc: '관리자 적립: ${reason.trim()}',
+            createdAt: DateTime.now(),
+            expiresAt: DateTime.now().add(const Duration(days: 365)),
+          ).toDoc(),
+        );
       });
       return true;
     } catch (e) {
@@ -239,15 +251,16 @@ class PointService {
         }
         txn.update(userRef, {'points': prev - amount});
         txn.set(
-            histRef,
-            PointHistory(
-              id: histRef.id,
-              action: PointActionType.use,
-              amount: -amount,
-              desc: '주문 $orderId 포인트 사용',
-              orderId: orderId,
-              createdAt: DateTime.now(),
-            ).toDoc());
+          histRef,
+          PointHistory(
+            id: histRef.id,
+            action: PointActionType.use,
+            amount: -amount,
+            desc: '주문 $orderId 포인트 사용',
+            orderId: orderId,
+            createdAt: DateTime.now(),
+          ).toDoc(),
+        );
         success = true;
       });
       return success;
@@ -266,8 +279,9 @@ class PointService {
     if (amount <= 0) return true;
     try {
       final userRef = _db.collection('users').doc(userId);
-      final refundRef =
-          userRef.collection('point_history').doc('refund_$orderId');
+      final refundRef = userRef
+          .collection('point_history')
+          .doc('refund_$orderId');
       await _db.runTransaction((txn) async {
         final refundSnap = await txn.get(refundRef);
         if (refundSnap.exists) return;
@@ -275,15 +289,16 @@ class PointService {
         final prev = (userSnap.data()?['points'] as num?)?.toInt() ?? 0;
         txn.update(userRef, {'points': prev + amount});
         txn.set(
-            refundRef,
-            PointHistory(
-              id: refundRef.id,
-              action: PointActionType.admin,
-              amount: amount,
-              desc: '결제 실패 주문 $orderId 포인트 환급',
-              orderId: orderId,
-              createdAt: DateTime.now(),
-            ).toDoc());
+          refundRef,
+          PointHistory(
+            id: refundRef.id,
+            action: PointActionType.admin,
+            amount: amount,
+            desc: '결제 실패 주문 $orderId 포인트 환급',
+            orderId: orderId,
+            createdAt: DateTime.now(),
+          ).toDoc(),
+        );
       });
       return true;
     } catch (e) {
@@ -326,16 +341,17 @@ class PointService {
           if (amount <= 0) return;
           txn.update(userRef, {'points': balance - amount});
           txn.set(
-              expireRef,
-              PointHistory(
-                id: expireRef.id,
-                action: PointActionType.expire,
-                amount: -amount,
-                desc:
-                    '${source.expiresAt!.year}.${source.expiresAt!.month}.${source.expiresAt!.day} 적립 포인트 기간 만료 소멸',
-                orderId: source.orderId,
-                createdAt: now,
-              ).toDoc());
+            expireRef,
+            PointHistory(
+              id: expireRef.id,
+              action: PointActionType.expire,
+              amount: -amount,
+              desc:
+                  '${source.expiresAt!.year}.${source.expiresAt!.month}.${source.expiresAt!.day} 적립 포인트 기간 만료 소멸',
+              orderId: source.orderId,
+              createdAt: now,
+            ).toDoc(),
+          );
           expiredTotal += amount;
         });
       }
@@ -354,8 +370,8 @@ class PointService {
         .snapshots()
         .map((snap) => (snap.data()?['points'] as num?)?.toInt() ?? 0)
         .handleError((e) {
-      if (kDebugMode) debugPrint('client_operation_failed');
-      return 0;
-    });
+          if (kDebugMode) debugPrint('client_operation_failed');
+          return 0;
+        });
   }
 }

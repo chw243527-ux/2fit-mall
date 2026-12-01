@@ -106,7 +106,9 @@ class PcScaffoldWrapper extends StatelessWidget {
                   constraints: BoxConstraints(maxWidth: maxWidth),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 24, vertical: 24),
+                      horizontal: 24,
+                      vertical: 24,
+                    ),
                     child: body,
                   ),
                 ),

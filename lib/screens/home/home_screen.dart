@@ -63,55 +63,55 @@ class _HomeScreenState extends State<HomeScreen>
 
   // 카테고리 정의 (key 기반, 다국어 텍스트는 loc에서)
   List<Map<String, dynamic>> _getCategoryItems(AppLocalizations loc) => [
-        {
-          'key': 'all',
-          'label': loc.catAll,
-          'icon': Icons.grid_view_rounded,
-          'color': AppColors.primary
-        },
-        {
-          'key': '상의',
-          'label': loc.catTop,
-          'icon': Icons.dry_cleaning_rounded,
-          'color': AppColors.primary
-        },
-        {
-          'key': '하의',
-          'label': loc.catBottom,
-          'icon': Icons.style_rounded,
-          'color': AppColors.primary
-        },
-        {
-          'key': '세트',
-          'label': loc.catSet,
-          'icon': Icons.checkroom_rounded,
-          'color': AppColors.accent
-        },
-        {
-          'key': '아우터',
-          'label': loc.catOuter,
-          'icon': Icons.layers_rounded,
-          'color': AppColors.primaryLight
-        },
-        {
-          'key': '스킨슈트',
-          'label': context.loc.t('스킨슈트', '스킨슈트'),
-          'icon': Icons.accessibility_new_rounded,
-          'color': AppColors.primary
-        },
-        {
-          'key': '악세사리',
-          'label': loc.catAccessory,
-          'icon': Icons.backpack_rounded,
-          'color': AppColors.primary
-        },
-        {
-          'key': '이벤트',
-          'label': context.loc.t('이벤트', '이벤트'),
-          'icon': Icons.local_offer_rounded,
-          'color': AppColors.accent
-        },
-      ];
+    {
+      'key': 'all',
+      'label': loc.catAll,
+      'icon': Icons.grid_view_rounded,
+      'color': AppColors.primary,
+    },
+    {
+      'key': '상의',
+      'label': loc.catTop,
+      'icon': Icons.dry_cleaning_rounded,
+      'color': AppColors.primary,
+    },
+    {
+      'key': '하의',
+      'label': loc.catBottom,
+      'icon': Icons.style_rounded,
+      'color': AppColors.primary,
+    },
+    {
+      'key': '세트',
+      'label': loc.catSet,
+      'icon': Icons.checkroom_rounded,
+      'color': AppColors.accent,
+    },
+    {
+      'key': '아우터',
+      'label': loc.catOuter,
+      'icon': Icons.layers_rounded,
+      'color': AppColors.primaryLight,
+    },
+    {
+      'key': '스킨슈트',
+      'label': context.loc.t('스킨슈트', '스킨슈트'),
+      'icon': Icons.accessibility_new_rounded,
+      'color': AppColors.primary,
+    },
+    {
+      'key': '악세사리',
+      'label': loc.catAccessory,
+      'icon': Icons.backpack_rounded,
+      'color': AppColors.primary,
+    },
+    {
+      'key': '이벤트',
+      'label': context.loc.t('이벤트', '이벤트'),
+      'icon': Icons.local_offer_rounded,
+      'color': AppColors.accent,
+    },
+  ];
 
   @override
   void initState() {
@@ -241,10 +241,7 @@ class _HomeScreenState extends State<HomeScreen>
           SliverToBoxAdapter(
             child: SizedBox(
               height: MediaQuery.of(context).size.width * (9 / 16),
-              child: ColoredBox(
-                color: Colors.black,
-                child: bannerWidget,
-              ),
+              child: ColoredBox(color: Colors.black, child: bannerWidget),
             ),
           ),
 
@@ -279,8 +276,10 @@ class _HomeScreenState extends State<HomeScreen>
   // PC 섹션 공통 래퍼 (maxWidth 1280 + 좌우 패딩 + 배경색)
   // 단체주문처럼 자체 배경색이 없는 섹션에 사용
   // ignore: unused_element
-  Widget _buildPcHomeSectionWrapper(
-      {required Widget child, Color color = Colors.white}) {
+  Widget _buildPcHomeSectionWrapper({
+    required Widget child,
+    Color color = Colors.white,
+  }) {
     final r = Responsive.of(context);
     return Container(
       color: color,
@@ -289,8 +288,10 @@ class _HomeScreenState extends State<HomeScreen>
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1280),
           child: Padding(
-            padding:
-                EdgeInsets.symmetric(horizontal: r.w(32), vertical: r.h(40)),
+            padding: EdgeInsets.symmetric(
+              horizontal: r.w(32),
+              vertical: r.h(40),
+            ),
             child: child,
           ),
         ),
@@ -324,8 +325,8 @@ class _HomeScreenState extends State<HomeScreen>
     final source = pp.groupOnlyProducts.isNotEmpty
         ? pp.groupOnlyProducts
         : pp.products
-            .where((p) => (p.isGroupOnly || p.isGroup) && p.isActive)
-            .toList();
+              .where((p) => (p.isGroupOnly || p.isGroup) && p.isActive)
+              .toList();
     return source
         .where((p) => p.isActive && (p.isGroupOnly || p.isGroup))
         .toList()
@@ -356,8 +357,11 @@ class _HomeScreenState extends State<HomeScreen>
                 // 상단: 카테고리 타이틀 + 닫기
                 Row(
                   children: [
-                    const Icon(Icons.grid_view_rounded,
-                        color: Colors.white, size: 18),
+                    const Icon(
+                      Icons.grid_view_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
                     SizedBox(width: r.w(10)),
                     Expanded(
                       child: Text(
@@ -371,8 +375,11 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded,
-                          color: Colors.white70, size: 20),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white70,
+                        size: 20,
+                      ),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -386,17 +393,23 @@ class _HomeScreenState extends State<HomeScreen>
                   },
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                        horizontal: r.w(14), vertical: r.h(11)),
+                      horizontal: r.w(14),
+                      vertical: r.h(11),
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.25)),
+                        color: Colors.white.withValues(alpha: 0.25),
+                      ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.person_outline_rounded,
-                            color: Colors.white, size: 18),
+                        const Icon(
+                          Icons.person_outline_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                         SizedBox(width: r.w(10)),
                         Expanded(
                           child: Text(
@@ -408,9 +421,11 @@ class _HomeScreenState extends State<HomeScreen>
                             ),
                           ),
                         ),
-                        Icon(Icons.arrow_forward_ios_rounded,
-                            color: Colors.white.withValues(alpha: 0.5),
-                            size: 13),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          color: Colors.white.withValues(alpha: 0.5),
+                          size: 13,
+                        ),
                       ],
                     ),
                   ),
@@ -426,11 +441,14 @@ class _HomeScreenState extends State<HomeScreen>
               widget.onNavigate?.call(1);
             },
             child: Container(
-              padding:
-                  EdgeInsets.symmetric(horizontal: r.w(20), vertical: r.h(14)),
+              padding: EdgeInsets.symmetric(
+                horizontal: r.w(20),
+                vertical: r.h(14),
+              ),
               decoration: const BoxDecoration(
-                border:
-                    Border(bottom: BorderSide(color: AppColors.surfaceGray)),
+                border: Border(
+                  bottom: BorderSide(color: AppColors.surfaceGray),
+                ),
               ),
               child: Row(
                 children: [
@@ -441,21 +459,28 @@ class _HomeScreenState extends State<HomeScreen>
                       color: AppColors.textPrimary.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.grid_view_rounded,
-                        color: AppColors.textPrimary, size: 16),
+                    child: const Icon(
+                      Icons.grid_view_rounded,
+                      color: AppColors.textPrimary,
+                      size: 16,
+                    ),
                   ),
                   SizedBox(width: r.w(12)),
                   Expanded(
                     child: Text(
                       loc.homeAllProducts,
                       style: TextStyle(
-                          fontSize: r.sp(14),
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary),
+                        fontSize: r.sp(14),
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded,
-                      size: 16, color: AppColors.textHint),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 16,
+                    color: AppColors.textHint,
+                  ),
                 ],
               ),
             ),
@@ -480,7 +505,9 @@ class _HomeScreenState extends State<HomeScreen>
                         }),
                         child: Padding(
                           padding: EdgeInsets.symmetric(
-                              horizontal: r.w(20), vertical: r.h(13)),
+                            horizontal: r.w(20),
+                            vertical: r.h(13),
+                          ),
                           child: Row(
                             children: [
                               Container(
@@ -490,8 +517,11 @@ class _HomeScreenState extends State<HomeScreen>
                                   color: cat.color.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child:
-                                    Icon(cat.icon, color: cat.color, size: 16),
+                                child: Icon(
+                                  cat.icon,
+                                  color: cat.color,
+                                  size: 16,
+                                ),
                               ),
                               SizedBox(width: r.w(12)),
                               Expanded(
@@ -512,28 +542,34 @@ class _HomeScreenState extends State<HomeScreen>
                                 onTap: () {
                                   Navigator.pop(context);
                                   Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => CategoryDetailScreen(
-                                          categoryName: cat.name,
-                                          categoryColor: cat.color,
-                                          categoryIcon: cat.icon,
-                                          subCategories: cat.subCategories,
-                                        ),
-                                      ));
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => CategoryDetailScreen(
+                                        categoryName: cat.name,
+                                        categoryColor: cat.color,
+                                        categoryIcon: cat.icon,
+                                        subCategories: cat.subCategories,
+                                      ),
+                                    ),
+                                  );
                                 },
                                 child: Container(
                                   padding: EdgeInsets.symmetric(
-                                      horizontal: r.w(8), vertical: r.h(3)),
+                                    horizontal: r.w(8),
+                                    vertical: r.h(3),
+                                  ),
                                   decoration: BoxDecoration(
                                     color: cat.color.withValues(alpha: 0.08),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
-                                  child: Text(loc.homeCategoryAll,
-                                      style: TextStyle(
-                                          fontSize: r.sp(10),
-                                          fontWeight: FontWeight.w700,
-                                          color: cat.color)),
+                                  child: Text(
+                                    loc.homeCategoryAll,
+                                    style: TextStyle(
+                                      fontSize: r.sp(10),
+                                      fontWeight: FontWeight.w700,
+                                      color: cat.color,
+                                    ),
+                                  ),
                                 ),
                               ),
                               SizedBox(width: r.w(8)),
@@ -564,8 +600,9 @@ class _HomeScreenState extends State<HomeScreen>
                             color: cat.color.withValues(alpha: 0.03),
                             border: Border(
                               left: BorderSide(
-                                  color: cat.color.withValues(alpha: 0.25),
-                                  width: 3),
+                                color: cat.color.withValues(alpha: 0.25),
+                                width: 3,
+                              ),
                             ),
                           ),
                           child: Padding(
@@ -575,23 +612,32 @@ class _HomeScreenState extends State<HomeScreen>
                               children: subs.map((sub) {
                                 final r = Responsive.of(context);
 
-                                final isSubSel = _selectedCategoryKey ==
+                                final isSubSel =
+                                    _selectedCategoryKey ==
                                     '${cat.name}/${sub.name}';
                                 return InkWell(
                                   onTap: () {
-                                    setState(() => _selectedCategoryKey =
-                                        '${cat.name}/${sub.name}');
+                                    setState(
+                                      () => _selectedCategoryKey =
+                                          '${cat.name}/${sub.name}',
+                                    );
                                     Navigator.pop(context);
                                     Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => ProductListScreen(
-                                              initialCategory: sub.filter),
-                                        ));
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => ProductListScreen(
+                                          initialCategory: sub.filter,
+                                        ),
+                                      ),
+                                    );
                                   },
                                   child: Container(
                                     padding: EdgeInsets.fromLTRB(
-                                        r.w(52), r.h(10), r.w(20), r.h(10)),
+                                      r.w(52),
+                                      r.h(10),
+                                      r.w(20),
+                                      r.h(10),
+                                    ),
                                     color: isSubSel
                                         ? cat.color.withValues(alpha: 0.07)
                                         : Colors.transparent,
@@ -625,23 +671,25 @@ class _HomeScreenState extends State<HomeScreen>
                                         if (sub.tag != null)
                                           Container(
                                             padding: EdgeInsets.symmetric(
-                                                horizontal: r.w(5),
-                                                vertical: r.h(1)),
+                                              horizontal: r.w(5),
+                                              vertical: r.h(1),
+                                            ),
                                             decoration: BoxDecoration(
                                               color: sub.tag == 'BEST'
                                                   ? AppColors.accent
                                                   : sub.tag == 'NEW'
-                                                      ? cat.color
-                                                      : AppColors.accent,
+                                                  ? cat.color
+                                                  : AppColors.accent,
                                               borderRadius:
                                                   BorderRadius.circular(3),
                                             ),
                                             child: Text(
                                               sub.tag!,
                                               style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: r.sp(8),
-                                                  fontWeight: FontWeight.w800),
+                                                color: Colors.white,
+                                                fontSize: r.sp(8),
+                                                fontWeight: FontWeight.w800,
+                                              ),
                                             ),
                                           ),
                                       ],
@@ -692,8 +740,11 @@ class _HomeScreenState extends State<HomeScreen>
             ),
             child: Row(
               children: [
-                const Icon(Icons.menu_rounded,
-                    size: 16, color: AppColors.textPrimary),
+                const Icon(
+                  Icons.menu_rounded,
+                  size: 16,
+                  color: AppColors.textPrimary,
+                ),
                 SizedBox(width: r.w(8)),
                 Expanded(
                   child: Text(
@@ -711,9 +762,10 @@ class _HomeScreenState extends State<HomeScreen>
                   child: Text(
                     context.loc.t('전체', '전체'),
                     style: TextStyle(
-                        fontSize: r.sp(11),
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w600),
+                      fontSize: r.sp(11),
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -740,7 +792,9 @@ class _HomeScreenState extends State<HomeScreen>
                   },
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                        horizontal: r.w(14), vertical: r.h(10)),
+                      horizontal: r.w(14),
+                      vertical: r.h(10),
+                    ),
                     child: Row(
                       children: [
                         Container(
@@ -792,8 +846,9 @@ class _HomeScreenState extends State<HomeScreen>
                       color: cat.color.withValues(alpha: 0.03),
                       border: Border(
                         left: BorderSide(
-                            color: cat.color.withValues(alpha: 0.3),
-                            width: 2.5),
+                          color: cat.color.withValues(alpha: 0.3),
+                          width: 2.5,
+                        ),
                       ),
                     ),
                     child: Column(
@@ -814,7 +869,11 @@ class _HomeScreenState extends State<HomeScreen>
                           ),
                           child: Padding(
                             padding: EdgeInsets.fromLTRB(
-                                r.w(40), r.h(8), r.w(14), r.h(4)),
+                              r.w(40),
+                              r.h(8),
+                              r.w(14),
+                              r.h(4),
+                            ),
                             child: Row(
                               children: [
                                 Container(
@@ -846,19 +905,26 @@ class _HomeScreenState extends State<HomeScreen>
                               _selectedCategoryKey == '${cat.name}/${sub.name}';
                           return InkWell(
                             onTap: () {
-                              setState(() => _selectedCategoryKey =
-                                  '${cat.name}/${sub.name}');
+                              setState(
+                                () => _selectedCategoryKey =
+                                    '${cat.name}/${sub.name}',
+                              );
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => ProductListScreen(
-                                      initialCategory: sub.filter),
+                                    initialCategory: sub.filter,
+                                  ),
                                 ),
                               );
                             },
                             child: Container(
                               padding: EdgeInsets.fromLTRB(
-                                  r.w(40), r.h(7), r.w(14), r.h(7)),
+                                r.w(40),
+                                r.h(7),
+                                r.w(14),
+                                r.h(7),
+                              ),
                               color: isSubSel
                                   ? cat.color.withValues(alpha: 0.06)
                                   : Colors.transparent,
@@ -892,13 +958,15 @@ class _HomeScreenState extends State<HomeScreen>
                                   if (sub.tag != null)
                                     Container(
                                       padding: EdgeInsets.symmetric(
-                                          horizontal: r.w(4), vertical: r.h(1)),
+                                        horizontal: r.w(4),
+                                        vertical: r.h(1),
+                                      ),
                                       decoration: BoxDecoration(
                                         color: sub.tag == 'BEST'
                                             ? AppColors.accent
                                             : sub.tag == 'NEW'
-                                                ? cat.color
-                                                : AppColors.accent,
+                                            ? cat.color
+                                            : AppColors.accent,
                                         borderRadius: BorderRadius.circular(2),
                                       ),
                                       child: Text(
@@ -975,18 +1043,22 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                 ),
                 SizedBox(height: r.h(3)),
-                Text(title,
-                    style: TextStyle(
-                        fontSize: r.sp(20),
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.textPrimary)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: r.sp(20),
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ],
             ),
             const Spacer(),
             SizedBox(
-                width: r.w(20),
-                height: 20,
-                child: const CircularProgressIndicator(strokeWidth: 2)),
+              width: r.w(20),
+              height: 20,
+              child: const CircularProgressIndicator(strokeWidth: 2),
+            ),
           ],
         ),
       );
@@ -1000,9 +1072,10 @@ class _HomeScreenState extends State<HomeScreen>
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2)),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -1052,7 +1125,9 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                        horizontal: r.w(12), vertical: r.h(6)),
+                      horizontal: r.w(12),
+                      vertical: r.h(6),
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.textPrimary,
                       borderRadius: BorderRadius.circular(2),
@@ -1060,10 +1135,11 @@ class _HomeScreenState extends State<HomeScreen>
                     child: Text(
                       'VIEW ALL',
                       style: TextStyle(
-                          fontSize: r.sp(10),
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          letterSpacing: 1.5),
+                        fontSize: r.sp(10),
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                        letterSpacing: 1.5,
+                      ),
                     ),
                   ),
                 ),
@@ -1084,8 +1160,12 @@ class _HomeScreenState extends State<HomeScreen>
                   spacing: spacing,
                   runSpacing: spacing,
                   children: display
-                      .map((p) => SizedBox(
-                          width: cardW, child: _buildPcHomeProductCard(p)))
+                      .map(
+                        (p) => SizedBox(
+                          width: cardW,
+                          child: _buildPcHomeProductCard(p),
+                        ),
+                      )
                       .toList(),
                 );
               },
@@ -1127,8 +1207,11 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
                 const Spacer(),
                 IconButton(
-                  icon: const Icon(Icons.search_rounded,
-                      color: AppColors.textPrimary, size: 22),
+                  icon: const Icon(
+                    Icons.search_rounded,
+                    color: AppColors.textPrimary,
+                    size: 22,
+                  ),
                   tooltip: loc.search,
                   onPressed: () => _showSearchSheet(context, loc),
                 ),
@@ -1137,8 +1220,11 @@ class _HomeScreenState extends State<HomeScreen>
                     clipBehavior: Clip.none,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.shopping_bag_outlined,
-                            color: AppColors.textPrimary, size: 22),
+                        icon: const Icon(
+                          Icons.shopping_bag_outlined,
+                          color: AppColors.textPrimary,
+                          size: 22,
+                        ),
                         tooltip: loc.cart,
                         onPressed: () => widget.onNavigate?.call(2),
                       ),
@@ -1150,17 +1236,19 @@ class _HomeScreenState extends State<HomeScreen>
                             width: 14,
                             height: 14,
                             decoration: const BoxDecoration(
-                                color: AppColors.accent,
-                                shape: BoxShape.circle),
+                              color: AppColors.accent,
+                              shape: BoxShape.circle,
+                            ),
                             child: Center(
-                                child: Text(
-                                    cart.itemCount > 9
-                                        ? '9+'
-                                        : '${cart.itemCount}',
-                                    style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: r.sp(8),
-                                        fontWeight: FontWeight.w900))),
+                              child: Text(
+                                cart.itemCount > 9 ? '9+' : '${cart.itemCount}',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: r.sp(8),
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -1171,10 +1259,13 @@ class _HomeScreenState extends State<HomeScreen>
                     final userId = userProv.user?.id;
                     if (userId == null) {
                       return IconButton(
-                          icon: const Icon(Icons.notifications_outlined,
-                              color: AppColors.textPrimary, size: 22),
-                          onPressed: () =>
-                              _showNotificationsSheet(context, loc));
+                        icon: const Icon(
+                          Icons.notifications_outlined,
+                          color: AppColors.textPrimary,
+                          size: 22,
+                        ),
+                        onPressed: () => _showNotificationsSheet(context, loc),
+                      );
                     }
                     return StreamBuilder<int>(
                       stream: FcmService.watchUnreadCount(userId),
@@ -1182,34 +1273,48 @@ class _HomeScreenState extends State<HomeScreen>
                         final r = Responsive.of(context);
 
                         final unread = snap.data ?? 0;
-                        return Stack(clipBehavior: Clip.none, children: [
-                          IconButton(
-                              icon: const Icon(Icons.notifications_outlined,
-                                  color: AppColors.textPrimary, size: 22),
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            IconButton(
+                              icon: const Icon(
+                                Icons.notifications_outlined,
+                                color: AppColors.textPrimary,
+                                size: 22,
+                              ),
                               onPressed: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) =>
-                                          const NotificationCenterScreen()))),
-                          if (unread > 0)
-                            Positioned(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      const NotificationCenterScreen(),
+                                ),
+                              ),
+                            ),
+                            if (unread > 0)
+                              Positioned(
                                 top: 6,
                                 right: 6,
                                 child: Container(
-                                    width: 14,
-                                    height: 14,
-                                    decoration: const BoxDecoration(
-                                        color: Color(0xFFFF0000),
-                                        shape: BoxShape.circle),
-                                    child: Center(
-                                        child: Text(
-                                            unread > 9 ? '9+' : '$unread',
-                                            style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: r.sp(8),
-                                                fontWeight:
-                                                    FontWeight.w900))))),
-                        ]);
+                                  width: 14,
+                                  height: 14,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFFFF0000),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      unread > 9 ? '9+' : '$unread',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: r.sp(8),
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
                       },
                     );
                   },
@@ -1220,7 +1325,9 @@ class _HomeScreenState extends State<HomeScreen>
                   child: Container(
                     margin: EdgeInsets.symmetric(horizontal: r.w(4)),
                     padding: EdgeInsets.symmetric(
-                        horizontal: r.w(14), vertical: r.h(7)),
+                      horizontal: r.w(14),
+                      vertical: r.h(7),
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.textPrimary,
                       borderRadius: BorderRadius.circular(6),
@@ -1228,14 +1335,20 @@ class _HomeScreenState extends State<HomeScreen>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.person_outline_rounded,
-                            color: Colors.white, size: 16),
+                        const Icon(
+                          Icons.person_outline_rounded,
+                          color: Colors.white,
+                          size: 16,
+                        ),
                         SizedBox(width: r.w(6)),
-                        Text(loc.navMyPage,
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: r.sp(12),
-                                fontWeight: FontWeight.w700)),
+                        Text(
+                          loc.navMyPage,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: r.sp(12),
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -1243,12 +1356,18 @@ class _HomeScreenState extends State<HomeScreen>
                 Consumer<UserProvider>(
                   builder: (ctx, user, _) => user.isAdmin
                       ? IconButton(
-                          icon: const Icon(Icons.admin_panel_settings_rounded,
-                              color: AppColors.accent, size: 22),
+                          icon: const Icon(
+                            Icons.admin_panel_settings_rounded,
+                            color: AppColors.accent,
+                            size: 22,
+                          ),
                           onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const AdminScreen())))
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AdminScreen(),
+                            ),
+                          ),
+                        )
                       : const SizedBox.shrink(),
                 ),
                 // ── PC 로그아웃 버튼 ──
@@ -1256,8 +1375,11 @@ class _HomeScreenState extends State<HomeScreen>
                   builder: (ctx, userProv, _) {
                     if (!userProv.isLoggedIn) return const SizedBox.shrink();
                     return IconButton(
-                      icon: const Icon(Icons.logout_rounded,
-                          color: AppColors.textSecondary, size: 20),
+                      icon: const Icon(
+                        Icons.logout_rounded,
+                        color: AppColors.textSecondary,
+                        size: 20,
+                      ),
                       tooltip: context.loc.t('로그아웃', '로그아웃'),
                       onPressed: () async {
                         final confirm = await showDialog<bool>(
@@ -1265,17 +1387,21 @@ class _HomeScreenState extends State<HomeScreen>
                           builder: (_) => AlertDialog(
                             title: Text(context.loc.t('로그아웃', '로그아웃')),
                             content: Text(
-                                context.loc.t('로그아웃 하시겠습니까', '로그아웃 하시겠습니까?')),
+                              context.loc.t('로그아웃 하시겠습니까', '로그아웃 하시겠습니까?'),
+                            ),
                             actions: [
                               TextButton(
-                                  onPressed: () =>
-                                      Navigator.pop(context, false),
-                                  child: Text(context.loc.t('취소', '취소'))),
+                                onPressed: () => Navigator.pop(context, false),
+                                child: Text(context.loc.t('취소', '취소')),
+                              ),
                               TextButton(
                                 onPressed: () => Navigator.pop(context, true),
-                                child: Text(context.loc.t('로그아웃', '로그아웃'),
-                                    style: const TextStyle(
-                                        color: AppColors.error)),
+                                child: Text(
+                                  context.loc.t('로그아웃', '로그아웃'),
+                                  style: const TextStyle(
+                                    color: AppColors.error,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -1448,10 +1574,7 @@ class _HomeScreenState extends State<HomeScreen>
             'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1600&auto=format&fit=crop',
         'btnAction': 3,
       },
-      {
-        'assetImage': 'assets/images/banner_custom_fit.jpg',
-        'btnAction': 0,
-      },
+      {'assetImage': 'assets/images/banner_custom_fit.jpg', 'btnAction': 0},
     ];
 
     return Container(
@@ -1470,8 +1593,11 @@ class _HomeScreenState extends State<HomeScreen>
                     children: [
                       // ── 햄버거 버튼 (카테고리 드로어 열기) ──
                       IconButton(
-                        icon: const Icon(Icons.menu_rounded,
-                            color: Colors.white, size: 22),
+                        icon: const Icon(
+                          Icons.menu_rounded,
+                          color: Colors.white,
+                          size: 22,
+                        ),
                         tooltip: loc.homeCategory,
                         onPressed: () =>
                             _pcScaffoldKey.currentState?.openDrawer(),
@@ -1494,8 +1620,11 @@ class _HomeScreenState extends State<HomeScreen>
                       const Spacer(),
                       // 검색
                       IconButton(
-                        icon: const Icon(Icons.search_rounded,
-                            color: Colors.white, size: 20),
+                        icon: const Icon(
+                          Icons.search_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                         tooltip: loc.search,
                         onPressed: () => _showSearchSheet(context, loc),
                       ),
@@ -1505,8 +1634,11 @@ class _HomeScreenState extends State<HomeScreen>
                           clipBehavior: Clip.none,
                           children: [
                             IconButton(
-                              icon: const Icon(Icons.shopping_bag_outlined,
-                                  color: Colors.white, size: 20),
+                              icon: const Icon(
+                                Icons.shopping_bag_outlined,
+                                color: Colors.white,
+                                size: 20,
+                              ),
                               tooltip: loc.cart,
                               onPressed: () => widget.onNavigate?.call(2),
                             ),
@@ -1518,17 +1650,19 @@ class _HomeScreenState extends State<HomeScreen>
                                   width: 14,
                                   height: 14,
                                   decoration: const BoxDecoration(
-                                      color: AppColors.accent,
-                                      shape: BoxShape.circle),
+                                    color: AppColors.accent,
+                                    shape: BoxShape.circle,
+                                  ),
                                   child: Center(
                                     child: Text(
                                       cart.itemCount > 9
                                           ? '9+'
                                           : '${cart.itemCount}',
                                       style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: r.sp(8),
-                                          fontWeight: FontWeight.w900),
+                                        color: Colors.white,
+                                        fontSize: r.sp(8),
+                                        fontWeight: FontWeight.w900,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1542,8 +1676,11 @@ class _HomeScreenState extends State<HomeScreen>
                           final userId = userProv.user?.id;
                           if (userId == null) {
                             return IconButton(
-                              icon: const Icon(Icons.notifications_outlined,
-                                  color: Colors.white, size: 20),
+                              icon: const Icon(
+                                Icons.notifications_outlined,
+                                color: Colors.white,
+                                size: 20,
+                              ),
                               onPressed: () =>
                                   _showNotificationsSheet(context, loc),
                             );
@@ -1559,14 +1696,16 @@ class _HomeScreenState extends State<HomeScreen>
                                 children: [
                                   IconButton(
                                     icon: const Icon(
-                                        Icons.notifications_outlined,
-                                        color: Colors.white,
-                                        size: 20),
+                                      Icons.notifications_outlined,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
                                     onPressed: () => Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                          builder: (_) =>
-                                              const NotificationCenterScreen()),
+                                        builder: (_) =>
+                                            const NotificationCenterScreen(),
+                                      ),
                                     ),
                                   ),
                                   if (unread > 0)
@@ -1577,15 +1716,17 @@ class _HomeScreenState extends State<HomeScreen>
                                         width: 14,
                                         height: 14,
                                         decoration: const BoxDecoration(
-                                            color: Color(0xFFFF0000),
-                                            shape: BoxShape.circle),
+                                          color: Color(0xFFFF0000),
+                                          shape: BoxShape.circle,
+                                        ),
                                         child: Center(
                                           child: Text(
                                             unread > 9 ? '9+' : '$unread',
                                             style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: r.sp(8),
-                                                fontWeight: FontWeight.w900),
+                                              color: Colors.white,
+                                              fontSize: r.sp(8),
+                                              fontWeight: FontWeight.w900,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -1600,8 +1741,11 @@ class _HomeScreenState extends State<HomeScreen>
                       _buildLanguageButton(loc),
                       // 마이페이지
                       IconButton(
-                        icon: const Icon(Icons.person_outline_rounded,
-                            color: Colors.white, size: 20),
+                        icon: const Icon(
+                          Icons.person_outline_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                         tooltip: loc.navMyPage,
                         onPressed: () => widget.onNavigate?.call(3),
                       ),
@@ -1612,13 +1756,15 @@ class _HomeScreenState extends State<HomeScreen>
                                 message: loc.homeAdminDashboard,
                                 child: IconButton(
                                   icon: const Icon(
-                                      Icons.admin_panel_settings_rounded,
-                                      color: AppColors.accent,
-                                      size: 22),
+                                    Icons.admin_panel_settings_rounded,
+                                    color: AppColors.accent,
+                                    size: 22,
+                                  ),
                                   onPressed: () => Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                        builder: (_) => const AdminScreen()),
+                                      builder: (_) => const AdminScreen(),
+                                    ),
                                   ),
                                 ),
                               )
@@ -1659,8 +1805,11 @@ class _HomeScreenState extends State<HomeScreen>
                     width: double.infinity,
                     height: double.infinity,
                     color: Colors.black,
-                    child: Image.asset(assetImage,
-                        fit: BoxFit.contain, alignment: Alignment.center),
+                    child: Image.asset(
+                      assetImage,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.center,
+                    ),
                   ),
                 );
               }
@@ -1696,10 +1845,7 @@ class _HomeScreenState extends State<HomeScreen>
                     ),
                   ),
                   Positioned.fill(
-                    child: NetImage(
-                      b['image'] as String,
-                      fit: BoxFit.cover,
-                    ),
+                    child: NetImage(b['image'] as String, fit: BoxFit.cover),
                   ),
                   Positioned.fill(
                     child: DecoratedBox(
@@ -1731,7 +1877,9 @@ class _HomeScreenState extends State<HomeScreen>
                               children: [
                                 Container(
                                   padding: EdgeInsets.symmetric(
-                                      horizontal: r.w(10), vertical: r.h(4)),
+                                    horizontal: r.w(10),
+                                    vertical: r.h(4),
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(2),
@@ -1772,7 +1920,9 @@ class _HomeScreenState extends State<HomeScreen>
                                   onTap: onShop,
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
-                                        horizontal: r.w(28), vertical: r.h(13)),
+                                      horizontal: r.w(28),
+                                      vertical: r.h(13),
+                                    ),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(2),
@@ -1800,7 +1950,9 @@ class _HomeScreenState extends State<HomeScreen>
                     right: 24,
                     child: Container(
                       padding: EdgeInsets.symmetric(
-                          horizontal: r.w(10), vertical: r.h(5)),
+                        horizontal: r.w(10),
+                        vertical: r.h(5),
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.35),
                         borderRadius: BorderRadius.circular(20),
@@ -1808,9 +1960,10 @@ class _HomeScreenState extends State<HomeScreen>
                       child: Text(
                         '${_bannerIndex + 1} / 2',
                         style: TextStyle(
-                            color: Colors.white,
-                            fontSize: r.sp(11),
-                            fontWeight: FontWeight.w600),
+                          color: Colors.white,
+                          fontSize: r.sp(11),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -1882,7 +2035,9 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildPcCategoryTabItem(
-      Map<String, dynamic> item, AppLocalizations loc) {
+    Map<String, dynamic> item,
+    AppLocalizations loc,
+  ) {
     final r = Responsive.of(context);
     final isSelected = _selectedCategoryKey == item['key'];
     final label = item['label'] as String;
@@ -1895,9 +2050,9 @@ class _HomeScreenState extends State<HomeScreen>
           widget.onNavigate?.call(1);
         } else {
           final matched = getCategories(loc).cast<CategoryData?>().firstWhere(
-                (c) => c?.name == key,
-                orElse: () => null,
-              );
+            (c) => c?.name == key,
+            orElse: () => null,
+          );
           if (matched != null) {
             Navigator.push(
               context,
@@ -1912,9 +2067,11 @@ class _HomeScreenState extends State<HomeScreen>
             );
           } else {
             Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => ProductListScreen(initialCategory: key)));
+              context,
+              MaterialPageRoute(
+                builder: (_) => ProductListScreen(initialCategory: key),
+              ),
+            );
           }
         }
       },
@@ -1977,37 +2134,47 @@ class _HomeScreenState extends State<HomeScreen>
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1280),
                 child: Padding(
-                  padding:
-                      EdgeInsets.fromLTRB(r.w(20), r.h(24), r.w(20), r.h(24)),
+                  padding: EdgeInsets.fromLTRB(
+                    r.w(20),
+                    r.h(24),
+                    r.w(20),
+                    r.h(24),
+                  ),
                   child: Row(
                     children: [
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(englishTitle.toUpperCase(),
-                              style: TextStyle(
-                                  fontSize: r.sp(10),
-                                  fontWeight: FontWeight.w800,
-                                  color: accentColor == AppColors.primary
-                                      ? AppColors.textHint
-                                      : accentColor,
-                                  letterSpacing: 2.5)),
+                          Text(
+                            englishTitle.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: r.sp(10),
+                              fontWeight: FontWeight.w800,
+                              color: accentColor == AppColors.primary
+                                  ? AppColors.textHint
+                                  : accentColor,
+                              letterSpacing: 2.5,
+                            ),
+                          ),
                           SizedBox(height: r.h(3)),
-                          Text(title,
-                              style: TextStyle(
-                                  fontSize: r.sp(26),
-                                  fontWeight: FontWeight.w900,
-                                  color: AppColors.textPrimary,
-                                  letterSpacing: -0.5,
-                                  height: 1.1)),
+                          Text(
+                            title,
+                            style: TextStyle(
+                              fontSize: r.sp(26),
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.textPrimary,
+                              letterSpacing: -0.5,
+                              height: 1.1,
+                            ),
+                          ),
                         ],
                       ),
                       const Spacer(),
                       SizedBox(
-                          width: r.w(24),
-                          height: 24,
-                          child:
-                              const CircularProgressIndicator(strokeWidth: 2)),
+                        width: r.w(24),
+                        height: 24,
+                        child: const CircularProgressIndicator(strokeWidth: 2),
+                      ),
                     ],
                   ),
                 ),
@@ -2073,7 +2240,9 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                       child: Container(
                         padding: EdgeInsets.symmetric(
-                            horizontal: r.w(14), vertical: r.h(8)),
+                          horizontal: r.w(14),
+                          vertical: r.h(8),
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.textPrimary,
                           borderRadius: BorderRadius.circular(2),
@@ -2111,8 +2280,12 @@ class _HomeScreenState extends State<HomeScreen>
                       spacing: sp,
                       runSpacing: sp,
                       children: display
-                          .map((p) => SizedBox(
-                              width: cardW, child: _buildPcHomeProductCard(p)))
+                          .map(
+                            (p) => SizedBox(
+                              width: cardW,
+                              child: _buildPcHomeProductCard(p),
+                            ),
+                          )
                           .toList(),
                     );
                   },
@@ -2132,7 +2305,8 @@ class _HomeScreenState extends State<HomeScreen>
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
-            builder: (_) => ProductDetailScreen(product: product)),
+          builder: (_) => ProductDetailScreen(product: product),
+        ),
       ),
       child: Material(
         color: Colors.white,
@@ -2157,8 +2331,11 @@ class _HomeScreenState extends State<HomeScreen>
                             fit: BoxFit.cover,
                             alignment: Alignment.topCenter,
                           )
-                        : const Icon(Icons.checkroom_rounded,
-                            size: 40, color: AppColors.border),
+                        : const Icon(
+                            Icons.checkroom_rounded,
+                            size: 40,
+                            color: AppColors.border,
+                          ),
                   ),
                   if (product.isNewActive)
                     Positioned(
@@ -2166,17 +2343,22 @@ class _HomeScreenState extends State<HomeScreen>
                       left: 8,
                       child: Container(
                         padding: EdgeInsets.symmetric(
-                            horizontal: r.w(6), vertical: r.h(3)),
+                          horizontal: r.w(6),
+                          vertical: r.h(3),
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.textPrimary,
                           borderRadius: BorderRadius.circular(2),
                         ),
-                        child: Text('NEW',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: r.sp(9),
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.5)),
+                        child: Text(
+                          'NEW',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: r.sp(9),
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
                       ),
                     ),
                   if (product.isSale)
@@ -2185,17 +2367,22 @@ class _HomeScreenState extends State<HomeScreen>
                       left: 8,
                       child: Container(
                         padding: EdgeInsets.symmetric(
-                            horizontal: r.w(6), vertical: r.h(3)),
+                          horizontal: r.w(6),
+                          vertical: r.h(3),
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.accent,
                           borderRadius: BorderRadius.circular(2),
                         ),
-                        child: Text('BEST',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: r.sp(9),
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.5)),
+                        child: Text(
+                          'BEST',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: r.sp(9),
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
                       ),
                     ),
                 ],
@@ -2207,21 +2394,25 @@ class _HomeScreenState extends State<HomeScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('NEXTR',
-                      style: TextStyle(
-                          fontSize: r.sp(9),
-                          color: AppColors.textSecondary,
-                          letterSpacing: 0.5)),
+                  Text(
+                    'NEXTR',
+                    style: TextStyle(
+                      fontSize: r.sp(9),
+                      color: AppColors.textSecondary,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
                   SizedBox(height: r.h(2)),
                   Text(
                     product.localizedName(_lang),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: r.sp(10),
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                        height: 1.25),
+                      fontSize: r.sp(10),
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                      height: 1.25,
+                    ),
                   ),
                   if (product.colors.isNotEmpty) ...[
                     SizedBox(height: r.h(4)),
@@ -2231,25 +2422,36 @@ class _HomeScreenState extends State<HomeScreen>
                   Text(
                     '${_fmtPrice(product.price)}${loc.wonUnit2}',
                     style: TextStyle(
-                        fontSize: r.sp(13),
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.textPrimary),
+                      fontSize: r.sp(13),
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                   if (product.rating > 0 && product.reviewCount > 0) ...[
                     SizedBox(height: r.h(2)),
                     Row(
                       children: [
-                        const Icon(Icons.star_rounded,
-                            size: 11, color: Color(0xFFFFB300)),
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 11,
+                          color: Color(0xFFFFB300),
+                        ),
                         SizedBox(width: r.w(2)),
-                        Text('${product.rating}',
-                            style: TextStyle(
-                                fontSize: r.sp(10),
-                                color: AppColors.textSecondary)),
+                        Text(
+                          '${product.rating}',
+                          style: TextStyle(
+                            fontSize: r.sp(10),
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                         SizedBox(width: r.w(3)),
-                        Text('(${product.reviewCount})',
-                            style: TextStyle(
-                                fontSize: r.sp(10), color: AppColors.textHint)),
+                        Text(
+                          '(${product.reviewCount})',
+                          style: TextStyle(
+                            fontSize: r.sp(10),
+                            color: AppColors.textHint,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -2269,27 +2471,32 @@ class _HomeScreenState extends State<HomeScreen>
       label: '등록 색상: ${product.colors.join(', ')}',
       child: Row(
         children: [
-          ...colors.map((name) => Container(
-                width: 11,
-                height: 11,
-                margin: const EdgeInsets.only(right: 4),
-                decoration: BoxDecoration(
-                  color: _pcColorForName(name),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: _pcIsLightColor(name)
-                        ? AppColors.border
-                        : Colors.transparent,
-                    width: 0.8,
-                  ),
+          ...colors.map(
+            (name) => Container(
+              width: 11,
+              height: 11,
+              margin: const EdgeInsets.only(right: 4),
+              decoration: BoxDecoration(
+                color: _pcColorForName(name),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: _pcIsLightColor(name)
+                      ? AppColors.border
+                      : Colors.transparent,
+                  width: 0.8,
                 ),
-              )),
+              ),
+            ),
+          ),
           if (extra > 0)
-            Text('+$extra',
-                style: const TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.textSecondary)),
+            Text(
+              '+$extra',
+              style: const TextStyle(
+                fontSize: 9,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textSecondary,
+              ),
+            ),
         ],
       ),
     );
@@ -2340,10 +2547,11 @@ class _HomeScreenState extends State<HomeScreen>
     final r = Responsive.of(context);
     List<ProductModel> allProds = context.watch<ProductProvider>().products;
     // Firestore 원본이 로드된 상품만 노출한다.
-    final groupProducts = allProds
-        .where((p) => p.isActive && (p.isGroupOnly || p.isGroup))
-        .toList()
-      ..sort((a, b) => b.salesCount.compareTo(a.salesCount));
+    final groupProducts =
+        allProds
+            .where((p) => p.isActive && (p.isGroupOnly || p.isGroup))
+            .toList()
+          ..sort((a, b) => b.salesCount.compareTo(a.salesCount));
     if (groupProducts.isEmpty) return const SizedBox.shrink();
     return Container(
       decoration: BoxDecoration(
@@ -2357,56 +2565,74 @@ class _HomeScreenState extends State<HomeScreen>
           Row(
             children: [
               Container(
-                padding:
-                    EdgeInsets.symmetric(horizontal: r.w(8), vertical: r.h(4)),
+                padding: EdgeInsets.symmetric(
+                  horizontal: r.w(8),
+                  vertical: r.h(4),
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.accent,
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text('GROUP ONLY',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: r.sp(9),
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.5)),
+                child: Text(
+                  'GROUP ONLY',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: r.sp(9),
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.5,
+                  ),
+                ),
               ),
               SizedBox(width: r.w(12)),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('TEAM ORDER',
-                      style: TextStyle(
-                          color: AppColors.accent,
-                          fontSize: r.sp(9),
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 2.0)),
-                  Text(context.loc.t('단체주문_상품', '단체주문 상품'),
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: r.sp(20),
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.5)),
+                  Text(
+                    'TEAM ORDER',
+                    style: TextStyle(
+                      color: AppColors.accent,
+                      fontSize: r.sp(9),
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2.0,
+                    ),
+                  ),
+                  Text(
+                    context.loc.t('단체주문_상품', '단체주문 상품'),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: r.sp(20),
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
                 ],
               ),
               const Spacer(),
               GestureDetector(
                 onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) =>
-                            const ProductListScreen(initialCategory: '단체주문'))),
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const ProductListScreen(initialCategory: '단체주문'),
+                  ),
+                ),
                 child: Container(
                   padding: EdgeInsets.symmetric(
-                      horizontal: r.w(14), vertical: r.h(8)),
+                    horizontal: r.w(14),
+                    vertical: r.h(8),
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.accent,
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: Text(loc.homeViewAll,
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: r.sp(12),
-                          fontWeight: FontWeight.w700)),
+                  child: Text(
+                    loc.homeViewAll,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: r.sp(12),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -2431,34 +2657,39 @@ class _HomeScreenState extends State<HomeScreen>
               mainAxisSpacing: 12,
             ),
             itemCount: groupProducts.length,
-            itemBuilder: (ctx, i) => ProductCard(
-              product: groupProducts[i],
-              groupOrderContext: true,
-            ),
+            itemBuilder: (ctx, i) =>
+                ProductCard(product: groupProducts[i], groupOrderContext: true),
           ),
           SizedBox(height: r.h(20)),
           // 안내 메시지
           Container(
-            padding:
-                EdgeInsets.symmetric(vertical: r.h(10), horizontal: r.w(14)),
+            padding: EdgeInsets.symmetric(
+              vertical: r.h(10),
+              horizontal: r.w(14),
+            ),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(8),
-              border:
-                  Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
+              border: Border.all(
+                color: AppColors.accent.withValues(alpha: 0.4),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.touch_app_rounded,
-                    color: AppColors.accent, size: 16),
+                const Icon(
+                  Icons.touch_app_rounded,
+                  color: AppColors.accent,
+                  size: 16,
+                ),
                 SizedBox(width: r.w(8)),
                 Expanded(
                   child: Text(
                     loc.homeGroupOrderNote,
                     style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: r.sp(12),
-                        fontWeight: FontWeight.w500),
+                      color: Colors.white70,
+                      fontSize: r.sp(12),
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -2487,17 +2718,22 @@ class _HomeScreenState extends State<HomeScreen>
               children: [
                 Container(
                   padding: EdgeInsets.symmetric(
-                      horizontal: r.w(10), vertical: r.h(4)),
+                    horizontal: r.w(10),
+                    vertical: r.h(4),
+                  ),
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.white30),
                     borderRadius: BorderRadius.circular(2),
                   ),
-                  child: Text('2025 S/S COLLECTION',
-                      style: TextStyle(
-                          color: Colors.white54,
-                          fontSize: r.sp(10),
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 2)),
+                  child: Text(
+                    '2025 S/S COLLECTION',
+                    style: TextStyle(
+                      color: Colors.white54,
+                      fontSize: r.sp(10),
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 2,
+                    ),
+                  ),
                 ),
                 SizedBox(height: r.h(14)),
                 Text(
@@ -2514,8 +2750,9 @@ class _HomeScreenState extends State<HomeScreen>
                 Text(
                   loc.homeNewSeasonSub,
                   style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.65),
-                      fontSize: r.sp(14)),
+                    color: Colors.white.withValues(alpha: 0.65),
+                    fontSize: r.sp(14),
+                  ),
                 ),
               ],
             ),
@@ -2530,32 +2767,43 @@ class _HomeScreenState extends State<HomeScreen>
                   foregroundColor: AppColors.textPrimary,
                   minimumSize: const Size(160, 48),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(2)),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                   elevation: 0,
                 ),
-                child: Text(loc.homeNewArrivalsBtn,
-                    style: TextStyle(
-                        fontSize: r.sp(14),
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.5)),
+                child: Text(
+                  loc.homeNewArrivalsBtn,
+                  style: TextStyle(
+                    fontSize: r.sp(14),
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.5,
+                  ),
+                ),
               ),
               SizedBox(height: r.h(10)),
               OutlinedButton(
                 onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) =>
-                            const ProductListScreen(initialCategory: '이벤트'))),
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const ProductListScreen(initialCategory: '이벤트'),
+                  ),
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
                   side: const BorderSide(color: Colors.white38),
                   minimumSize: const Size(160, 48),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(2)),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-                child: Text(loc.homeEventBtn,
-                    style: TextStyle(
-                        fontSize: r.sp(14), fontWeight: FontWeight.w700)),
+                child: Text(
+                  loc.homeEventBtn,
+                  style: TextStyle(
+                    fontSize: r.sp(14),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
@@ -2600,16 +2848,18 @@ class _HomeScreenState extends State<HomeScreen>
 
                     // ── 단체주문 전용 헤더 ──
                     SliverToBoxAdapter(
-                        child:
-                            _buildGroupSectionHeader(loc, groupProds.length)),
+                      child: _buildGroupSectionHeader(loc, groupProds.length),
+                    ),
 
                     // ── 단체주문 상품 (가로 스크롤 컴팩트 3개) ──
                     if (groupProds.isEmpty)
                       SliverToBoxAdapter(child: _buildGroupEmptyState(loc))
                     else
                       SliverToBoxAdapter(
-                        child:
-                            _buildGroupProductsCompact(loc, sortedGroupProds),
+                        child: _buildGroupProductsCompact(
+                          loc,
+                          sortedGroupProds,
+                        ),
                       ),
 
                     // ── 신상품 (모바일/태블릿 모두 표시) ──
@@ -2619,7 +2869,8 @@ class _HomeScreenState extends State<HomeScreen>
                     SliverToBoxAdapter(child: _buildMobileFooter(loc)),
 
                     SliverToBoxAdapter(
-                        child: SizedBox(height: isMobile ? 80 : 48)),
+                      child: SizedBox(height: isMobile ? 80 : 48),
+                    ),
                   ],
                 ),
               ),
@@ -2627,11 +2878,7 @@ class _HomeScreenState extends State<HomeScreen>
           ],
         ),
         // ── FAB ──
-        Positioned(
-          right: 16,
-          bottom: 16,
-          child: _buildChatFAB(loc),
-        ),
+        Positioned(right: 16, bottom: 16, child: _buildChatFAB(loc)),
       ],
     );
   }
@@ -2650,8 +2897,10 @@ class _HomeScreenState extends State<HomeScreen>
     // 양쪽 패딩 12×2=24, 카드 간격 8×(n-1)
     final isTabletW = screenW >= 600;
     final colCount = isTabletW ? 4 : 5;
-    final cardW = ((screenW - 24 - 8 * (colCount - 1)) / colCount)
-        .clamp(72.0, isTabletW ? 200.0 : 150.0);
+    final cardW = ((screenW - 24 - 8 * (colCount - 1)) / colCount).clamp(
+      72.0,
+      isTabletW ? 200.0 : 150.0,
+    );
     final imgH = cardW / kProductCardImageAspectRatio; // 공통 4:5 비율
 
     return Container(
@@ -2673,13 +2922,15 @@ class _HomeScreenState extends State<HomeScreen>
                 final p = previewProds[i];
                 final discount =
                     p.originalPrice != null && p.originalPrice! > p.price
-                        ? ((1 - p.price / p.originalPrice!) * 100).round()
-                        : 0;
+                    ? ((1 - p.price / p.originalPrice!) * 100).round()
+                    : 0;
                 return GestureDetector(
                   onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => ProductDetailScreen(product: p))),
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ProductDetailScreen(product: p),
+                    ),
+                  ),
                   child: Material(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
@@ -2709,10 +2960,11 @@ class _HomeScreenState extends State<HomeScreen>
                                           : Container(
                                               color: AppColors.surfaceGray,
                                               child: const Icon(
-                                                  Icons
-                                                      .image_not_supported_rounded,
-                                                  color: Colors.white54,
-                                                  size: 28),
+                                                Icons
+                                                    .image_not_supported_rounded,
+                                                color: Colors.white54,
+                                                size: 28,
+                                              ),
                                             ),
                                     ),
                                     if (discount > 0)
@@ -2721,18 +2973,23 @@ class _HomeScreenState extends State<HomeScreen>
                                         left: 5,
                                         child: Container(
                                           padding: EdgeInsets.symmetric(
-                                              horizontal: r.w(3),
-                                              vertical: r.h(1)),
+                                            horizontal: r.w(3),
+                                            vertical: r.h(1),
+                                          ),
                                           decoration: BoxDecoration(
                                             color: AppColors.accent,
-                                            borderRadius:
-                                                BorderRadius.circular(3),
+                                            borderRadius: BorderRadius.circular(
+                                              3,
+                                            ),
                                           ),
-                                          child: Text('$discount%',
-                                              style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: r.sp(8),
-                                                  fontWeight: FontWeight.w800)),
+                                          child: Text(
+                                            '$discount%',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: r.sp(8),
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                   ],
@@ -2741,28 +2998,37 @@ class _HomeScreenState extends State<HomeScreen>
                               SizedBox(height: r.h(6)),
                               // 상품명
                               Padding(
-                                padding:
-                                    EdgeInsets.symmetric(horizontal: r.w(8)),
-                                child: Text(_pName(p),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                        fontSize: r.sp(8.5),
-                                        fontWeight: FontWeight.w700,
-                                        color: const Color(0xFF222222),
-                                        height: 1.3)),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: r.w(8),
+                                ),
+                                child: Text(
+                                  _pName(p),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: r.sp(8.5),
+                                    fontWeight: FontWeight.w700,
+                                    color: const Color(0xFF222222),
+                                    height: 1.3,
+                                  ),
+                                ),
                               ),
                               SizedBox(height: r.h(2)),
                               // 가격
                               Padding(
                                 padding: EdgeInsets.fromLTRB(
-                                    r.w(8), 0, r.w(8), r.h(8)),
+                                  r.w(8),
+                                  0,
+                                  r.w(8),
+                                  r.h(8),
+                                ),
                                 child: Text(
                                   '${p.price.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}원',
                                   style: TextStyle(
-                                      fontSize: r.sp(11),
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.textPrimary),
+                                    fontSize: r.sp(11),
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textPrimary,
+                                  ),
                                 ),
                               ),
                             ],
@@ -2822,10 +3088,7 @@ class _HomeScreenState extends State<HomeScreen>
               width: cardW,
               // 메인 기성품 목록과 동일한 ProductCard 렌더링을 사용합니다.
               // groupOrderContext만 상세페이지 버튼 흐름을 위해 유지합니다.
-              child: ProductCard(
-                product: preview[i],
-                groupOrderContext: true,
-              ),
+              child: ProductCard(product: preview[i], groupOrderContext: true),
             );
           },
         ),
@@ -2842,8 +3105,11 @@ class _HomeScreenState extends State<HomeScreen>
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.menu_rounded,
-                color: AppColors.textPrimary, size: 24),
+            icon: const Icon(
+              Icons.menu_rounded,
+              color: AppColors.textPrimary,
+              size: 24,
+            ),
             onPressed: () {
               if (widget.scaffoldKey != null) {
                 widget.scaffoldKey!.currentState?.openDrawer();
@@ -2865,8 +3131,11 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.search_rounded,
-                color: AppColors.textPrimary, size: 24),
+            icon: const Icon(
+              Icons.search_rounded,
+              color: AppColors.textPrimary,
+              size: 24,
+            ),
             onPressed: () => _showSearchSheet(context, loc),
           ),
           Consumer<CartProvider>(
@@ -2874,8 +3143,11 @@ class _HomeScreenState extends State<HomeScreen>
               clipBehavior: Clip.none,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.shopping_bag_outlined,
-                      color: AppColors.textPrimary, size: 24),
+                  icon: const Icon(
+                    Icons.shopping_bag_outlined,
+                    color: AppColors.textPrimary,
+                    size: 24,
+                  ),
                   onPressed: () => widget.onNavigate?.call(2),
                 ),
                 if (cart.itemCount > 0)
@@ -2886,14 +3158,17 @@ class _HomeScreenState extends State<HomeScreen>
                       width: 15,
                       height: 15,
                       decoration: const BoxDecoration(
-                          color: AppColors.accent, shape: BoxShape.circle),
+                        color: AppColors.accent,
+                        shape: BoxShape.circle,
+                      ),
                       child: Center(
                         child: Text(
                           cart.itemCount > 9 ? '9+' : '${cart.itemCount}',
                           style: TextStyle(
-                              color: Colors.white,
-                              fontSize: r.sp(8),
-                              fontWeight: FontWeight.w900),
+                            color: Colors.white,
+                            fontSize: r.sp(8),
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                       ),
                     ),
@@ -2906,8 +3181,10 @@ class _HomeScreenState extends State<HomeScreen>
               onTap: () => _showLanguageSheet(context, loc),
               child: Container(
                 margin: EdgeInsets.only(right: r.w(10)),
-                padding:
-                    EdgeInsets.symmetric(horizontal: r.w(8), vertical: r.h(4)),
+                padding: EdgeInsets.symmetric(
+                  horizontal: r.w(8),
+                  vertical: r.h(4),
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceGray,
                   borderRadius: BorderRadius.circular(5),
@@ -2916,17 +3193,25 @@ class _HomeScreenState extends State<HomeScreen>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(langProv.language.flagEmoji,
-                        style: TextStyle(fontSize: r.sp(13))),
+                    Text(
+                      langProv.language.flagEmoji,
+                      style: TextStyle(fontSize: r.sp(13)),
+                    ),
                     SizedBox(width: r.w(3)),
-                    Text(langProv.language.code,
-                        style: TextStyle(
-                            fontSize: r.sp(10),
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.textPrimary,
-                            letterSpacing: 0.5)),
-                    const Icon(Icons.arrow_drop_down_rounded,
-                        color: AppColors.textSecondary, size: 13),
+                    Text(
+                      langProv.language.code,
+                      style: TextStyle(
+                        fontSize: r.sp(10),
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.textPrimary,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_drop_down_rounded,
+                      color: AppColors.textSecondary,
+                      size: 13,
+                    ),
                   ],
                 ),
               ),
@@ -2961,24 +3246,30 @@ class _HomeScreenState extends State<HomeScreen>
                   onTap: () {
                     if (isGroup) {
                       Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const GroupOrderOnlyScreen(),
-                          ));
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const GroupOrderOnlyScreen(),
+                        ),
+                      );
                       return;
                     }
                     Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              ProductListScreen(initialCategory: cat),
-                        ));
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProductListScreen(initialCategory: cat),
+                      ),
+                    );
                   },
                   child: Container(
                     margin: EdgeInsets.only(
-                        right: r.w(4), top: r.h(6), bottom: r.h(6)),
+                      right: r.w(4),
+                      top: r.h(6),
+                      bottom: r.h(6),
+                    ),
                     padding: EdgeInsets.symmetric(
-                        horizontal: isGroup ? 10 : 14, vertical: 2),
+                      horizontal: isGroup ? 10 : 14,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: isGroup ? AppColors.primary : Colors.transparent,
                       borderRadius: BorderRadius.circular(20),
@@ -2990,19 +3281,25 @@ class _HomeScreenState extends State<HomeScreen>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (isGroup) ...[
-                          const Icon(Icons.groups_rounded,
-                              size: 12, color: Colors.white),
+                          const Icon(
+                            Icons.groups_rounded,
+                            size: 12,
+                            color: Colors.white,
+                          ),
                           SizedBox(width: r.w(4)),
                         ],
-                        Text(cat,
-                            style: TextStyle(
-                              fontSize: r.sp(12.5),
-                              fontWeight:
-                                  isGroup ? FontWeight.w800 : FontWeight.w500,
-                              color: isGroup
-                                  ? Colors.white
-                                  : AppColors.textSecondary,
-                            )),
+                        Text(
+                          cat,
+                          style: TextStyle(
+                            fontSize: r.sp(12.5),
+                            fontWeight: isGroup
+                                ? FontWeight.w800
+                                : FontWeight.w500,
+                            color: isGroup
+                                ? Colors.white
+                                : AppColors.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -3109,65 +3406,89 @@ class _HomeScreenState extends State<HomeScreen>
                 children: [
                   Container(
                     padding: EdgeInsets.symmetric(
-                        horizontal: r.w(7), vertical: r.h(3)),
+                      horizontal: r.w(7),
+                      vertical: r.h(3),
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.primary,
                       borderRadius: BorderRadius.circular(3),
                     ),
-                    child: Text('GROUP ORDER',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: r.sp(9),
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.5)),
+                    child: Text(
+                      'GROUP ORDER',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: r.sp(9),
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
                   ),
                 ],
               ),
               SizedBox(height: r.h(6)),
-              Text(context.loc.t('단체주문_상품', '단체주문 상품'),
-                  style: TextStyle(
-                      fontSize: r.sp(20),
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.textPrimary,
-                      letterSpacing: -0.3)),
+              Text(
+                context.loc.t('단체주문_상품', '단체주문 상품'),
+                style: TextStyle(
+                  fontSize: r.sp(20),
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.textPrimary,
+                  letterSpacing: -0.3,
+                ),
+              ),
               SizedBox(height: r.h(2)),
               Text(
-                  context.loc
-                      .t('5명 이상 · 팀 맞춤 제작 · 무료배송', '5명 이상 · 팀 맞춤 제작 · 무료배송'),
-                  style: TextStyle(
-                      fontSize: r.sp(11), color: AppColors.textSecondary)),
+                context.loc.t(
+                  '5명 이상 · 팀 맞춤 제작 · 무료배송',
+                  '5명 이상 · 팀 맞춤 제작 · 무료배송',
+                ),
+                style: TextStyle(
+                  fontSize: r.sp(11),
+                  color: AppColors.textSecondary,
+                ),
+              ),
               SizedBox(height: r.h(6)),
               // 엘리트 선수 안내
               GestureDetector(
                 onTap: () async {
                   final uri = Uri(
-                      scheme: 'tel',
-                      path: AppConstants.eliteAthletePhone.replaceAll('-', ''));
+                    scheme: 'tel',
+                    path: AppConstants.eliteAthletePhone.replaceAll('-', ''),
+                  );
                   // ignore: deprecated_member_use
                   if (await canLaunchUrl(uri)) launchUrl(uri);
                 },
                 child: Container(
                   padding: EdgeInsets.symmetric(
-                      horizontal: r.w(8), vertical: r.h(4)),
+                    horizontal: r.w(8),
+                    vertical: r.h(4),
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(5),
                     border: Border.all(
-                        color: AppColors.primaryLight.withValues(alpha: 0.35)),
+                      color: AppColors.primaryLight.withValues(alpha: 0.35),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.emoji_events_rounded,
-                          size: 12, color: AppColors.primaryLight),
+                      const Icon(
+                        Icons.emoji_events_rounded,
+                        size: 12,
+                        color: AppColors.primaryLight,
+                      ),
                       SizedBox(width: r.w(4)),
                       Text(
-                          context.loc.t('🏅 엘리트 선수 주문',
-                              '🏅 엘리트 선수 주문: ${AppConstants.eliteAthletePhone}'),
-                          style: TextStyle(
-                              fontSize: r.sp(10.5),
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w700)),
+                        context.loc.t(
+                          '🏅 엘리트 선수 주문',
+                          '🏅 엘리트 선수 주문: ${AppConstants.eliteAthletePhone}',
+                        ),
+                        style: TextStyle(
+                          fontSize: r.sp(10.5),
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -3178,9 +3499,7 @@ class _HomeScreenState extends State<HomeScreen>
           GestureDetector(
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const GroupOrderOnlyScreen(),
-              ),
+              MaterialPageRoute(builder: (_) => const GroupOrderOnlyScreen()),
             ),
             child: Container(
               padding: EdgeInsets.symmetric(
@@ -3220,7 +3539,9 @@ class _HomeScreenState extends State<HomeScreen>
   // ── 가격 포맷 헬퍼 ──
   // ignore: unused_element
   String _fmtGroupPrice(double v) => v.toInt().toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]},',
+  );
 
   // ── 단체주문 상품 카드 (공통 카드 사용) ──
   // ignore: unused_element
@@ -3248,38 +3569,45 @@ class _HomeScreenState extends State<HomeScreen>
               color: AppColors.accentSoft,
               borderRadius: BorderRadius.circular(18),
             ),
-            child: const Icon(Icons.groups_rounded,
-                size: 38, color: AppColors.primary),
+            child: const Icon(
+              Icons.groups_rounded,
+              size: 38,
+              color: AppColors.primary,
+            ),
           ),
           SizedBox(height: r.h(14)),
-          Text(context.loc.t('단체주문 상품 준비 중', '단체주문 상품 준비 중'),
-              style: TextStyle(
-                  fontSize: r.sp(16),
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary)),
+          Text(
+            context.loc.t('단체주문 상품 준비 중', '단체주문 상품 준비 중'),
+            style: TextStyle(
+              fontSize: r.sp(16),
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
           SizedBox(height: r.h(6)),
           Text(
-              context.loc
-                  .t('새로운 단체주문 상품이 곧 업데이트됩니다', '새로운 단체주문 상품이 곧 업데이트됩니다.'),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: r.sp(12),
-                  color: AppColors.textSecondary,
-                  height: 1.5)),
+            context.loc.t('새로운 단체주문 상품이 곧 업데이트됩니다', '새로운 단체주문 상품이 곧 업데이트됩니다.'),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: r.sp(12),
+              color: AppColors.textSecondary,
+              height: 1.5,
+            ),
+          ),
           SizedBox(height: r.h(18)),
           OutlinedButton.icon(
             onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const GroupOrderOnlyScreen(),
-                )),
+              context,
+              MaterialPageRoute(builder: (_) => const GroupOrderOnlyScreen()),
+            ),
             icon: const Icon(Icons.info_outline_rounded, size: 15),
             label: Text(context.loc.t('단체주문 상품 보기', '단체주문 상품 보기')),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
               side: const BorderSide(color: AppColors.primary),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
           ),
         ],
@@ -3313,8 +3641,11 @@ class _HomeScreenState extends State<HomeScreen>
             children: [
               // ── 좌: 햄버거 ──
               IconButton(
-                icon: const Icon(Icons.menu_rounded,
-                    color: Colors.white, size: 26),
+                icon: const Icon(
+                  Icons.menu_rounded,
+                  color: Colors.white,
+                  size: 26,
+                ),
                 onPressed: () {
                   if (widget.scaffoldKey != null) {
                     widget.scaffoldKey!.currentState?.openDrawer();
@@ -3340,8 +3671,11 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               // ── 우: 검색 + 장바구니 + 언어버튼 ──
               IconButton(
-                icon: const Icon(Icons.search_rounded,
-                    color: Colors.white, size: 24),
+                icon: const Icon(
+                  Icons.search_rounded,
+                  color: Colors.white,
+                  size: 24,
+                ),
                 onPressed: () => _showSearchSheet(context, loc),
               ),
               Consumer<CartProvider>(
@@ -3349,8 +3683,11 @@ class _HomeScreenState extends State<HomeScreen>
                   clipBehavior: Clip.none,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.shopping_bag_outlined,
-                          color: Colors.white, size: 24),
+                      icon: const Icon(
+                        Icons.shopping_bag_outlined,
+                        color: Colors.white,
+                        size: 24,
+                      ),
                       onPressed: () => widget.onNavigate?.call(2),
                     ),
                     if (cart.itemCount > 0)
@@ -3368,9 +3705,10 @@ class _HomeScreenState extends State<HomeScreen>
                             child: Text(
                               cart.itemCount > 9 ? '9+' : '${cart.itemCount}',
                               style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: r.sp(8),
-                                  fontWeight: FontWeight.w900),
+                                color: Colors.white,
+                                fontSize: r.sp(8),
+                                fontWeight: FontWeight.w900,
+                              ),
                             ),
                           ),
                         ),
@@ -3385,7 +3723,9 @@ class _HomeScreenState extends State<HomeScreen>
                   child: Container(
                     margin: EdgeInsets.only(right: r.w(10)),
                     padding: EdgeInsets.symmetric(
-                        horizontal: r.w(8), vertical: r.h(4)),
+                      horizontal: r.w(8),
+                      vertical: r.h(4),
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(5),
@@ -3397,8 +3737,10 @@ class _HomeScreenState extends State<HomeScreen>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(langProv.language.flagEmoji,
-                            style: TextStyle(fontSize: r.sp(13))),
+                        Text(
+                          langProv.language.flagEmoji,
+                          style: TextStyle(fontSize: r.sp(13)),
+                        ),
                         SizedBox(width: r.w(3)),
                         Text(
                           langProv.language.code,
@@ -3409,8 +3751,11 @@ class _HomeScreenState extends State<HomeScreen>
                             letterSpacing: 0.5,
                           ),
                         ),
-                        const Icon(Icons.arrow_drop_down_rounded,
-                            color: Colors.white, size: 13),
+                        const Icon(
+                          Icons.arrow_drop_down_rounded,
+                          color: Colors.white,
+                          size: 13,
+                        ),
                       ],
                     ),
                   ),
@@ -3431,10 +3776,11 @@ class _HomeScreenState extends State<HomeScreen>
     final r = Responsive.of(context);
     List<ProductModel> allProds = context.watch<ProductProvider>().products;
     // 상품 목록은 ProductProvider가 로드한 Firestore 원본만 사용한다.
-    final groupProducts = allProds
-        .where((p) => p.isActive && (p.isGroupOnly || p.isGroup))
-        .toList()
-      ..sort((a, b) => b.salesCount.compareTo(a.salesCount));
+    final groupProducts =
+        allProds
+            .where((p) => p.isActive && (p.isGroupOnly || p.isGroup))
+            .toList()
+          ..sort((a, b) => b.salesCount.compareTo(a.salesCount));
     if (groupProducts.isEmpty) return const SizedBox.shrink();
     return Container(
       color: AppColors.primary,
@@ -3448,7 +3794,9 @@ class _HomeScreenState extends State<HomeScreen>
               children: [
                 Container(
                   padding: EdgeInsets.symmetric(
-                      horizontal: r.w(8), vertical: r.h(4)),
+                    horizontal: r.w(8),
+                    vertical: r.h(4),
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.accent,
                     borderRadius: BorderRadius.circular(4),
@@ -3499,7 +3847,9 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                        horizontal: r.w(12), vertical: r.h(7)),
+                      horizontal: r.w(12),
+                      vertical: r.h(7),
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.accent,
                       borderRadius: BorderRadius.circular(2),
@@ -3545,13 +3895,16 @@ class _HomeScreenState extends State<HomeScreen>
                   spacing: spacing,
                   runSpacing: spacing,
                   children: groupProducts
-                      .map((p) => SizedBox(
+                      .map(
+                        (p) => SizedBox(
                           width: cardW,
                           child: ProductCard(
                             product: p,
                             showGroupBadge: false,
                             groupOrderContext: true,
-                          )))
+                          ),
+                        ),
+                      )
                       .toList(),
                 );
               },
@@ -3562,26 +3915,33 @@ class _HomeScreenState extends State<HomeScreen>
           Padding(
             padding: EdgeInsets.symmetric(horizontal: r.w(16)),
             child: Container(
-              padding:
-                  EdgeInsets.symmetric(vertical: r.h(10), horizontal: r.w(14)),
+              padding: EdgeInsets.symmetric(
+                vertical: r.h(10),
+                horizontal: r.w(14),
+              ),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(8),
-                border:
-                    Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
+                border: Border.all(
+                  color: AppColors.accent.withValues(alpha: 0.4),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.touch_app_rounded,
-                      color: AppColors.accent, size: 16),
+                  const Icon(
+                    Icons.touch_app_rounded,
+                    color: AppColors.accent,
+                    size: 16,
+                  ),
                   SizedBox(width: r.w(8)),
                   Expanded(
                     child: Text(
                       loc.homeGroupOrderNote2,
                       style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: r.sp(12),
-                          fontWeight: FontWeight.w500),
+                        color: Colors.white70,
+                        fontSize: r.sp(12),
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -3624,21 +3984,30 @@ class _HomeScreenState extends State<HomeScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.local_fire_department_rounded,
-              color: Colors.white, size: 14),
-          SizedBox(width: r.w(6)),
-          Text(
-            context.loc
-                .t('🎉 단체 맞춤 제작 · 30만원 이상 무료배송', '🎉 단체 맞춤 제작 · 30만원 이상 무료배송'),
-            style: TextStyle(
-                color: Colors.white,
-                fontSize: r.sp(12),
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.3),
+          const Icon(
+            Icons.local_fire_department_rounded,
+            color: Colors.white,
+            size: 14,
           ),
           SizedBox(width: r.w(6)),
-          const Icon(Icons.local_fire_department_rounded,
-              color: Colors.white, size: 14),
+          Text(
+            context.loc.t(
+              '🎉 단체 맞춤 제작 · 30만원 이상 무료배송',
+              '🎉 단체 맞춤 제작 · 30만원 이상 무료배송',
+            ),
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: r.sp(12),
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.3,
+            ),
+          ),
+          SizedBox(width: r.w(6)),
+          const Icon(
+            Icons.local_fire_department_rounded,
+            color: Colors.white,
+            size: 14,
+          ),
         ],
       ),
     );
@@ -3652,12 +4021,12 @@ class _HomeScreenState extends State<HomeScreen>
       {
         'icon': Icons.local_offer_rounded,
         'label': loc.homeEvent,
-        'color': AppColors.accent
+        'color': AppColors.accent,
       },
       {
         'icon': Icons.fiber_new_rounded,
         'label': loc.homeNewArrival,
-        'color': AppColors.primary
+        'color': AppColors.primary,
       },
     ];
     return Container(
@@ -3674,10 +4043,12 @@ class _HomeScreenState extends State<HomeScreen>
                 switch (e.key) {
                   case 0:
                     Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const ProductListScreen(
-                                initialCategory: '이벤트')));
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const ProductListScreen(initialCategory: '이벤트'),
+                      ),
+                    );
                     break;
                   case 1:
                     widget.onNavigate?.call(1);
@@ -3693,15 +4064,21 @@ class _HomeScreenState extends State<HomeScreen>
                       color: (m['color'] as Color).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Icon(m['icon'] as IconData,
-                        color: m['color'] as Color, size: 26),
+                    child: Icon(
+                      m['icon'] as IconData,
+                      color: m['color'] as Color,
+                      size: 26,
+                    ),
                   ),
                   SizedBox(height: r.h(6)),
-                  Text(m['label'] as String,
-                      style: TextStyle(
-                          fontSize: r.sp(11),
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary)),
+                  Text(
+                    m['label'] as String,
+                    style: TextStyle(
+                      fontSize: r.sp(11),
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -3718,8 +4095,11 @@ class _HomeScreenState extends State<HomeScreen>
     final saleProducts = context
         .watch<ProductProvider>()
         .products
-        .where((p) =>
-            p.isSale || (p.originalPrice != null && p.originalPrice! > p.price))
+        .where(
+          (p) =>
+              p.isSale ||
+              (p.originalPrice != null && p.originalPrice! > p.price),
+        )
         .take(6)
         .toList();
     if (saleProducts.isEmpty) return const SizedBox.shrink();
@@ -3733,40 +4113,57 @@ class _HomeScreenState extends State<HomeScreen>
           // 헤더
           Container(
             color: AppColors.accent,
-            padding:
-                EdgeInsets.symmetric(horizontal: r.w(16), vertical: r.h(12)),
+            padding: EdgeInsets.symmetric(
+              horizontal: r.w(16),
+              vertical: r.h(12),
+            ),
             child: Row(
               children: [
-                const Icon(Icons.local_fire_department_rounded,
-                    color: Colors.white, size: 20),
+                const Icon(
+                  Icons.local_fire_department_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 SizedBox(width: r.w(8)),
-                Text('FLASH SALE',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: r.sp(16),
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.5)),
+                Text(
+                  'FLASH SALE',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: r.sp(16),
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.5,
+                  ),
+                ),
                 SizedBox(width: r.w(8)),
                 Container(
                   padding: EdgeInsets.symmetric(
-                      horizontal: r.w(8), vertical: r.h(2)),
+                    horizontal: r.w(8),
+                    vertical: r.h(2),
+                  ),
                   decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10)),
-                  child: Text(loc.homeMaxDiscount,
-                      style: TextStyle(
-                          color: AppColors.accent,
-                          fontSize: r.sp(11),
-                          fontWeight: FontWeight.w900)),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    loc.homeMaxDiscount,
+                    style: TextStyle(
+                      color: AppColors.accent,
+                      fontSize: r.sp(11),
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                 ),
                 const Spacer(),
                 GestureDetector(
                   onTap: () => widget.onNavigate?.call(1),
-                  child: Text(loc.homeViewAllArrow,
-                      style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: r.sp(12),
-                          fontWeight: FontWeight.w600)),
+                  child: Text(
+                    loc.homeViewAllArrow,
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: r.sp(12),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -3776,8 +4173,10 @@ class _HomeScreenState extends State<HomeScreen>
             height: 220,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding:
-                  EdgeInsets.symmetric(horizontal: r.w(12), vertical: r.h(12)),
+              padding: EdgeInsets.symmetric(
+                horizontal: r.w(12),
+                vertical: r.h(12),
+              ),
               itemCount: saleProducts.length,
               itemBuilder: (_, i) {
                 final r = Responsive.of(context);
@@ -3785,9 +4184,11 @@ class _HomeScreenState extends State<HomeScreen>
                 final p = saleProducts[i];
                 return GestureDetector(
                   onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => ProductDetailScreen(product: p))),
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ProductDetailScreen(product: p),
+                    ),
+                  ),
                   child: Container(
                     width: 130,
                     margin: EdgeInsets.only(right: r.w(8)),
@@ -3797,9 +4198,10 @@ class _HomeScreenState extends State<HomeScreen>
                       border: Border.all(color: AppColors.border),
                       boxShadow: [
                         BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.05),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2))
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
                       ],
                     ),
                     child: Column(
@@ -3809,45 +4211,60 @@ class _HomeScreenState extends State<HomeScreen>
                           children: [
                             ClipRRect(
                               borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(8)),
+                                top: Radius.circular(8),
+                              ),
                               child: p.images.isNotEmpty
-                                  ? NetImage(p.images.first,
+                                  ? NetImage(
+                                      p.images.first,
                                       width: 130,
                                       height: 120,
-                                      fit: BoxFit.cover)
+                                      fit: BoxFit.cover,
+                                    )
                                   : Container(
                                       height: 120,
-                                      color: AppColors.surfaceGray),
+                                      color: AppColors.surfaceGray,
+                                    ),
                             ),
                           ],
                         ),
                         Padding(
                           padding: EdgeInsets.fromLTRB(
-                              r.w(8), r.h(6), r.w(8), r.h(4)),
+                            r.w(8),
+                            r.h(6),
+                            r.w(8),
+                            r.h(4),
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(_pName(p),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                      fontSize: r.sp(10),
-                                      fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF222222))),
+                              Text(
+                                _pName(p),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: r.sp(10),
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF222222),
+                                ),
+                              ),
                               SizedBox(height: r.h(2)),
                               if (p.originalPrice != null)
                                 Text(
-                                    '${_fmtPrice(p.originalPrice!)}${loc.wonUnit2}',
-                                    style: TextStyle(
-                                        fontSize: r.sp(10),
-                                        color: AppColors.textHint,
-                                        decoration:
-                                            TextDecoration.lineThrough)),
-                              Text('${_fmtPrice(p.price)}${loc.wonUnit2}',
+                                  '${_fmtPrice(p.originalPrice!)}${loc.wonUnit2}',
                                   style: TextStyle(
-                                      fontSize: r.sp(13),
-                                      fontWeight: FontWeight.w900,
-                                      color: AppColors.accent)),
+                                    fontSize: r.sp(10),
+                                    color: AppColors.textHint,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                              Text(
+                                '${_fmtPrice(p.price)}${loc.wonUnit2}',
+                                style: TextStyle(
+                                  fontSize: r.sp(13),
+                                  fontWeight: FontWeight.w900,
+                                  color: AppColors.accent,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -3885,48 +4302,69 @@ class _HomeScreenState extends State<HomeScreen>
                       children: [
                         Container(
                           padding: EdgeInsets.symmetric(
-                              horizontal: r.w(8), vertical: r.h(3)),
+                            horizontal: r.w(8),
+                            vertical: r.h(3),
+                          ),
                           decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              borderRadius: BorderRadius.circular(3)),
-                          child: Text('NEW ARRIVAL',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: r.sp(9),
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 1)),
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          child: Text(
+                            'NEW ARRIVAL',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: r.sp(9),
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1,
+                            ),
+                          ),
                         ),
                         SizedBox(height: r.h(10)),
-                        Text('2025 S/S\n${loc.homeNewArrival}',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: r.sp(20),
-                                fontWeight: FontWeight.w900,
-                                height: 1.3)),
+                        Text(
+                          '2025 S/S\n${loc.homeNewArrival}',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: r.sp(20),
+                            fontWeight: FontWeight.w900,
+                            height: 1.3,
+                          ),
+                        ),
                         SizedBox(height: r.h(6)),
-                        Text(loc.homeLatestCollection,
-                            style: TextStyle(
-                                color: const Color(0xFF8899AA),
-                                fontSize: r.sp(13))),
+                        Text(
+                          loc.homeLatestCollection,
+                          style: TextStyle(
+                            color: const Color(0xFF8899AA),
+                            fontSize: r.sp(13),
+                          ),
+                        ),
                         SizedBox(height: r.h(14)),
                         Container(
                           padding: EdgeInsets.symmetric(
-                              horizontal: r.w(18), vertical: r.h(9)),
+                            horizontal: r.w(18),
+                            vertical: r.h(9),
+                          ),
                           decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(4)),
-                          child: Text(loc.homeNewArrivalsArrow,
-                              style: TextStyle(
-                                  color: AppColors.primary,
-                                  fontSize: r.sp(12),
-                                  fontWeight: FontWeight.w900)),
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            loc.homeNewArrivalsArrow,
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontSize: r.sp(12),
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
                         ),
                       ],
                     ),
                   ),
                   SizedBox(width: r.w(10)),
-                  const Icon(Icons.fiber_new_rounded,
-                      color: Color(0xFF1E3A5F), size: 90),
+                  const Icon(
+                    Icons.fiber_new_rounded,
+                    color: Color(0xFF1E3A5F),
+                    size: 90,
+                  ),
                 ],
               ),
             ),
@@ -3935,10 +4373,11 @@ class _HomeScreenState extends State<HomeScreen>
           // ── 배너 2: 이벤트 특가 ──
           GestureDetector(
             onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) =>
-                        const ProductListScreen(initialCategory: '이벤트'))),
+              context,
+              MaterialPageRoute(
+                builder: (_) => const ProductListScreen(initialCategory: '이벤트'),
+              ),
+            ),
             child: Container(
               color: const Color(0xFF1A0A0A),
               padding: EdgeInsets.all(r.w(20)),
@@ -3950,51 +4389,72 @@ class _HomeScreenState extends State<HomeScreen>
                       children: [
                         Container(
                           padding: EdgeInsets.symmetric(
-                              horizontal: r.w(8), vertical: r.h(3)),
+                            horizontal: r.w(8),
+                            vertical: r.h(3),
+                          ),
                           decoration: BoxDecoration(
-                              color: AppColors.accent,
-                              borderRadius: BorderRadius.circular(3)),
-                          child: Text('CUSTOM ORDER',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: r.sp(9),
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 1)),
+                            color: AppColors.accent,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          child: Text(
+                            'CUSTOM ORDER',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: r.sp(9),
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1,
+                            ),
+                          ),
                         ),
                         SizedBox(height: r.h(10)),
-                        Text(loc.homeSeasonDiscount,
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: r.sp(20),
-                                fontWeight: FontWeight.w900,
-                                height: 1.3)),
+                        Text(
+                          loc.homeSeasonDiscount,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: r.sp(20),
+                            fontWeight: FontWeight.w900,
+                            height: 1.3,
+                          ),
+                        ),
                         SizedBox(height: r.h(6)),
-                        Text(loc.homeSeasonDiscountSub,
-                            style: TextStyle(
-                                color: const Color(0xFF9988AA),
-                                fontSize: r.sp(13))),
+                        Text(
+                          loc.homeSeasonDiscountSub,
+                          style: TextStyle(
+                            color: const Color(0xFF9988AA),
+                            fontSize: r.sp(13),
+                          ),
+                        ),
                         SizedBox(height: r.h(14)),
                         Container(
                           padding: EdgeInsets.symmetric(
-                              horizontal: r.w(18), vertical: r.h(9)),
+                            horizontal: r.w(18),
+                            vertical: r.h(9),
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.transparent,
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.6)),
+                              color: Colors.white.withValues(alpha: 0.6),
+                            ),
                           ),
-                          child: Text(loc.homeEventArrow,
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: r.sp(12),
-                                  fontWeight: FontWeight.w900)),
+                          child: Text(
+                            loc.homeEventArrow,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: r.sp(12),
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
                         ),
                       ],
                     ),
                   ),
                   SizedBox(width: r.w(10)),
-                  const Icon(Icons.local_offer_rounded,
-                      color: Color(0xFF5F1E1E), size: 90),
+                  const Icon(
+                    Icons.local_offer_rounded,
+                    color: Color(0xFF5F1E1E),
+                    size: 90,
+                  ),
                 ],
               ),
             ),
@@ -4012,22 +4472,22 @@ class _HomeScreenState extends State<HomeScreen>
       {
         'icon': Icons.local_shipping_outlined,
         'title': loc.homeFreeShipping,
-        'sub': loc.homeFreeShippingSub
+        'sub': loc.homeFreeShippingSub,
       },
       {
         'icon': Icons.verified_outlined,
         'title': loc.homeQualityGuarantee,
-        'sub': loc.homeQualityGuaranteeSub
+        'sub': loc.homeQualityGuaranteeSub,
       },
       {
         'icon': Icons.replay_rounded,
         'title': loc.home7DayExchange,
-        'sub': loc.home7DayExchangeSub
+        'sub': loc.home7DayExchangeSub,
       },
       {
         'icon': Icons.headset_mic_outlined,
         'title': loc.homeConsultation,
-        'sub': loc.homeConsultationSub
+        'sub': loc.homeConsultationSub,
       },
     ];
     return Container(
@@ -4036,24 +4496,35 @@ class _HomeScreenState extends State<HomeScreen>
       padding: EdgeInsets.symmetric(vertical: r.h(20)),
       child: Row(
         children: features
-            .map((f) => Expanded(
-                  child: Column(
-                    children: [
-                      Icon(f['icon'] as IconData,
-                          size: 28, color: AppColors.textPrimary),
-                      SizedBox(height: r.h(6)),
-                      Text(f['title'] as String,
-                          style: TextStyle(
-                              fontSize: r.sp(12),
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary)),
-                      Text(f['sub'] as String,
-                          style: TextStyle(
-                              fontSize: r.sp(10),
-                              color: AppColors.textSecondary)),
-                    ],
-                  ),
-                ))
+            .map(
+              (f) => Expanded(
+                child: Column(
+                  children: [
+                    Icon(
+                      f['icon'] as IconData,
+                      size: 28,
+                      color: AppColors.textPrimary,
+                    ),
+                    SizedBox(height: r.h(6)),
+                    Text(
+                      f['title'] as String,
+                      style: TextStyle(
+                        fontSize: r.sp(12),
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    Text(
+                      f['sub'] as String,
+                      style: TextStyle(
+                        fontSize: r.sp(10),
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
             .toList(),
       ),
     );
@@ -4100,25 +4571,33 @@ class _HomeScreenState extends State<HomeScreen>
           color: Colors.white.withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-              color: Colors.white.withValues(alpha: 0.6), width: 1.2),
+            color: Colors.white.withValues(alpha: 0.6),
+            width: 1.2,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(langProv.language.flagEmoji,
-                style: TextStyle(fontSize: r.sp(14))),
+            Text(
+              langProv.language.flagEmoji,
+              style: TextStyle(fontSize: r.sp(14)),
+            ),
             SizedBox(width: r.w(4)),
             Text(
               langProv.language.code,
               style: TextStyle(
-                  fontSize: r.sp(11),
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  letterSpacing: 0.8),
+                fontSize: r.sp(11),
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+                letterSpacing: 0.8,
+              ),
             ),
             SizedBox(width: r.w(2)),
-            const Icon(Icons.arrow_drop_down_rounded,
-                color: Colors.white, size: 14),
+            const Icon(
+              Icons.arrow_drop_down_rounded,
+              color: Colors.white,
+              size: 14,
+            ),
           ],
         ),
       ),
@@ -4139,8 +4618,12 @@ class _HomeScreenState extends State<HomeScreen>
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        padding: EdgeInsets.fromLTRB(r.w(20), r.h(16), r.w(20),
-            MediaQuery.of(ctx).viewInsets.bottom + 32),
+        padding: EdgeInsets.fromLTRB(
+          r.w(20),
+          r.h(16),
+          r.w(20),
+          MediaQuery.of(ctx).viewInsets.bottom + 32,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -4183,7 +4666,9 @@ class _HomeScreenState extends State<HomeScreen>
                       child: Container(
                         margin: EdgeInsets.only(bottom: r.h(10)),
                         padding: EdgeInsets.symmetric(
-                            horizontal: r.w(16), vertical: r.h(14)),
+                          horizontal: r.w(16),
+                          vertical: r.h(14),
+                        ),
                         decoration: BoxDecoration(
                           color: isSelected
                               ? AppColors.primary
@@ -4197,8 +4682,10 @@ class _HomeScreenState extends State<HomeScreen>
                         ),
                         child: Row(
                           children: [
-                            Text(lang.flagEmoji,
-                                style: TextStyle(fontSize: r.sp(22))),
+                            Text(
+                              lang.flagEmoji,
+                              style: TextStyle(fontSize: r.sp(22)),
+                            ),
                             SizedBox(width: r.w(14)),
                             Text(
                               lang.nativeName,
@@ -4212,8 +4699,11 @@ class _HomeScreenState extends State<HomeScreen>
                             ),
                             const Spacer(),
                             if (isSelected)
-                              const Icon(Icons.check_rounded,
-                                  color: Colors.white, size: 20),
+                              const Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
                           ],
                         ),
                       ),
@@ -4274,10 +4764,13 @@ class _HomeScreenState extends State<HomeScreen>
                         notifProv.markAllAsRead();
                         setModalState(() {});
                       },
-                      child: Text(loc.homeMarkReadAll,
-                          style: TextStyle(
-                              fontSize: r.sp(13),
-                              color: AppColors.textSecondary)),
+                      child: Text(
+                        loc.homeMarkReadAll,
+                        style: TextStyle(
+                          fontSize: r.sp(13),
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -4293,13 +4786,19 @@ class _HomeScreenState extends State<HomeScreen>
                       return Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.notifications_none_rounded,
-                              size: 56, color: Colors.grey.shade300),
+                          Icon(
+                            Icons.notifications_none_rounded,
+                            size: 56,
+                            color: Colors.grey.shade300,
+                          ),
                           SizedBox(height: r.h(12)),
-                          Text(loc.noNotifications,
-                              style: TextStyle(
-                                  fontSize: r.sp(14),
-                                  color: AppColors.textHint)),
+                          Text(
+                            loc.noNotifications,
+                            style: TextStyle(
+                              fontSize: r.sp(14),
+                              color: AppColors.textHint,
+                            ),
+                          ),
                         ],
                       );
                     }
@@ -4315,13 +4814,13 @@ class _HomeScreenState extends State<HomeScreen>
                         final iconData = n.type == 'order'
                             ? Icons.receipt_long_rounded
                             : n.type == 'promo'
-                                ? Icons.local_offer_rounded
-                                : Icons.info_outline_rounded;
+                            ? Icons.local_offer_rounded
+                            : Icons.info_outline_rounded;
                         final iconColor = n.type == 'order'
                             ? AppColors.primary
                             : n.type == 'promo'
-                                ? AppColors.accent
-                                : AppColors.success;
+                            ? AppColors.accent
+                            : AppColors.success;
                         return InkWell(
                           onTap: () {
                             notifProv.markAsRead(n.id);
@@ -4332,7 +4831,9 @@ class _HomeScreenState extends State<HomeScreen>
                                 ? Colors.white
                                 : const Color(0xFFFFF8E1),
                             padding: EdgeInsets.symmetric(
-                                horizontal: r.w(16), vertical: r.h(12)),
+                              horizontal: r.w(16),
+                              vertical: r.h(12),
+                            ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -4343,8 +4844,11 @@ class _HomeScreenState extends State<HomeScreen>
                                     color: iconColor.withValues(alpha: 0.1),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Icon(iconData,
-                                      size: 18, color: iconColor),
+                                  child: Icon(
+                                    iconData,
+                                    size: 18,
+                                    color: iconColor,
+                                  ),
                                 ),
                                 SizedBox(width: r.w(12)),
                                 Expanded(
@@ -4355,14 +4859,16 @@ class _HomeScreenState extends State<HomeScreen>
                                       Row(
                                         children: [
                                           Expanded(
-                                            child: Text(n.title,
-                                                style: TextStyle(
-                                                  fontSize: r.sp(13),
-                                                  fontWeight: n.isRead
-                                                      ? FontWeight.w500
-                                                      : FontWeight.w700,
-                                                  color: AppColors.primary,
-                                                )),
+                                            child: Text(
+                                              n.title,
+                                              style: TextStyle(
+                                                fontSize: r.sp(13),
+                                                fontWeight: n.isRead
+                                                    ? FontWeight.w500
+                                                    : FontWeight.w700,
+                                                color: AppColors.primary,
+                                              ),
+                                            ),
                                           ),
                                           if (!n.isRead)
                                             Container(
@@ -4376,11 +4882,13 @@ class _HomeScreenState extends State<HomeScreen>
                                         ],
                                       ),
                                       SizedBox(height: r.h(3)),
-                                      Text(n.body,
-                                          style: TextStyle(
-                                            fontSize: r.sp(12),
-                                            color: AppColors.textSecondary,
-                                          )),
+                                      Text(
+                                        n.body,
+                                        style: TextStyle(
+                                          fontSize: r.sp(12),
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
                                       SizedBox(height: r.h(3)),
                                       Text(
                                         _timeAgo(n.createdAt),
@@ -4438,9 +4946,11 @@ class _HomeScreenState extends State<HomeScreen>
       final r = Responsive.of(context);
 
       void goShop() => Navigator.push(
-          context,
-          MaterialPageRoute(
-              builder: (_) => const ProductListScreen(initialCategory: '전체')));
+        context,
+        MaterialPageRoute(
+          builder: (_) => const ProductListScreen(initialCategory: '전체'),
+        ),
+      );
       return SizedBox(
         width: double.infinity,
         height: bannerHeight,
@@ -4482,43 +4992,51 @@ class _HomeScreenState extends State<HomeScreen>
                           ? context.loc.t('함께 달리는 NEXTR', '함께 달리는\nNEXTR')
                           : 'Run Together\nwith NEXTR',
                       style: TextStyle(
-                          color: Colors.white,
-                          fontSize: r.sp(20),
-                          fontWeight: FontWeight.w900,
-                          height: 1.15,
-                          letterSpacing: -0.3),
+                        color: Colors.white,
+                        fontSize: r.sp(20),
+                        fontWeight: FontWeight.w900,
+                        height: 1.15,
+                        letterSpacing: -0.3,
+                      ),
                     ),
                     SizedBox(height: r.h(14)),
                     GestureDetector(
                       onTap: goShop,
                       child: Container(
                         padding: EdgeInsets.symmetric(
-                            horizontal: r.w(12), vertical: r.h(8)),
+                          horizontal: r.w(12),
+                          vertical: r.h(8),
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(6),
                           boxShadow: [
                             BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.18),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4))
+                              color: Colors.black.withValues(alpha: 0.18),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
                           ],
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.arrow_forward_rounded,
-                                size: 12, color: AppColors.accent),
+                            const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 12,
+                              color: AppColors.accent,
+                            ),
                             SizedBox(width: r.w(8)),
                             Text(
                               loc.language == AppLanguage.korean
                                   ? context.loc.t('쇼핑하러 가기', '쇼핑하러 가기')
                                   : 'Shop Now',
                               style: TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontSize: r.sp(10),
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.3),
+                                color: AppColors.textPrimary,
+                                fontSize: r.sp(10),
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.3,
+                              ),
                             ),
                           ],
                         ),
@@ -4602,8 +5120,9 @@ class _HomeScreenState extends State<HomeScreen>
   // ── 모바일 배너 개별 슬라이드 아이템 (BannerModel 기반) ──
   Widget _buildFullBannerItem(BannerModel banner) {
     // videoUrl이 설정된 배너는 순서와 관계없이 동영상 우선
-    final videoUrl =
-        banner.videoUrl?.isNotEmpty == true ? banner.videoUrl : null;
+    final videoUrl = banner.videoUrl?.isNotEmpty == true
+        ? banner.videoUrl
+        : null;
     final imageUrl = banner.imageUrl;
     // 겨울 배너는 제목과 CTA가 이미지 안에 포함된 완성형 디자인입니다.
     // 앱에서 별도 오버레이를 추가하면 모바일에서 문구가 겹치므로 제외합니다.
@@ -4612,10 +5131,7 @@ class _HomeScreenState extends State<HomeScreen>
 
     // ── 배너 아이템: 별도 제목·CTA·페이지 연결 없이 미디어만 표시 ──
     Widget buildVideoBanner() {
-      return VideoBannerWidget(
-        videoUrl: videoUrl!,
-        thumbnailUrl: imageUrl,
-      );
+      return VideoBannerWidget(videoUrl: videoUrl!, thumbnailUrl: imageUrl);
     }
 
     Widget buildImageBanner() {
@@ -4651,23 +5167,23 @@ class _HomeScreenState extends State<HomeScreen>
   // ────────────────────────────────────────────
   // ignore: unused_element
   List<Map<String, dynamic>> _getBannerItems(AppLocalizations loc) => [
-        {
-          'title': 'NEW SEASON\n2025 S/S',
-          'subtitle': loc.homeBanner1Subtitle,
-          'badge': context.loc.t('신규_컬렉션', '🆕 신규 컬렉션'),
-          'btn': loc.homeBanner1Btn,
-          'gradient1': AppColors.primary,
-          'gradient2': const Color(0xFF3D3D3D),
-        },
-        {
-          'title': context.loc.t('BEST_SELLER_n인기_상품', 'BEST SELLER\n인기 상품'),
-          'subtitle': loc.homeBanner2Subtitle,
-          'badge': context.loc.t('베스트', '🔥 베스트'),
-          'btn': loc.homeBanner2Btn,
-          'gradient1': AppColors.accent,
-          'gradient2': AppColors.accent,
-        },
-      ];
+    {
+      'title': 'NEW SEASON\n2025 S/S',
+      'subtitle': loc.homeBanner1Subtitle,
+      'badge': context.loc.t('신규_컬렉션', '🆕 신규 컬렉션'),
+      'btn': loc.homeBanner1Btn,
+      'gradient1': AppColors.primary,
+      'gradient2': const Color(0xFF3D3D3D),
+    },
+    {
+      'title': context.loc.t('BEST_SELLER_n인기_상품', 'BEST SELLER\n인기 상품'),
+      'subtitle': loc.homeBanner2Subtitle,
+      'badge': context.loc.t('베스트', '🔥 베스트'),
+      'btn': loc.homeBanner2Btn,
+      'gradient1': AppColors.accent,
+      'gradient2': AppColors.accent,
+    },
+  ];
 
   // 카테고리 바 (다국어 라벨)
   // ────────────────────────────────────────────
@@ -4686,19 +5202,25 @@ class _HomeScreenState extends State<HomeScreen>
             padding: EdgeInsets.fromLTRB(r.w(16), r.h(16), r.w(16), r.h(0)),
             child: Row(
               children: [
-                Text(loc.homeCategory,
-                    style: TextStyle(
-                        fontSize: r.sp(16),
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.textPrimary)),
+                Text(
+                  loc.homeCategory,
+                  style: TextStyle(
+                    fontSize: r.sp(16),
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
                 const Spacer(),
                 GestureDetector(
                   onTap: () => widget.onNavigate?.call(1),
-                  child: Text(loc.homeViewAllArrow,
-                      style: TextStyle(
-                          fontSize: r.sp(12),
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w600)),
+                  child: Text(
+                    loc.homeViewAllArrow,
+                    style: TextStyle(
+                      fontSize: r.sp(12),
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -4725,7 +5247,9 @@ class _HomeScreenState extends State<HomeScreen>
                   },
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                        horizontal: r.w(16), vertical: r.h(13)),
+                      horizontal: r.w(16),
+                      vertical: r.h(13),
+                    ),
                     child: Row(
                       children: [
                         Container(
@@ -4754,28 +5278,34 @@ class _HomeScreenState extends State<HomeScreen>
                         GestureDetector(
                           onTap: () {
                             Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => CategoryDetailScreen(
-                                    categoryName: cat.name,
-                                    categoryColor: cat.color,
-                                    categoryIcon: cat.icon,
-                                    subCategories: cat.subCategories,
-                                  ),
-                                ));
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => CategoryDetailScreen(
+                                  categoryName: cat.name,
+                                  categoryColor: cat.color,
+                                  categoryIcon: cat.icon,
+                                  subCategories: cat.subCategories,
+                                ),
+                              ),
+                            );
                           },
                           child: Container(
                             padding: EdgeInsets.symmetric(
-                                horizontal: r.w(8), vertical: r.h(3)),
+                              horizontal: r.w(8),
+                              vertical: r.h(3),
+                            ),
                             decoration: BoxDecoration(
                               color: cat.color.withValues(alpha: 0.08),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: Text(loc.homeCategoryAll,
-                                style: TextStyle(
-                                    fontSize: r.sp(10),
-                                    fontWeight: FontWeight.w700,
-                                    color: cat.color)),
+                            child: Text(
+                              loc.homeCategoryAll,
+                              style: TextStyle(
+                                fontSize: r.sp(10),
+                                fontWeight: FontWeight.w700,
+                                color: cat.color,
+                              ),
+                            ),
                           ),
                         ),
                         SizedBox(width: r.w(8)),
@@ -4804,7 +5334,9 @@ class _HomeScreenState extends State<HomeScreen>
                       color: cat.color.withValues(alpha: 0.03),
                       border: Border(
                         left: BorderSide(
-                            color: cat.color.withValues(alpha: 0.25), width: 3),
+                          color: cat.color.withValues(alpha: 0.25),
+                          width: 3,
+                        ),
                       ),
                     ),
                     child: Padding(
@@ -4817,24 +5349,31 @@ class _HomeScreenState extends State<HomeScreen>
                           ...subs.map((sub) {
                             final r = Responsive.of(context);
 
-                            final isSubSel = _selectedCategoryKey ==
+                            final isSubSel =
+                                _selectedCategoryKey ==
                                 '${cat.name}/${sub.name}';
                             return Padding(
                               padding: EdgeInsets.only(left: r.w(52)),
                               child: GestureDetector(
                                 onTap: () {
-                                  setState(() => _selectedCategoryKey =
-                                      '${cat.name}/${sub.name}');
+                                  setState(
+                                    () => _selectedCategoryKey =
+                                        '${cat.name}/${sub.name}',
+                                  );
                                   Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => ProductListScreen(
-                                            initialCategory: sub.filter),
-                                      ));
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ProductListScreen(
+                                        initialCategory: sub.filter,
+                                      ),
+                                    ),
+                                  );
                                 },
                                 child: Container(
                                   padding: EdgeInsets.symmetric(
-                                      horizontal: r.w(12), vertical: r.h(7)),
+                                    horizontal: r.w(12),
+                                    vertical: r.h(7),
+                                  ),
                                   decoration: BoxDecoration(
                                     color: isSubSel
                                         ? cat.color.withValues(alpha: 0.12)
@@ -4871,23 +5410,26 @@ class _HomeScreenState extends State<HomeScreen>
                                         SizedBox(width: r.w(6)),
                                         Container(
                                           padding: EdgeInsets.symmetric(
-                                              horizontal: r.w(5),
-                                              vertical: r.h(1)),
+                                            horizontal: r.w(5),
+                                            vertical: r.h(1),
+                                          ),
                                           decoration: BoxDecoration(
                                             color: sub.tag == 'BEST'
                                                 ? AppColors.accent
                                                 : sub.tag == 'NEW'
-                                                    ? cat.color
-                                                    : AppColors.accent,
-                                            borderRadius:
-                                                BorderRadius.circular(3),
+                                                ? cat.color
+                                                : AppColors.accent,
+                                            borderRadius: BorderRadius.circular(
+                                              3,
+                                            ),
                                           ),
                                           child: Text(
                                             sub.tag!,
                                             style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: r.sp(8),
-                                                fontWeight: FontWeight.w800),
+                                              color: Colors.white,
+                                              fontSize: r.sp(8),
+                                              fontWeight: FontWeight.w800,
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -4914,7 +5456,9 @@ class _HomeScreenState extends State<HomeScreen>
 
   // ignore: unused_element
   Widget _buildCategoryGridItem(
-      Map<String, dynamic> item, AppLocalizations loc) {
+    Map<String, dynamic> item,
+    AppLocalizations loc,
+  ) {
     final r = Responsive.of(context);
     final label = item['label'] as String;
     final key = item['key'] as String;
@@ -4928,25 +5472,28 @@ class _HomeScreenState extends State<HomeScreen>
           widget.onNavigate?.call(1);
         } else {
           final matched = getCategories(loc).cast<CategoryData?>().firstWhere(
-                (c) => c?.name == key,
-                orElse: () => null,
-              );
+            (c) => c?.name == key,
+            orElse: () => null,
+          );
           if (matched != null) {
             Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => CategoryDetailScreen(
-                    categoryName: matched.name,
-                    categoryColor: matched.color,
-                    categoryIcon: matched.icon,
-                    subCategories: matched.subCategories,
-                  ),
-                ));
+              context,
+              MaterialPageRoute(
+                builder: (_) => CategoryDetailScreen(
+                  categoryName: matched.name,
+                  categoryColor: matched.color,
+                  categoryIcon: matched.icon,
+                  subCategories: matched.subCategories,
+                ),
+              ),
+            );
           } else {
             Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => ProductListScreen(initialCategory: key)));
+              context,
+              MaterialPageRoute(
+                builder: (_) => ProductListScreen(initialCategory: key),
+              ),
+            );
           }
         }
       },
@@ -4959,8 +5506,10 @@ class _HomeScreenState extends State<HomeScreen>
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.08),
               shape: BoxShape.circle,
-              border:
-                  Border.all(color: color.withValues(alpha: 0.2), width: 1.5),
+              border: Border.all(
+                color: color.withValues(alpha: 0.2),
+                width: 1.5,
+              ),
             ),
             child: Icon(icon, color: color, size: 26),
           ),
@@ -4968,9 +5517,10 @@ class _HomeScreenState extends State<HomeScreen>
           Text(
             label,
             style: TextStyle(
-                fontSize: r.sp(11),
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary),
+              fontSize: r.sp(11),
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -4994,9 +5544,9 @@ class _HomeScreenState extends State<HomeScreen>
           widget.onNavigate?.call(1);
         } else {
           final matched = getCategories(loc).cast<CategoryData?>().firstWhere(
-                (c) => c?.name == key,
-                orElse: () => null,
-              );
+            (c) => c?.name == key,
+            orElse: () => null,
+          );
           if (matched != null) {
             Navigator.push(
               context,
@@ -5011,9 +5561,11 @@ class _HomeScreenState extends State<HomeScreen>
             );
           } else {
             Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => ProductListScreen(initialCategory: key)));
+              context,
+              MaterialPageRoute(
+                builder: (_) => ProductListScreen(initialCategory: key),
+              ),
+            );
           }
         }
       },
@@ -5292,14 +5844,19 @@ class _HomeScreenState extends State<HomeScreen>
                   final cols = screenW >= 1200 ? 5 : (screenW >= 900 ? 4 : 3);
                   const sp = 12.0;
                   final cw = (constraints.maxWidth - sp * (cols - 1)) / cols;
-                  final display =
-                      products.length > 10 ? products.sublist(0, 10) : products;
+                  final display = products.length > 10
+                      ? products.sublist(0, 10)
+                      : products;
                   return Wrap(
                     spacing: sp,
                     runSpacing: sp,
                     children: display
-                        .map((p) =>
-                            SizedBox(width: cw, child: ProductCard(product: p)))
+                        .map(
+                          (p) => SizedBox(
+                            width: cw,
+                            child: ProductCard(product: p),
+                          ),
+                        )
                         .toList(),
                   );
                 },
@@ -5314,7 +5871,11 @@ class _HomeScreenState extends State<HomeScreen>
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.fromLTRB(
-                    r.w(12), 6, r.w(12), 6), // 상하 6px: shadow 클리핑 방지
+                  r.w(12),
+                  6,
+                  r.w(12),
+                  6,
+                ), // 상하 6px: shadow 클리핑 방지
                 itemCount: products.length.clamp(0, 10),
                 itemBuilder: (_, i) {
                   final display = products.take(10).toList();
@@ -5360,7 +5921,10 @@ class _HomeScreenState extends State<HomeScreen>
           Text(
             loc.homeBrandSlogan,
             style: TextStyle(
-                color: Colors.white54, fontSize: r.sp(12), height: 1.6),
+              color: Colors.white54,
+              fontSize: r.sp(12),
+              height: 1.6,
+            ),
           ),
           SizedBox(height: r.h(16)),
           // 사업자 정보
@@ -5369,26 +5933,35 @@ class _HomeScreenState extends State<HomeScreen>
           _footerInfoRow('📍 ${AppConstants.companyAddress}'),
           _footerInfoRow('📋 사업자등록번호: ${AppConstants.businessRegNumber}'),
           _footerInfoRow(
-              '🛒 통신판매업신고번호: ${AppConstants.ecommerceRegNumber.isEmpty ? "심사 중" : AppConstants.ecommerceRegNumber}'),
+            '🛒 통신판매업신고번호: ${AppConstants.ecommerceRegNumber.isEmpty ? "심사 중" : AppConstants.ecommerceRegNumber}',
+          ),
           _footerInfoRow('📞 ${AppConstants.customerServicePhone}'),
           _footerInfoRow('✉ ${AppConstants.customerServiceEmail}'),
           _footerInfoRow('💬 카카오톡 ${AppConstants.kakaoTalkId}'),
           _footerInfoRow(
-              '🕐 ${AppConstants.customerServiceHours.replaceAll("\n", " / ")}'),
+            '🕐 ${AppConstants.customerServiceHours.replaceAll("\n", " / ")}',
+          ),
           _footerInfoRow(context.loc.t('토일공휴일_휴무', '🚫 토·일·공휴일 휴무')),
           SizedBox(height: r.h(14)),
           // 소셜 버튼
           Row(
             children: [
-              _footerSocialBtn(loc.homeKakao, const Color(0xFFFFE000),
-                  Colors.black, () => _openKakaoChannel()),
+              _footerSocialBtn(
+                loc.homeKakao,
+                const Color(0xFFFFE000),
+                Colors.black,
+                () => _openKakaoChannel(),
+              ),
               SizedBox(width: r.w(8)),
               _footerSocialBtn(
-                  context.loc.t('고객센터', '고객센터'),
-                  AppColors.textPrimary,
-                  Colors.white,
-                  () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const ChatScreen()))),
+                context.loc.t('고객센터', '고객센터'),
+                AppColors.textPrimary,
+                Colors.white,
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ChatScreen()),
+                ),
+              ),
             ],
           ),
           SizedBox(height: r.h(20)),
@@ -5399,17 +5972,26 @@ class _HomeScreenState extends State<HomeScreen>
             spacing: 16,
             runSpacing: 8,
             children: [
-              _footerLink(context.loc.t('상품 목록', '상품 목록'),
-                  () => widget.onNavigate?.call(1)),
-              _footerLink(loc.footerGroupOrder, () => _openKakaoChannel()),
-              _footerLink(context.loc.t('주문 현황', '주문 현황'),
-                  () => widget.onNavigate?.call(3)),
               _footerLink(
-                  context.loc.t('k_11_문의', '1:1 문의'),
-                  () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const ChatScreen()))),
-              _footerLink(context.loc.t('카카오톡 채널', '카카오톡 채널'),
-                  () => _openKakaoChannel()),
+                context.loc.t('상품 목록', '상품 목록'),
+                () => widget.onNavigate?.call(1),
+              ),
+              _footerLink(loc.footerGroupOrder, () => _openKakaoChannel()),
+              _footerLink(
+                context.loc.t('주문 현황', '주문 현황'),
+                () => widget.onNavigate?.call(3),
+              ),
+              _footerLink(
+                context.loc.t('k_11_문의', '1:1 문의'),
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ChatScreen()),
+                ),
+              ),
+              _footerLink(
+                context.loc.t('카카오톡 채널', '카카오톡 채널'),
+                () => _openKakaoChannel(),
+              ),
             ],
           ),
           SizedBox(height: r.h(16)),
@@ -5430,19 +6012,26 @@ class _HomeScreenState extends State<HomeScreen>
                   InkWell(
                     onTap: () =>
                         Navigator.pushNamed(context, '/terms-of-service'),
-                    child: Text(loc.homeTermsOfUse,
-                        style: TextStyle(
-                            color: Colors.white38, fontSize: r.sp(11))),
+                    child: Text(
+                      loc.homeTermsOfUse,
+                      style: TextStyle(
+                        color: Colors.white38,
+                        fontSize: r.sp(11),
+                      ),
+                    ),
                   ),
                   SizedBox(width: r.w(10)),
                   InkWell(
                     onTap: () =>
                         Navigator.pushNamed(context, '/privacy-policy'),
-                    child: Text(loc.homePrivacyPolicy,
-                        style: TextStyle(
-                            color: Colors.white38,
-                            fontSize: r.sp(11),
-                            fontWeight: FontWeight.w600)),
+                    child: Text(
+                      loc.homePrivacyPolicy,
+                      style: TextStyle(
+                        color: Colors.white38,
+                        fontSize: r.sp(11),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -5489,44 +6078,55 @@ class _HomeScreenState extends State<HomeScreen>
                           Text(
                             loc.homeBrandSlogan,
                             style: TextStyle(
-                                color: Colors.white54,
-                                fontSize: r.sp(13),
-                                height: 1.7),
+                              color: Colors.white54,
+                              fontSize: r.sp(13),
+                              height: 1.7,
+                            ),
                           ),
                           SizedBox(height: r.h(20)),
                           _footerInfoRow('🏢 ${AppConstants.companyName}'),
                           _footerInfoRow('👤 대표자: ${AppConstants.ceoName}'),
                           _footerInfoRow('📍 ${AppConstants.companyAddress}'),
                           _footerInfoRow(
-                              '📋 사업자등록번호: ${AppConstants.businessRegNumber}'),
+                            '📋 사업자등록번호: ${AppConstants.businessRegNumber}',
+                          ),
                           _footerInfoRow(
-                              '🛒 통신판매업신고번호: ${AppConstants.ecommerceRegNumber.isEmpty ? "심사 중" : AppConstants.ecommerceRegNumber}'),
+                            '🛒 통신판매업신고번호: ${AppConstants.ecommerceRegNumber.isEmpty ? "심사 중" : AppConstants.ecommerceRegNumber}',
+                          ),
                           _footerInfoRow(
-                              '📞 ${AppConstants.customerServicePhone}'),
+                            '📞 ${AppConstants.customerServicePhone}',
+                          ),
                           _footerInfoRow(
-                              '✉ ${AppConstants.customerServiceEmail}'),
+                            '✉ ${AppConstants.customerServiceEmail}',
+                          ),
                           _footerInfoRow('💬 카카오톡 ${AppConstants.kakaoTalkId}'),
                           _footerInfoRow(
-                              '🕐 ${AppConstants.customerServiceHours.replaceAll("\n", " / ")}'),
+                            '🕐 ${AppConstants.customerServiceHours.replaceAll("\n", " / ")}',
+                          ),
                           _footerInfoRow(
-                              context.loc.t('토일공휴일_휴무', '🚫 토·일·공휴일 휴무')),
+                            context.loc.t('토일공휴일_휴무', '🚫 토·일·공휴일 휴무'),
+                          ),
                           SizedBox(height: r.h(16)),
                           Row(
                             children: [
                               _footerSocialBtn(
-                                  loc.homeKakao,
-                                  const Color(0xFFFFE000),
-                                  Colors.black,
-                                  () => _openKakaoChannel()),
+                                loc.homeKakao,
+                                const Color(0xFFFFE000),
+                                Colors.black,
+                                () => _openKakaoChannel(),
+                              ),
                               SizedBox(width: r.w(8)),
                               _footerSocialBtn(
-                                  context.loc.t('고객센터', '고객센터'),
-                                  AppColors.textPrimary,
-                                  Colors.white,
-                                  () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (_) => const ChatScreen()))),
+                                context.loc.t('고객센터', '고객센터'),
+                                AppColors.textPrimary,
+                                Colors.white,
+                                () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const ChatScreen(),
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ],
@@ -5538,35 +6138,46 @@ class _HomeScreenState extends State<HomeScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(loc.homeShopInfo,
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: r.sp(14))),
+                          Text(
+                            loc.homeShopInfo,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: r.sp(14),
+                            ),
+                          ),
                           SizedBox(height: r.h(14)),
-                          _footerLink(context.loc.t('상품 목록', '상품 목록'),
-                              () => widget.onNavigate?.call(1)),
                           _footerLink(
-                              context.loc.t('배송 안내', '배송 안내'),
-                              () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) =>
-                                          const OrderGuideScreen()))),
+                            context.loc.t('상품 목록', '상품 목록'),
+                            () => widget.onNavigate?.call(1),
+                          ),
                           _footerLink(
-                              loc.footerReturnPolicy,
-                              () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) =>
-                                          const OrderGuideScreen()))),
+                            context.loc.t('배송 안내', '배송 안내'),
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const OrderGuideScreen(),
+                              ),
+                            ),
+                          ),
                           _footerLink(
-                              context.loc.t('사이즈 가이드', '사이즈 가이드'),
-                              () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) =>
-                                          const OrderGuideScreen()))),
+                            loc.footerReturnPolicy,
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const OrderGuideScreen(),
+                              ),
+                            ),
+                          ),
+                          _footerLink(
+                            context.loc.t('사이즈 가이드', '사이즈 가이드'),
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const OrderGuideScreen(),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -5576,18 +6187,27 @@ class _HomeScreenState extends State<HomeScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(loc.homeOrderService,
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: r.sp(14))),
+                          Text(
+                            loc.homeOrderService,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: r.sp(14),
+                            ),
+                          ),
                           SizedBox(height: r.h(14)),
                           _footerLink(
-                              loc.footerGroupOrder, () => _openKakaoChannel()),
-                          _footerLink(context.loc.t('주문 현황 조회', '주문 현황 조회'),
-                              () => widget.onNavigate?.call(3)),
-                          _footerLink(context.loc.t('장바구니', '장바구니'),
-                              () => widget.onNavigate?.call(2)),
+                            loc.footerGroupOrder,
+                            () => _openKakaoChannel(),
+                          ),
+                          _footerLink(
+                            context.loc.t('주문 현황 조회', '주문 현황 조회'),
+                            () => widget.onNavigate?.call(3),
+                          ),
+                          _footerLink(
+                            context.loc.t('장바구니', '장바구니'),
+                            () => widget.onNavigate?.call(2),
+                          ),
                         ],
                       ),
                     ),
@@ -5597,29 +6217,41 @@ class _HomeScreenState extends State<HomeScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(loc.homeCustomerSupport,
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: r.sp(14))),
+                          Text(
+                            loc.homeCustomerSupport,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: r.sp(14),
+                            ),
+                          ),
                           SizedBox(height: r.h(14)),
                           _footerLink(
-                              context.loc.t('k_11_문의', '1:1 문의'),
-                              () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) => const ChatScreen()))),
+                            context.loc.t('k_11_문의', '1:1 문의'),
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ChatScreen(),
+                              ),
+                            ),
+                          ),
                           _footerLink(
-                              context.loc.t('자주 묻는 질문', '자주 묻는 질문'),
-                              () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) =>
-                                          const OrderGuideScreen()))),
-                          _footerLink(loc.myPageLabel,
-                              () => widget.onNavigate?.call(3)),
-                          _footerLink(context.loc.t('카카오톡 채널', '카카오톡 채널'),
-                              () => _openKakaoChannel()),
+                            context.loc.t('자주 묻는 질문', '자주 묻는 질문'),
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const OrderGuideScreen(),
+                              ),
+                            ),
+                          ),
+                          _footerLink(
+                            loc.myPageLabel,
+                            () => widget.onNavigate?.call(3),
+                          ),
+                          _footerLink(
+                            context.loc.t('카카오톡 채널', '카카오톡 채널'),
+                            () => _openKakaoChannel(),
+                          ),
                         ],
                       ),
                     ),
@@ -5633,20 +6265,29 @@ class _HomeScreenState extends State<HomeScreen>
                   children: [
                     Text(
                       AppConstants.copyright,
-                      style:
-                          TextStyle(color: Colors.white30, fontSize: r.sp(12)),
+                      style: TextStyle(
+                        color: Colors.white30,
+                        fontSize: r.sp(12),
+                      ),
                     ),
                     Row(
                       children: [
-                        Text(loc.homeTermsOfUse,
-                            style: TextStyle(
-                                color: Colors.white38, fontSize: r.sp(12))),
+                        Text(
+                          loc.homeTermsOfUse,
+                          style: TextStyle(
+                            color: Colors.white38,
+                            fontSize: r.sp(12),
+                          ),
+                        ),
                         SizedBox(width: r.w(16)),
-                        Text(loc.homePrivacyPolicy,
-                            style: TextStyle(
-                                color: Colors.white38,
-                                fontSize: r.sp(12),
-                                fontWeight: FontWeight.w600)),
+                        Text(
+                          loc.homePrivacyPolicy,
+                          style: TextStyle(
+                            color: Colors.white38,
+                            fontSize: r.sp(12),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -5673,24 +6314,37 @@ class _HomeScreenState extends State<HomeScreen>
     final r = Responsive.of(context);
     return Padding(
       padding: EdgeInsets.only(bottom: r.h(5)),
-      child: Text(text,
-          style: TextStyle(color: Colors.white54, fontSize: r.sp(12.5))),
+      child: Text(
+        text,
+        style: TextStyle(color: Colors.white54, fontSize: r.sp(12.5)),
+      ),
     );
   }
 
   Widget _footerSocialBtn(
-      String label, Color bg, Color fg, VoidCallback onTap) {
+    String label,
+    Color bg,
+    Color fg,
+    VoidCallback onTap,
+  ) {
     final r = Responsive.of(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: r.w(14), vertical: r.h(7)),
-        decoration:
-            BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)),
-        child: Text(label,
-            style: TextStyle(
-                color: fg, fontSize: r.sp(12), fontWeight: FontWeight.w700)),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: fg,
+            fontSize: r.sp(12),
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }
@@ -5706,13 +6360,19 @@ class _HomeScreenState extends State<HomeScreen>
               highlightColor: Colors.transparent,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-                child: Text(label,
-                    style: TextStyle(
-                        color: AppColors.textHint, fontSize: r.sp(13))),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: AppColors.textHint,
+                    fontSize: r.sp(13),
+                  ),
+                ),
               ),
             )
-          : Text(label,
-              style: TextStyle(color: Colors.white38, fontSize: r.sp(13))),
+          : Text(
+              label,
+              style: TextStyle(color: Colors.white38, fontSize: r.sp(13)),
+            ),
     );
   }
 
@@ -5732,8 +6392,9 @@ class _HomeScreenState extends State<HomeScreen>
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Colors.black
-                    .withValues(alpha: 0.25 + _chatPulse.value * 0.10),
+                color: Colors.black.withValues(
+                  alpha: 0.25 + _chatPulse.value * 0.10,
+                ),
                 blurRadius: 12 + _chatPulse.value * 4,
                 offset: const Offset(0, 4),
               ),
@@ -5743,8 +6404,11 @@ class _HomeScreenState extends State<HomeScreen>
             clipBehavior: Clip.none,
             alignment: Alignment.center,
             children: [
-              const Icon(Icons.chat_bubble_rounded,
-                  color: Colors.white, size: 24),
+              const Icon(
+                Icons.chat_bubble_rounded,
+                color: Colors.white,
+                size: 24,
+              ),
               // 온라인 도트
               Positioned(
                 top: 10,
@@ -5755,8 +6419,10 @@ class _HomeScreenState extends State<HomeScreen>
                   decoration: BoxDecoration(
                     color: const Color(0xFF00C853),
                     shape: BoxShape.circle,
-                    border:
-                        Border.all(color: AppColors.textPrimary, width: 1.5),
+                    border: Border.all(
+                      color: AppColors.textPrimary,
+                      width: 1.5,
+                    ),
                   ),
                 ),
               ),
@@ -5814,8 +6480,12 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                   // 검색 입력 필드
                   Padding(
-                    padding:
-                        EdgeInsets.fromLTRB(r.w(16), r.h(12), r.w(16), r.h(16)),
+                    padding: EdgeInsets.fromLTRB(
+                      r.w(16),
+                      r.h(12),
+                      r.w(16),
+                      r.h(16),
+                    ),
                     child: TextField(
                       controller: ctrl,
                       autofocus: true,
@@ -5824,11 +6494,15 @@ class _HomeScreenState extends State<HomeScreen>
                       decoration: InputDecoration(
                         hintText: loc.searchHint,
                         hintStyle: const TextStyle(color: AppColors.textHint),
-                        prefixIcon: const Icon(Icons.search_rounded,
-                            color: AppColors.primary),
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          color: AppColors.primary,
+                        ),
                         suffixIcon: IconButton(
-                          icon: const Icon(Icons.close_rounded,
-                              color: AppColors.textSecondary),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: AppColors.textSecondary,
+                          ),
                           onPressed: () => Navigator.pop(ctx),
                         ),
                         filled: true,
@@ -5844,10 +6518,14 @@ class _HomeScreenState extends State<HomeScreen>
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(
-                              color: AppColors.primary, width: 1.5),
+                            color: AppColors.primary,
+                            width: 1.5,
+                          ),
                         ),
                         contentPadding: EdgeInsets.symmetric(
-                            horizontal: r.w(16), vertical: r.h(14)),
+                          horizontal: r.w(16),
+                          vertical: r.h(14),
+                        ),
                       ),
                       onSubmitted: (v) {
                         if (v.trim().isNotEmpty) {
@@ -5910,14 +6588,16 @@ class _NoticePopupState extends State<_NoticePopup> {
     setState(() => _imageAspectRatio = null); // 페이지 전환 시 초기화
     final provider = NetworkImage(url);
     final stream = provider.resolve(ImageConfiguration.empty);
-    stream.addListener(ImageStreamListener((info, _) {
-      if (!mounted) return;
-      final w = info.image.width.toDouble();
-      final h = info.image.height.toDouble();
-      if (w > 0 && h > 0) {
-        setState(() => _imageAspectRatio = w / h);
-      }
-    }));
+    stream.addListener(
+      ImageStreamListener((info, _) {
+        if (!mounted) return;
+        final w = info.image.width.toDouble();
+        final h = info.image.height.toDouble();
+        if (w > 0 && h > 0) {
+          setState(() => _imageAspectRatio = w / h);
+        }
+      }),
+    );
   }
 
   // ── 테마별 그라디언트 (이미지 없을 때) ──
@@ -6014,8 +6694,11 @@ class _NoticePopupState extends State<_NoticePopup> {
                           color: Colors.black.withValues(alpha: 0.32),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.close_rounded,
-                            color: Colors.white, size: 17),
+                        child: const Icon(
+                          Icons.close_rounded,
+                          color: Colors.white,
+                          size: 17,
+                        ),
                       ),
                     ),
                   ),
@@ -6026,7 +6709,9 @@ class _NoticePopupState extends State<_NoticePopup> {
                     bottom: 14,
                     child: Container(
                       padding: EdgeInsets.symmetric(
-                          horizontal: r.w(11), vertical: r.h(5)),
+                        horizontal: r.w(11),
+                        vertical: r.h(5),
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.50),
                         borderRadius: BorderRadius.circular(20),
@@ -6053,8 +6738,12 @@ class _NoticePopupState extends State<_NoticePopup> {
               Container(
                 color: Colors.white,
                 width: double.infinity,
-                padding:
-                    EdgeInsets.fromLTRB(r.w(20), r.h(16), r.w(20), r.h(16)),
+                padding: EdgeInsets.fromLTRB(
+                  r.w(20),
+                  r.h(16),
+                  r.w(20),
+                  r.h(16),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -6113,8 +6802,9 @@ class _NoticePopupState extends State<_NoticePopup> {
                             child: Text(
                               loc.homePopupDismiss,
                               style: TextStyle(
-                                  fontSize: r.sp(13),
-                                  fontWeight: FontWeight.w400),
+                                fontSize: r.sp(13),
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
                           ),
                         ),
@@ -6122,9 +6812,9 @@ class _NoticePopupState extends State<_NoticePopup> {
                           child: TextButton(
                             onPressed: total > 1 && _page < total - 1
                                 ? () => setState(() {
-                                      _page++;
-                                      _loadImageSize();
-                                    })
+                                    _page++;
+                                    _loadImageSize();
+                                  })
                                 : () => Navigator.of(context).pop(),
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.textPrimary,
@@ -6137,8 +6827,9 @@ class _NoticePopupState extends State<_NoticePopup> {
                                   ? loc.nextNoticeBtn
                                   : loc.confirm,
                               style: TextStyle(
-                                  fontSize: r.sp(13),
-                                  fontWeight: FontWeight.w600),
+                                fontSize: r.sp(13),
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
@@ -6285,8 +6976,11 @@ class _MobileHeaderDelegate extends SliverPersistentHeaderDelegate {
               children: [
                 // 햄버거
                 IconButton(
-                  icon: const Icon(Icons.menu_rounded,
-                      color: Colors.white, size: 26),
+                  icon: const Icon(
+                    Icons.menu_rounded,
+                    color: Colors.white,
+                    size: 26,
+                  ),
                   onPressed: onMenuTap,
                 ),
                 // 로고 중앙
@@ -6310,9 +7004,13 @@ class _MobileHeaderDelegate extends SliverPersistentHeaderDelegate {
                     onTap: onLanguageTap,
                     child: Container(
                       margin: EdgeInsets.symmetric(
-                          vertical: r.h(10), horizontal: r.w(8)),
+                        vertical: r.h(10),
+                        horizontal: r.w(8),
+                      ),
                       padding: EdgeInsets.symmetric(
-                          horizontal: r.w(10), vertical: r.h(5)),
+                        horizontal: r.w(10),
+                        vertical: r.h(5),
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(6),
@@ -6324,8 +7022,10 @@ class _MobileHeaderDelegate extends SliverPersistentHeaderDelegate {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(langProv.language.flagEmoji,
-                              style: TextStyle(fontSize: r.sp(14))),
+                          Text(
+                            langProv.language.flagEmoji,
+                            style: TextStyle(fontSize: r.sp(14)),
+                          ),
                           SizedBox(width: r.w(4)),
                           Text(
                             langProv.language.code,
@@ -6337,8 +7037,11 @@ class _MobileHeaderDelegate extends SliverPersistentHeaderDelegate {
                             ),
                           ),
                           SizedBox(width: r.w(2)),
-                          const Icon(Icons.arrow_drop_down_rounded,
-                              color: Colors.white, size: 15),
+                          const Icon(
+                            Icons.arrow_drop_down_rounded,
+                            color: Colors.white,
+                            size: 15,
+                          ),
                         ],
                       ),
                     ),
@@ -6366,8 +7069,11 @@ class _MobileHeaderDelegate extends SliverPersistentHeaderDelegate {
                         child: InkWell(
                           onTap: onNotifTap,
                           child: const Center(
-                            child: Icon(Icons.notifications_outlined,
-                                color: Colors.white, size: 22),
+                            child: Icon(
+                              Icons.notifications_outlined,
+                              color: Colors.white,
+                              size: 22,
+                            ),
                           ),
                         ),
                       );
@@ -6387,15 +7093,19 @@ class _MobileHeaderDelegate extends SliverPersistentHeaderDelegate {
                                 onTap: () => Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                      builder: (_) =>
-                                          const NotificationCenterScreen()),
+                                    builder: (_) =>
+                                        const NotificationCenterScreen(),
+                                  ),
                                 ),
                                 child: const SizedBox(
                                   width: double.infinity,
                                   height: double.infinity,
                                   child: Center(
-                                    child: Icon(Icons.notifications_outlined,
-                                        color: Colors.white, size: 22),
+                                    child: Icon(
+                                      Icons.notifications_outlined,
+                                      color: Colors.white,
+                                      size: 22,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -6414,9 +7124,10 @@ class _MobileHeaderDelegate extends SliverPersistentHeaderDelegate {
                                       child: Text(
                                         unread > 9 ? '9+' : '$unread',
                                         style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: r.sp(8),
-                                            fontWeight: FontWeight.w900),
+                                          color: Colors.white,
+                                          fontSize: r.sp(8),
+                                          fontWeight: FontWeight.w900,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -6431,7 +7142,9 @@ class _MobileHeaderDelegate extends SliverPersistentHeaderDelegate {
                 _vDivider(),
                 // 마이페이지
                 _iconBtn(
-                    icon: Icons.person_outline_rounded, onTap: onMyPageTap),
+                  icon: Icons.person_outline_rounded,
+                  onTap: onMyPageTap,
+                ),
                 _vDivider(),
                 // 장바구니
                 Consumer<CartProvider>(
@@ -6446,8 +7159,11 @@ class _MobileHeaderDelegate extends SliverPersistentHeaderDelegate {
                             width: double.infinity,
                             height: double.infinity,
                             child: Center(
-                              child: Icon(Icons.shopping_bag_outlined,
-                                  color: Colors.white, size: 22),
+                              child: Icon(
+                                Icons.shopping_bag_outlined,
+                                color: Colors.white,
+                                size: 22,
+                              ),
                             ),
                           ),
                         ),
@@ -6468,9 +7184,10 @@ class _MobileHeaderDelegate extends SliverPersistentHeaderDelegate {
                                       ? '9+'
                                       : '${cart.itemCount}',
                                   style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: r.sp(8),
-                                      fontWeight: FontWeight.w900),
+                                    color: Colors.white,
+                                    fontSize: r.sp(8),
+                                    fontWeight: FontWeight.w900,
+                                  ),
                                 ),
                               ),
                             ),
@@ -6482,23 +7199,30 @@ class _MobileHeaderDelegate extends SliverPersistentHeaderDelegate {
                 // 관리자
                 Consumer<UserProvider>(
                   builder: (_, user, __) => user.isAdmin
-                      ? Row(mainAxisSize: MainAxisSize.min, children: [
-                          _vDivider(),
-                          SizedBox(
-                            width: 44,
-                            child: InkWell(
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => const AdminScreen()),
-                              ),
-                              child: const Center(
-                                child: Icon(Icons.admin_panel_settings_rounded,
-                                    color: AppColors.accent, size: 20),
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _vDivider(),
+                            SizedBox(
+                              width: 44,
+                              child: InkWell(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const AdminScreen(),
+                                  ),
+                                ),
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.admin_panel_settings_rounded,
+                                    color: AppColors.accent,
+                                    size: 20,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ])
+                          ],
+                        )
                       : const SizedBox.shrink(),
                 ),
               ],
@@ -6513,18 +7237,16 @@ class _MobileHeaderDelegate extends SliverPersistentHeaderDelegate {
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        child: Center(
-          child: Icon(icon, color: Colors.white, size: 22),
-        ),
+        child: Center(child: Icon(icon, color: Colors.white, size: 22)),
       ),
     );
   }
 
   Widget _vDivider() => Container(
-        width: 1,
-        height: 20,
-        color: Colors.white.withValues(alpha: 0.15),
-      );
+    width: 1,
+    height: 20,
+    color: Colors.white.withValues(alpha: 0.15),
+  );
 }
 
 // ══════════════════════════════════════════════════════

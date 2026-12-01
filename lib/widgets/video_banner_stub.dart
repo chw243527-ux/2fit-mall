@@ -41,9 +41,7 @@ class _VideoBannerWidgetState extends State<VideoBannerWidget> {
   }
 
   Future<void> _initVideo() async {
-    final ctrl = VideoPlayerController.asset(
-      VideoBannerWidget.localAssetVideo,
-    );
+    final ctrl = VideoPlayerController.asset(VideoBannerWidget.localAssetVideo);
 
     try {
       await ctrl.initialize();

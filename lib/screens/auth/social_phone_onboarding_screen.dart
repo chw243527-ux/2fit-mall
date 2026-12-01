@@ -61,11 +61,13 @@ class _SocialPhoneOnboardingScreenState
 
   void _showMessage(String message, {bool success = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: success ? AppColors.primary : AppColors.error,
-      behavior: SnackBarBehavior.floating,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: success ? AppColors.primary : AppColors.error,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   Future<void> _sendCode() async {
@@ -178,25 +180,30 @@ class _SocialPhoneOnboardingScreenState
     return Scaffold(
       appBar: AppBar(
         title: const Text('전화번호 본인확인'),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: _cancel,
-        ),
+        leading: IconButton(icon: const Icon(Icons.close), onPressed: _cancel),
       ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            const Icon(Icons.verified_user_outlined,
-                size: 56, color: AppColors.primary),
+            const Icon(
+              Icons.verified_user_outlined,
+              size: 56,
+              color: AppColors.primary,
+            ),
             const SizedBox(height: 16),
-            const Text('가입을 계속하려면 전화번호 인증이 필요합니다.',
-                style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+            const Text(
+              '가입을 계속하려면 전화번호 인증이 필요합니다.',
+              style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             Text(
-                '${widget.name}님, 소셜 로그인은 완료되었습니다.\n전화번호를 인증하면 동일 계정으로 회원가입이 완료됩니다.',
-                style: const TextStyle(
-                    color: AppColors.textSecondary, height: 1.5)),
+              '${widget.name}님, 소셜 로그인은 완료되었습니다.\n전화번호를 인증하면 동일 계정으로 회원가입이 완료됩니다.',
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                height: 1.5,
+              ),
+            ),
             const SizedBox(height: 28),
             TextField(
               controller: _phoneController,
@@ -233,9 +240,7 @@ class _SocialPhoneOnboardingScreenState
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.done,
                 maxLength: 6,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                ],
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 onTap: () => _otpFocusNode.requestFocus(),
                 decoration: InputDecoration(
                   labelText: '인증번호',
@@ -253,9 +258,13 @@ class _SocialPhoneOnboardingScreenState
             ],
             if (_verified) ...[
               const SizedBox(height: 18),
-              const Text('전화번호 인증 완료',
-                  style: TextStyle(
-                      color: AppColors.primary, fontWeight: FontWeight.bold)),
+              const Text(
+                '전화번호 인증 완료',
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 18),
               SizedBox(
                 height: 54,

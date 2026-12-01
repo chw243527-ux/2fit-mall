@@ -15,7 +15,8 @@ class AccountDeletionScreen extends StatelessWidget {
     path: AppConstants.customerServiceEmail,
     queryParameters: {
       'subject': '[NEXTR] 계정 삭제 요청',
-      'body': '안녕하세요. NEXTR 계정 삭제를 요청합니다.\n\n'
+      'body':
+          '안녕하세요. NEXTR 계정 삭제를 요청합니다.\n\n'
           '가입 이메일 또는 휴대폰 번호: \n'
           '성함: \n\n'
           '※ 비밀번호, 주민등록번호, 카드번호는 이메일에 적지 마세요.\n'
@@ -30,9 +31,7 @@ class AccountDeletionScreen extends StatelessWidget {
     );
     if (!opened && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('이메일 앱을 열 수 없습니다. 고객센터 이메일로 직접 요청해 주세요.'),
-        ),
+        const SnackBar(content: Text('이메일 앱을 열 수 없습니다. 고객센터 이메일로 직접 요청해 주세요.')),
       );
     }
   }
@@ -127,7 +126,8 @@ class AccountDeletionScreen extends StatelessWidget {
                             onPressed: () => _openDeletionRequestEmail(context),
                             icon: const Icon(Icons.email_outlined),
                             label: const Text(
-                                '${AppConstants.customerServiceEmail}로 삭제 요청'),
+                              '${AppConstants.customerServiceEmail}로 삭제 요청',
+                            ),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.primary,
                               padding: const EdgeInsets.symmetric(vertical: 14),
@@ -291,8 +291,11 @@ class _BulletList extends StatelessWidget {
                 children: [
                   const Padding(
                     padding: EdgeInsets.only(top: 8),
-                    child:
-                        Icon(Icons.circle, size: 5, color: AppColors.primary),
+                    child: Icon(
+                      Icons.circle,
+                      size: 5,
+                      color: AppColors.primary,
+                    ),
                   ),
                   const SizedBox(width: 9),
                   Expanded(
