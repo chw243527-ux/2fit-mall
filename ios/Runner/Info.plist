@@ -55,6 +55,13 @@
 				<string>twofitmall</string>
 			</array>
 		</dict>
+		<!-- Kakao Flutter SDK 2.x OAuth callback -->
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>kakao590de0b0412c1c14f49369bf99268914</string>
+			</array>
+		</dict>
 	</array>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
@@ -62,6 +69,7 @@
 		<string>naversearchthirdlogin</string>
 		<string>kakaokompassauth</string>
 		<string>kakaolink</string>
+		<string>kakaotalk</string>
 		<string>kakaoplus</string>
 	</array>
 
