@@ -1,7 +1,7 @@
 name: twofit_mall
 description: NEXTR - Sports & Fitness Shopping App
 publish_to: 'none'
-version: 1.0.40+27
+version: 1.0.41+28
 
 environment:
   sdk: '>=3.9.0 <4.0.0'
