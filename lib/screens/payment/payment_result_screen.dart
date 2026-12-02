@@ -221,14 +221,20 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
   @override
   void initState() {
     super.initState();
-    _refundReservedPoints();
+    _recoverFailedPayment();
   }
 
-  Future<void> _refundReservedPoints() async {
+  Future<void> _recoverFailedPayment() async {
     final orderId = _callbackParams()['orderId'] ?? '';
     if (orderId.isEmpty) return;
-    // 결제 실패 시 서버 트랜잭션이 예약된 쿠폰·포인트를 한 번만 해제합니다.
-    await SecureCheckoutService.cancelPaymentIntent(orderId);
+    // 실패 리디렉션만으로는 토스 승인이 완료됐을 수 있으므로
+    // 일반 주문 취소 API를 호출하지 않습니다.
+    final result = await SecureCheckoutService.releaseFailedPaymentIntent(orderId);
+    if (!mounted || !result.recoveryRequired) return;
+    setState(() {
+      _recoveryRequired = true;
+      _errorMsg = '결제는 승인되었을 수 있습니다. 중복 결제하지 말고 잠시 후 마이페이지에서 주문을 확인해 주세요.';
+    });
   }
 
   @override

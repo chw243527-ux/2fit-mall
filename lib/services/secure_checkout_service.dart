@@ -98,6 +98,24 @@ class SecureCheckoutService {
     );
   }
 
+  static Future<PaymentFailureRecoveryResult> releaseFailedPaymentIntent(
+    String orderId,
+  ) async {
+    return _post<PaymentFailureRecoveryResult>(
+      path: 'releaseFailedPaymentIntent',
+      body: {'orderId': orderId},
+      parser: (data) => PaymentFailureRecoveryResult(
+        success: data['success'] == true,
+        recoveryRequired: data['recoveryRequired'] == true,
+        error: data['error'] as String?,
+      ),
+      onFailure: (message) => PaymentFailureRecoveryResult(
+        success: false,
+        error: message,
+      ),
+    );
+  }
+
   static Future<T> _post<T>({
     required String path,
     required Map<String, dynamic> body,
@@ -203,6 +221,18 @@ class PaymentCancellationResult {
     this.couponNotice,
     this.noRefund = false,
     this.noRefundNotice,
+    this.error,
+  });
+}
+
+class PaymentFailureRecoveryResult {
+  final bool success;
+  final bool recoveryRequired;
+  final String? error;
+
+  const PaymentFailureRecoveryResult({
+    required this.success,
+    this.recoveryRequired = false,
     this.error,
   });
 }

@@ -1994,6 +1994,58 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
   }
 });
 
+// 결제 실패 리디렉션은 토스 승인이 실제로 완료됐을 수 있으므로
+// cancelSecurePayment를 호출하지 않습니다. 미승인 의도만 안전하게 해제하고,
+// 승인된 결제는 reconciliation 대상이라는 응답을 반환합니다.
+exports.releaseFailedPaymentIntent = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYMENT_CORS }, async (req, res) => {
+  if (req.method !== 'POST') { res.status(405).json({ error: 'Method Not Allowed' }); return; }
+  const decoded = await requireSignedIn(req, res);
+  if (!decoded) return;
+  if (!(await enforceRateLimit(req, res, `release-failed-payment:${decoded.uid}`, { limit: 20, windowMs: 60 * 60 * 1000 }))) return;
+  const orderId = String(req.body?.orderId || '').trim().slice(0, 120);
+  if (!orderId) { res.status(400).json({ error: 'Invalid order ID' }); return; }
+  try {
+    const orderRef = db.collection('orders').doc(orderId);
+    const orderSnap = await orderRef.get();
+    const order = orderSnap.data() || {};
+    if (orderSnap.exists && order.userId !== decoded.uid) {
+      res.status(403).json({ error: 'You do not have permission to release this payment' });
+      return;
+    }
+    if (orderSnap.exists && ['paid', 'partially_refunded', 'refund_pending', 'refunded'].includes(order.paymentStatus)) {
+      res.status(200).json({ success: false, recoveryRequired: true, orderId });
+      return;
+    }
+
+    const intentRef = db.collection('payment_intents').doc(orderId);
+    const intentSnap = await intentRef.get();
+    const intent = intentSnap.data() || {};
+    if (!intentSnap.exists || intent.userId !== decoded.uid) {
+      res.status(200).json({ success: true, released: false, orderId });
+      return;
+    }
+
+    if (intent.paymentKey) {
+      const toss = await _fetchTossPayment(intent.paymentKey);
+      if (toss.status === 'DONE') {
+        if (!orderSnap.exists) await _finalizeRecoveredPayment(orderId, intent, toss);
+        res.status(200).json({ success: false, recoveryRequired: true, orderId });
+        return;
+      }
+      if (!['CANCELED', 'ABORTED', 'EXPIRED'].includes(toss.status)) {
+        res.status(200).json({ success: false, recoveryRequired: true, orderId });
+        return;
+      }
+    }
+
+    await _releasePaymentIntent(decoded.uid, orderId, true);
+    res.status(200).json({ success: true, released: true, orderId });
+  } catch (error) {
+    console.error('releaseFailedPaymentIntent failed', { orderId, code: _errorCode(error, 'failed-payment-release-error') });
+    res.status(400).json({ error: 'Failed payment recovery could not be processed' });
+  }
+});
+
 async function _finalizePendingRefund(orderRef) {
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(orderRef);
