@@ -177,6 +177,15 @@ class _NextrGroupPaymentScreenState extends State<NextrGroupPaymentScreen> {
               '배송지와 주문 정보는 상담 시 확인된 내용으로 등록됩니다. 카드번호·유효기간·CVC는 NEXTR 상담 채널이나 전화로 받지 않습니다.',
               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
+            const SizedBox(height: 8),
+            const Text(
+              '결제링크는 생성일로부터 3일 동안만 유효합니다. 기간 내 결제를 완료해 주세요.',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.warning,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 24),
             SizedBox(
               height: 52,

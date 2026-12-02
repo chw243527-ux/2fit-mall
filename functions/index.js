@@ -3736,10 +3736,7 @@ function isNextrConsultationPaymentProduct(product) {
     name.includes('싱글렛') || name.includes('라운드티')) &&
     !category.includes('세트') && !name.includes('세트');
 }
-function nextrExpiry(value) {
-  const hours = Math.floor(Number(value || 72));
-  return Math.min(168, Math.max(1, Number.isFinite(hours) ? hours : 72));
-}
+const NEXTR_PAYMENT_LINK_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 function nextrPublicLink(token) {
   return `https://nextr.co.kr/payment/group/${encodeURIComponent(token)}`;
 }
@@ -3834,7 +3831,7 @@ exports.createNextrGroupPaymentLink = onRequest({ cors: PAYMENT_CORS }, async (r
     const consultationPayment = isNextrConsultationPaymentProduct(product) && Boolean(linkedUserId);
     const preOrderId = consultationPayment ? createNextrOrderId() : null;
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + nextrExpiry(req.body?.expiryHours) * 60 * 60 * 1000);
+    const expiresAt = new Date(now.getTime() + NEXTR_PAYMENT_LINK_TTL_MS);
     const link = {
       linkId, tokenHash: nextrTokenHash(token), status: 'active', brand: 'NEXTR',
       productId, productName: String(product.name || '').slice(0, 200),
