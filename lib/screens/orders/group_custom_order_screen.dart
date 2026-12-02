@@ -332,7 +332,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           title: const Text('주문서 다운로드 준비 완료'),
           content: SelectableText(
             '주문번호: $orderNumber\n\n'
-            '${fileName == null ? '주문서 파일 생성에 실패했습니다. 입력 내용을 기준으로 카카오채널에 문의해 주세요.' : '주문서 파일: $fileName\n'}'
+            '${fileName == null ? '주문서 파일 생성 또는 공유가 취소되었거나 차단되었습니다. 입력 내용을 기준으로 카카오채널에 문의해 주세요.' : '주문서 파일: $fileName\n'}'
             '주문서 파일과 주문번호를 카카오채널로 전송해 주세요.',
           ),
           actions: [
@@ -783,19 +783,24 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       if (kIsWeb) {
         // Chrome·Edge·Android WebView는 Blob + anchor 방식으로 저장하고,
         // iOS Safari는 helper에서 새 탭으로 파일을 열어 사용자가 저장할 수 있게 합니다.
-        downloadFileWeb(embeddedBytes, fileName, mimeType);
+        if (!downloadFileWeb(embeddedBytes, fileName, mimeType)) {
+          throw StateError('web-download-blocked');
+        }
       } else if (Platform.isAndroid || Platform.isIOS) {
         // 모바일은 임시 파일을 시스템 공유 시트로 전달합니다. 사용자는
         // 파일 앱/카카오톡/메일 등 원하는 곳에 바로 저장·전송할 수 있습니다.
         final dir = await getTemporaryDirectory();
         final file = File('${dir.path}/$fileName');
         await file.writeAsBytes(embeddedBytes, flush: true);
-        await SharePlus.instance.share(
+        final shareResult = await SharePlus.instance.share(
           ShareParams(
             files: [XFile(file.path, mimeType: mimeType, name: fileName)],
             text: '단체주문서 $orderNumber를 카카오채널 상담에 첨부해 주세요.',
           ),
         );
+        if (shareResult.status == ShareResultStatus.dismissed) {
+          throw StateError('share-cancelled');
+        }
       } else {
         // Windows·macOS·Linux에서는 공유 시트가 없는 환경도 있으므로
         // 다운로드 폴더에 직접 저장합니다. 폴더를 얻지 못하면 문서 폴더를 사용합니다.
