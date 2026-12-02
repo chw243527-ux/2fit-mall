@@ -5145,7 +5145,10 @@ class OrderExcelService {
       switch (status) {
         case OrderStatus.pending:
           return '주문 대기';
+        case OrderStatus.pendingPayment:
+          return '결제 대기';
         case OrderStatus.confirmed:
+        case OrderStatus.designReview:
           return '주문 확인';
         case OrderStatus.processing:
           return '제작/준비 중';

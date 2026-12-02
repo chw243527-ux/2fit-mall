@@ -2502,7 +2502,7 @@ class _PcOrderCard extends StatelessWidget {
 
                 if (order.isPaymentPending &&
                     order.paymentLinkUrl?.isNotEmpty == true) {
-                  row1.add(
+                  btns.add(
                     _ActionBtn(
                       icon: Icons.payment_rounded,
                       label: '카드 결제하기',
@@ -8403,7 +8403,10 @@ Future<void> _showUserOrderDetail(
     switch (s) {
       case OrderStatus.pending:
         return const Color(0xFFFF8F00);
+      case OrderStatus.pendingPayment:
+        return AppColors.primary;
       case OrderStatus.confirmed:
+      case OrderStatus.designReview:
         return AppColors.primary;
       case OrderStatus.processing:
         return AppColors.primary;

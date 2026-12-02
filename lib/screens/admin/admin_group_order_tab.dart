@@ -65,7 +65,9 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
   String _statusLabel(OrderStatus status) {
     return switch (status) {
       OrderStatus.pending => '접수·입금 대기',
+      OrderStatus.pendingPayment => '결제 대기',
       OrderStatus.confirmed => '주문 확인',
+      OrderStatus.designReview => '디자인확인중',
       OrderStatus.processing => '제작·준비 중',
       OrderStatus.shipped => '배송 중',
       OrderStatus.delivered => '배송 완료',
@@ -78,7 +80,9 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
   Color _statusColor(OrderStatus status) {
     return switch (status) {
       OrderStatus.pending => AppColors.warning,
+      OrderStatus.pendingPayment => AppColors.primary,
       OrderStatus.confirmed => AppColors.info,
+      OrderStatus.designReview => AppColors.warning,
       OrderStatus.processing => AppColors.primary,
       OrderStatus.shipped => const Color(0xFF6A5ACD),
       OrderStatus.delivered ||
