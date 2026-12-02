@@ -235,9 +235,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       final colorHex = _selectedColorValue == null
           ? null
           : _colorToHex(_selectedColorValue!);
-      final colorExtra = AppConstants.freeColors.contains(_selectedColor)
-          ? 0.0
-          : 20000.0;
+      // 단체주문은 어떤 색상을 선택해도 색상 변경 추가금이 없습니다.
+      const colorExtra = 0.0;
       final fabricExtra = _fabricExtra;
       final options = {
         'colorName': _selectedColor,
@@ -822,9 +821,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   }
 
   Widget _buildColorSection() {
-    const freeColors = AppConstants.freeColors;
     final hasColor = _selectedColor != null && _selectedColorValue != null;
-    final isFree = freeColors.contains(_selectedColor);
     final hexStr = hasColor ? _colorToHex(_selectedColorValue!) : '';
 
     return Column(
@@ -930,15 +927,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          isFree
-                              ? context.loc.t('기본색상_추가비용_없음', '기본색상 (추가비용 없음)')
-                              : '+20,000원 추가',
+                          context.loc.t('색상변경_추가비용_없음', '색상 변경 (추가비용 없음)'),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: isFree
-                                ? AppColors.success
-                                : const Color(0xFFCC0000),
+                            color: AppColors.success,
                           ),
                         ),
                       ],
@@ -1748,9 +1741,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   Widget _buildSubmitBar() {
     final total = _persons.length;
     final unitPrice = widget.product.price.toInt();
-    final optionExtra =
-        (AppConstants.freeColors.contains(_selectedColor) ? 0 : 20000) +
-        _fabricExtra;
+    // 색상 변경은 무료이며 원단·심리스 등 유료 옵션만 추가합니다.
+    final optionExtra = _fabricExtra;
     final subtotal = (unitPrice + optionExtra) * total;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
