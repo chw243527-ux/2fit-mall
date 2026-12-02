@@ -75,10 +75,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     return p.category == context.loc.t('하의', '하의') ||
         p.subCategory.contains(context.loc.t('타이즈', '타이즈')) ||
         p.name.contains(context.loc.t('타이즈', '타이즈')) ||
-        p.subCategory.contains(context.loc.t('싱글렛', '싱글렛')) ||
         p.subCategory.contains(context.loc.t('세트', '세트')) ||
-        p.category == context.loc.t('세트', '세트') ||
-        p.isGroupOnly;
+        p.category == context.loc.t('세트', '세트');
   }
 
   bool get _isBottomProduct {
@@ -103,7 +101,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     if (_needsBottomLength) {
       _selectedBottomLength = AppConstants.bottomLengths.first['label'];
     }
-    _addPerson();
+    for (var i = 0; i < AppConstants.groupMinimumQuantity; i++) {
+      _addPerson();
+    }
   }
 
   String _createOrderNumber() {
@@ -140,7 +140,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   }
 
   void _removePerson(int idx) {
-    if (_persons.length <= 1) return;
+    if (_persons.length <= AppConstants.groupMinimumQuantity) return;
     setState(() {
       _persons[idx].dispose();
       _persons.removeAt(idx);
@@ -152,7 +152,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
 
   // ── 유효성 검사 ──
   bool _validate() {
-    if (_persons.length < 5) {
+    if (_persons.length < AppConstants.groupMinimumQuantity) {
       _showSnack('단체주문은 5장 이상부터 가능합니다.');
       return false;
     }
@@ -1358,7 +1358,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           (i) => _PersonRowWidget(
             key: ValueKey('person_$i'),
             entry: _persons[i],
-            onRemove: _persons.length > 1 ? () => _removePerson(i) : null,
+            onRemove: _persons.length > AppConstants.groupMinimumQuantity
+                ? () => _removePerson(i)
+                : null,
             isBottomProduct: _isBottomProduct,
             nameRequired: _persons.length >= 10,
             totalCount: _persons.length,

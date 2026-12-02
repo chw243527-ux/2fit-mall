@@ -290,6 +290,7 @@ class AppConstants {
 
   // ── 단체 맞춤 할인 정책 ──
   static const Map<int, int> groupDiscounts = {30: 5, 50: 10};
+  static const int groupMinimumQuantity = 5;
   static const int groupMinFreeShipping = 5;
   static const int groupAdditionalShippingFee = 4000;
   static const int waistbandExtraPrice = 60000; // 구버전 호환용 (미사용)
