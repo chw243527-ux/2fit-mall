@@ -5676,20 +5676,20 @@ class _MobileOrderCard extends StatelessWidget {
                   );
                   // 주문취소
                   if (order.isPaymentPending &&
-                    order.paymentLinkUrl?.isNotEmpty == true) {
-                  row1.add(
-                    _ActionBtn(
-                      icon: Icons.payment_rounded,
-                      label: '카드 결제하기',
-                      color: AppColors.primary,
-                      onTap: () => launchUrl(
-                        Uri.parse(order.paymentLinkUrl!),
-                        mode: LaunchMode.platformDefault,
+                      order.paymentLinkUrl?.isNotEmpty == true) {
+                    row1.add(
+                      _ActionBtn(
+                        icon: Icons.payment_rounded,
+                        label: '카드 결제하기',
+                        color: AppColors.primary,
+                        onTap: () => launchUrl(
+                          Uri.parse(order.paymentLinkUrl!),
+                          mode: LaunchMode.platformDefault,
+                        ),
                       ),
-                    ),
-                  );
-                }
-                if (canCancel) {
+                    );
+                  }
+                  if (canCancel) {
                     row1.add(
                       _ActionBtn(
                         icon: Icons.cancel_outlined,
@@ -5714,8 +5714,8 @@ class _MobileOrderCard extends StatelessWidget {
                               context.loc.t(
                                 '디자인 수정이 시작된 이후에는 취소가 불가합니다 고객센터로 문의해 주세요',
                                 order.isDesignReview
-                                  ? '결제 확인 후 디자인확인중으로 전환되어 주문취소가 불가합니다.'
-                                  : '디자인 수정이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
+                                    ? '결제 확인 후 디자인확인중으로 전환되어 주문취소가 불가합니다.'
+                                    : '디자인 수정이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
                               ),
                             ),
                           ),

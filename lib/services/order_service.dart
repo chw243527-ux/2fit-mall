@@ -636,7 +636,8 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
       map['cashReceiptNum'] = order.cashReceiptNum;
     if (order.paymentStatus != null) map['paymentStatus'] = order.paymentStatus;
     if (order.paymentLinkId != null) map['paymentLinkId'] = order.paymentLinkId;
-    if (order.paymentLinkUrl != null) map['paymentLinkUrl'] = order.paymentLinkUrl;
+    if (order.paymentLinkUrl != null)
+      map['paymentLinkUrl'] = order.paymentLinkUrl;
     return map;
   }
 
@@ -690,8 +691,10 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
       createdAt = DateTime.now();
     }
 
-    final statusStr = (data['status'] as String? ?? 'pending')
-        .replaceAll('-', '_');
+    final statusStr = (data['status'] as String? ?? 'pending').replaceAll(
+      '-',
+      '_',
+    );
     final normalizedStatus = switch (statusStr) {
       'pending_payment' => 'pendingPayment',
       'design_review' => 'designReview',
@@ -942,8 +945,10 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
   }
 
   static OrderModel _orderFromMap(Map<String, dynamic> data) {
-    final statusStr = (data['status'] as String? ?? 'pending')
-        .replaceAll('-', '_');
+    final statusStr = (data['status'] as String? ?? 'pending').replaceAll(
+      '-',
+      '_',
+    );
     final normalizedStatus = switch (statusStr) {
       'pending_payment' => 'pendingPayment',
       'design_review' => 'designReview',

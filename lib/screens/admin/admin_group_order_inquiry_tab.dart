@@ -470,11 +470,15 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
                             }
                             return;
                           }
-                          await _createAndSendLink(doc, value, memo.text.trim(),
-                              (url) {
-                            generatedUrl = url;
-                            setDialogState(() {});
-                          });
+                          await _createAndSendLink(
+                            doc,
+                            value,
+                            memo.text.trim(),
+                            (url) {
+                              generatedUrl = url;
+                              setDialogState(() {});
+                            },
+                          );
                           if (generatedUrl == null) return;
                         }
                         await doc.reference.update({
