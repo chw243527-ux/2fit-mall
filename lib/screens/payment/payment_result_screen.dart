@@ -271,7 +271,7 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
             const SizedBox(height: 20),
             Text(
               _recoveryRequired ? '주문 확인 중' : '결제 실패',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary,
