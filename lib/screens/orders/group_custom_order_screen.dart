@@ -30,11 +30,13 @@ import '../../services/order_excel_service.dart';
 class GroupCustomOrderScreen extends StatefulWidget {
   final ProductModel product;
   final bool sellerInquiry;
+  final bool includeDesignImages;
 
   const GroupCustomOrderScreen({
     super.key,
     required this.product,
     this.sellerInquiry = true,
+    this.includeDesignImages = true,
   });
 
   @override
@@ -250,7 +252,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           'productCategory': widget.product.category,
           'middleCategory': widget.product.middleCategory,
           'subCategory': widget.product.subCategory,
-          'designImages': widget.product.sectionImages['design'] ?? [],
+          'designImages': widget.includeDesignImages
+              ? widget.product.sectionImages['design'] ?? []
+              : [],
         };
 
         context.read<CartProvider>().addItem(
@@ -295,8 +299,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           },
           'members': members,
           'design': {
-            'selectedDesignImages':
-                widget.product.sectionImages['design'] ?? [],
+            'selectedDesignImages': widget.includeDesignImages
+                ? widget.product.sectionImages['design'] ?? []
+                : [],
           },
           'memo': _memoCtrl.text.trim(),
         },
@@ -382,7 +387,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                           const SizedBox(height: 16),
 
                           // ── 디자인 이미지 ──
-                          _buildDesignImageSection(),
+                          if (widget.includeDesignImages)
+                            _buildDesignImageSection(),
 
                           // ── 색상 선택 ──
                           _buildSectionCard(
@@ -637,11 +643,14 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       );
       final fileName =
           '단체주문서_${dateText}_${safeTeamName.isEmpty ? '팀명미입력' : safeTeamName}.xlsx';
-      final designUrls = (widget.product.sectionImages['design'] ?? [])
-          .map((url) => url.trim())
-          .where((url) => url.isNotEmpty)
-          .toSet()
-          .toList();
+      final designUrls =
+          (widget.includeDesignImages
+                  ? widget.product.sectionImages['design'] ?? []
+                  : <String>[])
+              .map((url) => url.trim())
+              .where((url) => url.isNotEmpty)
+              .toSet()
+              .toList();
       final rows = <List<String>>[
         ['주문번호', orderNumber],
         ['상품명', widget.product.name],

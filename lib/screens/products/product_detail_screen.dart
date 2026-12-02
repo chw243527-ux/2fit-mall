@@ -45,10 +45,14 @@ class ProductDetailScreen extends StatefulWidget {
   /// 단체주문 목록에서만 단체주문 흐름을 표시합니다.
   final bool groupOrderContext;
 
+  /// 사이드바 단체주문 상품목록에서 진입한 경우 디자인 이미지 적용을 끕니다.
+  final bool fromGroupOrderCatalog;
+
   const ProductDetailScreen({
     super.key,
     required this.product,
     this.groupOrderContext = false,
+    this.fromGroupOrderCatalog = false,
   });
 
   @override
@@ -1570,6 +1574,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         builder: (_) => GroupCustomOrderScreen(
           product: product,
           sellerInquiry: _usesSellerInquiryForGroupOrder(product),
+          includeDesignImages: !widget.fromGroupOrderCatalog,
         ),
       ),
     );

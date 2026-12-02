@@ -820,8 +820,11 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) =>
-                ProductDetailScreen(product: list[i], groupOrderContext: true),
+            builder: (_) => ProductDetailScreen(
+              product: list[i],
+              groupOrderContext: true,
+              fromGroupOrderCatalog: true,
+            ),
           ),
         ),
       ),
@@ -838,8 +841,11 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) =>
-              ProductDetailScreen(product: p, groupOrderContext: true),
+          builder: (_) => ProductDetailScreen(
+            product: p,
+            groupOrderContext: true,
+            fromGroupOrderCatalog: true,
+          ),
         ),
       ),
       child: ClipRRect(
@@ -974,6 +980,7 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
               builder: (_) => ProductDetailScreen(
                 product: list[i],
                 groupOrderContext: true,
+                fromGroupOrderCatalog: true,
               ),
             ),
           ),
@@ -992,8 +999,11 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) =>
-              ProductDetailScreen(product: p, groupOrderContext: true),
+          builder: (_) => ProductDetailScreen(
+            product: p,
+            groupOrderContext: true,
+            fromGroupOrderCatalog: true,
+          ),
         ),
       ),
       child: ClipRRect(
