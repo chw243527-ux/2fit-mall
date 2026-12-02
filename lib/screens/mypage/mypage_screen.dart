@@ -416,13 +416,72 @@ class _MyPageScreenState extends State<MyPageScreen>
     );
   }
 
-  void _showDesignRevisionSheet(OrderModel order) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _DesignRevisionSheet(order: order),
-    );
+  Future<void> _showDesignRevisionSheet(OrderModel order) async {
+    if (!order.canRequestDesignRevision || order.userDesignApproved) return;
+    final orderRef = FirebaseFirestore.instance
+        .collection('orders')
+        .doc(order.id);
+    final deadline = DateTime.now().add(const Duration(days: 7));
+    try {
+      await FirebaseFirestore.instance.runTransaction((tx) async {
+        final snap = await tx.get(orderRef);
+        final data = snap.data() ?? <String, dynamic>{};
+        final count = (data['designRevisionCount'] as num?)?.toInt() ?? 0;
+        if (!snap.exists || data['userDesignApproved'] == true || count >= 2) {
+          throw StateError('design-revision-limit');
+        }
+        tx.update(orderRef, {
+          'designRevisionCount': count + 1,
+          'designRevisionDeadline': deadline.toIso8601String(),
+          'designRevisionRequest': {
+            'memo': '카카오채널 디자인 수정 요청',
+            'requestedAt': DateTime.now().toIso8601String(),
+            'status': 'kakao_pending',
+            'channel': 'kakao',
+          },
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      });
+
+      final remaining = (order.remainingDesignRevisions - 1).clamp(0, 2);
+      await Clipboard.setData(
+        ClipboardData(
+          text:
+              'NEXTR 디자인 수정 요청\n'
+              '주문번호: ${order.id}\n'
+              '팀명: ${order.groupName ?? ''}\n'
+              '남은 수정 횟수: $remaining회',
+        ),
+      );
+      final opened = await launchUrl(
+        Uri.parse(AppConstants.kakaoChannelUrl),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!mounted) return;
+      final user = context.read<UserProvider>().user;
+      if (user != null) context.read<OrderProvider>().loadUserOrders(user.id);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            opened
+                ? '카카오채널을 열었습니다. 주문 정보가 클립보드에 복사되었습니다.'
+                : '카카오채널을 열지 못했습니다. 복사된 주문 정보를 채널에 붙여넣어 주세요.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is StateError && error.message == 'design-revision-limit'
+                ? '디자인 수정 요청 가능 횟수를 모두 사용했습니다.'
+                : '디자인 수정 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+          ),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
   }
 
   void _showDesignConfirmSheet(OrderModel order) {
@@ -2596,16 +2655,16 @@ class _PcOrderCard extends StatelessWidget {
                   );
                 }
                 // 단체주문 디자인수정요청 (단계별 7일 이내, 최대 2회 + 사용자 미확정)
-                if (isGroup &&
-                    order.canRequestDesignRevision &&
-                    !order.userDesignApproved) {
+                if (isGroup && !order.userDesignApproved) {
                   btns.add(
                     _ActionBtn(
                       icon: Icons.edit_note_rounded,
-                      label: context.loc.t('디자인수정', '디자인수정'),
+                      label: context.loc.t('디자인 수정 요청', '디자인 수정 요청'),
                       color: AppColors.accentStrong,
                       badge: '${order.remainingDesignRevisions}회',
-                      onTap: () => onDesignRevision?.call(order),
+                      onTap: order.canRequestDesignRevision
+                          ? () => onDesignRevision?.call(order)
+                          : null,
                     ),
                   );
                 }
@@ -5802,16 +5861,16 @@ class _MobileOrderCard extends StatelessWidget {
 
                 // 행2: 단체주문 전용
                 // 디자인수정요청 (3일 이내, 2회 미만 + 사용자 미확정)
-                if (isGroup &&
-                    order.canRequestDesignRevision &&
-                    !order.userDesignApproved) {
+                if (isGroup && !order.userDesignApproved) {
                   row2.add(
                     _ActionBtn(
                       icon: Icons.edit_note_rounded,
-                      label: context.loc.t('디자인수정', '디자인수정'),
+                      label: context.loc.t('디자인 수정 요청', '디자인 수정 요청'),
                       color: AppColors.accentStrong,
                       badge: '${order.remainingDesignRevisions}회',
-                      onTap: () => onDesignRevision?.call(order),
+                      onTap: order.canRequestDesignRevision
+                          ? () => onDesignRevision?.call(order)
+                          : null,
                     ),
                   );
                 }

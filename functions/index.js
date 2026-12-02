@@ -1546,7 +1546,9 @@ exports.confirmSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAY
         await _reserveOrderStock(tx, latestData.order);
         tx.set(orderRef, {
           ...latestData.order,
-          status: 'confirmed',
+          status: _orderNeedsAutomaticDesignReview(latestData.order)
+            ? 'design_review'
+            : 'confirmed',
           paymentStatus: 'paid',
           stockReserved: true,
           paymentKey,
@@ -1733,7 +1735,9 @@ exports.tossVirtualAccountWebhook = onRequest(
         const latestData = latest.data() || {};
         if (!latest.exists || latestData.paymentStatus === 'paid') return;
         tx.update(orderRef, {
-          status: 'confirmed',
+          status: _orderNeedsAutomaticDesignReview(latestData)
+            ? 'design_review'
+            : 'confirmed',
           paymentStatus: 'paid',
           paymentKey: tossPayment.paymentKey || latestData.paymentKey || null,
           paymentMethod: tossPayment.method || latestData.paymentMethod || '무통장입금',
@@ -2314,7 +2318,9 @@ async function _finalizeRecoveredPayment(intentId, intent, toss) {
       await _reserveOrderStock(tx, latestData.order);
       tx.set(orderRef, {
         ...latestData.order,
-        status: 'confirmed',
+        status: _orderNeedsAutomaticDesignReview(latestData.order)
+          ? 'design_review'
+          : 'confirmed',
         paymentStatus: 'paid',
         stockReserved: true,
         paymentKey: latestData.paymentKey,
@@ -2778,7 +2784,7 @@ async function _prepareOrderFromServerData(uid, payload) {
     const unitPrice = Math.round(Number(product.price)) + extraPrice;
     subtotal += unitPrice * quantity;
     if (isGroupItem) isGroup = true;
-    items.push({ productId, productName: String(product.name || '').slice(0, 200), size, color, quantity, price: unitPrice, extraPrice, customOptions: requestedOptions || null, imageUrl: Array.isArray(product.images) ? String(product.images[0] || '') : '' });
+    items.push({ productId, productName: String(product.name || '').slice(0, 200), category: String(product.category || '').slice(0, 120), subCategory: String(product.subCategory || '').slice(0, 120), size, color, quantity, price: unitPrice, extraPrice, customOptions: requestedOptions || null, imageUrl: Array.isArray(product.images) ? String(product.images[0] || '') : '' });
   }
   const shippingFee = subtotal >= SHIPPING_FREE_THRESHOLD ? 0 : DEFAULT_SHIPPING_FEE;
   const coupons = await _calculateCoupons(uid, payload.couponIds, subtotal + shippingFee);
@@ -3736,6 +3742,11 @@ function isNextrConsultationPaymentProduct(product) {
     name.includes('싱글렛') || name.includes('라운드티')) &&
     !category.includes('세트') && !name.includes('세트');
 }
+function _orderNeedsAutomaticDesignReview(order) {
+  if (order?.orderType !== 'group') return false;
+  const items = Array.isArray(order?.items) ? order.items : [];
+  return items.some((item) => !isNextrConsultationPaymentProduct(item));
+}
 const NEXTR_PAYMENT_LINK_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 function nextrPublicLink(token) {
   return `https://nextr.co.kr/payment/group/${encodeURIComponent(token)}`;
@@ -3828,8 +3839,10 @@ exports.createNextrGroupPaymentLink = onRequest({ cors: PAYMENT_CORS }, async (r
       : Math.max(0, amount - shippingFee);
     const token = crypto.randomBytes(32).toString('base64url');
     const linkId = `nextr-${crypto.randomBytes(10).toString('hex')}`;
-    const consultationPayment = isNextrConsultationPaymentProduct(product) && Boolean(linkedUserId);
-    const preOrderId = consultationPayment ? createNextrOrderId() : null;
+    // 싱글렛·라운드티는 결제 후 관리자 확인으로 디자인 수정중 전환하고,
+    // 그 외 단체주문은 결제 승인 즉시 디자인 수정중으로 전환합니다.
+    const consultationPayment = isNextrConsultationPaymentProduct(product);
+    const preOrderId = consultationPayment && linkedUserId ? createNextrOrderId() : null;
     const now = new Date();
     const expiresAt = new Date(now.getTime() + NEXTR_PAYMENT_LINK_TTL_MS);
     const link = {
@@ -3846,7 +3859,7 @@ exports.createNextrGroupPaymentLink = onRequest({ cors: PAYMENT_CORS }, async (r
       consultationPayment, preOrderId,
     };
     await db.collection('nextr_group_payment_links').doc(linkId).set(link);
-    if (consultationPayment) {
+    if (preOrderId) {
       await db.collection('orders').doc(preOrderId).set({
         id: preOrderId, brand: 'NEXTR', orderType: 'group', status: 'pending_payment',
         paymentStatus: 'pending', paymentMethod: '카드 결제', paymentLinkId: linkId,
@@ -3939,12 +3952,12 @@ exports.confirmNextrGroupPayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors:
     const latest = await tx.get(intentRef); if (latest.data()?.status === 'confirmed') return;
     if (latest.data()?.status !== 'approving') throw new Error('intent-state-changed');
     const orderRef = db.collection('orders').doc(orderId);
-    tx.set(orderRef, { id: orderId, brand: 'NEXTR', orderType: 'group', status: link.consultationPayment ? 'design_review' : 'confirmed', paymentStatus: 'paid', paymentMethod: '카드 결제', paymentKey, userId: link.linkedUserId || null, userName: link.customerName, userPhone: link.customerPhone, ordererPhone: link.customerPhone, userEmail: link.linkedUserEmail || '', userAddress: link.deliveryAddress, subtotal: link.subtotal, shippingFee: link.shippingFee, totalAmount: link.amount, items: [{ productId: link.productId, productName: link.productName, quantity: link.quantity, price: link.unitPrice, size: '단체', color: '', imageUrl: link.productImage, customOptions: { orderType: 'group', paymentLinkId: link.linkId, cashDiscountExcluded: true } }], memo: link.memo || null, paymentLinkId: link.linkId, groupOrderNumber: link.groupOrderNumber || null, groupInquiryId: link.inquiryId || null, paidAt: FieldValue.serverTimestamp(), createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    tx.set(orderRef, { id: orderId, brand: 'NEXTR', orderType: 'group', status: link.consultationPayment ? 'confirmed' : 'design_review', paymentStatus: 'paid', paymentMethod: '카드 결제', paymentKey, userId: link.linkedUserId || null, userName: link.customerName, userPhone: link.customerPhone, ordererPhone: link.customerPhone, userEmail: link.linkedUserEmail || '', userAddress: link.deliveryAddress, subtotal: link.subtotal, shippingFee: link.shippingFee, totalAmount: link.amount, items: [{ productId: link.productId, productName: link.productName, quantity: link.quantity, price: link.unitPrice, size: '단체', color: '', imageUrl: link.productImage, customOptions: { orderType: 'group', paymentLinkId: link.linkId, cashDiscountExcluded: true } }], memo: link.memo || null, paymentLinkId: link.linkId, groupOrderNumber: link.groupOrderNumber || null, groupInquiryId: link.inquiryId || null, paidAt: FieldValue.serverTimestamp(), createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     tx.update(intentRef, { status: 'confirmed', paymentKey, confirmedAt: FieldValue.serverTimestamp() });
     tx.update(linkSnap.ref, { status: 'paid', orderId, paymentKey, paidAt: FieldValue.serverTimestamp() });
     if (link.inquiryId) {
       const inquiryRef = db.collection('group_order_inquiries').doc(link.inquiryId);
-      tx.update(inquiryRef, { status: link.consultationPayment ? 'design_review' : 'paid', paidOrderId: orderId, paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+      tx.update(inquiryRef, { status: link.consultationPayment ? 'paid' : 'design_review', paidOrderId: orderId, paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     }
     });
   } catch (error) {
@@ -3974,7 +3987,7 @@ async function _reconcileNextrGroupIntent(intentSnap, secret) {
     if (latest.data()?.status !== 'recovery_required') return;
     const orderRef = db.collection('orders').doc(intent.orderId);
     tx.set(orderRef, {
-      id: intent.orderId, brand: 'NEXTR', orderType: 'group', status: link.consultationPayment ? 'design_review' : 'confirmed', paymentStatus: 'paid',
+      id: intent.orderId, brand: 'NEXTR', orderType: 'group', status: link.consultationPayment ? 'confirmed' : 'design_review', paymentStatus: 'paid',
       paymentMethod: '카드 결제', paymentKey, userId: link.linkedUserId || null, userName: link.customerName,
       userPhone: link.customerPhone, ordererPhone: link.customerPhone, userEmail: link.linkedUserEmail || '',
       userAddress: link.deliveryAddress, subtotal: link.subtotal, shippingFee: link.shippingFee,
@@ -3989,7 +4002,7 @@ async function _reconcileNextrGroupIntent(intentSnap, secret) {
     tx.update(linkRef, { status: 'paid', orderId: intent.orderId, paymentKey, paidAt: FieldValue.serverTimestamp() });
     if (link.inquiryId) {
       tx.set(db.collection('group_order_inquiries').doc(link.inquiryId), {
-        status: link.consultationPayment ? 'design_review' : 'paid', paidOrderId: intent.orderId, paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+        status: link.consultationPayment ? 'paid' : 'design_review', paidOrderId: intent.orderId, paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
       }, { merge: true });
     }
   });
@@ -4038,7 +4051,7 @@ exports.confirmBankTransferOrder = onRequest({ cors: PAYMENT_CORS }, async (req,
         });
       }
       tx.update(orderRef, {
-        status: 'confirmed', paymentStatus: 'paid', paidAt: FieldValue.serverTimestamp(),
+        status: _orderNeedsAutomaticDesignReview(order) ? 'design_review' : 'confirmed', paymentStatus: 'paid', paidAt: FieldValue.serverTimestamp(),
         stockReserved: true,
         confirmedBy: req.adminUid, confirmedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
       });
