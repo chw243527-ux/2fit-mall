@@ -206,6 +206,9 @@ class PaymentFailScreen extends StatefulWidget {
 }
 
 class _PaymentFailScreenState extends State<PaymentFailScreen> {
+  bool _recoveryRequired = false;
+  String? _errorMsg;
+
   Map<String, String> _callbackParams() {
     final uri = Uri.parse(Uri.base.toString());
     final fragment = uri.fragment.trim();
@@ -244,6 +247,7 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
     final params = _callbackParams();
     final message = params['message'] ?? '결제가 취소되었습니다.';
     final code = params['code'] ?? '';
+    final displayMessage = _recoveryRequired ? (_errorMsg ?? message) : message;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -265,8 +269,8 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
-              '결제 실패',
+            Text(
+              _recoveryRequired ? '주문 확인 중' : '결제 실패',
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w500,
@@ -275,13 +279,13 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              message,
+              displayMessage,
               style: const TextStyle(
                 fontSize: 14,
                 color: AppColors.textSecondary,
               ),
             ),
-            if (code.isNotEmpty) ...[
+            if (!_recoveryRequired && code.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 '오류 코드: $code',
