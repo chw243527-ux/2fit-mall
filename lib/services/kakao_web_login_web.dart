@@ -41,7 +41,9 @@ Future<KakaoWebLoginResult?> loginWithKakaoWeb() async {
         completer.completeError(StateError(message));
       }
     }.toJS;
-    redirectLogin.callAsFunction(success, failure);
+    // JSFunction.callAsFunction의 첫 번째 인자는 JavaScript의 thisArg다.
+    // null을 명시하지 않으면 success가 this로 소비되어 onFailure가 전달되지 않는다.
+    redirectLogin.callAsFunction(null, success, failure);
     return completer.future.timeout(
       const Duration(seconds: 60),
       onTimeout: () => throw TimeoutException('카카오 웹 로그인 응답이 지연되고 있습니다.'),
