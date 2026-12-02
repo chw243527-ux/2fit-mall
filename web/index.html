@@ -623,6 +623,9 @@
           + '?response_type=code'
           + '&client_id=' + encodeURIComponent('e40e809e041559930c7bc85aadd3ee75')
           + '&redirect_uri=' + encodeURIComponent(redirectUri)
+          // Safari에 남아 있는 다른 카카오계정의 자동 연결을 막고
+          // 저장된 계정 중 사용자가 선택할 수 있도록 합니다.
+          + '&prompt=select_account'
           + '&scope=' + encodeURIComponent('profile_nickname,profile_image,account_email');
         window.location.assign(authorizeUrl);
       } catch (error) {
