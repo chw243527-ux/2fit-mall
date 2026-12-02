@@ -228,7 +228,6 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
               'weightKg': p.weightCtrl.text.trim(),
               'waistCm': p.waistCtrl.text.trim(),
               'thighCm': p.thighCtrl.text.trim(),
-              'memo': p.memoCtrl.text.trim(),
             },
           )
           .toList();
@@ -1761,25 +1760,22 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '$total${loc.groupFormPersonUnit} × ${_fmt(unitPrice)}${loc.wonUnit}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                Text(
-                  '${_fmt(subtotal.round())}${loc.wonUnit}',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ],
+            _priceSummaryRow('기본 단가', '${_fmt(unitPrice)}${loc.wonUnit}'),
+            const SizedBox(height: 4),
+            _priceSummaryRow(
+              '추가요금',
+              '${_fmt(optionExtra.round())}${loc.wonUnit} × $total명 = ${_fmt((optionExtra * total).round())}${loc.wonUnit}',
+              valueColor: optionExtra > 0
+                  ? AppColors.accent
+                  : AppColors.textSecondary,
+            ),
+            const SizedBox(height: 4),
+            _priceSummaryRow('주문 인원', '$total명'),
+            const Divider(height: 18),
+            _priceSummaryRow(
+              '전체 금액',
+              '${_fmt(subtotal.round())}${loc.wonUnit}',
+              emphasize: true,
             ),
             const SizedBox(height: 10),
             ElevatedButton(
@@ -1899,6 +1895,35 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     );
   }
 
+  Widget _priceSummaryRow(
+    String label,
+    String value, {
+    Color valueColor = AppColors.textSecondary,
+    bool emphasize = false,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: emphasize ? 14 : 12,
+            fontWeight: emphasize ? FontWeight.w800 : FontWeight.w500,
+            color: emphasize ? AppColors.primary : AppColors.textSecondary,
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: emphasize ? 17 : 12,
+            fontWeight: emphasize ? FontWeight.w900 : FontWeight.w600,
+            color: emphasize ? AppColors.primary : valueColor,
+          ),
+        ),
+      ],
+    );
+  }
+
   void _showDesignLightbox(List<String> imgs, int initialIndex) {
     showDialog(
       context: context,
@@ -1917,7 +1942,6 @@ class _PersonEntry {
   String gender; //// '남' | '여'
   bool useBodyMeasure;
   final TextEditingController nameCtrl = TextEditingController();
-  final TextEditingController memoCtrl = TextEditingController(); // 특이사항
   final TextEditingController topSizeCtrl =
       TextEditingController(); // 상의 사이즈 직접입력
   final TextEditingController bottomSizeCtrl =
@@ -1931,7 +1955,6 @@ class _PersonEntry {
 
   void dispose() {
     nameCtrl.dispose();
-    memoCtrl.dispose();
     topSizeCtrl.dispose();
     bottomSizeCtrl.dispose();
     heightCtrl.dispose();
@@ -2378,49 +2401,6 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
                 const SizedBox(height: 16),
                 Divider(height: 1, color: accent.withValues(alpha: 0.12)),
                 const SizedBox(height: 14),
-
-                // ── 섹션 3: 특이사항 / 요청 ──────────────────────
-                _sectionLabel(
-                  Icons.edit_note_rounded,
-                  loc.specialRequestLabel,
-                  accent,
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: e.memoCtrl,
-                  maxLines: 2,
-                  style: const TextStyle(fontSize: 13),
-                  decoration: InputDecoration(
-                    hintText: loc.customOrderPersonMemoHint,
-                    hintStyle: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textHint,
-                    ),
-                    filled: true,
-                    fillColor: bgLight,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: accent.withValues(alpha: 0.2),
-                      ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: accent.withValues(alpha: 0.2),
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: accent, width: 1.5),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    isDense: true,
-                  ),
-                ),
               ],
             ),
           ),
