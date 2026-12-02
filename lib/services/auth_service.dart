@@ -13,7 +13,8 @@ import 'dart:convert';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart' as kakao;
 import 'kakao_web_login_stub.dart'
-    if (dart.library.html) 'kakao_web_login_web.dart';
+    if (dart.library.html) 'kakao_web_login_web.dart'
+    as kakao_web;
 // 웹 JS interop
 import 'naver_web_stub.dart'
     if (dart.library.html) 'naver_web_login.dart'
@@ -1644,7 +1645,7 @@ class AuthService {
     try {
       if (kIsWeb) {
         // SDK 2.x는 웹 팝업 로그인 API를 제거했으므로 기존 JavaScript SDK를 사용합니다.
-        final webResult = await loginWithKakaoWeb();
+        final webResult = await kakao_web.loginWithKakaoWeb();
         if (webResult == null) {
           return const AuthResult(
             success: false,
@@ -1887,7 +1888,7 @@ class AuthService {
   static Future<void> signOutKakao() async {
     try {
       if (kIsWeb) {
-        await logoutKakaoWeb();
+        await kakao_web.logoutKakaoWeb();
       } else {
         await kakao.UserApi.instance.logout();
       }

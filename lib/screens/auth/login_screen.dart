@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../../utils/theme.dart';
 import '../../providers/providers.dart';
 import '../../services/auth_service.dart';
+import '../../services/kakao_web_login_stub.dart'
+    if (dart.library.html) '../../services/kakao_web_login_web.dart'
+    as kakao_web;
 import '../../services/analytics_service.dart';
 import '../../widgets/pc_layout.dart';
 import '../main_screen.dart';
@@ -85,6 +88,14 @@ class _LoginScreenState extends State<LoginScreen>
     _animCtrl.forward();
     // 저장된 아이디 자동 입력
     _loadRememberMe();
+    _resumePendingKakaoLogin();
+  }
+
+  void _resumePendingKakaoLogin() {
+    if (!kakao_web.hasPendingKakaoRedirect()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loginWithKakao();
+    });
   }
 
   Future<void> _loadRememberMe() async {

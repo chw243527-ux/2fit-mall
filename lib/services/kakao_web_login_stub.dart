@@ -17,3 +17,5 @@ class KakaoWebLoginResult {
 Future<KakaoWebLoginResult?> loginWithKakaoWeb() async => null;
 
 Future<void> logoutKakaoWeb() async {}
+
+bool hasPendingKakaoRedirect() => false;

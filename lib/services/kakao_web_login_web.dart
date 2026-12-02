@@ -176,5 +176,19 @@ Future<void> logoutKakaoWeb() async {
   await completer.future.timeout(const Duration(seconds: 5), onTimeout: () {});
 }
 
+bool hasPendingKakaoRedirect() {
+  final storageValue = globalContext['sessionStorage'];
+  if (storageValue is! JSObject) return false;
+  final storage = storageValue;
+  final result = storage.callMethodVarArgs<JSAny?>('getItem'.toJS, [
+    'nextr_kakao_redirect_result'.toJS,
+  ]);
+  final error = storage.callMethodVarArgs<JSAny?>('getItem'.toJS, [
+    'nextr_kakao_redirect_error'.toJS,
+  ]);
+  return (result is JSString && result.toDart.isNotEmpty) ||
+      (error is JSString && error.toDart.isNotEmpty);
+}
+
 JSObject _newObject() =>
     (globalContext['Object']! as JSFunction).callAsConstructor();
