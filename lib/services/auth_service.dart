@@ -1674,9 +1674,13 @@ class AuthService {
       );
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
-      return const AuthResult(
+      final detail = e.toString().replaceFirst('Bad state: ', '').trim();
+      final safeDetail = detail.isEmpty || detail.length > 240
+          ? '카카오 로그인에 실패했습니다. 다시 시도해주세요.'
+          : detail;
+      return AuthResult(
         success: false,
-        error: '카카오 로그인에 실패했습니다. 다시 시도해주세요.',
+        error: safeDetail,
       );
     }
 

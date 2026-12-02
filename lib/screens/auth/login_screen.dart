@@ -1195,7 +1195,7 @@ class _LoginScreenState extends State<LoginScreen>
         userProv.setLoading(false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(context.loc.t('카카오 로그인 오류 _', '카카오 로그인 오류: $e')),
+            content: Text('카카오 로그인 오류: $e'),
             backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
           ),

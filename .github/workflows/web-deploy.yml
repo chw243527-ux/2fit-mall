@@ -195,6 +195,15 @@ jobs:
           test -f "${BUILD_DIR}/naver_callback/index.html"
           test -f "${BUILD_DIR}/naver/index.html"
           test -f "${BUILD_DIR}/naver.html"
+      - name: Prepare Kakao OAuth callback page
+        run: |
+          set -euo pipefail
+          test -f web/kakao_callback.html
+          test -d "${BUILD_DIR}"
+          mkdir -p "${BUILD_DIR}/kakao_callback"
+          cp web/kakao_callback.html "${BUILD_DIR}/kakao_callback/index.html"
+          test -f "${BUILD_DIR}/kakao_callback.html"
+          test -f "${BUILD_DIR}/kakao_callback/index.html"
       - name: Prepare FCM service worker
         run: |
           set -euo pipefail
