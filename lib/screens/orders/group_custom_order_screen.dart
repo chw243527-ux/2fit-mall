@@ -928,7 +928,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                         const SizedBox(height: 2),
                         Text(
                           context.loc.t('색상변경_추가비용_없음', '색상 변경 (추가비용 없음)'),
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: AppColors.success,
