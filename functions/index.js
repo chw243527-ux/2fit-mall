@@ -1988,6 +1988,21 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
         cancelType,
         updatedAt: FieldValue.serverTimestamp(),
       }, { merge: true }).catch(() => {});
+      console.error('cancelSecurePayment finalization pending after Toss refund', {
+        orderId,
+        code: _errorCode(error, 'cancel-finalization-pending'),
+      });
+      // Toss 취소가 이미 성공했으므로 클라이언트에 결제 취소 실패로
+      // 표시하지 않습니다. reconciliation 배치가 주문 후처리를 재시도합니다.
+      res.status(200).json({
+        success: true,
+        orderId,
+        paymentStatus: 'refund_pending',
+        refundPending: true,
+        refundFinalizationRequired: true,
+        notice: '결제 취소는 완료되었으며 주문 상태를 정리하는 중입니다.',
+      });
+      return;
     }
     console.error('cancelSecurePayment failed', { orderId, code: _errorCode(error, 'cancel-failed') });
     res.status(400).json({ error: 'Payment cancellation could not be processed' });

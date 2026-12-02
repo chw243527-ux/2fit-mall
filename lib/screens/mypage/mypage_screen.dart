@@ -2368,7 +2368,13 @@ class _PcOrderCard extends StatelessWidget {
                         SnackBar(
                           content: Text(
                             [
-                              context.loc.t('주문이 취소되었습니다', '주문이 취소되었습니다.'),
+                              cancellation.refundPending
+                                  ? (cancellation.notice ??
+                                        '결제 취소는 완료되었으며 주문 상태를 정리하는 중입니다.')
+                                  : context.loc.t(
+                                      '주문이 취소되었습니다',
+                                      '주문이 취소되었습니다.',
+                                    ),
                               if (cancellation.noRefundNotice != null)
                                 cancellation.noRefundNotice!,
                               if (cancellation.couponNotice != null)
@@ -5531,7 +5537,13 @@ class _MobileOrderCard extends StatelessWidget {
                         SnackBar(
                           content: Text(
                             [
-                              context.loc.t('주문이 취소되었습니다', '주문이 취소되었습니다.'),
+                              cancellation.refundPending
+                                  ? (cancellation.notice ??
+                                        '결제 취소는 완료되었으며 주문 상태를 정리하는 중입니다.')
+                                  : context.loc.t(
+                                      '주문이 취소되었습니다',
+                                      '주문이 취소되었습니다.',
+                                    ),
                               if (cancellation.noRefundNotice != null)
                                 cancellation.noRefundNotice!,
                               if (cancellation.couponNotice != null)

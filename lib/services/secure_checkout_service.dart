@@ -88,6 +88,8 @@ class SecureCheckoutService {
       parser: (data) => PaymentCancellationResult(
         success: data['success'] == true,
         alreadyCancelled: data['alreadyCancelled'] == true,
+        refundPending: data['refundPending'] == true,
+        notice: data['notice'] as String?,
         couponNotice: data['couponNotice'] as String?,
         noRefund: data['noRefund'] == true,
         noRefundNotice: data['noRefundNotice'] as String?,
@@ -208,6 +210,8 @@ class SecurePaymentResult {
 class PaymentCancellationResult {
   final bool success;
   final bool alreadyCancelled;
+  final bool refundPending;
+  final String? notice;
   final String? couponNotice;
   final bool noRefund;
   final String? noRefundNotice;
@@ -216,6 +220,8 @@ class PaymentCancellationResult {
   const PaymentCancellationResult({
     required this.success,
     this.alreadyCancelled = false,
+    this.refundPending = false,
+    this.notice,
     this.couponNotice,
     this.noRefund = false,
     this.noRefundNotice,
