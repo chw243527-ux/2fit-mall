@@ -33,32 +33,55 @@ class CustomGuideScreen extends StatelessWidget {
               if (!showDesignGallery) ...[
                 _sectionTitle('단체주문하기', '상품을 선택하고 카테고리별 주문서를 작성하는 방법'),
                 const SizedBox(height: 12),
-                _step(1, '단체주문 상품 선택', '등록된 단체주문 상품 목록에서 주문할 상품을 선택합니다.'),
+                _step(
+                  1,
+                  '단체주문 상품 선택',
+                  '등록된 단체주문 상품을 선택합니다. 단체주문은 최소 5장 이상부터 가능합니다. 싱글렛·라운드티는 판매자 상담 후 결제하고, 그 외 카테고리는 쇼핑몰에서 주문서 작성 후 바로 결제합니다.',
+                ),
                 _step(
                   2,
-                  '주문서 작성',
-                  '단체주문은 5장 이상부터 가능합니다. 팀 정보, 색상, 사이즈와 필요한 옵션을 입력합니다.',
+                  '단체주문서 작성',
+                  '등록 상품은 상품을 선택한 뒤, 등록되지 않은 상품은 사이드바의 단체주문하기에서 작성합니다. 최소 5장 이상 수량을 선택한 후 팀명, 담당자 이름·연락처, 상품별 수량, 색상·색상코드, 사이즈별 수량, 성별, 사이즈표 외 사이즈, 키·몸무게, 로고·디자인 요구사항, 배송지와 기타 요청사항을 입력합니다.',
                 ),
                 _step(
                   3,
-                  '카테고리별 진행',
-                  '싱글렛·라운드티는 주문서를 다운로드하고, 그 외 카테고리는 쇼핑몰 장바구니에서 바로 결제합니다.',
+                  '카테고리별 주문 진행',
+                  '싱글렛·라운드티는 주문서 작성 후 다운로드하여 카카오채널로 전달합니다. 싱글렛·라운드티를 제외한 카테고리는 쇼핑몰 내부 주문서 작성 후 바로 결제합니다.',
                 ),
                 _step(
                   4,
                   '싱글렛·라운드티 주문서 전달',
-                  '다운로드한 주문서와 필요한 로고·디자인 파일을 카카오채널로 전송해 상담과 결제를 진행합니다.',
+                  '주문서를 주문날짜와 팀명 기준의 파일명으로 저장한 후, 필요한 로고·디자인 파일과 함께 카카오채널로 전송합니다. 판매자가 주문 내용과 금액을 확인합니다.',
                 ),
                 _step(
                   5,
-                  '결제 및 제작',
-                  '판매자 확인 후 결제를 진행하고, 디자인 확정 후 제작 기간은 약 2~3주입니다.',
+                  '상담완료 및 결제',
+                  '싱글렛·라운드티는 관리자가 상담완료로 변경하면 결제링크가 생성됩니다. 구매자는 카카오채널로 받은 링크 또는 마이페이지의 카드 결제하기 버튼으로 토스 결제를 진행합니다. 연락처가 회원 정보와 일치하면 결제 전 주문이 마이페이지에 표시됩니다.',
                 ),
-                _step(6, '디자인 수정', '디자인 수정은 총 2회까지 가능하며, 수정이 시작되면 취소할 수 없습니다.'),
+                _step(
+                  6,
+                  '결제 확인 및 디자인 수정중',
+                  '결제가 완료되면 결제 상태는 결제완료로 기록됩니다. 싱글렛·라운드티는 관리자가 결제를 확인한 후 주문 상태와 상담 상태를 디자인 수정중으로 직접 변경합니다. 이때부터 디자인 검토가 시작되어 주문취소가 불가합니다.',
+                ),
+                _step(
+                  7,
+                  '디자인 검토 및 수정',
+                  '판매자가 주문서와 디자인 요구사항을 확인해 제작용 디자인을 준비합니다. 디자인 수정은 1차와 2차를 포함해 최대 2회까지 가능하며, 최종 디자인이 확정되면 제작을 시작합니다.',
+                ),
+                _step(
+                  8,
+                  '상품 제작',
+                  '디자인 확정 후 일반적으로 약 2~3주가 소요됩니다. 원단·색상, 사이즈·수량, 로고·팀명 위치, 인쇄·자수·전사 상태, 봉제와 포장 수량을 확인합니다.',
+                ),
+                _step(
+                  9,
+                  '배송 준비 및 구매확정',
+                  '제작 완료 후 검수·포장하여 발송합니다. 주문 상태는 제작·준비 중 → 배송 중 → 배송 완료로 변경되며, 운송장번호가 등록되면 마이페이지에서 배송조회가 가능합니다. 상품 수령 후 구매확정을 진행합니다.',
+                ),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(4, 0, 4, 0),
                   child: Text(
-                    '※ 디자인 수정은 2회만 가능합니다.',
+                    '※ 색상 변경은 무료이며 심리스 등 별도 유료 옵션만 최종 금액에 반영됩니다. 디자인 수정은 최대 2회까지 가능합니다.',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -67,6 +90,8 @@ class CustomGuideScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
+                _flowSummaryCard(),
+                const SizedBox(height: 14),
                 _quantityPolicyCard(),
                 const SizedBox(height: 14),
                 _registeredDesignOrderCard(context),
@@ -275,6 +300,40 @@ class CustomGuideScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _flowSummaryCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '전체 제작 흐름',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            '상품 선택 → 주문서 작성 → 상담 및 금액 확정 → 결제 → 디자인 수정중 → 디자인 수정 최대 2회 → 디자인 확정 → 제작 2~3주 → 검수 및 발송 → 배송 완료 → 구매확정',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              height: 1.6,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
