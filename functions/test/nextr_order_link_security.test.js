@@ -15,6 +15,7 @@ const {
   buildAuditLog,
   isAllowedOrderStatusTransition,
   operationId,
+  summarizeTossCancellation,
 } = require('../nextr_order_link_security');
 
 test('normalizes Korean mobile numbers and accepts +82 format only when valid', () => {
@@ -81,6 +82,24 @@ test('allows only forward order status transitions', () => {
   assert.equal(isAllowedOrderStatusTransition('pending', 'pending'), true);
 });
 
+test('summarizes full and partial Toss cancellations without treating other states as canceled', () => {
+  assert.equal(summarizeTossCancellation({ status: 'DONE', totalAmount: 49000, balanceAmount: 49000 }), null);
+  assert.deepEqual(
+    summarizeTossCancellation({ status: 'CANCELED', totalAmount: 49000, balanceAmount: 0 }),
+    {
+      status: 'CANCELED', totalAmount: 49000, balanceAmount: 0,
+      refundedAmount: 49000, fullyCanceled: true,
+    },
+  );
+  assert.deepEqual(
+    summarizeTossCancellation({ status: 'PARTIAL_CANCELED', totalAmount: 49000, balanceAmount: 10000 }),
+    {
+      status: 'PARTIAL_CANCELED', totalAmount: 49000, balanceAmount: 10000,
+      refundedAmount: 39000, fullyCanceled: false,
+    },
+  );
+});
+
 test('creates stable, sanitized idempotency operation IDs', () => {
   assert.equal(operationId('refund', 'ORD-123'), 'refund_ORD-123');
   assert.equal(operationId('refund/unsafe', 'ORD/123'), 'refundunsafe_ORD123');
@@ -124,4 +143,6 @@ test('keeps payment recovery and webhook idempotency contracts wired', () => {
   assert.match(functions, /crypto\.timingSafeEqual/);
   assert.match(functions, /cleanupExpiredNextrGroupPaymentLinks/);
   assert.match(functions, /Idempotency-Key/);
+  assert.match(functions, /reconcileTossCanceledOrders/);
+  assert.match(functions, /_fetchTossPaymentByOrderId/);
 });

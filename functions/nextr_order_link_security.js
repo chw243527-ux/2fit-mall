@@ -30,6 +30,21 @@ function operationId(kind, orderId) {
   return `${safeKind}_${safeOrderId}`;
 }
 
+function summarizeTossCancellation(payment) {
+  const status = String(payment?.status || '').trim().toUpperCase();
+  if (!['CANCELED', 'PARTIAL_CANCELED'].includes(status)) return null;
+  const totalAmount = Math.max(0, Math.floor(Number(payment?.totalAmount || 0)));
+  const balanceAmount = Math.max(0, Math.floor(Number(payment?.balanceAmount || 0)));
+  const refundedAmount = Math.max(0, totalAmount - balanceAmount);
+  return {
+    status,
+    totalAmount,
+    balanceAmount,
+    refundedAmount,
+    fullyCanceled: status === 'CANCELED' || balanceAmount === 0,
+  };
+}
+
 function normalizePhone(value) {
   const digits = String(value || '').replace(/[^0-9]/g, '');
   const normalized = digits.startsWith('82') ? `0${digits.slice(2)}` : digits;
@@ -106,4 +121,5 @@ module.exports = {
   ORDER_STATUS_TRANSITIONS,
   isAllowedOrderStatusTransition,
   operationId,
+  summarizeTossCancellation,
 };

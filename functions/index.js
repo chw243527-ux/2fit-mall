@@ -20,6 +20,7 @@ const {
   rateLimitDecision,
   buildAuditLog: buildNextrOrderLinkAudit,
   operationId: nextrOperationId,
+  summarizeTossCancellation,
 } = require('./nextr_order_link_security');
 // Custom Token 서명 계정을 명시해 Functions 기본 계정 선택 불일치를 방지합니다.
 const FIREBASE_TOKEN_SIGNER = 'firebase-adminsdk-fbsvc@fit-mall.iam.gserviceaccount.com';
@@ -2155,6 +2156,81 @@ async function _fetchTossPayment(paymentKey) {
   return data;
 }
 
+async function _fetchTossPaymentByOrderId(orderId) {
+  const secret = TOSS_SECRET_KEY.value();
+  if (!secret || !orderId) throw new Error('Payment service is not configured');
+  const response = await fetch(
+    `https://api.tosspayments.com/v1/payments/orders/${encodeURIComponent(orderId)}`,
+    { headers: { Authorization: `Basic ${Buffer.from(`${secret}:`).toString('base64')}` } },
+  );
+  const data = await response.json();
+  if (!response.ok) throw new Error(`Toss order lookup failed: ${response.status}`);
+  return data;
+}
+
+async function _reconcileTossCancellation(orderRef, order, toss) {
+  const cancellation = summarizeTossCancellation(toss);
+  if (!cancellation) return false;
+  if (String(toss.orderId || '').trim() !== orderRef.id) {
+    throw new Error('Toss payment order ID does not match the shop order');
+  }
+  if (cancellation.totalAmount !== Math.max(0, Math.floor(Number(order.totalAmount || 0)))) {
+    throw new Error('Toss payment amount does not match the shop order');
+  }
+
+  const cancelReason = String(
+    toss.cancels?.[toss.cancels.length - 1]?.cancelReason || '토스페이먼츠 결제 취소',
+  ).slice(0, 200);
+  await db.runTransaction(async (tx) => {
+    const latest = await tx.get(orderRef);
+    const latestOrder = latest.data() || {};
+    if (!latest.exists) throw new Error('Shop order not found');
+
+    const common = {
+      paymentKey: toss.paymentKey || latestOrder.paymentKey || null,
+      tossStatus: cancellation.status,
+      tossLastReconciledAt: FieldValue.serverTimestamp(),
+      tossCancellationSource: 'toss-reconciliation',
+      tossCancellationReason: cancelReason,
+      refundAmount: cancellation.refundedAmount,
+      refundTotalAmount: cancellation.refundedAmount,
+      updatedAt: FieldValue.serverTimestamp(),
+    };
+    if (!cancellation.fullyCanceled) {
+      tx.update(orderRef, {
+        ...common,
+        paymentStatus: 'partially_refunded',
+        refundStatus: 'partial_completed',
+      });
+      return;
+    }
+
+    // 재고·혜택 복원 함수는 marker와 멱등 문서로 중복 복원을 방지합니다.
+    await _restoreOrderStock(tx, orderRef, latestOrder);
+    const benefitRestore = await _restoreCommittedBenefits(
+      tx,
+      String(latestOrder.userId || '').trim(),
+      orderRef.id,
+      latestOrder,
+    );
+    tx.update(orderRef, {
+      ...common,
+      status: 'cancelled',
+      paymentStatus: 'refunded',
+      refundStatus: 'completed',
+      cancelReason,
+      cancelType: 'toss_dashboard',
+      noRefund: false,
+      restoredCouponIds: benefitRestore.restoredCouponIds,
+      eventCouponNotRestored: benefitRestore.eventCouponIds.length > 0,
+      eventCouponIds: benefitRestore.eventCouponIds,
+      cancelledAt: FieldValue.serverTimestamp(),
+      refundedAt: FieldValue.serverTimestamp(),
+    });
+  });
+  return true;
+}
+
 async function _finalizeRecoveredPayment(intentId, intent, toss) {
   if (!intent || toss?.orderId !== intentId || Number(toss.totalAmount) !== Number(intent.amount)) {
     throw new Error('Recovered payment does not match secure intent');
@@ -2219,6 +2295,49 @@ exports.reconcilePaymentIntents = onSchedule({ schedule: 'every 10 minutes', sec
     }
   }
 });
+
+// 토스 대시보드에서 직접 취소·부분취소한 결제를 주기적으로 조회해
+// 쇼핑몰 주문 상태·재고·쿠폰·포인트와 동기화합니다.
+exports.reconcileTossCanceledOrders = onSchedule(
+  { schedule: 'every 15 minutes', secrets: [TOSS_SECRET_KEY] },
+  async () => {
+    const snapshot = await db.collection('orders')
+      .where('paymentStatus', 'in', ['paid', 'partially_refunded', 'refund_pending', 'awaiting_deposit'])
+      .limit(100)
+      .get();
+    let checked = 0;
+    let synchronized = 0;
+    for (const doc of snapshot.docs) {
+      const order = doc.data() || {};
+      try {
+        const paymentKey = String(order.paymentKey || '').trim();
+        const toss = paymentKey
+          ? await _fetchTossPayment(paymentKey)
+          : await _fetchTossPaymentByOrderId(doc.id);
+        checked += 1;
+        const cancellation = summarizeTossCancellation(toss);
+        if (!cancellation) {
+          await doc.ref.update({
+            tossStatus: String(toss.status || 'UNKNOWN').slice(0, 40),
+            tossLastReconciledAt: FieldValue.serverTimestamp(),
+          });
+          continue;
+        }
+        if (await _reconcileTossCancellation(doc.ref, order, toss)) synchronized += 1;
+      } catch (error) {
+        await doc.ref.update({
+          tossLastReconciledAt: FieldValue.serverTimestamp(),
+          tossReconciliationError: _errorCode(error, 'toss-cancellation-reconciliation-failed'),
+        }).catch(() => {});
+        console.error('reconcileTossCanceledOrders failed', {
+          orderId: doc.id,
+          code: _errorCode(error, 'toss-cancellation-reconciliation-failed'),
+        });
+      }
+    }
+    console.log(`reconcileTossCanceledOrders: checked=${checked}, synchronized=${synchronized}`);
+  },
+);
 
 exports.getPaymentReconciliation = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
   if (req.method !== 'POST') { res.status(405).json({ error: 'Method Not Allowed' }); return; }
