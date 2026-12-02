@@ -1674,17 +1674,11 @@ class AuthService {
       );
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
-      final detail = e
-          .toString()
-          .replaceFirst('Bad state: ', '')
-          .trim();
+      final detail = e.toString().replaceFirst('Bad state: ', '').trim();
       final safeDetail = detail.isEmpty || detail.length > 240
           ? '카카오 로그인에 실패했습니다. 다시 시도해주세요.'
           : detail;
-      return AuthResult(
-        success: false,
-        error: safeDetail,
-      );
+      return AuthResult(success: false, error: safeDetail);
     }
 
     if (kDebugMode) debugPrint('✅ 카카오 토큰 발급 성공');
