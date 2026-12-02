@@ -1899,7 +1899,9 @@ class _PcOrderCard extends StatelessWidget {
         isGroup &&
         (order.status == OrderStatus.pending ||
             order.status == OrderStatus.confirmed) &&
-        order.designRevisionDeadline == null;
+        order.designRevisionDeadline == null &&
+        !order.isPaymentPending &&
+        !order.isDesignReview;
     final canCancel = canCancelReadyMade || canCancelGroup;
     // 단체주문 취소불가: 디자인이 이미 발송됐거나(designRevisionDeadline != null) processing 이상
     final cancelBlockedByDesign =
@@ -1907,7 +1909,8 @@ class _PcOrderCard extends StatelessWidget {
         !canCancelGroup &&
         (order.status == OrderStatus.pending ||
             order.status == OrderStatus.confirmed ||
-            order.status == OrderStatus.processing) &&
+            order.status == OrderStatus.processing ||
+            order.status == OrderStatus.designReview) &&
         !(order.status == OrderStatus.cancelled ||
             order.status == OrderStatus.refunded);
     // 구매확정 여부 (수동 or 3일 자동)
@@ -2497,6 +2500,20 @@ class _PcOrderCard extends StatelessWidget {
                   ),
                 );
 
+                if (order.isPaymentPending &&
+                    order.paymentLinkUrl?.isNotEmpty == true) {
+                  row1.add(
+                    _ActionBtn(
+                      icon: Icons.payment_rounded,
+                      label: '카드 결제하기',
+                      color: AppColors.primary,
+                      onTap: () => launchUrl(
+                        Uri.parse(order.paymentLinkUrl!),
+                        mode: LaunchMode.platformDefault,
+                      ),
+                    ),
+                  );
+                }
                 if (canCancel) {
                   btns.add(
                     _ActionBtn(
@@ -2520,7 +2537,9 @@ class _PcOrderCard extends StatelessWidget {
                           content: Text(
                             context.loc.t(
                               '디자인 수정이 시작된 이후에는 취소가 불가합니다 고객센터로 문의해 주세요',
-                              '디자인 수정이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
+                              order.isDesignReview
+                                  ? '결제 확인 후 디자인확인중으로 전환되어 주문취소가 불가합니다.'
+                                  : '디자인 수정이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
                             ),
                           ),
                         ),
@@ -2655,8 +2674,12 @@ class _PcOrderCard extends StatelessWidget {
     switch (s) {
       case OrderStatus.pending:
         return AppColors.warning;
+      case OrderStatus.pendingPayment:
+        return AppColors.primary;
       case OrderStatus.confirmed:
         return AppColors.info;
+      case OrderStatus.designReview:
+        return AppColors.warning;
       case OrderStatus.processing:
         return AppColors.accentStrong;
       case OrderStatus.shipped:
@@ -5051,7 +5074,9 @@ class _MobileOrderCard extends StatelessWidget {
         isGroup &&
         (order.status == OrderStatus.pending ||
             order.status == OrderStatus.confirmed) &&
-        order.designRevisionDeadline == null;
+        order.designRevisionDeadline == null &&
+        !order.isPaymentPending &&
+        !order.isDesignReview;
     final canCancel = (canCancelReadyMade || canCancelGroup) && !hasTracking;
     // 단체주문 취소불가: 디자인이 이미 발송됐거나(designRevisionDeadline != null) processing 이상
     final cancelBlockedByDesign =
@@ -5059,7 +5084,8 @@ class _MobileOrderCard extends StatelessWidget {
         !canCancelGroup &&
         (order.status == OrderStatus.pending ||
             order.status == OrderStatus.confirmed ||
-            order.status == OrderStatus.processing) &&
+            order.status == OrderStatus.processing ||
+            order.status == OrderStatus.designReview) &&
         !(order.status == OrderStatus.cancelled ||
             order.status == OrderStatus.refunded);
     // 교환/반품 기간 체크: deliveredAt 기준 7일 이내 (null이면 createdAt 기준)
@@ -5649,7 +5675,21 @@ class _MobileOrderCard extends StatelessWidget {
                     ),
                   );
                   // 주문취소
-                  if (canCancel) {
+                  if (order.isPaymentPending &&
+                    order.paymentLinkUrl?.isNotEmpty == true) {
+                  row1.add(
+                    _ActionBtn(
+                      icon: Icons.payment_rounded,
+                      label: '카드 결제하기',
+                      color: AppColors.primary,
+                      onTap: () => launchUrl(
+                        Uri.parse(order.paymentLinkUrl!),
+                        mode: LaunchMode.platformDefault,
+                      ),
+                    ),
+                  );
+                }
+                if (canCancel) {
                     row1.add(
                       _ActionBtn(
                         icon: Icons.cancel_outlined,
@@ -5673,7 +5713,9 @@ class _MobileOrderCard extends StatelessWidget {
                             content: Text(
                               context.loc.t(
                                 '디자인 수정이 시작된 이후에는 취소가 불가합니다 고객센터로 문의해 주세요',
-                                '디자인 수정이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
+                                order.isDesignReview
+                                  ? '결제 확인 후 디자인확인중으로 전환되어 주문취소가 불가합니다.'
+                                  : '디자인 수정이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
                               ),
                             ),
                           ),
@@ -5849,8 +5891,12 @@ class _MobileOrderCard extends StatelessWidget {
     switch (s) {
       case OrderStatus.pending:
         return AppColors.warning;
+      case OrderStatus.pendingPayment:
+        return AppColors.primary;
       case OrderStatus.confirmed:
         return AppColors.info;
+      case OrderStatus.designReview:
+        return AppColors.warning;
       case OrderStatus.processing:
         return AppColors.accentStrong;
       case OrderStatus.shipped:

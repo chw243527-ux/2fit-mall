@@ -13848,7 +13848,10 @@ class _AdminScreenState extends State<AdminScreen>
     switch (s) {
       case OrderStatus.pending:
         return const Color(0xFFFF8F00);
+      case OrderStatus.pendingPayment:
+        return AppColors.primary;
       case OrderStatus.confirmed:
+      case OrderStatus.designReview:
         return AppColors.info;
       case OrderStatus.processing:
         return AppColors.primary;

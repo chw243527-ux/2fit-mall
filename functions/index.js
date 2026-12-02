@@ -3729,6 +3729,13 @@ function nextrMoney(value) {
   const n = Number(value);
   return Number.isSafeInteger(n) && n > 0 ? n : 0;
 }
+function isNextrConsultationPaymentProduct(product) {
+  const category = String(product?.category || '').trim().toLowerCase();
+  const name = String(product?.name || '').trim().toLowerCase();
+  return (category.includes('싱글렛') || category.includes('라운드티') ||
+    name.includes('싱글렛') || name.includes('라운드티')) &&
+    !category.includes('세트') && !name.includes('세트');
+}
 function nextrExpiry(value) {
   const hours = Math.floor(Number(value || 72));
   return Math.min(168, Math.max(1, Number.isFinite(hours) ? hours : 72));
@@ -3824,6 +3831,8 @@ exports.createNextrGroupPaymentLink = onRequest({ cors: PAYMENT_CORS }, async (r
       : Math.max(0, amount - shippingFee);
     const token = crypto.randomBytes(32).toString('base64url');
     const linkId = `nextr-${crypto.randomBytes(10).toString('hex')}`;
+    const consultationPayment = isNextrConsultationPaymentProduct(product) && Boolean(linkedUserId);
+    const preOrderId = consultationPayment ? createNextrOrderId() : null;
     const now = new Date();
     const expiresAt = new Date(now.getTime() + nextrExpiry(req.body?.expiryHours) * 60 * 60 * 1000);
     const link = {
@@ -3837,8 +3846,24 @@ exports.createNextrGroupPaymentLink = onRequest({ cors: PAYMENT_CORS }, async (r
       createdBy: req.adminUid, createdByEmail: req.adminEmail,
       createdAt: FieldValue.serverTimestamp(), expiresAt,
       paidAt: null, orderId: null, paymentKey: null,
+      consultationPayment, preOrderId,
     };
     await db.collection('nextr_group_payment_links').doc(linkId).set(link);
+    if (consultationPayment) {
+      await db.collection('orders').doc(preOrderId).set({
+        id: preOrderId, brand: 'NEXTR', orderType: 'group', status: 'pending_payment',
+        paymentStatus: 'pending', paymentMethod: '카드 결제', paymentLinkId: linkId,
+        paymentLinkUrl: nextrPublicLink(token), groupInquiryId: inquiryId || null,
+        groupOrderNumber: groupOrderNumber || null, userId: linkedUserId,
+        userName: name, userPhone: phone, ordererPhone: phone,
+        userEmail: linkedUserEmail, userAddress: address, subtotal, shippingFee,
+        totalAmount: amount, items: [{ productId, productName: link.productName,
+          quantity, price: unitPrice, size: '단체', color: '', imageUrl: link.productImage,
+          customOptions: { orderType: 'group', paymentLinkId: linkId } }],
+        memo: memo || null, createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    }
     res.json({ success: true, linkId, url: nextrPublicLink(token), amount, expiresAt: expiresAt.toISOString(), orderName: `${link.productName} ${quantity}장` });
   } catch (error) {
     console.error('createNextrGroupPaymentLink failed:', { code: _errorCode(error, 'nextr-link-create-failed') });
@@ -3875,7 +3900,7 @@ exports.prepareNextrGroupPayment = onRequest({ cors: PAYMENT_CORS }, async (req,
     }
   }
   if (link.status !== 'active' || expiresMs <= Date.now()) return res.status(409).json({ error: '만료되었거나 사용할 수 없는 결제 링크입니다.' });
-  const orderId = createNextrOrderId();
+  const orderId = link.preOrderId || createNextrOrderId();
   await db.runTransaction(async (tx) => {
     const current = await tx.get(ref); const latest = current.data() || {};
     if (latest.status !== 'active' || (latest.expiresAt?.toDate?.()?.getTime() || 0) <= Date.now()) throw new Error('link-unavailable');
@@ -3917,12 +3942,12 @@ exports.confirmNextrGroupPayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors:
     const latest = await tx.get(intentRef); if (latest.data()?.status === 'confirmed') return;
     if (latest.data()?.status !== 'approving') throw new Error('intent-state-changed');
     const orderRef = db.collection('orders').doc(orderId);
-    tx.set(orderRef, { id: orderId, brand: 'NEXTR', orderType: 'group', status: 'confirmed', paymentStatus: 'paid', paymentMethod: '카드 결제', paymentKey, userId: link.linkedUserId || null, userName: link.customerName, userPhone: link.customerPhone, ordererPhone: link.customerPhone, userEmail: link.linkedUserEmail || '', userAddress: link.deliveryAddress, subtotal: link.subtotal, shippingFee: link.shippingFee, totalAmount: link.amount, items: [{ productId: link.productId, productName: link.productName, quantity: link.quantity, price: link.unitPrice, size: '단체', color: '', imageUrl: link.productImage, customOptions: { orderType: 'group', paymentLinkId: link.linkId, cashDiscountExcluded: true } }], memo: link.memo || null, paymentLinkId: link.linkId, groupOrderNumber: link.groupOrderNumber || null, groupInquiryId: link.inquiryId || null, paidAt: FieldValue.serverTimestamp(), createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    tx.set(orderRef, { id: orderId, brand: 'NEXTR', orderType: 'group', status: link.consultationPayment ? 'design_review' : 'confirmed', paymentStatus: 'paid', paymentMethod: '카드 결제', paymentKey, userId: link.linkedUserId || null, userName: link.customerName, userPhone: link.customerPhone, ordererPhone: link.customerPhone, userEmail: link.linkedUserEmail || '', userAddress: link.deliveryAddress, subtotal: link.subtotal, shippingFee: link.shippingFee, totalAmount: link.amount, items: [{ productId: link.productId, productName: link.productName, quantity: link.quantity, price: link.unitPrice, size: '단체', color: '', imageUrl: link.productImage, customOptions: { orderType: 'group', paymentLinkId: link.linkId, cashDiscountExcluded: true } }], memo: link.memo || null, paymentLinkId: link.linkId, groupOrderNumber: link.groupOrderNumber || null, groupInquiryId: link.inquiryId || null, paidAt: FieldValue.serverTimestamp(), createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     tx.update(intentRef, { status: 'confirmed', paymentKey, confirmedAt: FieldValue.serverTimestamp() });
     tx.update(linkSnap.ref, { status: 'paid', orderId, paymentKey, paidAt: FieldValue.serverTimestamp() });
     if (link.inquiryId) {
       const inquiryRef = db.collection('group_order_inquiries').doc(link.inquiryId);
-      tx.update(inquiryRef, { status: 'paid', paidOrderId: orderId, paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+      tx.update(inquiryRef, { status: link.consultationPayment ? 'design_review' : 'paid', paidOrderId: orderId, paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     }
     });
   } catch (error) {
@@ -3952,7 +3977,7 @@ async function _reconcileNextrGroupIntent(intentSnap, secret) {
     if (latest.data()?.status !== 'recovery_required') return;
     const orderRef = db.collection('orders').doc(intent.orderId);
     tx.set(orderRef, {
-      id: intent.orderId, brand: 'NEXTR', orderType: 'group', status: 'confirmed', paymentStatus: 'paid',
+      id: intent.orderId, brand: 'NEXTR', orderType: 'group', status: link.consultationPayment ? 'design_review' : 'confirmed', paymentStatus: 'paid',
       paymentMethod: '카드 결제', paymentKey, userId: link.linkedUserId || null, userName: link.customerName,
       userPhone: link.customerPhone, ordererPhone: link.customerPhone, userEmail: link.linkedUserEmail || '',
       userAddress: link.deliveryAddress, subtotal: link.subtotal, shippingFee: link.shippingFee,
@@ -3967,7 +3992,7 @@ async function _reconcileNextrGroupIntent(intentSnap, secret) {
     tx.update(linkRef, { status: 'paid', orderId: intent.orderId, paymentKey, paidAt: FieldValue.serverTimestamp() });
     if (link.inquiryId) {
       tx.set(db.collection('group_order_inquiries').doc(link.inquiryId), {
-        status: 'paid', paidOrderId: intent.orderId, paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+        status: link.consultationPayment ? 'design_review' : 'paid', paidOrderId: intent.orderId, paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
       }, { merge: true });
     }
   });

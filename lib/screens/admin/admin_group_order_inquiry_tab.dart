@@ -30,8 +30,10 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
     'submitted' => '접수 완료',
     'reviewing' => '확인 중',
     'revision_requested' => '보완 요청',
+    'consultation_complete' => '상담완료',
     'payment_pending' => '결제 대기',
     'paid' => '결제 완료',
+    'design_review' => '디자인확인중',
     'cancelled' => '취소',
     _ => status.isEmpty ? '접수 완료' : status,
   };
@@ -39,6 +41,8 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
   Color _statusColor(String status) => switch (status) {
     'paid' => AppColors.success,
     'payment_pending' => AppColors.primary,
+    'consultation_complete' => AppColors.primary,
+    'design_review' => AppColors.warning,
     'revision_requested' => AppColors.warning,
     'cancelled' => AppColors.error,
     _ => AppColors.info,
@@ -159,6 +163,10 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
                   DropdownMenuItem(value: 'all', child: Text('전체')),
                   DropdownMenuItem(value: 'submitted', child: Text('접수 완료')),
                   DropdownMenuItem(value: 'reviewing', child: Text('확인 중')),
+                  DropdownMenuItem(
+                    value: 'consultation_complete',
+                    child: Text('상담완료'),
+                  ),
                   DropdownMenuItem(
                     value: 'payment_pending',
                     child: Text('결제 대기'),
@@ -359,8 +367,10 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
                           'submitted',
                           'reviewing',
                           'revision_requested',
+                          'consultation_complete',
                           'payment_pending',
                           'paid',
+                          'design_review',
                           'processing',
                           'shipped',
                           'delivered',
@@ -383,10 +393,18 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
                         child: Text('보완 요청'),
                       ),
                       DropdownMenuItem(
+                        value: 'consultation_complete',
+                        child: Text('상담완료'),
+                      ),
+                      DropdownMenuItem(
                         value: 'payment_pending',
                         child: Text('결제 대기'),
                       ),
                       DropdownMenuItem(value: 'paid', child: Text('결제 완료')),
+                      DropdownMenuItem(
+                        value: 'design_review',
+                        child: Text('디자인확인중'),
+                      ),
                       DropdownMenuItem(
                         value: 'processing',
                         child: Text('제작·준비 중'),
@@ -435,6 +453,30 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
                   : () async {
                       setDialogState(() {});
                       try {
+                        if (selectedStatus == 'consultation_complete' &&
+                            generatedUrl == null) {
+                          final value = int.tryParse(
+                            amount.text.replaceAll(',', '').trim(),
+                          );
+                          if (value == null || value < 100) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    '상담완료로 변경하려면 최종 결제금액을 입력해 주세요.',
+                                  ),
+                                ),
+                              );
+                            }
+                            return;
+                          }
+                          await _createAndSendLink(doc, value, memo.text.trim(),
+                              (url) {
+                            generatedUrl = url;
+                            setDialogState(() {});
+                          });
+                          if (generatedUrl == null) return;
+                        }
                         await doc.reference.update({
                           'status': selectedStatus,
                           'trackingNumber': tracking.text.trim(),

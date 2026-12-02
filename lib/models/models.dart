@@ -725,6 +725,11 @@ class OrderModel {
   /// 현금영수증 번호 (전화번호 or 사업자번호)
   final String? cashReceiptNum;
 
+  /// 결제링크 기반 단체주문 결제 상태와 링크 정보
+  final String? paymentStatus;
+  final String? paymentLinkId;
+  final String? paymentLinkUrl;
+
   /// 추가제작 가능 마감일 (주문완료 후 7일)
   DateTime get additionalOrderDeadline =>
       createdAt.add(const Duration(days: 7));
@@ -764,6 +769,9 @@ class OrderModel {
     this.deliveredAt,
     this.paymentKey,
     this.cashReceiptNum,
+    this.paymentStatus,
+    this.paymentLinkId,
+    this.paymentLinkUrl,
   });
 
   /// 자동 구매확정 여부 (배송완료 후 3일 경과)
@@ -888,6 +896,13 @@ class OrderModel {
   /// 신규 단체주문 여부 (추가제작 제외)
   bool get isNewGroupOrder => isGroupOrder && !isAdditionalOrder;
 
+  bool get isPaymentPending =>
+      paymentStatus == 'pending' || status == OrderStatus.pendingPayment;
+
+  bool get isDesignReview =>
+      status == OrderStatus.designReview ||
+      customOptions?['consultationStatus'] == 'design_review';
+
   /// 단체주문 디자인수정요청 가능 여부.
   /// 1차는 주문 후 7일, 2차는 1차 수정본 확인 후 7일만 허용한다.
   bool get canRequestDesignRevision =>
@@ -978,6 +993,9 @@ class OrderModel {
       deliveredAt: deliveredAt ?? this.deliveredAt,
       paymentKey: paymentKey ?? this.paymentKey,
       cashReceiptNum: cashReceiptNum ?? this.cashReceiptNum,
+      paymentStatus: paymentStatus,
+      paymentLinkId: paymentLinkId,
+      paymentLinkUrl: paymentLinkUrl,
     );
   }
 
@@ -1012,6 +1030,9 @@ class OrderModel {
       'designRevisionDeadline': designRevisionDeadline?.toIso8601String(),
       if (paymentKey != null) 'paymentKey': paymentKey,
       if (cashReceiptNum != null) 'cashReceiptNum': cashReceiptNum,
+      if (paymentStatus != null) 'paymentStatus': paymentStatus,
+      if (paymentLinkId != null) 'paymentLinkId': paymentLinkId,
+      if (paymentLinkUrl != null) 'paymentLinkUrl': paymentLinkUrl,
     };
   }
 }
@@ -1053,7 +1074,9 @@ class OrderItem {
 
 enum OrderStatus {
   pending,
+  pendingPayment,
   confirmed,
+  designReview,
   processing,
   shipped,
   delivered,
@@ -1067,8 +1090,12 @@ extension OrderStatusExtension on OrderStatus {
     switch (this) {
       case OrderStatus.pending:
         return '주문 대기';
+      case OrderStatus.pendingPayment:
+        return '결제 대기';
       case OrderStatus.confirmed:
         return '주문 확인';
+      case OrderStatus.designReview:
+        return '디자인확인중';
       case OrderStatus.processing:
         return '제작/준비 중';
       case OrderStatus.shipped:

@@ -1301,7 +1301,10 @@ class _GroupOrderTestScreenState extends State<GroupOrderTestScreen> {
     switch (s) {
       case OrderStatus.pending:
         return AppColors.warning;
+      case OrderStatus.pendingPayment:
+        return AppColors.primary;
       case OrderStatus.confirmed:
+      case OrderStatus.designReview:
         return AppColors.info;
       case OrderStatus.processing:
         return AppColors.accentStrong;

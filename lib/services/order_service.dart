@@ -634,6 +634,9 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
     if (order.paymentKey != null) map['paymentKey'] = order.paymentKey;
     if (order.cashReceiptNum != null)
       map['cashReceiptNum'] = order.cashReceiptNum;
+    if (order.paymentStatus != null) map['paymentStatus'] = order.paymentStatus;
+    if (order.paymentLinkId != null) map['paymentLinkId'] = order.paymentLinkId;
+    if (order.paymentLinkUrl != null) map['paymentLinkUrl'] = order.paymentLinkUrl;
     return map;
   }
 
@@ -687,9 +690,15 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
       createdAt = DateTime.now();
     }
 
-    final statusStr = data['status'] as String? ?? 'pending';
+    final statusStr = (data['status'] as String? ?? 'pending')
+        .replaceAll('-', '_');
+    final normalizedStatus = switch (statusStr) {
+      'pending_payment' => 'pendingPayment',
+      'design_review' => 'designReview',
+      _ => statusStr,
+    };
     final status = OrderStatus.values.firstWhere(
-      (s) => s.name == statusStr,
+      (s) => s.name == normalizedStatus,
       orElse: () => OrderStatus.pending,
     );
 
@@ -856,6 +865,9 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
           : null,
       paymentKey: data['paymentKey'] as String?,
       cashReceiptNum: data['cashReceiptNum'] as String?,
+      paymentStatus: data['paymentStatus'] as String?,
+      paymentLinkId: data['paymentLinkId'] as String?,
+      paymentLinkUrl: data['paymentLinkUrl'] as String?,
       items: _parseItems(data),
     );
   }
@@ -930,9 +942,15 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
   }
 
   static OrderModel _orderFromMap(Map<String, dynamic> data) {
-    final statusStr = data['status'] as String? ?? 'pending';
+    final statusStr = (data['status'] as String? ?? 'pending')
+        .replaceAll('-', '_');
+    final normalizedStatus = switch (statusStr) {
+      'pending_payment' => 'pendingPayment',
+      'design_review' => 'designReview',
+      _ => statusStr,
+    };
     final status = OrderStatus.values.firstWhere(
-      (s) => s.name == statusStr,
+      (s) => s.name == normalizedStatus,
       orElse: () => OrderStatus.pending,
     );
     return OrderModel(
@@ -983,6 +1001,9 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
           : null,
       paymentKey: data['paymentKey'] as String?,
       cashReceiptNum: data['cashReceiptNum'] as String?,
+      paymentStatus: data['paymentStatus'] as String?,
+      paymentLinkId: data['paymentLinkId'] as String?,
+      paymentLinkUrl: data['paymentLinkUrl'] as String?,
       items: (data['items'] as List? ?? []).map((i) {
         final item = Map<String, dynamic>.from(i as Map);
         return OrderItem(
