@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../utils/navigation_helper.dart';
 import '../../utils/theme.dart';
@@ -32,33 +31,30 @@ class CustomGuideScreen extends StatelessWidget {
               _hero(context),
               const SizedBox(height: 24),
               if (!showDesignGallery) ...[
-                _sectionTitle('단체주문하기', '등록 디자인으로 주문하거나 팀 맞춤 제작을 상담하는 방법'),
+                _sectionTitle('단체주문하기', '상품을 선택하고 카테고리별 주문서를 작성하는 방법'),
                 const SizedBox(height: 12),
-                _step(1, '판매자에게 문의하기', '상품 상세페이지의 버튼을 선택하면 주문 수량을 입력할 수 있습니다.'),
+                _step(1, '단체주문 상품 선택', '등록된 단체주문 상품 목록에서 주문할 상품을 선택합니다.'),
                 _step(
                   2,
-                  '주문 수량 선택',
-                  '단체주문은 5장 이상부터 가능합니다. 5~9장은 5인용, 10장 이상은 10인용 엑셀 주문서가 선택됩니다.',
+                  '주문서 작성',
+                  '단체주문은 5장 이상부터 가능합니다. 팀 정보, 색상, 사이즈와 필요한 옵션을 입력합니다.',
                 ),
                 _step(
                   3,
-                  '카카오채널 상담 연결',
-                  '수량을 선택한 뒤 카카오채널 상담으로 문의해 주세요. 상품명·상품 ID·상품 유형·상담 수량을 함께 전달하면 상담이 빠릅니다.',
+                  '카테고리별 진행',
+                  '싱글렛·라운드티는 주문서를 다운로드하고, 그 외 카테고리는 쇼핑몰 장바구니에서 바로 결제합니다.',
                 ),
-                _step(4, '엑셀 주문서 작성', '앱에서는 엑셀 앱으로 열고, 웹에서는 다운로드한 주문서를 작성합니다.'),
+                _step(
+                  4,
+                  '싱글렛·라운드티 주문서 전달',
+                  '다운로드한 주문서와 필요한 로고·디자인 파일을 카카오채널로 전송해 상담과 결제를 진행합니다.',
+                ),
                 _step(
                   5,
-                  '주문서·로고 파일 전달',
-                  '작성한 주문서와 로고·디자인 파일을 카카오채널 상담으로 전달합니다. 자동 연동되지 않는 파일은 판매자가 주문 상세에 수동 첨부합니다.',
+                  '결제 및 제작',
+                  '판매자 확인 후 결제를 진행하고, 디자인 확정 후 제작 기간은 약 2~3주입니다.',
                 ),
-                _step(
-                  6,
-                  '판매자 확인 및 디자인 제작',
-                  '판매자가 주문서와 파일을 확인한 후 디자인을 제작하여 구매자에게 전달합니다.',
-                ),
-                _step(7, '디자인 수정', '디자인 수정은 총 2회까지 가능합니다.'),
-                _step(8, '최종 확정 및 제작', '최종 확정된 디자인으로 제작을 시작합니다.'),
-                _step(9, '배송', '제작 시작 후 전체 제작 기간은 약 2~3주입니다.'),
+                _step(6, '디자인 수정', '디자인 수정은 총 2회까지 가능하며, 수정이 시작되면 취소할 수 없습니다.'),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(4, 0, 4, 0),
                   child: Text(
@@ -75,7 +71,7 @@ class CustomGuideScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 _registeredDesignOrderCard(context),
                 const SizedBox(height: 20),
-                _kakaoConsultButton(context),
+                _groupOrderButton(context),
               ] else ...[
                 _sectionTitle('OUR TEAMS', '우리 쇼핑몰에서 구매한 팀들의 실제 착용 사진'),
                 const SizedBox(height: 12),
@@ -178,7 +174,7 @@ class CustomGuideScreen extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           const Text(
-            '단체주문 상품에서 원하는 등록 디자인을 선택하고 상품명·상품 ID를 확인하세요. 수량을 정한 뒤 아래 카카오채널 상담하기에서 해당 정보를 함께 전달하면 됩니다.',
+            '등록 상품을 선택해도 일반 단체주문과 동일한 카테고리별 주문서를 작성합니다. 싱글렛·라운드티는 파일을 다운로드하고, 그 외 상품은 쇼핑몰에서 바로 결제합니다.',
             style: TextStyle(
               fontSize: 12,
               height: 1.55,
@@ -209,48 +205,29 @@ class CustomGuideScreen extends StatelessWidget {
     );
   }
 
-  Widget _kakaoConsultButton(BuildContext context) {
+  Widget _groupOrderButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 52,
       child: ElevatedButton.icon(
-        onPressed: () => _openKakaoChannel(context),
-        icon: const Icon(Icons.chat_bubble_rounded, size: 19),
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const GroupOrderOnlyScreen()),
+        ),
+        icon: const Icon(Icons.checkroom_rounded, size: 19),
         label: const Text(
-          '상담하기',
+          '단체주문하기',
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFFFE000),
-          foregroundColor: const Color(0xFF3C1E1E),
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
         ),
       ),
-    );
-  }
-
-  Future<void> _openKakaoChannel(BuildContext context) async {
-    final appUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
-    final webUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
-    try {
-      if (await canLaunchUrl(appUrl)) {
-        await launchUrl(appUrl);
-      } else if (await canLaunchUrl(webUrl)) {
-        await launchUrl(webUrl, mode: LaunchMode.externalApplication);
-      } else if (context.mounted) {
-        _showLaunchError(context);
-      }
-    } catch (_) {
-      if (context.mounted) _showLaunchError(context);
-    }
-  }
-
-  void _showLaunchError(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('카카오채널을 열 수 없습니다. 잠시 후 다시 시도해 주세요.')),
     );
   }
 

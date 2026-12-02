@@ -89,6 +89,24 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         p.name.contains(context.loc.t('타이즈', '타이즈'));
   }
 
+  bool get _isSingletProduct {
+    final label =
+        '${widget.product.name} ${widget.product.category} '
+                '${widget.product.middleCategory} ${widget.product.subCategory}'
+            .toLowerCase()
+            .replaceAll(' ', '');
+    return label.contains('싱글렛') || label.contains('singlet');
+  }
+
+  bool get _isSeamless => _fabricType == '심리스 (무봉제)';
+
+  double get _fabricExtra => _isSeamless
+      ? (_isSingletProduct
+                ? 6000
+                : (AppConstants.fabricTypePrices[_fabricType] ?? 0))
+            .toDouble()
+      : 0.0;
+
   @override
   void initState() {
     super.initState();
@@ -214,17 +232,24 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
             },
           )
           .toList();
+      final colorHex = _selectedColorValue == null
+          ? null
+          : _colorToHex(_selectedColorValue!);
+      final colorExtra = AppConstants.freeColors.contains(_selectedColor)
+          ? 0.0
+          : 20000.0;
+      final fabricExtra = _fabricExtra;
+      final options = {
+        'colorName': _selectedColor,
+        'colorHex': colorHex,
+        'bottomLength': _selectedBottomLength,
+        'fabricType': _fabricType,
+        'fabricWeight': _fabricWeight,
+        'fabricExtra': fabricExtra,
+        'seamless': _isSeamless,
+      };
 
-      // 싱글렛·라운드티는 기존처럼 문의 데이터를 판매자에게 접수합니다.
       if (!widget.sellerInquiry) {
-        final colorHex = _selectedColorValue == null
-            ? null
-            : _colorToHex(_selectedColorValue!);
-        final colorExtra = AppConstants.freeColors.contains(_selectedColor)
-            ? 0.0
-            : 20000.0;
-        final fabricExtra = (AppConstants.fabricTypePrices[_fabricType] ?? 0)
-            .toDouble();
         final customOptions = <String, dynamic>{
           'orderType': 'group',
           'teamName': _teamNameCtrl.text.trim(),
@@ -238,15 +263,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           'fabricType': _fabricType,
           'fabric': _fabricType,
           'fabricWeight': _fabricWeight,
+          'fabricExtra': fabricExtra,
+          'seamless': _isSeamless,
           'mainColor': _selectedColor,
           'colorHex': colorHex,
-          'options': {
-            'colorName': _selectedColor,
-            'colorHex': colorHex,
-            'bottomLength': _selectedBottomLength,
-            'fabricType': _fabricType,
-            'fabricWeight': _fabricWeight,
-          },
+          'options': options,
           'bottomLength': _selectedBottomLength,
           'memo': _memoCtrl.text.trim(),
           'productCategory': widget.product.category,
@@ -256,7 +277,6 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
               ? widget.product.sectionImages['design'] ?? []
               : [],
         };
-
         context.read<CartProvider>().addItem(
           widget.product,
           '단체주문',
@@ -288,15 +308,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           'managerName': _managerNameCtrl.text.trim(),
           'phone': _phoneCtrl.text.trim(),
           'email': _emailCtrl.text.trim(),
-          'options': {
-            'colorName': _selectedColor,
-            'colorHex': _selectedColorValue == null
-                ? null
-                : _colorToHex(_selectedColorValue!),
-            'bottomLength': _selectedBottomLength,
-            'fabricType': _fabricType,
-            'fabricWeight': _fabricWeight,
-          },
+          'options': options,
           'members': members,
           'design': {
             'selectedDesignImages': widget.includeDesignImages
@@ -319,11 +331,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         context: context,
         barrierDismissible: false,
         builder: (_) => AlertDialog(
-          title: const Text('주문서 접수 완료'),
+          title: const Text('주문서 다운로드 준비 완료'),
           content: SelectableText(
             '주문번호: $orderNumber\n\n'
-            '${fileName == null ? '주문서 파일 생성에 실패했습니다. 화면의 입력 내용을 기준으로 상담해 주세요.' : '주문서 파일: $fileName\n'}'
-            '주문번호가 복사되었습니다. 주문서 파일과 주문번호를 카카오채널로 전송해 주세요.',
+            '${fileName == null ? '주문서 파일 생성에 실패했습니다. 입력 내용을 기준으로 카카오채널에 문의해 주세요.' : '주문서 파일: $fileName\n'}'
+            '주문서 파일과 주문번호를 카카오채널로 전송해 주세요.',
           ),
           actions: [
             TextButton(
@@ -1119,7 +1131,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         Row(
           children: AppConstants.fabricTypes.map((f) {
             final sel = _fabricType == f;
-            final extra = AppConstants.fabricTypePrices[f] ?? 0;
+            final extra = f == '심리스 (무봉제)'
+                ? (_isSingletProduct
+                      ? 6000
+                      : (AppConstants.fabricTypePrices[f] ?? 0))
+                : 0;
             return Expanded(
               child: GestureDetector(
                 onTap: () => setState(() => _fabricType = f),
@@ -1734,7 +1750,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     final unitPrice = widget.product.price.toInt();
     final optionExtra =
         (AppConstants.freeColors.contains(_selectedColor) ? 0 : 20000) +
-        (AppConstants.fabricTypePrices[_fabricType] ?? 0);
+        _fabricExtra;
     final subtotal = (unitPrice + optionExtra) * total;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -1764,7 +1780,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                   ),
                 ),
                 Text(
-                  '${_fmt(subtotal)}${loc.wonUnit}',
+                  '${_fmt(subtotal.round())}${loc.wonUnit}',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
@@ -1789,7 +1805,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                 _isSubmitting
                     ? '주문서 제출 중...'
                     : widget.sellerInquiry
-                    ? loc.customSubmitBtn
+                    ? '주문서 다운로드하기'
                     : '주문서 작성 후 결제하기',
                 style: const TextStyle(
                   fontSize: 16,

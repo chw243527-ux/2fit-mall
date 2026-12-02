@@ -11809,6 +11809,13 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
           '${widget.product.subCategory} ${widget.product.name}'.contains(
             context.loc.t('숏쇼츠', '숏쇼츠'),
           ));
+  bool get _hideTightsPocketOption {
+    final length = _length ?? '';
+    return _isTaiz &&
+        (length.contains('2.5부') ||
+            length.contains('5부') ||
+            length.contains(context.loc.t('숏쇼츠', '숏쇼츠')));
+  }
 
   /// 세트 상품 여부 (상의/하의 사이즈 각각 선택)
   bool get _isSetProduct =>
@@ -11940,7 +11947,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
     final colorExtra = needsColor ? widget.calcExtraForColor(colorValue) : 0.0;
     // 기성품 하의: 주머니 제거 선택 시 -10,000원
     final pocketDiscount =
-        _isReadyMadeBottom && !_isTightsShorts && _removePocket
+        _isReadyMadeBottom && !_hideTightsPocketOption && _removePocket
         ? -10000.0
         : 0.0;
     setState(() {
@@ -11957,7 +11964,8 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
         'length': _length ?? '-',
         'gender': _gender ?? '-',
         'extra': colorExtra + pocketDiscount,
-        'removePocket': _isReadyMadeBottom && _removePocket,
+        'removePocket':
+            _isReadyMadeBottom && !_hideTightsPocketOption && _removePocket,
       });
       // 옵션 초기화 (새 옵션 선택)
       _topSize = null;
@@ -12760,50 +12768,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                     SizedBox(height: r.h(16)),
                   ],
 
-                  // ══════════════════════════════
-                  // [3-A] 기성품 하의 전용: 주머니 옵션
-                  // ══════════════════════════════
-                  if (_isTightsShorts) ...[
-                    _sectionTitle(
-                      context.loc.t('주머니_옵션', '주머니 옵션'),
-                      required: false,
-                    ),
-                    SizedBox(height: r.h(8)),
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(r.w(12)),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceGray,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.lock_outline_rounded,
-                            size: 16,
-                            color: AppColors.textSecondary,
-                          ),
-                          SizedBox(width: r.w(8)),
-                          Expanded(
-                            child: Text(
-                              context.loc.t(
-                                '타이즈_숏쇼츠는_주머니를_선택할_수_없습니다',
-                                '타이즈 숏쇼츠는 주머니를 선택할 수 없습니다.',
-                              ),
-                              style: TextStyle(
-                                fontSize: r.sp(12),
-                                color: AppColors.textSecondary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: r.h(16)),
-                  ],
-                  if (_isReadyMadeBottom && !_isTightsShorts) ...[
+                  if (_isReadyMadeBottom && !_hideTightsPocketOption) ...[
                     _sectionTitle(
                       context.loc.t('주머니_옵션', '주머니 옵션'),
                       required: false,
