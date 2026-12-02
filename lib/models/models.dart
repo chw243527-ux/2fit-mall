@@ -1095,7 +1095,7 @@ extension OrderStatusExtension on OrderStatus {
       case OrderStatus.confirmed:
         return '주문 확인';
       case OrderStatus.designReview:
-        return '디자인확인중';
+        return '디자인 수정중';
       case OrderStatus.processing:
         return '제작/준비 중';
       case OrderStatus.shipped:

@@ -67,7 +67,7 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
       OrderStatus.pending => '접수·입금 대기',
       OrderStatus.pendingPayment => '결제 대기',
       OrderStatus.confirmed => '주문 확인',
-      OrderStatus.designReview => '디자인확인중',
+      OrderStatus.designReview => '디자인 수정중',
       OrderStatus.processing => '제작·준비 중',
       OrderStatus.shipped => '배송 중',
       OrderStatus.delivered => '배송 완료',

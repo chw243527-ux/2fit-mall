@@ -33,7 +33,7 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
     'consultation_complete' => '상담완료',
     'payment_pending' => '결제 대기',
     'paid' => '결제 완료',
-    'design_review' => '디자인확인중',
+    'design_review' => '디자인 수정중',
     'cancelled' => '취소',
     _ => status.isEmpty ? '접수 완료' : status,
   };
@@ -403,7 +403,7 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
                       DropdownMenuItem(value: 'paid', child: Text('결제 완료')),
                       DropdownMenuItem(
                         value: 'design_review',
-                        child: Text('디자인확인중'),
+                        child: Text('디자인 수정중'),
                       ),
                       DropdownMenuItem(
                         value: 'processing',
