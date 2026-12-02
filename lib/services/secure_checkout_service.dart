@@ -109,10 +109,8 @@ class SecureCheckoutService {
         recoveryRequired: data['recoveryRequired'] == true,
         error: data['error'] as String?,
       ),
-      onFailure: (message) => PaymentFailureRecoveryResult(
-        success: false,
-        error: message,
-      ),
+      onFailure: (message) =>
+          PaymentFailureRecoveryResult(success: false, error: message),
     );
   }
 
