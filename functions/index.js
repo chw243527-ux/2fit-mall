@@ -982,16 +982,23 @@ exports.exchangeKakaoCode = onRequest(
       return;
     }
     try {
+      const tokenParams = {
+        grant_type: 'authorization_code',
+        client_id: KAKAO_REST_API_KEY.value().trim(),
+        redirect_uri: redirectUri,
+        code: code.trim(),
+        client_secret: KAKAO_CLIENT_SECRET.value().trim(),
+      };
+      const tokenBody = Object.entries(tokenParams)
+        .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+        .join('&');
       const tokenResponse = await fetch('https://kauth.kakao.com/oauth/token', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
-        body: new URLSearchParams({
-          grant_type: 'authorization_code',
-          client_id: KAKAO_REST_API_KEY.value(),
-          redirect_uri: redirectUri,
-          code,
-          client_secret: KAKAO_CLIENT_SECRET.value(),
-        }),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8',
+        },
+        body: tokenBody,
       });
       const token = await tokenResponse.json();
       if (!tokenResponse.ok || !token.access_token) {
