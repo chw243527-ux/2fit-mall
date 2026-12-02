@@ -229,7 +229,9 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
     if (orderId.isEmpty) return;
     // 실패 리디렉션만으로는 토스 승인이 완료됐을 수 있으므로
     // 일반 주문 취소 API를 호출하지 않습니다.
-    final result = await SecureCheckoutService.releaseFailedPaymentIntent(orderId);
+    final result = await SecureCheckoutService.releaseFailedPaymentIntent(
+      orderId,
+    );
     if (!mounted || !result.recoveryRequired) return;
     setState(() {
       _recoveryRequired = true;
