@@ -1310,6 +1310,58 @@ class OrderExcelService {
     return _insertImagesIntoXlsx(baseBytes, imagesToInsert);
   }
 
+  /// 이미 생성된 XLSX의 특정 시트에 원격 이미지들을 삽입한다.
+  /// 이미지 다운로드에 실패한 항목은 건너뛰고 원본 XLSX는 그대로 반환한다.
+  static Future<Uint8List> embedImageUrlsIntoXlsx(
+    Uint8List xlsxBytes, {
+    required String sheetName,
+    required List<String> imageUrls,
+    required List<int> rows,
+    required List<int> columns,
+    int widthPx = 260,
+    int heightPx = 195,
+  }) async {
+    if (imageUrls.isEmpty ||
+        rows.length != imageUrls.length ||
+        columns.length != imageUrls.length) {
+      return xlsxBytes;
+    }
+
+    final images = <_ImageToInsert>[];
+    for (var i = 0; i < imageUrls.length; i++) {
+      final url = imageUrls[i].trim();
+      if (url.isEmpty) continue;
+      final image = _ImageToInsert(
+        url: url,
+        sheetName: sheetName,
+        row: rows[i],
+        col: columns[i],
+        widthPx: widthPx,
+        heightPx: heightPx,
+        label: '디자인이미지${i + 1}',
+      );
+      try {
+        final response = await http
+            .get(Uri.parse(url))
+            .timeout(const Duration(seconds: 15));
+        if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
+          image.bytes = response.bodyBytes;
+          final contentType = response.headers['content-type'] ?? '';
+          image.ext =
+              contentType.contains('png') || url.toLowerCase().contains('.png')
+              ? 'png'
+              : 'jpeg';
+          images.add(image);
+        }
+      } catch (_) {
+        // 이미지 다운로드 실패 시 URL/텍스트가 포함된 주문서만 생성한다.
+      }
+    }
+
+    if (images.isEmpty) return xlsxBytes;
+    return _insertImagesIntoXlsx(xlsxBytes, images);
+  }
+
   // ─────────────────────────────────────────────────────────────
   // xlsx ZIP에 이미지를 직접 삽입하는 유틸 함수
   // ─────────────────────────────────────────────────────────────

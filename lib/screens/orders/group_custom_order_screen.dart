@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../../utils/app_localizations.dart';
@@ -20,6 +21,7 @@ import '../../utils/web_utils.dart'
 
 import '../../utils/theme.dart';
 import '../../services/group_order_inquiry_service.dart';
+import '../../services/order_excel_service.dart';
 
 // ══════════════════════════════════════════════════════════════
 // 단체 커스텀 오더 화면
@@ -636,6 +638,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       );
       final fileName =
           '단체주문서_${dateText}_${safeTeamName.isEmpty ? '팀명미입력' : safeTeamName}.xlsx';
+      final designUrls = (widget.product.sectionImages['design'] ?? [])
+          .map((url) => url.trim())
+          .where((url) => url.isNotEmpty)
+          .toSet()
+          .toList();
       final rows = <List<String>>[
         ['주문번호', orderNumber],
         ['상품명', widget.product.name],
@@ -650,20 +657,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         ['원단', _fabricType],
         ['원단 중량', _fabricWeight],
         ['메모', _memoCtrl.text.trim()],
-        [],
-        [
-          '번호',
-          '이름',
-          '성별',
-          '상의 사이즈',
-          '하의 사이즈',
-          '키(cm)',
-          '몸무게(kg)',
-          '허리(cm)',
-          '허벅지(cm)',
-          '개인 메모',
-        ],
       ];
+      final designImageRows = <int>[];
       for (final row in rows) {
         final rowIndex = sheet.maxRows;
         for (var i = 0; i < row.length; i++) {
@@ -673,6 +668,62 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           cell.value = TextCellValue(row[i]);
           if (row == rows.last) cell.cellStyle = headerStyle;
         }
+      }
+
+      // 상세페이지 등록 디자인의 URL은 텍스트로 남기고, 별도 영역에 원본
+      // 이미지를 삽입한다. 이미지 다운로드 실패 시에도 URL과 주문 내용은 유지된다.
+      for (var i = 0; i < designUrls.length; i++) {
+        final urlRowIndex = sheet.maxRows;
+        final urlRow = ['디자인 이미지 ${i + 1} URL', designUrls[i]];
+        for (var column = 0; column < urlRow.length; column++) {
+          sheet
+              .cell(
+                CellIndex.indexByColumnRow(
+                  columnIndex: column,
+                  rowIndex: urlRowIndex,
+                ),
+              )
+              .value = TextCellValue(
+            urlRow[column],
+          );
+        }
+
+        final imageRowIndex = sheet.maxRows;
+        final labelCell = sheet.cell(
+          CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: imageRowIndex),
+        );
+        labelCell.value = TextCellValue('디자인 이미지 ${i + 1}');
+        labelCell.cellStyle = headerStyle;
+        sheet.merge(
+          CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: imageRowIndex),
+          CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: imageRowIndex),
+        );
+        sheet.setRowHeight(imageRowIndex, 210);
+        designImageRows.add(imageRowIndex + 1);
+      }
+
+      final memberHeaderRowIndex = sheet.maxRows;
+      const memberHeaders = [
+        '번호',
+        '이름',
+        '성별',
+        '상의 사이즈',
+        '하의 사이즈',
+        '키(cm)',
+        '몸무게(kg)',
+        '허리(cm)',
+        '허벅지(cm)',
+        '개인 메모',
+      ];
+      for (var i = 0; i < memberHeaders.length; i++) {
+        final cell = sheet.cell(
+          CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: memberHeaderRowIndex,
+          ),
+        );
+        cell.value = TextCellValue(memberHeaders[i]);
+        cell.cellStyle = headerStyle;
       }
       for (final member in members) {
         final rowIndex = sheet.maxRows;
@@ -700,14 +751,23 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       }
       final bytes = excel.encode();
       if (bytes == null) throw Exception('주문서 파일을 만들 수 없습니다.');
+      final embeddedBytes = designUrls.isEmpty
+          ? Uint8List.fromList(bytes)
+          : await OrderExcelService.embedImageUrlsIntoXlsx(
+              Uint8List.fromList(bytes),
+              sheetName: '단체주문서',
+              imageUrls: designUrls,
+              rows: designImageRows,
+              columns: List<int>.filled(designImageRows.length, 1),
+            );
       const mimeType =
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       if (kIsWeb) {
-        downloadFileWeb(Uint8List.fromList(bytes), fileName, mimeType);
+        downloadFileWeb(embeddedBytes, fileName, mimeType);
       } else {
         final dir = await getTemporaryDirectory();
         final file = File('${dir.path}/$fileName');
-        await file.writeAsBytes(bytes, flush: true);
+        await file.writeAsBytes(embeddedBytes, flush: true);
         await SharePlus.instance.share(
           ShareParams(
             files: [XFile(file.path, mimeType: mimeType, name: fileName)],
