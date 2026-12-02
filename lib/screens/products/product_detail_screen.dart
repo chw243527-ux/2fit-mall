@@ -84,6 +84,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         (haystack.contains('싱글렛') || haystack.contains('singlet'));
   }
 
+  static const _seamlessPatternAsset =
+      'assets/images/nextr_seamless_uniform_pattern.png';
+
+  /// 상품명·분류·소재·설명에 심리스 표기가 있는 상품만 유니폼 패턴
+  /// 기본 이미지를 적용합니다.
+  bool _isSeamlessProduct(ProductModel product) {
+    final label = [
+      product.name,
+      product.category,
+      product.middleCategory,
+      product.subCategory,
+      product.material,
+      product.description,
+    ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    return label.contains('심리스') || label.contains('seamless');
+  }
+
   /// 단체주문 시 판매자 문의로 처리하는 상품군입니다.
   /// 싱글렛과 라운드티만 이 흐름을 사용하고, 나머지는 쇼핑몰 내부
   /// 주문서와 결제로 진행합니다.
@@ -5223,8 +5240,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     );
   }
 
-  Widget _buildSectionImageSlider(String sectionKey) {
-    final imgs = _sectionImages[sectionKey] ?? [];
+  Widget _buildSectionImageSlider(String sectionKey, {List<String>? images}) {
+    final imgs = images ?? _sectionImages[sectionKey] ?? [];
     if (imgs.isEmpty) return const SizedBox.shrink();
 
     final r = Responsive.of(context);
@@ -5247,13 +5264,20 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   margin: EdgeInsets.only(
                     bottom: index == imgs.length - 1 ? 0 : r.h(8),
                   ),
-                  child: NetImage(
-                    imgs[index],
-                    width: width,
-                    height: height,
-                    fit: BoxFit.contain,
-                    backgroundColor: Colors.white,
-                  ),
+                  child: imgs[index].startsWith('assets/')
+                      ? Image.asset(
+                          imgs[index],
+                          width: width,
+                          height: height,
+                          fit: BoxFit.contain,
+                        )
+                      : NetImage(
+                          imgs[index],
+                          width: width,
+                          height: height,
+                          fit: BoxFit.contain,
+                          backgroundColor: Colors.white,
+                        ),
                 ),
               ),
           ],
@@ -6083,7 +6107,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final sections = orderedKeys
         .where(
           (key) =>
-              !_sectionCatalogConfigured || _activeSectionKeys.contains(key),
+              !_sectionCatalogConfigured ||
+              _activeSectionKeys.contains(key) ||
+              (key == 'pattern_guide' && _isSeamlessProduct(product)),
         )
         .map((key) => _buildManagedOnlySection(key, isAdmin))
         .whereType<Widget>()
@@ -6190,7 +6216,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         .where((key) => key != 's6') // 사이즈표는 별도 공통 영역에서 유지
         .where(
           (key) =>
-              !_sectionCatalogConfigured || _activeSectionKeys.contains(key),
+              !_sectionCatalogConfigured ||
+              _activeSectionKeys.contains(key) ||
+              (key == 'pattern_guide' && _isSeamlessProduct(product)),
         )
         .map((key) => _buildManagedOnlySection(key, isAdmin))
         .whereType<Widget>()
@@ -6204,7 +6232,14 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   }
 
   Widget? _buildManagedOnlySection(String sectionKey, bool isAdmin) {
-    final images = _sectionImages[sectionKey] ?? const <String>[];
+    final storedImages = _sectionImages[sectionKey] ?? const <String>[];
+    final useSeamlessPatternFallback =
+        !isAdmin &&
+        sectionKey == 'pattern_guide' &&
+        _isSeamlessProduct(widget.product);
+    final images = useSeamlessPatternFallback
+        ? <String>[_seamlessPatternAsset, ...storedImages]
+        : storedImages;
     // 섹션 본문은 반드시 현재 상품에 저장된 내용만 사용합니다.
     // 전역 카탈로그 설명은 관리자 편집용 기본 문구일 뿐, 다른 상품의
     // 상세페이지에 콘텐츠로 상속되면 안 됩니다.
@@ -6214,7 +6249,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 '')
             .trim();
     final title =
-        (_sectionTitles[sectionKey] ?? _sectionLabels[sectionKey] ?? sectionKey)
+        (_sectionTitles[sectionKey] ??
+                _sectionLabels[sectionKey] ??
+                (sectionKey == 'pattern_guide' ? '유니폼 패턴' : sectionKey))
             .trim();
 
     // 상품별 설명이나 이미지가 저장되지 않은 섹션은 고객 화면에
@@ -6301,7 +6338,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             SizedBox(height: r.h(18)),
             isAdmin
                 ? _buildAdminImageSection(sectionKey, title, true)
-                : _buildSectionImageSlider(sectionKey),
+                : _buildSectionImageSlider(sectionKey, images: images),
           ],
           if (images.isEmpty && description.isEmpty && isAdmin)
             Padding(
