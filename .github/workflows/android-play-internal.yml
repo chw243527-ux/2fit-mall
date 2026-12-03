@@ -70,7 +70,9 @@ jobs:
           fi
           test -n "$sdkmanager_path"
           yes | "$sdkmanager_path" --licenses >/dev/null 2>&1 || true
-          "$sdkmanager_path" "platforms;android-36"
+          "$sdkmanager_path" \
+            "platforms;android-36" \
+            "ndk;27.0.12077973"
 
       - name: Install Flutter dependencies
         run: flutter pub get
