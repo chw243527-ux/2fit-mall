@@ -98,6 +98,21 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     return label.contains('싱글렛') || label.contains('singlet');
   }
 
+  /// 단체주문서에서 색상 선택을 노출하는 상품은 타이즈 2.5부·5부로
+  /// 제한합니다. 싱글렛·라운드티를 포함한 그 외 상품에는 색상 입력을
+  /// 표시하거나 주문 데이터에 저장하지 않습니다.
+  bool get _showsColorSelection {
+    final label =
+        '${widget.product.name} ${widget.product.category} '
+                '${widget.product.middleCategory} ${widget.product.subCategory}'
+            .toLowerCase()
+            .replaceAll(RegExp(r'\s+'), '');
+    final isTights = label.contains('타이즈') || label.contains('tights');
+    final isTwoPointFiveBu = label.contains('2.5부') || label.contains('2_5부');
+    final isFiveBu = label.contains('5부');
+    return isTights && (isTwoPointFiveBu || isFiveBu);
+  }
+
   bool get _isSeamless => _fabricType == '심리스 (무봉제)';
 
   double get _fabricExtra => _isSeamless
@@ -116,9 +131,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       context.read<LanguageProvider>().triggerTranslation();
     });
     // 팔레트의 첫 번째 색상(K 블랙)으로 기본값 설정
-    final first = AppColorPalette.registeredColors.first;
-    _selectedColor = first['name'] as String;
-    _selectedColorValue = Color(first['hex'] as int);
+    if (_showsColorSelection) {
+      final first = AppColorPalette.registeredColors.first;
+      _selectedColor = first['name'] as String;
+      _selectedColorValue = Color(first['hex'] as int);
+    }
     if (_needsBottomLength) {
       _selectedBottomLength = AppConstants.bottomLengths.first['label'];
     }
@@ -177,7 +194,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       _showSnack('단체주문은 5장 이상부터 가능합니다.');
       return false;
     }
-    if (_selectedColor == null) {
+    if (_showsColorSelection && _selectedColor == null) {
       _showSnack(loc.selectColorHint);
       return false;
     }
@@ -231,14 +248,14 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
             },
           )
           .toList();
-      final colorHex = _selectedColorValue == null
+      final colorHex = !_showsColorSelection || _selectedColorValue == null
           ? null
           : _colorToHex(_selectedColorValue!);
       // 단체주문은 어떤 색상을 선택해도 색상 변경 추가금이 없습니다.
       const colorExtra = 0.0;
       final fabricExtra = _fabricExtra;
       final options = {
-        'colorName': _selectedColor,
+        'colorName': _showsColorSelection ? _selectedColor : null,
         'colorHex': colorHex,
         'bottomLength': _selectedBottomLength,
         'fabricType': _fabricType,
@@ -263,7 +280,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           'fabricWeight': _fabricWeight,
           'fabricExtra': fabricExtra,
           'seamless': _isSeamless,
-          'mainColor': _selectedColor,
+          'mainColor': _showsColorSelection ? _selectedColor : null,
           'colorHex': colorHex,
           'options': options,
           'bottomLength': _selectedBottomLength,
@@ -278,7 +295,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         context.read<CartProvider>().addItem(
           widget.product,
           '단체주문',
-          _selectedColor ?? '',
+          _showsColorSelection ? (_selectedColor ?? '') : '',
           quantity: _persons.length,
           extraPrice: colorExtra + fabricExtra,
           customOptions: customOptions,
@@ -400,12 +417,14 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                           if (widget.includeDesignImages)
                             _buildDesignImageSection(),
 
-                          // ── 색상 선택 ──
-                          _buildSectionCard(
-                            title: loc.colorSelect2,
-                            child: _buildColorSection(),
-                          ),
-                          const SizedBox(height: 16),
+                          // ── 색상 선택: 타이즈 2.5부·5부만 표시 ──
+                          if (_showsColorSelection) ...[
+                            _buildSectionCard(
+                              title: loc.colorSelect2,
+                              child: _buildColorSection(),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
 
                           // ── 원단 / 무게 ──
                           _buildSectionCard(
@@ -670,7 +689,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         ['연락처', _phoneCtrl.text.trim()],
         ['이메일', _emailCtrl.text.trim()],
         ['총수량', '${members.length}'],
-        ['색상', '${_selectedColor ?? ''} ${_colorToHex(_selectedColorValue!)}'],
+        if (_showsColorSelection)
+          [
+            '색상',
+            '${_selectedColor ?? ''} ${_colorToHex(_selectedColorValue!)}',
+          ],
         ['하의 길이', _selectedBottomLength ?? ''],
         ['원단', _fabricType],
         ['원단 중량', _fabricWeight],
