@@ -35,7 +35,8 @@ concurrency:
 env:
   FLUTTER_VERSION: '3.38.0'
   PACKAGE_NAME: 'com.twofit.twofit'
-  VERSION_CODE_BASE: '1000'
+  # 기존 Play 배포 이력의 versionCode보다 낮아지지 않도록 충분히 높은 기준을 사용합니다.
+  VERSION_CODE_BASE: '100000'
 
 jobs:
   build-and-upload:
