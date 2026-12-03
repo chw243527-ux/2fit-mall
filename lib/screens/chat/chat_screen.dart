@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../utils/theme.dart';
 import '../../utils/constants.dart';
 import '../../utils/app_localizations.dart';
@@ -42,6 +44,8 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
+  // 기존 내부 채팅 코드는 관리자 이전 데이터 호환을 위해 남겨두되 고객 화면에는 노출하지 않습니다.
+  static const bool _useKakaoChannelOnly = true;
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final List<ChatMessage> _messages = [];
@@ -51,6 +55,7 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _faqExpanded = true;
   bool _isChatCompleted = false; // 상담 완료 여부
   bool _initialMessageSent = false;
+  bool _isOpeningKakao = false;
 
   // ── Firestore 실시간 채팅
   String? _roomId;
@@ -63,11 +68,45 @@ class _ChatScreenState extends State<ChatScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // 언어 변경 시 번역 트리거
-      context.read<LanguageProvider>().triggerTranslation();
-
-      _initFirestoreChat();
+      _openKakaoChannel();
+      if (!_useKakaoChannelOnly) {
+        context.read<LanguageProvider>().triggerTranslation();
+        _initFirestoreChat();
+      }
     });
+  }
+
+  /// 쇼핑몰 내부 채팅은 사용하지 않고 모든 상담을 카카오채널로 연결합니다.
+  /// 상품 상담처럼 전달할 문구가 있으면 카카오채널에 붙여넣을 수 있도록 복사합니다.
+  Future<void> _openKakaoChannel() async {
+    if (!mounted || _isOpeningKakao) return;
+    _isOpeningKakao = true;
+
+    final initialMessage = widget.initialMessage?.trim();
+    var opened = false;
+    try {
+      if (initialMessage != null && initialMessage.isNotEmpty) {
+        await Clipboard.setData(ClipboardData(text: initialMessage));
+      }
+
+      final uri = Uri.parse(AppConstants.kakaoChannelUrl);
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+    if (!mounted) return;
+
+    setState(() => _isOpeningKakao = false);
+    final message = initialMessage != null && initialMessage.isNotEmpty
+        ? opened
+              ? '상담 내용이 복사되었습니다. 카카오채널에 붙여넣어 보내주세요.'
+              : '상담 내용은 복사되었습니다. 아래 버튼으로 카카오채널을 열어주세요.'
+        : opened
+        ? '카카오채널을 열었습니다.'
+        : '카카오채널을 열지 못했습니다. 아래 버튼을 눌러 다시 시도해 주세요.';
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   // Firestore 채팅방 초기화 및 실시간 메시지 수신
@@ -517,6 +556,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_useKakaoChannelOnly) {
+      return _buildKakaoChannelPage(context);
+    }
+
     // ignore: unused_local_variable
     final loc = context.watch<LanguageProvider>().loc;
     final width = MediaQuery.of(context).size.width;
@@ -1288,6 +1331,92 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildKakaoChannelPage(BuildContext context) {
+    final hasCopiedMessage = widget.initialMessage?.trim().isNotEmpty ?? false;
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4F6FA),
+      appBar: AppBar(
+        title: const Text('카카오채널 상담'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          onPressed: () => goBackOrHome(context),
+        ),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Card(
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFFE000),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.chat_bubble_rounded,
+                        color: Colors.black,
+                        size: 32,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      '모든 상담은 카카오채널에서 진행합니다.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      hasCopiedMessage
+                          ? '상담 내용이 클립보드에 복사되었습니다.\n카카오채널에서 붙여넣어 보내주세요.'
+                          : '상품 문의, 단체주문, 배송 및 교환·반품 상담을\n카카오채널로 빠르게 문의해 주세요.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        height: 1.6,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _openKakaoChannel,
+                        icon: const Icon(Icons.open_in_new_rounded),
+                        label: const Text('카카오채널 열기'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFFFE000),
+                          foregroundColor: Colors.black,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

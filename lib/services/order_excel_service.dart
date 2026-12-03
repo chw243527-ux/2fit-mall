@@ -1894,6 +1894,29 @@ class OrderExcelService {
         ? adjustedHex
         : _getColorHex(mainColor);
 
+    final quantity = persons.isNotEmpty
+        ? persons.length
+        : (order.groupCount ??
+              order.items.fold<int>(0, (total, item) => total + item.quantity));
+    final calculatedSubtotal = order.items.fold<double>(
+      0,
+      (total, item) => total + item.price * item.quantity,
+    );
+    final optionExtraPerItem =
+        double.tryParse(
+          (opts['fabricExtra'] ?? opts['optionExtra'] ?? 0)
+              .toString()
+              .replaceAll(',', ''),
+        ) ??
+        0;
+    final optionExtraTotal = optionExtraPerItem * quantity;
+    final baseSubtotal = calculatedSubtotal - optionExtraTotal;
+    final discountAmount = (calculatedSubtotal - order.totalAmount).clamp(
+      0,
+      double.infinity,
+    );
+    final totalAmount = order.totalAmount + order.shippingFee;
+
     // 기본 정보 섹션 헤더
     int infoStartRow = imgRow + 1;
     _setCell(summarySheet, imgRow, 0, '▶ 주문 정보', style: sectionStyle);
@@ -1968,6 +1991,18 @@ class OrderExcelService {
         false,
       ],
       [
+        '기본 단가',
+        _formatWon(quantity > 0 ? baseSubtotal / quantity : 0),
+        false,
+        false,
+      ],
+      ['추가요금', _formatWon(optionExtraPerItem), false, false],
+      ['추가요금 합계', _formatWon(optionExtraTotal), false, false],
+      ['상품 합계', _formatWon(calculatedSubtotal), false, false],
+      ['할인금액', _formatWon(discountAmount.toDouble()), false, false],
+      ['배송비', _formatWon(order.shippingFee), false, false],
+      ['총 결제금액', _formatWon(totalAmount), false, false],
+      [
         '인쇄옵션',
         _optText(opts, ['printType', 'printTypeLabel'], '-'),
         false,
@@ -1994,6 +2029,12 @@ class OrderExcelService {
       [
         '메모',
         _optText(opts, ['memoText', 'memo'], order.memo ?? '-'),
+        false,
+        false,
+      ],
+      [
+        '디자인 참고 전달 안내',
+        '카카오채널 발송 시 참고 이미지 앞면·뒷면 모두 첨부. 원하는 색상은 참고 이미지에 색상코드(#RRGGBB) 표시. 저작권 보호를 위해 참고 이미지와 색상·디자인을 완전히 동일하게 제작할 수 없음.',
         false,
         false,
       ],
@@ -5608,6 +5649,10 @@ class OrderExcelService {
     required String fabricWeight,
     required String memo,
     required List<Map<String, dynamic>> members,
+    int unitPrice = 0,
+    int optionExtra = 0,
+    int shippingFee = 0,
+    int discountAmount = 0,
     List<String> designUrls = const [],
   }) async {
     final font = pw.Font.ttf(
@@ -5645,6 +5690,13 @@ class OrderExcelService {
       final text = raw?.toString().trim() ?? '';
       return text.isEmpty ? '-' : text;
     }
+
+    String won(int amount) =>
+        '${amount.toString().replaceAllMapped(RegExp(r'(?<!^)(?=(\d{3})+$)'), (m) => ',')}원';
+    final quantity = members.length;
+    final extraTotal = optionExtra * quantity;
+    final subtotal = (unitPrice * quantity) + extraTotal;
+    final totalAmount = subtotal - discountAmount + shippingFee;
 
     pdf.addPage(
       pw.MultiPage(
@@ -5704,7 +5756,32 @@ class OrderExcelService {
             border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
           ),
           pw.SizedBox(height: 14),
-          pw.Text('3. 인원별 사이즈', style: section),
+          pw.Text('3. 금액 정보', style: section),
+          pw.SizedBox(height: 5),
+          pw.Table.fromTextArray(
+            headers: const ['항목', '계산 기준', '금액'],
+            data: [
+              [
+                '기본 단가',
+                '$quantity장 × ${won(unitPrice)}',
+                won(unitPrice * quantity),
+              ],
+              ['추가요금', '$quantity장 × ${won(optionExtra)}', won(extraTotal)],
+              ['상품 합계', '기본 단가 + 추가요금', won(subtotal)],
+              ['할인금액', '주문 할인', '-${won(discountAmount)}'],
+              ['배송비', '배송비', won(shippingFee)],
+              ['총 결제금액', '상품 합계 - 할인 + 배송비', won(totalAmount)],
+            ],
+            headerStyle: header,
+            cellStyle: cell,
+            headerDecoration: const pw.BoxDecoration(
+              color: PdfColors.indigo900,
+            ),
+            cellPadding: const pw.EdgeInsets.all(5),
+            border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
+          ),
+          pw.SizedBox(height: 14),
+          pw.Text('4. 인원별 사이즈', style: section),
           pw.SizedBox(height: 5),
           pw.Table.fromTextArray(
             headers: const [
@@ -5742,11 +5819,21 @@ class OrderExcelService {
             border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
           ),
           pw.SizedBox(height: 14),
-          pw.Text('4. 디자인 이미지', style: section),
+          pw.Text('5. 디자인 참고 이미지', style: section),
           pw.SizedBox(height: 5),
+          pw.Text(
+            '카카오채널 전달 시 참고 이미지의 앞면과 뒷면을 모두 함께 보내 주세요. 원하는 색상이 있으면 참고 이미지에 색상코드(#RRGGBB)를 표시해 보내 주세요. 저작권 보호를 위해 참고 이미지의 색상·디자인과 완전히 동일하게 제작할 수 없습니다.',
+            style: cell,
+          ),
+          pw.SizedBox(height: 6),
           if (designUrls.isEmpty) pw.Text('등록된 디자인 이미지가 없습니다.', style: cell),
           ...designUrls.asMap().entries.map((entry) {
             final image = imageResults[entry.key];
+            final sideLabel = entry.key == 0
+                ? '앞면'
+                : entry.key == 1
+                ? '뒷면'
+                : '참고 이미지 ${entry.key + 1}';
             return pw.Container(
               margin: const pw.EdgeInsets.only(bottom: 10),
               padding: const pw.EdgeInsets.all(6),
@@ -5756,7 +5843,10 @@ class OrderExcelService {
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.Text('디자인 이미지 ${entry.key + 1}', style: section),
+                  pw.Text(
+                    '디자인 참고 이미지 ${entry.key + 1} · $sideLabel',
+                    style: section,
+                  ),
                   pw.SizedBox(height: 4),
                   if (image != null)
                     pw.Center(
@@ -5778,7 +5868,7 @@ class OrderExcelService {
             );
           }),
           pw.SizedBox(height: 8),
-          pw.Text('5. 디자인 요구사항 및 메모', style: section),
+          pw.Text('6. 디자인 요구사항 및 메모', style: section),
           pw.SizedBox(height: 5),
           pw.Container(
             width: double.infinity,

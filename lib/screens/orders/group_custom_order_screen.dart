@@ -20,6 +20,7 @@ import '../../utils/web_utils.dart'
 import '../../utils/theme.dart';
 import '../../services/group_order_inquiry_service.dart';
 import '../../services/order_excel_service.dart';
+import '../../widgets/group_order_file_preview.dart';
 
 // ══════════════════════════════════════════════════════════════
 // 단체 커스텀 오더 화면
@@ -688,6 +689,10 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         fabricWeight: _fabricWeight,
         memo: _memoCtrl.text.trim(),
         members: members,
+        unitPrice: widget.product.price.toInt(),
+        optionExtra: _fabricExtra.round(),
+        shippingFee: 0,
+        discountAmount: 0,
         designUrls: designUrls,
       );
       const mimeType = 'application/pdf';
@@ -720,6 +725,59 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       debugPrint('단체주문 PDF 다운로드 실패: $error');
       return null;
     }
+  }
+
+  List<Map<String, dynamic>> _membersForPreview() {
+    return _persons
+        .map(
+          (p) => {
+            'index': p.index,
+            'name': p.nameCtrl.text.trim(),
+            'gender': p.gender,
+            'topSize': p.topSizeCtrl.text.trim(),
+            'bottomSize': p.bottomSizeCtrl.text.trim(),
+            'heightCm': p.heightCtrl.text.trim(),
+            'weightKg': p.weightCtrl.text.trim(),
+            'waistCm': p.waistCtrl.text.trim(),
+            'thighCm': p.thighCtrl.text.trim(),
+          },
+        )
+        .toList();
+  }
+
+  void _openFilePreview() {
+    final designUrls = widget.includeDesignImages
+        ? (widget.product.sectionImages['design'] ?? [])
+              .map((url) => url.trim())
+              .where((url) => url.isNotEmpty)
+              .toSet()
+              .toList()
+        : <String>[];
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => GroupOrderFilePreviewScreen(
+          orderNumber: _orderNumber,
+          productName: widget.product.name,
+          productCategory: widget.product.category,
+          teamName: _teamNameCtrl.text.trim(),
+          managerName: _managerNameCtrl.text.trim(),
+          phone: _phoneCtrl.text.trim(),
+          email: _emailCtrl.text.trim(),
+          color: _showsColorSelection && _selectedColorValue != null
+              ? '${_selectedColor ?? ''} ${_colorToHex(_selectedColorValue!)}'
+              : '',
+          bottomLength: _selectedBottomLength ?? '',
+          fabricType: _fabricType,
+          fabricWeight: _fabricWeight,
+          memo: _memoCtrl.text.trim(),
+          members: _membersForPreview(),
+          designUrls: designUrls,
+          unitPrice: widget.product.price.toInt(),
+          optionExtra: _fabricExtra.round(),
+        ),
+      ),
+    );
   }
 
   // 색상 선택 모달 바텀시트 열기
@@ -1701,6 +1759,42 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
               emphasize: true,
             ),
             const SizedBox(height: 10),
+            if (!widget.sellerInquiry)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.accentSoft,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  '변경을 원하는 디자인 참고이미지는 주문서 제출 후 카카오채널로 보내 주세요. 앞면·뒷면 이미지와 원하는 색상코드(#RRGGBB)를 함께 전달해 주세요.',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.primary,
+                    height: 1.45,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            if (!widget.sellerInquiry) const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _openFilePreview,
+              icon: const Icon(Icons.preview_outlined, size: 18),
+              label: const Text('파일 미리보기'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                minimumSize: const Size(double.infinity, 44),
+                side: const BorderSide(color: AppColors.primary),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
             ElevatedButton(
               onPressed: _isSubmitting ? null : _submit,
               style: ElevatedButton.styleFrom(
@@ -1765,6 +1859,16 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                   fontSize: 12,
                   color: AppColors.textSecondary,
                   height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                '카카오채널로 전달할 때 참고 이미지의 앞면과 뒷면을 모두 함께 보내 주세요. 원하는 색상이 있다면 참고 이미지에 색상코드(#RRGGBB)를 표시해 보내 주세요. 저작권 보호를 위해 참고 이미지의 색상·디자인과 완전히 동일하게 제작할 수 없습니다.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.primary,
+                  height: 1.55,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 12),

@@ -1581,6 +1581,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   /// 상품 상세에서 쇼핑몰 내부 단체주문서를 엽니다.
   Future<void> _openGroupOrderForm(ProductModel product) async {
+    if (_usesSellerInquiryForGroupOrder(product)) {
+      await _openKakaoChannelInquiry(product);
+      return;
+    }
     if (!context.read<UserProvider>().isLoggedIn) {
       await Navigator.pushNamed(context, '/login');
       if (!mounted || !context.read<UserProvider>().isLoggedIn) return;
@@ -1590,11 +1594,44 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       MaterialPageRoute(
         builder: (_) => GroupCustomOrderScreen(
           product: product,
-          sellerInquiry: _usesSellerInquiryForGroupOrder(product),
+          sellerInquiry: false,
           includeDesignImages: !widget.fromGroupOrderCatalog,
         ),
       ),
     );
+  }
+
+  /// 싱글렛·라운드티 단체주문은 쇼핑몰 내부 주문서 대신 카카오채널에서
+  /// 수량·디자인·제작 가능 여부를 상담합니다.
+  Future<void> _openKakaoChannelInquiry(ProductModel product) async {
+    const channelUrl = 'https://pf.kakao.com/_MQxjXX/chat';
+    final productCode = product.productCode.isEmpty ? '-' : product.productCode;
+    final message = [
+      'NEXTR 단체주문 문의',
+      '상품명: ${product.name}',
+      '상품번호: $productCode',
+      '',
+      '주문 수량, 팀명, 로고 파일, 디자인 참고이미지 앞면·뒷면을 함께 보내 주세요.',
+      '원하는 색상이 있으면 참고이미지에 HEX 색상코드(#RRGGBB)를 표시해 주세요.',
+      '참고이미지와 색상·디자인은 저작권 보호를 위해 완전히 동일하게 제작할 수 없습니다.',
+    ].join('\n');
+
+    await Clipboard.setData(ClipboardData(text: message));
+    final uri = Uri.parse(channelUrl);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('카카오채널이 열렸습니다. 상담 안내문구가 복사되었습니다.')),
+        );
+      }
+      return;
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('카카오채널을 열 수 없어 안내문구를 복사했습니다.')),
+      );
+    }
   }
 
   // ══ 라이트박스 ══
@@ -4540,7 +4577,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     ),
                     Text(
                       _usesSellerInquiryForGroupOrder(product)
-                          ? loc.groupOrderSubLabel
+                          ? '카카오채널에서 수량·디자인 상담'
                           : '주문서 작성 후 쇼핑몰에서 결제',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.7),
@@ -8750,7 +8787,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   }
 
   // ═══════════════════════════════════════════════════════════
-  // 참고 쇼핑몰형 필수정보·배송·교환·반품 NOTICE
+  // 판매처·배송·교환·반품·고객센터 NOTICE
+  // 상품 필수정보(제조연월·제조사·제조국·수입자·원산지)는 노출하지 않고,
+  // 구매 전 필요한 판매처 및 주문 후 안내만 표시합니다.
   // ═══════════════════════════════════════════════════════════
   Widget _buildShippingReturnNotice(ProductModel product) {
     final r = Responsive.of(context);
@@ -8758,12 +8797,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final preparation = isGroup
         ? '주문 확정 후 제작·검수, 14~21일 소요'
         : '재고에 따라 2일에서 7일 소요';
-    final manufacturedAt = product.manufacturedAt.trim().isNotEmpty
-        ? product.manufacturedAt.trim()
-        : '상품별 별도 표기';
-    final manufacturer = product.manufacturer.trim().isNotEmpty
-        ? product.manufacturer.trim()
-        : '상품별 상품정보에 따름';
 
     Widget row(String label, String value) => Padding(
       padding: EdgeInsets.symmetric(vertical: r.h(6)),
@@ -8836,7 +8869,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           ),
           SizedBox(height: r.h(6)),
           Text(
-            '배송·교환·반품 안내',
+            '판매처 및 이용 안내',
             style: TextStyle(
               fontSize: r.sp(23),
               fontWeight: FontWeight.w800,
@@ -8844,13 +8877,14 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             ),
           ),
           SizedBox(height: r.h(16)),
-          card('상품 필수정보', [
-            row('제조연월', manufacturedAt),
-            row('제조사', manufacturer),
-            row('제조국', AppConstants.productCountryOfOrigin),
-            row('수입자', AppConstants.productImporter),
-            row('품질보증기준', '관련 법령 및 소비자분쟁해결기준에 따름'),
-            row('원산지', AppConstants.productCountryOfOrigin),
+          card('판매처 정보', [
+            row('상호', AppConstants.companyName),
+            row('대표자', AppConstants.ceoName),
+            row('사업자등록번호', AppConstants.businessRegNumber),
+            row('통신판매업 신고번호', AppConstants.ecommerceRegNumber),
+            row('사업장 주소', AppConstants.companyAddress),
+            row('고객센터', AppConstants.customerServicePhone),
+            row('이메일', AppConstants.customerServiceEmail),
           ]),
           card('배송 안내', [
             row('상품 준비', preparation),
@@ -8863,7 +8897,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             row('배송 지연', '주문량·연휴·재고 상황에 따라 출고가 지연되거나 품절될 수 있습니다.'),
             row('도서·산간', '지역에 따라 추가 운임이 발생할 수 있습니다.'),
           ]),
-          card('교환·반품·환불 안내', [
+          card('교환·환불·반품 안내', [
             row(
               '신청 기간',
               isGroup
@@ -8883,14 +8917,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             row('상담시간', AppConstants.customerServiceHours),
             row('이메일', AppConstants.customerServiceEmail),
           ]),
-          Text(
-            '상품 특성 및 주문 상태에 따라 배송·교환·반품 조건이 달라질 수 있으니 주문 전 내용을 확인해 주세요.',
-            style: TextStyle(
-              fontSize: r.sp(11),
-              height: 1.55,
-              color: AppColors.textSecondary,
-            ),
-          ),
         ],
       ),
     );
@@ -9732,7 +9758,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                               '기성 디자인 그대로 단체 수량으로 주문',
                             )
                           : _usesSellerInquiryForGroupOrder(product)
-                          ? loc.orderTypeGroupCustomDesc
+                          ? '카카오채널로 주문 수량과 디자인을 상담합니다.'
                           : '주문서를 작성하고 쇼핑몰에서 결제합니다.',
                       tags: product.isReadyMade
                           ? ['기성품', context.loc.t('빠른납기', '빠른납기')]
