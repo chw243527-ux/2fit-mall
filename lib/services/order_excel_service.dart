@@ -5591,6 +5591,215 @@ class OrderExcelService {
     return Uint8List.fromList(await pdf.save());
   }
 
+  /// 구매자가 작성한 단체주문 상담용 PDF 주문서.
+  /// 디자인 이미지 URL은 실제 이미지를 내려받아 PDF에 삽입하고,
+  /// 내려받기에 실패한 경우에는 URL을 남겨 주문 내용을 보존한다.
+  static Future<Uint8List> generateInquiryPdf({
+    required String orderNumber,
+    required String productName,
+    required String productCategory,
+    required String teamName,
+    required String managerName,
+    required String phone,
+    required String email,
+    required String color,
+    required String bottomLength,
+    required String fabricType,
+    required String fabricWeight,
+    required String memo,
+    required List<Map<String, dynamic>> members,
+    List<String> designUrls = const [],
+  }) async {
+    final font = pw.Font.ttf(
+      await root_bundle.rootBundle.load('assets/fonts/NotoSansKR.ttf'),
+    );
+    final pdf = pw.Document();
+    final title = pw.TextStyle(
+      font: font,
+      fontSize: 18,
+      fontWeight: pw.FontWeight.bold,
+      color: PdfColors.indigo900,
+    );
+    final section = pw.TextStyle(
+      font: font,
+      fontSize: 11,
+      fontWeight: pw.FontWeight.bold,
+      color: PdfColors.indigo900,
+    );
+    final cell = pw.TextStyle(font: font, fontSize: 8);
+    final header = pw.TextStyle(
+      font: font,
+      fontSize: 8,
+      fontWeight: pw.FontWeight.bold,
+      color: PdfColors.white,
+    );
+    final imageResults = await Future.wait(
+      designUrls.map((url) async {
+        if (url.startsWith('data:image')) {
+          return _pdfImageFromBase64(url);
+        }
+        return _pdfImage(url);
+      }),
+    );
+    String value(dynamic raw) {
+      final text = raw?.toString().trim() ?? '';
+      return text.isEmpty ? '-' : text;
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.fromLTRB(30, 30, 30, 32),
+        theme: pw.ThemeData.withFont(base: font, bold: font),
+        footer: (context) => pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text('NEXTR 단체주문서 · ${context.pageNumber}', style: cell),
+        ),
+        build: (context) => [
+          pw.Text('NEXTR 단체주문서', style: title),
+          pw.SizedBox(height: 4),
+          pw.Text('카카오채널 상담 및 제작 확인용', style: cell),
+          pw.SizedBox(height: 14),
+          pw.Text('1. 주문 정보', style: section),
+          pw.SizedBox(height: 5),
+          pw.Table.fromTextArray(
+            headers: const ['항목', '내용'],
+            data: [
+              ['주문번호', value(orderNumber)],
+              ['상품명', value(productName)],
+              ['상품 카테고리', value(productCategory)],
+              ['팀명', value(teamName)],
+              ['담당자', value(managerName)],
+              ['연락처', value(phone)],
+              ['이메일', value(email)],
+              ['총수량', '${members.length}장'],
+            ],
+            headerStyle: header,
+            cellStyle: cell,
+            headerDecoration: const pw.BoxDecoration(
+              color: PdfColors.indigo900,
+            ),
+            cellPadding: const pw.EdgeInsets.all(5),
+            border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
+          ),
+          pw.SizedBox(height: 14),
+          pw.Text('2. 상품 옵션', style: section),
+          pw.SizedBox(height: 5),
+          pw.Table.fromTextArray(
+            headers: const ['색상', '하의 길이', '원단', '원단 중량'],
+            data: [
+              [
+                value(color),
+                value(bottomLength),
+                value(fabricType),
+                value(fabricWeight),
+              ],
+            ],
+            headerStyle: header,
+            cellStyle: cell,
+            headerDecoration: const pw.BoxDecoration(
+              color: PdfColors.indigo900,
+            ),
+            cellPadding: const pw.EdgeInsets.all(5),
+            border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
+          ),
+          pw.SizedBox(height: 14),
+          pw.Text('3. 인원별 사이즈', style: section),
+          pw.SizedBox(height: 5),
+          pw.Table.fromTextArray(
+            headers: const [
+              '번호',
+              '이름',
+              '성별',
+              '상의',
+              '하의',
+              '키',
+              '몸무게',
+              '허리',
+              '허벅지',
+            ],
+            data: members
+                .map(
+                  (member) => [
+                    value(member['index']),
+                    value(member['name']),
+                    value(member['gender']),
+                    value(member['topSize']),
+                    value(member['bottomSize']),
+                    value(member['heightCm']),
+                    value(member['weightKg']),
+                    value(member['waistCm']),
+                    value(member['thighCm']),
+                  ],
+                )
+                .toList(),
+            headerStyle: header,
+            cellStyle: cell,
+            headerDecoration: const pw.BoxDecoration(
+              color: PdfColors.indigo900,
+            ),
+            cellPadding: const pw.EdgeInsets.all(4),
+            border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
+          ),
+          pw.SizedBox(height: 14),
+          pw.Text('4. 디자인 이미지', style: section),
+          pw.SizedBox(height: 5),
+          if (designUrls.isEmpty) pw.Text('등록된 디자인 이미지가 없습니다.', style: cell),
+          ...designUrls.asMap().entries.map((entry) {
+            final image = imageResults[entry.key];
+            return pw.Container(
+              margin: const pw.EdgeInsets.only(bottom: 10),
+              padding: const pw.EdgeInsets.all(6),
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColors.grey300),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text('디자인 이미지 ${entry.key + 1}', style: section),
+                  pw.SizedBox(height: 4),
+                  if (image != null)
+                    pw.Center(
+                      child: pw.Image(
+                        image,
+                        height: 230,
+                        fit: pw.BoxFit.contain,
+                      ),
+                    )
+                  else
+                    pw.Text('이미지를 PDF에 삽입하지 못했습니다.', style: cell),
+                  pw.SizedBox(height: 4),
+                  pw.UrlLink(
+                    destination: entry.value,
+                    child: pw.Text(entry.value, style: cell),
+                  ),
+                ],
+              ),
+            );
+          }),
+          pw.SizedBox(height: 8),
+          pw.Text('5. 디자인 요구사항 및 메모', style: section),
+          pw.SizedBox(height: 5),
+          pw.Container(
+            width: double.infinity,
+            padding: const pw.EdgeInsets.all(8),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(color: PdfColors.grey300),
+              color: PdfColors.grey100,
+            ),
+            child: pw.Text(value(memo), style: cell),
+          ),
+          pw.SizedBox(height: 16),
+          pw.Text(
+            '디자인 확정 후 일반적으로 2~3주 정도 제작 기간이 소요됩니다. 주문 내용과 주문번호를 카카오채널로 함께 전달해 주세요.',
+            style: cell,
+          ),
+        ],
+      ),
+    );
+    return Uint8List.fromList(await pdf.save());
+  }
+
   static Future<Uint8List> generateGroupOrderPdf(
     OrderModel order, {
     bool productionOnly = false,

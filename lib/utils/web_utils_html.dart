@@ -3,56 +3,33 @@
 // ignore: avoid_web_libraries_in_flutter
 import 'dart:html' as html;
 import 'dart:typed_data';
-import 'dart:convert';
-
-/// iOS / iPad Safari 여부 감지
-bool _isIOSSafari() {
-  final ua = html.window.navigator.userAgent.toLowerCase();
-  return ua.contains('iphone') || ua.contains('ipad') || ua.contains('ipod');
-}
 
 /// 웹에서 파일 다운로드 트리거
-/// - iOS Safari  : Base64 Data URL + window.open (다운로드 속성 미지원)
-/// - 기타 브라우저: Blob + AnchorElement click (표준)
+/// Blob URL과 download 속성을 사용해 파일 저장을 요청한다.
+///
+/// iOS Safari도 data URL을 새 탭으로 열면 주소창에 `data:`가 표시된 채
+/// 파일명 저장 단계로 진행되지 않으므로, iOS를 별도로 data URL로 처리하지
+/// 않는다. Blob URL을 직접 클릭하면 Safari의 다운로드/공유 동작으로 연결된다.
 bool downloadFileWeb(Uint8List bytes, String fileName, String mimeType) {
-  if (_isIOSSafari()) {
-    // ── iOS / iPad Safari 전용 ────────────────────────────────────
-    // iOS Safari는 <a download> 속성을 무시하므로 Base64 Data URL로 열기
-    try {
-      final base64Data = base64Encode(bytes);
-      // octet-stream으로 강제해야 iOS에서 파일 저장 옵션이 나타남
-      final openUrl = 'data:application/octet-stream;base64,$base64Data';
-      html.window.open(openUrl, '_blank');
-      return true;
-    } catch (_) {
-      // 팝업 차단 등 fallback: Blob URL 방식
-      try {
-        final blob = html.Blob([bytes], 'application/octet-stream');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        html.window.open(url, '_blank');
-        Future.delayed(const Duration(seconds: 2), () {
-          html.Url.revokeObjectUrl(url);
-        });
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-  } else {
-    // ── 표준 브라우저 (Chrome / Firefox / Edge / Android) ─────────
-    try {
-      final blob = html.Blob([bytes], mimeType);
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      html.AnchorElement(href: url)
-        ..setAttribute('download', fileName)
-        ..click();
-      // 즉시 해제 시 일부 브라우저에서 실패 → 1초 지연 후 해제
-      Future.delayed(const Duration(seconds: 1), () {
-        html.Url.revokeObjectUrl(url);
-      });
-      return true;
-    } catch (_) {
-      return false;
-    }
+  try {
+    final blob = html.Blob([bytes], mimeType);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', fileName)
+      ..style.display = 'none';
+
+    // DOM에 붙인 뒤 클릭해야 iOS Safari와 일부 모바일 WebView에서
+    // synthetic click이 무시되지 않는다.
+    html.document.body?.children.add(anchor);
+    anchor.click();
+    anchor.remove();
+
+    // 클릭 직후 해제하면 Safari가 파일을 읽기 전에 URL이 사라질 수 있다.
+    Future.delayed(const Duration(seconds: 10), () {
+      html.Url.revokeObjectUrl(url);
+    });
+    return true;
+  } catch (_) {
+    return false;
   }
 }

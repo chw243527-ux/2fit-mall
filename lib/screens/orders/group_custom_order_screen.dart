@@ -336,7 +336,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
       final orderNumber = result['orderNumber'] as String? ?? _orderNumber;
-      final fileName = await _exportInquiryOrderSheet(
+      final fileName = await _exportInquiryOrderPdf(
         orderNumber: orderNumber,
         members: members,
       );
@@ -349,8 +349,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           title: const Text('주문서 다운로드 준비 완료'),
           content: SelectableText(
             '주문번호: $orderNumber\n\n'
-            '${fileName == null ? '주문서 파일 생성 또는 공유가 취소되었거나 차단되었습니다. 입력 내용을 기준으로 카카오채널에 문의해 주세요.' : '주문서 파일: $fileName\n'}'
-            '주문서 파일과 주문번호를 카카오채널로 전송해 주세요.',
+            '${fileName == null ? 'PDF 주문서 생성 또는 공유가 취소되었거나 차단되었습니다. 입력 내용을 기준으로 카카오채널에 문의해 주세요.' : 'PDF 주문서 파일: $fileName\n'}'
+            'PDF 주문서 파일과 주문번호를 카카오채널로 전송해 주세요.',
           ),
           actions: [
             TextButton(
@@ -651,6 +651,78 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         '${b.toRadixString(16).padLeft(2, '0').toUpperCase()}';
   }
 
+  Future<String?> _exportInquiryOrderPdf({
+    required String orderNumber,
+    required List<Map<String, dynamic>> members,
+  }) async {
+    try {
+      final date = DateTime.now();
+      final dateText =
+          '${date.year}${date.month.toString().padLeft(2, '0')}${date.day.toString().padLeft(2, '0')}';
+      final safeTeamName = _teamNameCtrl.text.trim().replaceAll(
+        RegExp(r'[\\/:*?"<>|]'),
+        '_',
+      );
+      final fileName =
+          '단체주문서_${dateText}_${safeTeamName.isEmpty ? '팀명미입력' : safeTeamName}.pdf';
+      final designUrls =
+          (widget.includeDesignImages
+                  ? widget.product.sectionImages['design'] ?? []
+                  : <String>[])
+              .map((url) => url.trim())
+              .where((url) => url.isNotEmpty)
+              .toSet()
+              .toList();
+      final bytes = await OrderExcelService.generateInquiryPdf(
+        orderNumber: orderNumber,
+        productName: widget.product.name,
+        productCategory: widget.product.category,
+        teamName: _teamNameCtrl.text.trim(),
+        managerName: _managerNameCtrl.text.trim(),
+        phone: _phoneCtrl.text.trim(),
+        email: _emailCtrl.text.trim(),
+        color: _showsColorSelection && _selectedColorValue != null
+            ? '${_selectedColor ?? ''} ${_colorToHex(_selectedColorValue!)}'
+            : '',
+        bottomLength: _selectedBottomLength ?? '',
+        fabricType: _fabricType,
+        fabricWeight: _fabricWeight,
+        memo: _memoCtrl.text.trim(),
+        members: members,
+        designUrls: designUrls,
+      );
+      const mimeType = 'application/pdf';
+      if (kIsWeb) {
+        if (!downloadFileWeb(bytes, fileName, mimeType)) {
+          throw StateError('web-download-blocked');
+        }
+      } else if (Platform.isAndroid || Platform.isIOS) {
+        final dir = await getTemporaryDirectory();
+        final file = File('${dir.path}/$fileName');
+        await file.writeAsBytes(bytes, flush: true);
+        final shareResult = await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(file.path, mimeType: mimeType, name: fileName)],
+            text: '단체주문서 $orderNumber를 카카오채널 상담에 첨부해 주세요.',
+          ),
+        );
+        if (shareResult.status == ShareResultStatus.dismissed) {
+          throw StateError('share-cancelled');
+        }
+      } else {
+        final dir =
+            await getDownloadsDirectory() ??
+            await getApplicationDocumentsDirectory();
+        final file = File('${dir.path}/$fileName');
+        await file.writeAsBytes(bytes, flush: true);
+      }
+      return fileName;
+    } catch (error) {
+      debugPrint('단체주문 PDF 다운로드 실패: $error');
+      return null;
+    }
+  }
+
   Future<String?> _exportInquiryOrderSheet({
     required String orderNumber,
     required List<Map<String, dynamic>> members,
@@ -804,8 +876,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       const mimeType =
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       if (kIsWeb) {
-        // Chrome·Edge·Android WebView는 Blob + anchor 방식으로 저장하고,
-        // iOS Safari는 helper에서 새 탭으로 파일을 열어 사용자가 저장할 수 있게 합니다.
+        // 모든 웹 브라우저에서 data URL이 아닌 Blob 다운로드를 사용합니다.
         if (!downloadFileWeb(embeddedBytes, fileName, mimeType)) {
           throw StateError('web-download-blocked');
         }
