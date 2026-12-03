@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 /// Clean, modern, premium feel with the attached size-guide palette.
 
 class AppColors {
-  // ── Core: attached size-guide sky-blue palette ──
+  // ── Core: NEXTR deep accent palette ──
   static const Color primary = Color(0xFF17242B); // deep blue-charcoal
   static const Color primaryLight = Color(0xFF314B57);
-  static const Color accent = Color(0xFF6FAFC8); // readable sky blue
+  static const Color accent = Color(0xFF4F849A); // global point color
   static const Color accentStrong = Color(0xFF4F849A); // text/icon-safe blue
   static const Color accentLight = Color(0xFFC5E5F5); // guide-table blue
   static const Color accentSoft = Color(0xFFEAF6FB); // pale blue surface
-  static const Color accentOrange = Color(0xFF6FAFC8);
-  static const Color accentGold = Color(0xFF6FAFC8);
+  static const Color accentOrange = Color(0xFF4F849A);
+  static const Color accentGold = Color(0xFF4F849A);
 
   // ── Background ──
   static const Color background = Color(0xFFF8FCFE); // cool white
@@ -50,7 +50,7 @@ class AppColors {
   ];
   static const List<Color> accentGradient = [
     Color(0xFFEAF6FB),
-    Color(0xFF6FAFC8),
+    Color(0xFF4F849A),
   ];
   static const List<Color> heroGradient = [
     Color(0xFF17242B),
