@@ -1,32 +1,29 @@
 name: Android Play Internal Testing
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'lib/**'
-      - 'android/**'
-      - 'assets/**'
-      - 'web/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - '.github/workflows/android-play-internal.yml'
-      - '.github/workflows/flutter-quality.yml'
-  workflow_dispatch:
+  workflow_call:
     inputs:
       build_name:
         description: 'Android version name (e.g. 1.0.29)'
         required: false
         default: ''
+        type: string
       tracks:
         description: 'Google Play tracks'
         required: true
         default: 'internal'
-        type: choice
-        options:
-          - internal
-          - closed
+        type: string
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: true
+      ANDROID_KEYSTORE_PASSWORD:
+        required: true
+      ANDROID_KEY_ALIAS:
+        required: true
+      ANDROID_KEY_PASSWORD:
+        required: true
+      GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:
+        required: true
 
 permissions:
   contents: read
@@ -41,12 +38,8 @@ env:
   VERSION_CODE_BASE: '1000'
 
 jobs:
-  flutter-quality:
-    uses: ./.github/workflows/flutter-quality.yml
-
   build-and-upload:
     name: Build and upload Android App Bundle
-    needs: flutter-quality
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

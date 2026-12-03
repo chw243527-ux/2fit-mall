@@ -1,0 +1,63 @@
+name: Production Quality and Deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'lib/**'
+      - 'android/**'
+      - 'assets/**'
+      - 'web/**'
+      - 'functions/**'
+      - 'firestore.rules'
+      - 'storage.rules'
+      - 'firebase.json'
+      - '.firebaserc'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/**'
+  workflow_dispatch:
+    inputs:
+      build_name:
+        description: 'Android version name (optional)'
+        required: false
+        default: ''
+        type: string
+      tracks:
+        description: 'Google Play track'
+        required: true
+        default: internal
+        type: choice
+        options:
+          - internal
+          - closed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.38.0'
+
+jobs:
+  quality:
+    uses: ./.github/workflows/flutter-quality.yml
+    with:
+      coverage: false
+
+  deploy-web:
+    needs: quality
+    uses: ./.github/workflows/web-deploy.yml
+    secrets: inherit
+
+  deploy-android:
+    needs: quality
+    uses: ./.github/workflows/android-play-internal.yml
+    with:
+      build_name: ${{ inputs.build_name || '' }}
+      tracks: ${{ inputs.tracks || 'internal' }}
+    secrets: inherit

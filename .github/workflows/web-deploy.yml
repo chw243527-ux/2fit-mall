@@ -1,10 +1,14 @@
 name: Web Deploy
 
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+  workflow_call:
+    secrets:
+      GOOGLE_APPLICATION_CREDENTIALS_JSON:
+        required: true
+      KAKAO_GROUP_ORDER_TEMPLATE_ID:
+        required: true
+      RESEND_FROM_EMAIL:
+        required: true
 
 permissions:
   contents: read
@@ -23,12 +27,8 @@ env:
   CF_PROJECT: twofit-mall
 
 jobs:
-  flutter-quality:
-    uses: ./.github/workflows/flutter-quality.yml
-
   deploy-web:
     name: Deploy Firebase and Web
-    needs: flutter-quality
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
