@@ -273,11 +273,106 @@ class OrderService {
     }
   }
 
+  /// 결제 완료 단체주문의 카카오채널 상담 상태를 갱신합니다.
+  /// 기존 customOptions를 보존하고 Firestore·Hive 캐시를 함께 업데이트합니다.
+  static Future<void> updateGroupConsultationStatus(
+    String orderId,
+    String consultationStatus, {
+    OrderStatus? orderStatus,
+  }) async {
+    const allowed = {'payment_complete', 'in_progress', 'completed'};
+    if (!allowed.contains(consultationStatus)) {
+      throw ArgumentError('지원하지 않는 상담 상태입니다: $consultationStatus');
+    }
+    final ref = _db.collection('orders').doc(orderId);
+    final snapshot = await ref.get();
+    if (!snapshot.exists) throw StateError('주문을 찾을 수 없습니다: $orderId');
+    final data = snapshot.data() ?? <String, dynamic>{};
+    final options = <String, dynamic>{
+      if (data['customOptions'] is Map)
+        ...Map<String, dynamic>.from(data['customOptions'] as Map),
+      'consultationStatus': consultationStatus,
+      'consultationStatusUpdatedAt': FieldValue.serverTimestamp(),
+    };
+    if (consultationStatus == 'completed') {
+      options['designProductionStartedAt'] = FieldValue.serverTimestamp();
+    }
+    // Firebase Functions가 사용하는 기존 저장값(design_review)을 유지합니다.
+    final storedOrderStatus = orderStatus == OrderStatus.designReview
+        ? 'design_review'
+        : orderStatus?.name;
+    if (orderStatus != null &&
+        !_isAllowedStatusTransition(
+          data['status'] as String? ?? 'pending',
+          storedOrderStatus!,
+        )) {
+      throw StateError(
+        '허용되지 않은 주문 상태 전이입니다: ${data['status']} → $storedOrderStatus',
+      );
+    }
+    await ref.update({
+      'customOptions': options,
+      'updatedAt': FieldValue.serverTimestamp(),
+      if (storedOrderStatus != null) 'status': storedOrderStatus,
+    });
+    try {
+      final box = await _getBox();
+      final cached = box.get(orderId);
+      if (cached is Map) {
+        final cachedMap = Map<String, dynamic>.from(cached);
+        cachedMap['customOptions'] = Map<String, dynamic>.from(options)
+          ..removeWhere((key, value) => value is FieldValue);
+        if (storedOrderStatus != null) cachedMap['status'] = storedOrderStatus;
+        await box.put(orderId, cachedMap);
+      }
+    } catch (_) {}
+  }
+
+  /// 싱글렛·라운드티 상담 주문의 수량과 상담 기준 금액을 저장합니다.
+  /// 결제 전 상담 주문의 원본 상품 금액은 변경하지 않고 customOptions에 보관합니다.
+  static Future<void> updateGroupConsultationSelection({
+    required String orderId,
+    required int quantity,
+    required double unitPrice,
+  }) async {
+    if (quantity < 5) {
+      throw ArgumentError('단체주문은 5장 이상이어야 합니다.');
+    }
+    final ref = _db.collection('orders').doc(orderId);
+    final snapshot = await ref.get();
+    if (!snapshot.exists) throw StateError('주문을 찾을 수 없습니다: $orderId');
+    final data = snapshot.data() ?? <String, dynamic>{};
+    final options = <String, dynamic>{
+      if (data['customOptions'] is Map)
+        ...Map<String, dynamic>.from(data['customOptions'] as Map),
+      'consultationStatus': 'in_progress',
+      'consultationStatusUpdatedAt': FieldValue.serverTimestamp(),
+      'consultationQuantity': quantity,
+      'consultationUnitPrice': unitPrice,
+      'consultationTotalAmount': unitPrice * quantity,
+    };
+    await ref.update({
+      'customOptions': options,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    try {
+      final box = await _getBox();
+      final cached = box.get(orderId);
+      if (cached is Map) {
+        final cachedMap = Map<String, dynamic>.from(cached);
+        cachedMap['customOptions'] = options;
+        await box.put(orderId, cachedMap);
+      }
+    } catch (_) {}
+  }
+
   static bool _isAllowedStatusTransition(String before, String after) {
     if (before == after) return true;
     const transitions = <String, Set<String>>{
       'pending': {'confirmed', 'cancelled'},
-      'confirmed': {'processing', 'cancelled'},
+      'confirmed': {'designReview', 'design_review', 'processing', 'cancelled'},
+      'designReview': {'processing', 'cancelled'},
+      'design_review': {'processing', 'cancelled', 'design_review'},
       'processing': {'shipped', 'cancelled'},
       'shipped': {'delivered'},
       'delivered': {'purchaseConfirmed'},

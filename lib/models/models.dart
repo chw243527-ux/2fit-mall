@@ -890,6 +890,7 @@ class OrderModel {
   /// 기존 customOptions의 디자인 정보를 사용해 유료 재주문할 수 있습니다.
   bool get canReorderSameDesign =>
       isGroupOrder &&
+      (status == OrderStatus.delivered || isPurchaseConfirmed) &&
       status != OrderStatus.cancelled &&
       status != OrderStatus.refunded;
 
@@ -899,17 +900,41 @@ class OrderModel {
   bool get isPaymentPending =>
       paymentStatus == 'pending' || status == OrderStatus.pendingPayment;
 
+  /// 단체주문 카카오채널 상담 상태.
+  String get consultationStatus =>
+      customOptions?['consultationStatus']?.toString() ?? '';
+
+  /// 상담완료 후 디자인 제작이 시작되어 취소할 수 없는 상태인지 여부.
+  bool get isConsultationCompleted => consultationStatus == 'completed';
+
+  /// 싱글렛·라운드티 관리자 결제완료 상태.
+  bool get isGroupPaymentComplete => consultationStatus == 'payment_complete';
+
+  /// 고객·관리자 화면에 표시할 상담 상태 라벨.
+  String get displayStatusLabel {
+    switch (consultationStatus) {
+      case 'payment_complete':
+        return '결제완료';
+      case 'in_progress':
+        return '상담중';
+      case 'completed':
+        return '상담완료 · 디자인 제작 시작';
+      default:
+        if (isGroupOrder && paymentStatus == 'paid') return '결제완료';
+        return status.label;
+    }
+  }
+
   bool get isDesignReview =>
       status == OrderStatus.designReview ||
-      customOptions?['consultationStatus'] == 'design_review';
+      consultationStatus == 'design_review' ||
+      isConsultationCompleted;
 
   /// 단체주문 디자인수정요청 가능 여부.
   /// 1차는 주문 후 7일, 2차는 1차 수정본 확인 후 7일만 허용한다.
   bool get canRequestDesignRevision =>
       isGroupOrder &&
-      (status == OrderStatus.pending ||
-          status == OrderStatus.confirmed ||
-          status == OrderStatus.processing) &&
+      (status == OrderStatus.pending || status == OrderStatus.confirmed) &&
       canDesignRevision &&
       isDesignRevisionPeriodActive;
 

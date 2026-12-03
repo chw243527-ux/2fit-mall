@@ -1545,7 +1545,7 @@ exports.confirmSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAY
       if (!existingOrder.exists) {
         await _reserveOrderStock(tx, latestData.order);
         tx.set(orderRef, {
-          ...latestData.order,
+          ..._withInitialGroupConsultationStatus(latestData.order),
           status: _orderNeedsAutomaticDesignReview(latestData.order)
             ? 'design_review'
             : 'confirmed',
@@ -2317,7 +2317,7 @@ async function _finalizeRecoveredPayment(intentId, intent, toss) {
     if (!existingOrder.exists) {
       await _reserveOrderStock(tx, latestData.order);
       tx.set(orderRef, {
-        ...latestData.order,
+        ..._withInitialGroupConsultationStatus(latestData.order),
         status: _orderNeedsAutomaticDesignReview(latestData.order)
           ? 'design_review'
           : 'confirmed',
@@ -3739,13 +3739,27 @@ function isNextrConsultationPaymentProduct(product) {
   const category = String(product?.category || '').trim().toLowerCase();
   const name = String(product?.name || '').trim().toLowerCase();
   return (category.includes('싱글렛') || category.includes('라운드티') ||
-    name.includes('싱글렛') || name.includes('라운드티')) &&
-    !category.includes('세트') && !name.includes('세트');
+    name.includes('싱글렛') || name.includes('라운드티'));
 }
 function _orderNeedsAutomaticDesignReview(order) {
   if (order?.orderType !== 'group') return false;
   const items = Array.isArray(order?.items) ? order.items : [];
   return items.some((item) => !isNextrConsultationPaymentProduct(item));
+}
+
+// 일반 단체주문은 결제 직후 고객이 카카오채널로 자료를 전달하기 전까지
+// 결제완료 단계로 표시합니다. 기존 customOptions는 모두 보존합니다.
+function _withInitialGroupConsultationStatus(order) {
+  if (!order || order.orderType !== 'group' || !_orderNeedsAutomaticDesignReview(order)) {
+    return order;
+  }
+  return {
+    ...order,
+    customOptions: {
+      ...(order.customOptions || {}),
+      consultationStatus: order.customOptions?.consultationStatus || 'payment_complete',
+    },
+  };
 }
 const NEXTR_PAYMENT_LINK_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 function nextrPublicLink(token) {
@@ -3845,6 +3859,27 @@ exports.createNextrGroupPaymentLink = onRequest({ cors: PAYMENT_CORS }, async (r
     const preOrderId = consultationPayment && linkedUserId ? createNextrOrderId() : null;
     const now = new Date();
     const expiresAt = new Date(now.getTime() + NEXTR_PAYMENT_LINK_TTL_MS);
+    // 같은 상담서에서 결제링크를 재발급할 때 이전의 미결제 활성 링크를
+    // 함께 무효화해, 구매자가 서로 다른 금액의 링크를 혼동하지 않도록 합니다.
+    if (inquiryId) {
+      const previousLinks = await db.collection('nextr_group_payment_links')
+        .where('inquiryId', '==', inquiryId)
+        .where('status', '==', 'active')
+        .limit(20)
+        .get();
+      if (!previousLinks.empty) {
+        const batch = db.batch();
+        previousLinks.docs.forEach((previous) => {
+          batch.update(previous.ref, {
+            status: 'superseded',
+            supersededAt: FieldValue.serverTimestamp(),
+            supersededBy: linkId,
+            updatedAt: FieldValue.serverTimestamp(),
+          });
+        });
+        await batch.commit();
+      }
+    }
     const link = {
       linkId, tokenHash: nextrTokenHash(token), status: 'active', brand: 'NEXTR',
       productId, productName: String(product.name || '').slice(0, 200),

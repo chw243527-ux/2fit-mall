@@ -53,7 +53,8 @@ service cloud.firestore {
     function isAllowedOrderStatusTransition(before, after) {
       return before == after
         || (before == 'pending' && after in ['confirmed', 'cancelled'])
-        || (before == 'confirmed' && after in ['processing', 'cancelled'])
+        || (before == 'confirmed' && after in ['design_review', 'processing', 'cancelled'])
+        || (before == 'design_review' && after in ['processing', 'cancelled'])
         || (before == 'processing' && after in ['shipped', 'cancelled'])
         || (before == 'shipped' && after == 'delivered')
         || (before == 'delivered' && after == 'purchaseConfirmed')
@@ -249,6 +250,25 @@ service cloud.firestore {
           && (!('colorEditMemo' in request.resource.data) || validStr(request.resource.data.colorEditMemo, 2000))
           && (!('colorEditCount' in request.resource.data)
               || request.resource.data.colorEditCount == resource.data.get('colorEditCount', 0) + 1)
+        )
+        || (
+          resource.data.userId == request.auth.uid
+          && resource.data.get('orderType', '') == 'group'
+          && resource.data.get('paymentStatus', '') in ['pending', 'paid']
+          && resource.data.get('customOptions', {}).get('consultationStatus', '') != 'completed'
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'customOptions', 'updatedAt'
+          ])
+          && request.resource.data.customOptions.diff(
+            resource.data.get('customOptions', {})
+          ).affectedKeys().hasOnly([
+            'consultationStatus', 'consultationStatusUpdatedAt',
+            'consultationQuantity', 'consultationUnitPrice',
+            'consultationTotalAmount'
+          ])
+          && request.resource.data.customOptions.consultationStatus == 'in_progress'
+          && request.resource.data.customOptions.consultationStatusUpdatedAt is timestamp
         )
       );
 

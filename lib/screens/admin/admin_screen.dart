@@ -5389,6 +5389,40 @@ class _AdminScreenState extends State<AdminScreen>
     );
   }
 
+  Future<void> _changeGroupConsultationStatus(
+    OrderModel order,
+    String consultationStatus,
+  ) async {
+    try {
+      await OrderService.updateGroupConsultationStatus(
+        order.id,
+        consultationStatus,
+        orderStatus: consultationStatus == 'completed'
+            ? OrderStatus.designReview
+            : null,
+      );
+      if (!mounted) return;
+      context.read<OrderProvider>().loadAllOrders();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '주문 ${order.id}: ${consultationStatus == 'payment_complete'
+                ? '결제완료'
+                : consultationStatus == 'in_progress'
+                ? '상담중'
+                : '상담완료 · 디자인 제작 시작'}',
+          ),
+          backgroundColor: AppColors.primary,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('상담 상태 변경에 실패했습니다: $e')));
+    }
+  }
+
   Widget _orderCard(OrderModel order) {
     final statusColor = _statusColor(order.status);
     final isSelected = _selectedOrderIds.contains(order.id);
@@ -5513,7 +5547,7 @@ class _AdminScreenState extends State<AdminScreen>
                       ),
                     ),
                     child: Text(
-                      order.status.label,
+                      order.displayStatusLabel,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -5627,7 +5661,58 @@ class _AdminScreenState extends State<AdminScreen>
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      // 상태 변경 드롭다운
+                      if (isGroup)
+                        PopupMenuButton<String>(
+                          tooltip: '단체주문 상담 상태',
+                          onSelected: (value) =>
+                              _changeGroupConsultationStatus(order, value),
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(
+                              value: 'payment_complete',
+                              child: Text('결제완료'),
+                            ),
+                            PopupMenuItem(
+                              value: 'in_progress',
+                              child: Text('상담중'),
+                            ),
+                            PopupMenuItem(
+                              value: 'completed',
+                              child: Text('상담완료 · 디자인 제작 시작'),
+                            ),
+                          ],
+                          child: Container(
+                            height: 32,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF8E1),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: const Color(0xFFFFCC80),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.support_agent_rounded,
+                                  size: 14,
+                                  color: Color(0xFFE65100),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  order.displayStatusLabel,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFFE65100),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      if (isGroup) const SizedBox(width: 6),
+                      // 일반 배송 상태 변경 드롭다운
                       Container(
                         height: 32,
                         padding: const EdgeInsets.symmetric(horizontal: 10),

@@ -1913,6 +1913,316 @@ class _PcOrderHistoryTabState extends State<_PcOrderHistoryTab> {
   }
 }
 
+const double _singletConsultationUnitPrice = 49000;
+const double _roundTeeConsultationUnitPrice = 30000;
+const int _consultationMinimumQuantity = 5;
+
+String _consultationProductLabel(OrderModel order) {
+  final values = <String>[
+    for (final item in order.items) ...[
+      item.productName,
+      item.customOptions?['productCategory']?.toString() ?? '',
+      item.customOptions?['middleCategory']?.toString() ?? '',
+      item.customOptions?['subCategory']?.toString() ?? '',
+    ],
+    order.customOptions?['productCategory']?.toString() ?? '',
+    order.customOptions?['middleCategory']?.toString() ?? '',
+    order.customOptions?['subCategory']?.toString() ?? '',
+  ].join(' ').toLowerCase();
+  return values.contains('라운드티') ||
+          values.contains('round tee') ||
+          values.contains('roundtee')
+      ? '라운드티'
+      : '싱글렛';
+}
+
+double _consultationUnitPrice(OrderModel order) {
+  return _consultationProductLabel(order) == '라운드티'
+      ? _roundTeeConsultationUnitPrice
+      : _singletConsultationUnitPrice;
+}
+
+int _consultationQuantity(OrderModel order) {
+  final saved = order.customOptions?['consultationQuantity'];
+  final parsed = saved is num
+      ? saved.toInt()
+      : int.tryParse(saved?.toString() ?? '') ?? 0;
+  if (parsed > 0) return parsed;
+  final fallback =
+      order.groupCount ??
+      order.items.fold<int>(0, (total, item) => total + item.quantity);
+  return fallback >= _consultationMinimumQuantity
+      ? fallback
+      : _consultationMinimumQuantity;
+}
+
+double _consultationDisplayTotal(OrderModel order) =>
+    _consultationUnitPrice(order) * _consultationQuantity(order);
+
+String _formatWon(double amount) =>
+    '${amount.toInt().toString().replaceAllMapped(RegExp(r'(?<!^)(?=(\d{3})+$)'), (_) => ',')}원';
+
+String _consultationInquiryMessage(OrderModel order, int quantity) {
+  final productLabel = _consultationProductLabel(order);
+  final unitPrice = _consultationUnitPrice(order);
+  final teamName = (order.customOptions?['teamName'] ?? order.groupName ?? '')
+      .toString()
+      .trim();
+  final contactName = order.userName.trim();
+  final contactPhone = order.userPhone.trim();
+  return [
+    'NEXTR 단체주문 상담 요청',
+    '주문번호: ${order.id}',
+    '상품: $productLabel',
+    if (teamName.isNotEmpty) '팀명: $teamName',
+    if (contactName.isNotEmpty) '담당자명: $contactName',
+    if (contactPhone.isNotEmpty) '담당자 연락처: $contactPhone',
+    '수량: $quantity장',
+    '단가: ${_formatWon(unitPrice)}',
+    '총액: ${_formatWon(unitPrice * quantity)}',
+    '',
+    '[상담 시 함께 전달해 주세요]',
+    '1. 디자인 참고이미지 정면 이미지',
+    '2. 디자인 참고이미지 후면 이미지',
+    '3. 로고 원본 이미지 파일',
+    '4. 로고·팀명 적용 위치를 표시한 참고이미지',
+    '5. 원하는 글씨체가 있으면 글씨체 참고이미지',
+    '6. 원하는 색상이 있으면 참고이미지에 HEX 색상코드(#RRGGBB) 표시',
+    '',
+    '※ 참고이미지는 참고용이며 저작권 및 제작상의 사유로 색상·디자인을 완전히 동일하게 제작할 수 없습니다.',
+    '※ 상담 완료 및 결제 확인 후 디자인 제작을 시작하며, 디자인 확정 후 제작기간은 약 2~3주입니다.',
+  ].join('\n');
+}
+
+Future<int?> _showConsultationQuantityDialog(
+  BuildContext context,
+  OrderModel order,
+) async {
+  var quantity = _consultationQuantity(order);
+  final productLabel = _consultationProductLabel(order);
+  final unitPrice = _consultationUnitPrice(order);
+  return showDialog<int>(
+    context: context,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text('$productLabel 상담 수량 선택'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '단체주문은 5장 이상부터 가능합니다.',
+              style: TextStyle(fontSize: 13, color: Colors.black54),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  onPressed: quantity > _consultationMinimumQuantity
+                      ? () => setState(() => quantity--)
+                      : null,
+                  icon: const Icon(Icons.remove_circle_outline),
+                ),
+                SizedBox(
+                  width: 72,
+                  child: Text(
+                    '$quantity장',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => setState(() => quantity++),
+                  icon: const Icon(Icons.add_circle_outline),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Center(
+              child: Text(
+                '단가 ${_formatWon(unitPrice)} · 총 ${_formatWon(unitPrice * quantity)}',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('취소'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, quantity),
+            child: const Text('선택 후 카카오채널 연결'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+bool _isSingletOrRoundTeeOrder(OrderModel order) {
+  final values = <String>[
+    for (final item in order.items) ...[
+      item.productName,
+      item.customOptions?['productCategory']?.toString() ?? '',
+      item.customOptions?['middleCategory']?.toString() ?? '',
+      item.customOptions?['subCategory']?.toString() ?? '',
+    ],
+    order.customOptions?['productCategory']?.toString() ?? '',
+    order.customOptions?['middleCategory']?.toString() ?? '',
+    order.customOptions?['subCategory']?.toString() ?? '',
+  ].join(' ').toLowerCase();
+
+  return values.contains('싱글렛') ||
+      values.contains('라운드티') ||
+      values.contains('singlet') ||
+      values.contains('round tee') ||
+      values.contains('roundtee');
+}
+
+bool _needsPostPaymentDesignSubmission(OrderModel order) {
+  return order.isGroupOrder &&
+      !_isSingletOrRoundTeeOrder(order) &&
+      !order.isPaymentPending &&
+      order.status != OrderStatus.cancelled &&
+      order.status != OrderStatus.refunded;
+}
+
+Future<void> _openPostPaymentDesignSubmissionChannel(
+  BuildContext context,
+  OrderModel order,
+) async {
+  final options = order.customOptions ?? <String, dynamic>{};
+  final teamName = (options['teamName'] ?? order.groupName ?? '').toString();
+  final productNames = order.items
+      .map((item) => item.productName)
+      .where((name) => name.trim().isNotEmpty)
+      .join(', ');
+  final message = [
+    '[결제 완료 단체주문 디자인 자료 전달]',
+    '주문번호: ${order.id}',
+    if (teamName.trim().isNotEmpty) '팀명: ${teamName.trim()}',
+    if (productNames.isNotEmpty) '상품명: $productNames',
+    '',
+    '아래 자료를 카카오채널로 반드시 전송합니다.',
+    '1. 디자인 참고이미지 정면 이미지',
+    '2. 디자인 참고이미지 후면 이미지',
+    '3. 로고 원본 이미지 파일',
+    '4. 로고(팀명) 적용을 원하는 경우 로고 위치를 표시한 참고이미지',
+    '5. 원하는 팀명·로고 글씨체가 있는 경우 참고할 글씨체 이미지',
+    '',
+    '※ 첨부한 이미지는 참고이미지이며, 저작권 및 제작상의 사유로 참고이미지의 색상과 디자인을 완전히 동일하게 제작할 수 없습니다.',
+    '※ 정면·후면 이미지는 각각 빠짐없이 전송해 주세요.',
+  ].join('\n');
+
+  var opened = false;
+  try {
+    // 버튼을 눌러 카카오채널 상담을 시작한 사실을 기록합니다.
+    if (order.consultationStatus != 'completed') {
+      await OrderService.updateGroupConsultationStatus(order.id, 'in_progress');
+    }
+  } catch (_) {
+    // 상태 기록이 일시적으로 실패해도 고객의 자료 전송은 계속할 수 있어야 합니다.
+  }
+  try {
+    await Clipboard.setData(ClipboardData(text: message));
+    final uri = Uri.parse(AppConstants.kakaoChannelUrl);
+    opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    opened = false;
+  }
+
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        opened
+            ? '필수 전송 안내가 복사되었습니다. 카카오채널에 정면·후면 이미지와 로고 자료를 전송해 주세요.'
+            : '필수 전송 안내를 복사했습니다. 카카오채널을 열어 자료를 전송해 주세요.',
+      ),
+      duration: const Duration(seconds: 5),
+    ),
+  );
+}
+
+class _GroupDesignSubmissionNotice extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _GroupDesignSubmissionNotice({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8E1),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0xFFFFCC80)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 17,
+                  color: Color(0xFFE65100),
+                ),
+                SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '결제 완료 후 디자인 자료를 카카오채널로 보내주세요.',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            const Text(
+              '정면·후면 참고이미지, 로고 원본, 로고 위치와 참고 글씨체 이미지를 각각 전송해야 합니다. 참고이미지와 색상·디자인은 완전히 동일하게 제작할 수 없습니다.',
+              style: TextStyle(
+                fontSize: 11,
+                height: 1.45,
+                color: Color(0xFF6D4C41),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: onTap,
+                icon: const Icon(Icons.chat_rounded, size: 15),
+                label: const Text('판매자에게 문의하기'),
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFF3A1D1D),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _PcOrderCard extends StatelessWidget {
   final OrderModel order;
   final AppLocalizations loc;
@@ -1941,8 +2251,13 @@ class _PcOrderCard extends StatelessWidget {
     final isActive =
         order.status != OrderStatus.cancelled &&
         order.status != OrderStatus.refunded;
+    final isConsultationProduct = _isSingletOrRoundTeeOrder(order);
     // 주문 후 7일 이내의 추가주문과 기간 제한 없는 재주문을 별도 노출
-    final canAdditional = isGroup && isActive && order.canOrderAdditionalFree;
+    final canAdditional =
+        isGroup &&
+        isActive &&
+        order.canOrderAdditionalFree &&
+        order.status != OrderStatus.processing;
     final canSameDesignReorder = order.canReorderSameDesign;
     // 배송조회: 운송장 등록된 경우
     final trackingNumberMobile =
@@ -1960,7 +2275,10 @@ class _PcOrderCard extends StatelessWidget {
             order.status == OrderStatus.confirmed) &&
         order.designRevisionDeadline == null &&
         !order.isPaymentPending &&
-        !order.isDesignReview;
+        order.paymentStatus != 'paid' &&
+        !order.isDesignReview &&
+        !order.isConsultationCompleted &&
+        !order.isGroupPaymentComplete;
     final canCancel = canCancelReadyMade || canCancelGroup;
     // 단체주문 취소불가: 디자인이 이미 발송됐거나(designRevisionDeadline != null) processing 이상
     final cancelBlockedByDesign =
@@ -2063,7 +2381,7 @@ class _PcOrderCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      order.status.label,
+                      order.displayStatusLabel,
                       style: TextStyle(
                         fontSize: 12,
                         color: statusColor,
@@ -2152,7 +2470,7 @@ class _PcOrderCard extends StatelessWidget {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     Text(
-                                      '${item.size} / ${item.color} / ${item.quantity}개',
+                                      '${item.size} / ${item.color} / ${isConsultationProduct ? _consultationQuantity(order) : item.quantity}개',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: Colors.grey[500],
@@ -2162,7 +2480,12 @@ class _PcOrderCard extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                _fmtPrice(item.price * item.quantity),
+                                _fmtPrice(
+                                  isConsultationProduct
+                                      ? _consultationUnitPrice(order) *
+                                            _consultationQuantity(order)
+                                      : item.price * item.quantity,
+                                ),
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
@@ -2204,7 +2527,11 @@ class _PcOrderCard extends StatelessWidget {
                     style: TextStyle(fontSize: 13, color: Colors.grey[700]),
                   ),
                   Text(
-                    _fmtPrice(order.totalAmount),
+                    _fmtPrice(
+                      isConsultationProduct
+                          ? _consultationDisplayTotal(order)
+                          : order.totalAmount,
+                    ),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -2226,6 +2553,11 @@ class _PcOrderCard extends StatelessWidget {
               ),
             ),
           ],
+          if (_needsPostPaymentDesignSubmission(order))
+            _GroupDesignSubmissionNotice(
+              onTap: () =>
+                  _openPostPaymentDesignSubmissionChannel(context, order),
+            ),
           // ── 버튼 행 (네이버 스타일) ──
           Container(height: 1, color: Colors.grey[100]),
           Padding(
@@ -2343,6 +2675,56 @@ class _PcOrderCard extends StatelessWidget {
                 }
 
                 Future<void> openKakaoChannel() async {
+                  var inquiryQuantity = _consultationQuantity(order);
+                  if (isConsultationProduct &&
+                      order.consultationStatus != 'payment_complete' &&
+                      order.consultationStatus != 'completed') {
+                    final selectedQuantity =
+                        await _showConsultationQuantityDialog(btnCtx, order);
+                    if (selectedQuantity == null || !btnCtx.mounted) return;
+                    inquiryQuantity = selectedQuantity;
+                    try {
+                      await OrderService.updateGroupConsultationSelection(
+                        orderId: order.id,
+                        quantity: selectedQuantity,
+                        unitPrice: _consultationUnitPrice(order),
+                      );
+                      await btnCtx.read<OrderProvider>().loadUserOrders(
+                        order.userId,
+                      );
+                    } catch (_) {
+                      if (btnCtx.mounted) {
+                        ScaffoldMessenger.of(btnCtx).showSnackBar(
+                          const SnackBar(
+                            content: Text('상담 수량 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.'),
+                          ),
+                        );
+                      }
+                      return;
+                    }
+                  } else {
+                    try {
+                      if (order.consultationStatus != 'payment_complete' &&
+                          order.consultationStatus != 'completed') {
+                        await OrderService.updateGroupConsultationStatus(
+                          order.id,
+                          'in_progress',
+                        );
+                      }
+                    } catch (_) {
+                      // 상태 저장이 실패해도 카카오채널 연결은 계속합니다.
+                    }
+                  }
+                  if (isConsultationProduct) {
+                    await Clipboard.setData(
+                      ClipboardData(
+                        text: _consultationInquiryMessage(
+                          order,
+                          inquiryQuantity,
+                        ),
+                      ),
+                    );
+                  }
                   final appUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
                   final webUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
                   if (await canLaunchUrl(appUrl)) {
@@ -2354,6 +2736,16 @@ class _PcOrderCard extends StatelessWidget {
                     await launchUrl(
                       webUrl,
                       mode: LaunchMode.externalApplication,
+                    );
+                  }
+                  if (isConsultationProduct && btnCtx.mounted) {
+                    ScaffoldMessenger.of(btnCtx).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          '주문번호 ${order.id}와 수량·총액이 복사되었습니다. 카카오채널에 붙여넣어 주세요.',
+                        ),
+                        duration: const Duration(seconds: 4),
+                      ),
                     );
                   }
                 }
@@ -2522,6 +2914,45 @@ class _PcOrderCard extends StatelessWidget {
                   ),
                 );
 
+                if (order.isPaymentPending &&
+                    (order.paymentLinkUrl?.isNotEmpty ?? false)) {
+                  btns.add(
+                    _ActionBtn(
+                      icon: Icons.credit_card_rounded,
+                      label: '카드 결제하기',
+                      color: AppColors.primary,
+                      prominent: true,
+                      onTap: () async {
+                        final url = Uri.tryParse(order.paymentLinkUrl!);
+                        if (url == null ||
+                            !await launchUrl(
+                              url,
+                              mode: LaunchMode.externalApplication,
+                            )) {
+                          if (btnCtx.mounted) {
+                            ScaffoldMessenger.of(btnCtx).showSnackBar(
+                              const SnackBar(
+                                content: Text('결제링크를 열 수 없습니다. 판매자에게 문의해 주세요.'),
+                              ),
+                            );
+                          }
+                        }
+                      },
+                    ),
+                  );
+                }
+
+                if (isConsultationProduct) {
+                  btns.add(
+                    _ActionBtn(
+                      icon: Icons.chat_rounded,
+                      label: '판매자에게 문의하기',
+                      color: const Color(0xFFFF8F00),
+                      onTap: openKakaoChannel,
+                    ),
+                  );
+                }
+
                 // ── 배송조회 버튼 (항상 표시 — 운송장 없으면 회색, 있으면 활성) ──
                 btns.add(
                   _ActionBtn(
@@ -2596,7 +3027,11 @@ class _PcOrderCard extends StatelessWidget {
                           content: Text(
                             context.loc.t(
                               '디자인 수정이 시작된 이후에는 취소가 불가합니다 고객센터로 문의해 주세요',
-                              order.isDesignReview
+                              order.isGroupPaymentComplete
+                                  ? '결제완료 후에는 주문취소가 불가합니다.'
+                                  : order.isConsultationCompleted
+                                  ? '상담완료 후 디자인 제작이 시작되어 주문취소가 불가합니다.'
+                                  : order.isDesignReview
                                   ? '결제 확인 후 디자인 수정중으로 전환되어 주문취소가 불가합니다.'
                                   : '디자인 수정이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
                             ),
@@ -2655,7 +3090,9 @@ class _PcOrderCard extends StatelessWidget {
                   );
                 }
                 // 단체주문 디자인수정요청 (단계별 7일 이내, 최대 2회 + 사용자 미확정)
-                if (isGroup && !order.userDesignApproved) {
+                if (isGroup &&
+                    !order.userDesignApproved &&
+                    order.consultationStatus != 'in_progress') {
                   btns.add(
                     _ActionBtn(
                       icon: Icons.edit_note_rounded,
@@ -5114,8 +5551,13 @@ class _MobileOrderCard extends StatelessWidget {
     final isActive =
         order.status != OrderStatus.cancelled &&
         order.status != OrderStatus.refunded;
+    final isConsultationProduct = _isSingletOrRoundTeeOrder(order);
     // 주문 후 7일 이내의 추가주문과 기간 제한 없는 재주문을 별도 노출
-    final canAdditional = isGroup && isActive && order.canOrderAdditionalFree;
+    final canAdditional =
+        isGroup &&
+        isActive &&
+        order.canOrderAdditionalFree &&
+        order.status != OrderStatus.processing;
     final canSameDesignReorder = order.canReorderSameDesign;
 
     // 운송장 등록 여부
@@ -5135,7 +5577,10 @@ class _MobileOrderCard extends StatelessWidget {
             order.status == OrderStatus.confirmed) &&
         order.designRevisionDeadline == null &&
         !order.isPaymentPending &&
-        !order.isDesignReview;
+        order.paymentStatus != 'paid' &&
+        !order.isDesignReview &&
+        !order.isConsultationCompleted &&
+        !order.isGroupPaymentComplete;
     final canCancel = (canCancelReadyMade || canCancelGroup) && !hasTracking;
     // 단체주문 취소불가: 디자인이 이미 발송됐거나(designRevisionDeadline != null) processing 이상
     final cancelBlockedByDesign =
@@ -5248,7 +5693,7 @@ class _MobileOrderCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      order.status.label,
+                      order.displayStatusLabel,
                       style: TextStyle(
                         fontSize: 12,
                         color: statusColor,
@@ -5351,7 +5796,10 @@ class _MobileOrderCard extends StatelessWidget {
                                   final color = item.color.isNotEmpty
                                       ? item.color
                                       : '색상 미지정';
-                                  return '$size$color · ${item.quantity}개';
+                                  final quantity = isConsultationProduct
+                                      ? _consultationQuantity(order)
+                                      : item.quantity;
+                                  return '$size$color · $quantity개';
                                 })
                                 .join('  ·  '),
                             style: TextStyle(
@@ -5385,7 +5833,11 @@ class _MobileOrderCard extends StatelessWidget {
                     style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                   ),
                   Text(
-                    _fmtPrice(order.totalAmount),
+                    _fmtPrice(
+                      isConsultationProduct
+                          ? _consultationDisplayTotal(order)
+                          : order.totalAmount,
+                    ),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
@@ -5411,6 +5863,11 @@ class _MobileOrderCard extends StatelessWidget {
               ),
             ),
           ],
+          if (_needsPostPaymentDesignSubmission(order))
+            _GroupDesignSubmissionNotice(
+              onTap: () =>
+                  _openPostPaymentDesignSubmissionChannel(context, order),
+            ),
           // ── 액션 버튼 구분선 ──
           Container(height: 1, color: Colors.grey[100]),
           // ── 버튼 행 (네이버 스타일: 항상 노출) ──
@@ -5529,6 +5986,56 @@ class _MobileOrderCard extends StatelessWidget {
                 }
 
                 Future<void> openKakaoChannel() async {
+                  var inquiryQuantity = _consultationQuantity(order);
+                  if (isConsultationProduct &&
+                      order.consultationStatus != 'payment_complete' &&
+                      order.consultationStatus != 'completed') {
+                    final selectedQuantity =
+                        await _showConsultationQuantityDialog(btnCtx, order);
+                    if (selectedQuantity == null || !btnCtx.mounted) return;
+                    inquiryQuantity = selectedQuantity;
+                    try {
+                      await OrderService.updateGroupConsultationSelection(
+                        orderId: order.id,
+                        quantity: selectedQuantity,
+                        unitPrice: _consultationUnitPrice(order),
+                      );
+                      await btnCtx.read<OrderProvider>().loadUserOrders(
+                        order.userId,
+                      );
+                    } catch (_) {
+                      if (btnCtx.mounted) {
+                        ScaffoldMessenger.of(btnCtx).showSnackBar(
+                          const SnackBar(
+                            content: Text('상담 수량 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.'),
+                          ),
+                        );
+                      }
+                      return;
+                    }
+                  } else {
+                    try {
+                      if (order.consultationStatus != 'payment_complete' &&
+                          order.consultationStatus != 'completed') {
+                        await OrderService.updateGroupConsultationStatus(
+                          order.id,
+                          'in_progress',
+                        );
+                      }
+                    } catch (_) {
+                      // 상태 저장이 실패해도 카카오채널 연결은 계속합니다.
+                    }
+                  }
+                  if (isConsultationProduct) {
+                    await Clipboard.setData(
+                      ClipboardData(
+                        text: _consultationInquiryMessage(
+                          order,
+                          inquiryQuantity,
+                        ),
+                      ),
+                    );
+                  }
                   final appUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
                   final webUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
                   if (await canLaunchUrl(appUrl)) {
@@ -5540,6 +6047,16 @@ class _MobileOrderCard extends StatelessWidget {
                     await launchUrl(
                       webUrl,
                       mode: LaunchMode.externalApplication,
+                    );
+                  }
+                  if (isConsultationProduct && btnCtx.mounted) {
+                    ScaffoldMessenger.of(btnCtx).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          '주문번호 ${order.id}와 수량·총액이 복사되었습니다. 카카오채널에 붙여넣어 주세요.',
+                        ),
+                        duration: const Duration(seconds: 4),
+                      ),
                     );
                   }
                 }
@@ -5703,15 +6220,50 @@ class _MobileOrderCard extends StatelessWidget {
                   );
                 }
 
-                // ── 행1: 채팅문의 (항상 표시) ──
-                row1.add(
-                  _ActionBtn(
-                    icon: Icons.chat_bubble_outline_rounded,
-                    label: context.loc.t('채팅문의', '채팅문의'),
-                    color: const Color(0xFFFF8F00),
-                    onTap: () => openKakaoChannel(),
-                  ),
-                );
+                if (order.isPaymentPending &&
+                    (order.paymentLinkUrl?.isNotEmpty ?? false)) {
+                  row1.add(
+                    _ActionBtn(
+                      icon: Icons.credit_card_rounded,
+                      label: '카드 결제하기',
+                      color: AppColors.primary,
+                      prominent: true,
+                      onTap: () async {
+                        final url = Uri.tryParse(order.paymentLinkUrl!);
+                        if (url == null ||
+                            !await launchUrl(
+                              url,
+                              mode: LaunchMode.externalApplication,
+                            )) {
+                          if (btnCtx.mounted) {
+                            ScaffoldMessenger.of(btnCtx).showSnackBar(
+                              const SnackBar(
+                                content: Text('결제링크를 열 수 없습니다. 판매자에게 문의해 주세요.'),
+                              ),
+                            );
+                          }
+                        }
+                      },
+                    ),
+                  );
+                }
+
+                // ── 행1: 일반 문의 ──
+                // 결제 완료 단체주문은 위의 필수자료 안내 카드에서
+                // '판매자에게 문의하기'를 통해 카카오채널로 연결합니다.
+                if (isConsultationProduct ||
+                    !_needsPostPaymentDesignSubmission(order)) {
+                  row1.add(
+                    _ActionBtn(
+                      icon: Icons.chat_bubble_outline_rounded,
+                      label: isConsultationProduct
+                          ? '판매자에게 문의하기'
+                          : context.loc.t('채팅문의', '채팅문의'),
+                      color: const Color(0xFFFF8F00),
+                      onTap: () => openKakaoChannel(),
+                    ),
+                  );
+                }
 
                 // ── 운송장 등록 전: 배송조회(회색) + 주문취소 or 취소불가 ──
                 if (!hasTracking) {
@@ -5861,7 +6413,9 @@ class _MobileOrderCard extends StatelessWidget {
 
                 // 행2: 단체주문 전용
                 // 디자인수정요청 (3일 이내, 2회 미만 + 사용자 미확정)
-                if (isGroup && !order.userDesignApproved) {
+                if (isGroup &&
+                    !order.userDesignApproved &&
+                    order.consultationStatus != 'in_progress') {
                   row2.add(
                     _ActionBtn(
                       icon: Icons.edit_note_rounded,

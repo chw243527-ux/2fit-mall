@@ -476,6 +476,9 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
                             memo.text.trim(),
                             (url) {
                               generatedUrl = url;
+                              // 결제링크가 발급된 순간부터 상담완료가 아니라
+                              // 구매자의 결제를 기다리는 상태로 표시합니다.
+                              selectedStatus = 'payment_pending';
                               setDialogState(() {});
                             },
                           );

@@ -32,17 +32,6 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
   bool _isGridView = true;
   List<ProductModel> _eligibleProducts = [];
 
-  bool _isSingletSet(ProductModel product) {
-    final label =
-        '${product.name} ${product.category} ${product.middleCategory} '
-                '${product.subCategory}'
-            .toLowerCase()
-            .replaceAll(' ', '');
-    return label.contains('싱글렛세트') ||
-        label.contains('singletset') ||
-        label.contains('싱글렛a타입세트');
-  }
-
   // 카테고리 메타 (아이콘 + 색상)
   static const Map<String, Map<String, dynamic>> _catMeta = {
     '전체': {'icon': Icons.apps_rounded, 'color': AppColors.primary},
@@ -91,7 +80,7 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
     );
     if (!mounted) return;
     setState(() {
-      _eligibleProducts = products.where((p) => !_isSingletSet(p)).toList();
+      _eligibleProducts = products;
       _tabs = [
         '전체',
         ...products.map((p) => p.category).where((c) => c.isNotEmpty).toSet(),
@@ -101,9 +90,8 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
     });
   }
 
-  List<ProductModel> _sourceProducts(ProductProvider pp) => widget.eligibleOnly
-      ? _eligibleProducts
-      : pp.groupOnlyProducts.where((p) => !_isSingletSet(p)).toList();
+  List<ProductModel> _sourceProducts(ProductProvider pp) =>
+      widget.eligibleOnly ? _eligibleProducts : pp.groupOnlyProducts;
 
   void _onProductsUpdated() {
     if (widget.eligibleOnly || !mounted) return;

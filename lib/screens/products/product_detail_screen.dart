@@ -62,20 +62,8 @@ class ProductDetailScreen extends StatefulWidget {
 class _ProductDetailScreenState extends State<ProductDetailScreen>
     with SingleTickerProviderStateMixin {
   bool _isGroupOrderProduct(ProductModel product) {
-    if (_isSingletSetProduct(product)) return false;
     return widget.groupOrderContext ||
         (product.isGroupOnly && !product.isReadyMade);
-  }
-
-  bool _isSingletSetProduct(ProductModel product) {
-    final label =
-        '${product.name} ${product.category} ${product.middleCategory} '
-                '${product.subCategory}'
-            .toLowerCase()
-            .replaceAll(' ', '');
-    return label.contains('싱글렛세트') ||
-        label.contains('singletset') ||
-        label.contains('싱글렛a타입세트');
   }
 
   bool _isSingletGroupProduct(ProductModel product) {
@@ -9438,10 +9426,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   // ─── 주문 유형 선택 모달 ────────────────────────────────────────
   /// 단체주문 버튼 표시 여부.
-  /// 싱글렛 세트만 제외하고 단체전용 상품은 카테고리와 관계없이 표시합니다.
+  /// 등록된 단체주문 상품만 표시합니다.
   bool _showGroupOrderBtn(ProductModel p) {
-    if (_isSingletSetProduct(p)) return false;
-    return p.isReadyMade || _isGroupOrderProduct(p);
+    return p.isGroupOnly || p.isGroup || widget.groupOrderContext;
   }
 
   // ignore: unused_element
@@ -9747,17 +9734,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           : _usesSellerInquiryForGroupOrder(product)
                           ? '👥'
                           : '📝',
-                      title: product.isReadyMade
-                          ? '판매자에게 문의하기'
-                          : _usesSellerInquiryForGroupOrder(product)
+                      title: _usesSellerInquiryForGroupOrder(product)
                           ? '판매자에게 문의하기'
                           : '단체주문서 작성하기',
-                      description: product.isReadyMade
-                          ? context.loc.t(
-                              '기성 디자인 그대로 단체 수량으로 주문',
-                              '기성 디자인 그대로 단체 수량으로 주문',
-                            )
-                          : _usesSellerInquiryForGroupOrder(product)
+                      description: _usesSellerInquiryForGroupOrder(product)
                           ? '카카오채널로 주문 수량과 디자인을 상담합니다.'
                           : '주문서를 작성하고 쇼핑몰에서 결제합니다.',
                       tags: product.isReadyMade
