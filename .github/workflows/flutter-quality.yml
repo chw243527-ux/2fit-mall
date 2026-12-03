@@ -1,0 +1,79 @@
+name: Reusable Flutter Quality
+
+on:
+  workflow_call:
+    inputs:
+      coverage:
+        description: 'Upload Flutter test coverage artifact'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.38.0'
+
+jobs:
+  quality:
+    name: Analyze and test Flutter project
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+          cache-key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}
+
+      - name: Cache pub packages
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.pub-cache
+            .dart_tool
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Check Dart formatting
+        run: bash tool/ci_dart_format.sh
+
+      - name: Check dart fix suggestions
+        run: bash tool/ci_dart_fix.sh
+
+      - name: Run project custom lint
+        run: bash tool/ci_custom_lint.sh
+
+      - name: Analyze Flutter project
+        run: bash tool/ci_dart_analyze.sh
+
+      - name: Run Flutter tests
+        run: |
+          if [ "${{ inputs.coverage }}" = "true" ]; then
+            flutter test --coverage
+          else
+            flutter test --no-pub
+          fi
+
+      - name: Upload test coverage
+        if: ${{ always() && inputs.coverage }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: flutter-coverage-${{ github.run_number }}
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+          retention-days: 14

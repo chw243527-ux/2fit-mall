@@ -19,58 +19,9 @@ env:
 
 jobs:
   quality:
-    name: Analyze and test
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-          cache-key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}
-
-      - name: Cache pub packages
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.pub-cache
-            .dart_tool
-          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
-          restore-keys: |
-            pub-${{ runner.os }}-
-
-      - name: Install Flutter dependencies
-        run: flutter pub get
-
-      - name: Check Dart formatting
-        run: bash tool/ci_dart_format.sh
-
-      - name: Check dart fix suggestions
-        run: bash tool/ci_dart_fix.sh
-
-      - name: Run project custom lint
-        run: bash tool/ci_custom_lint.sh
-
-      - name: Analyze Flutter project
-        run: bash tool/ci_dart_analyze.sh
-
-      - name: Run Flutter tests
-        run: flutter test --coverage
-
-      - name: Upload test coverage
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: flutter-coverage-${{ github.run_number }}
-          path: coverage/lcov.info
-          if-no-files-found: ignore
-          retention-days: 14
+    uses: ./.github/workflows/flutter-quality.yml
+    with:
+      coverage: true
 
   build_web:
     name: Build Flutter Web

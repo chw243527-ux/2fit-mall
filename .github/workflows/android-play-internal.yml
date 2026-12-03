@@ -12,6 +12,7 @@ on:
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - '.github/workflows/android-play-internal.yml'
+      - '.github/workflows/flutter-quality.yml'
   workflow_dispatch:
     inputs:
       build_name:
@@ -40,8 +41,12 @@ env:
   VERSION_CODE_BASE: '1000'
 
 jobs:
+  flutter-quality:
+    uses: ./.github/workflows/flutter-quality.yml
+
   build-and-upload:
     name: Build and upload Android App Bundle
+    needs: flutter-quality
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -117,21 +122,6 @@ jobs:
           echo "build_name=$build_name" >> "$GITHUB_OUTPUT"
           echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
           echo "Building ${build_name}+${build_number}"
-
-      - name: Check Dart formatting
-        run: bash tool/ci_dart_format.sh
-
-      - name: Check dart fix suggestions
-        run: bash tool/ci_dart_fix.sh
-
-      - name: Run project custom lint
-        run: bash tool/ci_custom_lint.sh
-
-      - name: Static analysis report
-        run: bash tool/ci_dart_analyze.sh
-
-      - name: Run Flutter tests
-        run: flutter test --no-pub
 
       - name: Validate Google Play credentials
         env:
