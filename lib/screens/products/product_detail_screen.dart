@@ -74,6 +74,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
   static const _seamlessPatternAsset =
       'assets/images/nextr_seamless_uniform_pattern.png';
+  static const _singletColorChangeGuideAsset =
+      'assets/images/nextr_color_change_guide_4x5.webp';
 
   /// 상품명·분류·소재·설명에 심리스 표기가 있는 상품만 유니폼 패턴
   /// 기본 이미지를 적용합니다.
@@ -87,6 +89,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       product.description,
     ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
     return label.contains('심리스') || label.contains('seamless');
+  }
+
+  /// 싱글렛과 싱글렛세트 상세페이지에 색상코드 전달 가이드를 표시합니다.
+  bool _isSingletColorGuideProduct(ProductModel product) {
+    final label = [
+      product.name,
+      product.category,
+      product.middleCategory,
+      product.subCategory,
+    ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    return label.contains('싱글렛') ||
+        label.contains('singlet') ||
+        label.contains('싱글렛세트') ||
+        label.contains('singletset');
   }
 
   /// 단체주문 시 판매자 문의로 처리하는 상품군입니다.
@@ -551,6 +567,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                               isAdmin,
                             ),
                           ),
+                          if (_isSingletColorGuideProduct(product))
+                            _buildSingletTypeAndColorGuide(),
                           _buildAiImageNoticeBanner(),
                           RepaintBoundary(
                             key: _keySize,
@@ -6095,6 +6113,97 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   String _limitedSingletMaterial(ProductModel product) {
     return _materialTextForProduct(product);
+  }
+
+  /// 싱글렛·싱글렛세트 상세페이지에 타입과 색상 변경 안내를 표시합니다.
+  Widget _buildSingletTypeAndColorGuide() {
+    final r = Responsive.of(context);
+    final typeRows = [
+      (loc.singletTypeA, loc.singletTypeADesc),
+      (loc.singletTypeB, loc.singletTypeBDesc),
+    ];
+    return Container(
+      color: Colors.white,
+      padding: EdgeInsets.fromLTRB(r.w(16), r.h(8), r.w(16), r.h(24)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'SINGLET TYPE GUIDE',
+            style: TextStyle(
+              color: AppColors.textHint,
+              fontSize: r.sp(10),
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.5,
+            ),
+          ),
+          SizedBox(height: r.h(6)),
+          Text(
+            '싱글렛 타입 안내',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: r.sp(20),
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+            ),
+          ),
+          SizedBox(height: r.h(12)),
+          Row(
+            children: typeRows
+                .map(
+                  (row) => Expanded(
+                    child: Container(
+                      margin: EdgeInsets.only(
+                        right: row == typeRows.first ? r.w(8) : 0,
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: r.w(12),
+                        vertical: r.h(14),
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            row.$1,
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: r.sp(14),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          SizedBox(height: r.h(4)),
+                          Text(
+                            row.$2,
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: r.sp(12),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+          SizedBox(height: r.h(18)),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.asset(
+              _singletColorChangeGuideAsset,
+              width: double.infinity,
+              fit: BoxFit.contain,
+              semanticLabel: '싱글렛 색상 변경 및 HEX 색상코드 전달 안내',
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// 모든 상품에 공통 적용하는 에디토리얼 상세페이지 래퍼입니다.
