@@ -340,7 +340,7 @@ class ProductModel {
       editorialMaterialText: editorialMaterialText,
       editorialSource: editorialSource,
       editorialLocked: editorialLocked,
-      productSettings: productSettings,
+      productSettings: productSettings ?? this.productSettings,
     );
   }
 

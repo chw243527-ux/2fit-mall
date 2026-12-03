@@ -12082,7 +12082,9 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
   List<Map<String, dynamic>> get _configuredOptions {
     final settings = widget.product.productSettings;
     final options = <Map<String, dynamic>>[];
-    final regular = settings['options'] is List ? settings['options'] as List : const [];
+    final regular = settings['options'] is List
+        ? settings['options'] as List
+        : const [];
     final additional = settings['additionalPurchase'] is List
         ? settings['additionalPurchase'] as List
         : const [];
@@ -12116,7 +12118,8 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
       final selected = value is Map ? value['label'] ?? value['value'] : value;
       final selectedMap = (option['values'] is List)
           ? (option['values'] as List).whereType<Map>().cast<Map>().firstWhere(
-              (entry) => (entry['label'] ?? entry['value']).toString() ==
+              (entry) =>
+                  (entry['label'] ?? entry['value']).toString() ==
                   selected.toString(),
               orElse: () => <String, dynamic>{},
             )
@@ -12136,8 +12139,8 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
             'extraPrice': _configuredOptionExtraPriceFor(option),
             'additionalPurchase':
                 (widget.product.productSettings['additionalPurchase'] is List &&
-                    (widget.product.productSettings['additionalPurchase'] as List)
-                        .any((raw) => raw is Map && raw['name'] == option['name'])),
+                (widget.product.productSettings['additionalPurchase'] as List)
+                    .any((raw) => raw is Map && raw['name'] == option['name'])),
           },
     };
   }
@@ -12200,15 +12203,19 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
     final name = option['name'].toString();
     final type = option['type']?.toString() ?? 'select';
     final values = option['values'] is List
-        ? (option['values'] as List).map((value) {
-            if (value is Map) return value['label'] ?? value['value'] ?? '';
-            return value.toString();
-          }).where((value) => value.toString().isNotEmpty).toList()
+        ? (option['values'] as List)
+              .map((value) {
+                if (value is Map) return value['label'] ?? value['value'] ?? '';
+                return value.toString();
+              })
+              .where((value) => value.toString().isNotEmpty)
+              .toList()
         : <dynamic>[];
     if (type == 'text') {
       return TextField(
         controller: _configuredTextControllers[name],
-        onChanged: (value) => setState(() => _configuredOptionValues[name] = value),
+        onChanged: (value) =>
+            setState(() => _configuredOptionValues[name] = value),
         decoration: InputDecoration(
           hintText: '내용을 입력해 주세요',
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
@@ -12217,25 +12224,30 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
       );
     }
     final chips = values.map((value) {
-        final label = value.toString();
-        final selected = _configuredOptionValues[name]?.toString() == label;
-        return GestureDetector(
-          onTap: () => setState(() => _configuredOptionValues[name] = label),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: r.w(13), vertical: r.h(10)),
-            decoration: BoxDecoration(
-              color: selected ? AppColors.primary : Colors.white,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(color: selected ? AppColors.primary : AppColors.border),
+      final label = value.toString();
+      final selected = _configuredOptionValues[name]?.toString() == label;
+      return GestureDetector(
+        onTap: () => setState(() => _configuredOptionValues[name] = label),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: r.w(13), vertical: r.h(10)),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary : Colors.white,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.border,
             ),
-            child: Text(label, style: TextStyle(
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
               color: selected ? Colors.white : AppColors.primary,
               fontWeight: FontWeight.w700,
               fontSize: r.sp(12),
-            )),
+            ),
           ),
-        );
-      }).toList();
+        ),
+      );
+    }).toList();
     final imageUrl = option['imageUrl']?.toString() ?? '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -12318,9 +12330,9 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
     if (_items.isEmpty) {
       if (!_canAddItem) {
         if (!_configuredOptionsValid) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('필수 상품 옵션을 선택해 주세요.')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('필수 상품 옵션을 선택해 주세요.')));
         }
         return;
       }

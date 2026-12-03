@@ -19983,7 +19983,9 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     _seoKeywordsCtrl = TextEditingController(
       text: seo['keywords']?.toString() ?? '',
     );
-    _seoAltCtrl = TextEditingController(text: seo['imageAlt']?.toString() ?? '');
+    _seoAltCtrl = TextEditingController(
+      text: seo['imageAlt']?.toString() ?? '',
+    );
     _displayOrderCtrl = TextEditingController(
       text: productSettings['displayOrder']?.toString() ?? '0',
     );
@@ -20237,8 +20239,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
 
   // ── 저장
   Map<String, dynamic> _optionDraftToJson(Map<String, dynamic> draft) {
-    final values = (draft['values'] as TextEditingController)
-        .text
+    final values = (draft['values'] as TextEditingController).text
         .split(',')
         .map((value) => value.trim())
         .where((value) => value.isNotEmpty)
@@ -20250,7 +20251,9 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       'values': values,
       'imageUrl': (draft['imageUrl'] as TextEditingController).text.trim(),
       'extraPrice':
-          double.tryParse((draft['extraPrice'] as TextEditingController).text) ??
+          double.tryParse(
+            (draft['extraPrice'] as TextEditingController).text,
+          ) ??
           0,
     };
   }
@@ -22304,7 +22307,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   '성인 인증 회원만 구매할 수 있도록 제한합니다.',
                   style: TextStyle(fontSize: 11),
                 ),
-                onChanged: (value) => setState(() => _adultOnly = value == true),
+                onChanged: (value) =>
+                    setState(() => _adultOnly = value == true),
               ),
               _settingField(_displayOrderCtrl, '진열 순서', '숫자가 작을수록 먼저 표시됩니다.'),
             ],
@@ -22321,7 +22325,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('상품 SEO 설정', style: TextStyle(fontWeight: FontWeight.w800)),
+              const Text(
+                '상품 SEO 설정',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
               const SizedBox(height: 8),
               _settingField(_seoTitleCtrl, 'SEO 제목', '검색 결과에 표시할 제목'),
               const SizedBox(height: 8),

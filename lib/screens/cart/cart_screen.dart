@@ -1319,8 +1319,7 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                 ),
                 if (item.customOptions?['productOptions'] is Map)
                   Text(
-                    (item.customOptions!['productOptions'] as Map)
-                        .entries
+                    (item.customOptions!['productOptions'] as Map).entries
                         .map((entry) {
                           final detail = entry.value;
                           final value = detail is Map
