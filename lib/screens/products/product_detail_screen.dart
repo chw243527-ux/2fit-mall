@@ -11930,6 +11930,10 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
   // 장바구니에 담을 옵션 목록
   final List<Map<String, dynamic>> _items = [];
 
+  // 관리자 상품등록에서 저장한 공통 옵션 선택값
+  final Map<String, dynamic> _configuredOptionValues = {};
+  final Map<String, TextEditingController> _configuredTextControllers = {};
+
   // ─────────────────────────────────────────────
   // 상품 타입 판별 getter
   // ─────────────────────────────────────────────
@@ -12066,13 +12070,192 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
       final sizeOk = _topSize != null && _bottomSize != null;
       final colorOk = needsColor ? _color != null : true;
       final lengthOk = _needsLength ? _length != null : true;
-      return sizeOk && colorOk && lengthOk;
+      return sizeOk && colorOk && lengthOk && _configuredOptionsValid;
     }
     // 단품
     final sizeOk = _size != null;
     final colorOk = needsColor ? _color != null : true;
     final lengthOk = _needsLength ? _length != null : true;
-    return sizeOk && colorOk && lengthOk;
+    return sizeOk && colorOk && lengthOk && _configuredOptionsValid;
+  }
+
+  List<Map<String, dynamic>> get _configuredOptions {
+    final settings = widget.product.productSettings;
+    final options = <Map<String, dynamic>>[];
+    final regular = settings['options'] is List ? settings['options'] as List : const [];
+    final additional = settings['additionalPurchase'] is List
+        ? settings['additionalPurchase'] as List
+        : const [];
+    for (final entry in [
+      ...regular.map((raw) => (raw, false)),
+      ...additional.map((raw) => (raw, true)),
+    ]) {
+      final raw = entry.$1;
+      if (raw is Map && raw['name']?.toString().trim().isNotEmpty == true) {
+        options.add({
+          ...Map<String, dynamic>.from(raw),
+          'additionalPurchase': entry.$2,
+        });
+      }
+    }
+    return options;
+  }
+
+  bool get _configuredOptionsValid => _configuredOptions.every((option) {
+    if (option['required'] != true) return true;
+    final value = _configuredOptionValues[option['name'].toString()];
+    return value != null && value.toString().trim().isNotEmpty;
+  });
+
+  double _configuredOptionsExtraPrice() {
+    var total = 0.0;
+    for (final option in _configuredOptions) {
+      final name = option['name'].toString();
+      final value = _configuredOptionValues[name];
+      if (value == null || value.toString().trim().isEmpty) continue;
+      final selected = value is Map ? value['label'] ?? value['value'] : value;
+      final selectedMap = (option['values'] is List)
+          ? (option['values'] as List).whereType<Map>().cast<Map>().firstWhere(
+              (entry) => (entry['label'] ?? entry['value']).toString() ==
+                  selected.toString(),
+              orElse: () => <String, dynamic>{},
+            )
+          : <String, dynamic>{};
+      total += ((selectedMap['extraPrice'] ?? option['extraPrice'] ?? 0) as num)
+          .toDouble();
+    }
+    return total;
+  }
+
+  Map<String, dynamic> _configuredOptionsPayload() {
+    return {
+      for (final option in _configuredOptions)
+        if (_configuredOptionValues[option['name'].toString()] != null)
+          option['name'].toString(): {
+            'value': _configuredOptionValues[option['name'].toString()],
+            'extraPrice': _configuredOptionExtraPriceFor(option),
+            'additionalPurchase':
+                (widget.product.productSettings['additionalPurchase'] is List &&
+                    (widget.product.productSettings['additionalPurchase'] as List)
+                        .any((raw) => raw is Map && raw['name'] == option['name'])),
+          },
+    };
+  }
+
+  double _configuredOptionExtraPriceFor(Map<String, dynamic> option) {
+    final value = _configuredOptionValues[option['name'].toString()];
+    if (value == null || value.toString().trim().isEmpty) return 0;
+    final selected = value is Map ? value['label'] ?? value['value'] : value;
+    final values = option['values'];
+    if (values is List) {
+      for (final raw in values) {
+        if (raw is Map &&
+            (raw['label'] ?? raw['value']).toString() == selected.toString()) {
+          return ((raw['extraPrice'] ?? option['extraPrice'] ?? 0) as num)
+              .toDouble();
+        }
+      }
+    }
+    return ((option['extraPrice'] ?? 0) as num).toDouble();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    for (final option in _configuredOptions) {
+      if (option['type']?.toString() == 'text') {
+        _configuredTextControllers[option['name'].toString()] =
+            TextEditingController();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _configuredTextControllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Widget _buildConfiguredOptions(Responsive r) {
+    if (_configuredOptions.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final option in _configuredOptions) ...[
+          _sectionTitle(
+            '${option['additionalPurchase'] == true ? '추가구매 · ' : ''}${option['name']}${option['required'] == true ? ' *' : ''}',
+            required: false,
+          ),
+          SizedBox(height: r.h(8)),
+          _buildConfiguredOption(option, r),
+          SizedBox(height: r.h(16)),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildConfiguredOption(Map<String, dynamic> option, Responsive r) {
+    final name = option['name'].toString();
+    final type = option['type']?.toString() ?? 'select';
+    final values = option['values'] is List
+        ? (option['values'] as List).map((value) {
+            if (value is Map) return value['label'] ?? value['value'] ?? '';
+            return value.toString();
+          }).where((value) => value.toString().isNotEmpty).toList()
+        : <dynamic>[];
+    if (type == 'text') {
+      return TextField(
+        controller: _configuredTextControllers[name],
+        onChanged: (value) => setState(() => _configuredOptionValues[name] = value),
+        decoration: InputDecoration(
+          hintText: '내용을 입력해 주세요',
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          isDense: true,
+        ),
+      );
+    }
+    final chips = values.map((value) {
+        final label = value.toString();
+        final selected = _configuredOptionValues[name]?.toString() == label;
+        return GestureDetector(
+          onTap: () => setState(() => _configuredOptionValues[name] = label),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: r.w(13), vertical: r.h(10)),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.primary : Colors.white,
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: selected ? AppColors.primary : AppColors.border),
+            ),
+            child: Text(label, style: TextStyle(
+              color: selected ? Colors.white : AppColors.primary,
+              fontWeight: FontWeight.w700,
+              fontSize: r.sp(12),
+            )),
+          ),
+        );
+      }).toList();
+    final imageUrl = option['imageUrl']?.toString() ?? '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (type == 'image' && imageUrl.isNotEmpty) ...[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.network(
+              imageUrl,
+              height: 84,
+              width: 84,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        Wrap(spacing: 8, runSpacing: 8, children: chips),
+      ],
+    );
   }
 
   int _totalQty() => _items.fold(0, (s, e) => s + (e['qty'] as int));
@@ -12115,7 +12298,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
         'qty': _qty,
         'length': _length ?? '-',
         'gender': _gender ?? '-',
-        'extra': colorExtra + pocketDiscount,
+        'extra': colorExtra + pocketDiscount + _configuredOptionsExtraPrice(),
         'removePocket':
             _isReadyMadeBottom && !_hideTightsPocketOption && _removePocket,
       });
@@ -12133,7 +12316,14 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
 
   void _addCurrentAndProceed({required bool buyNow}) {
     if (_items.isEmpty) {
-      if (!_canAddItem) return;
+      if (!_canAddItem) {
+        if (!_configuredOptionsValid) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('필수 상품 옵션을 선택해 주세요.')),
+          );
+        }
+        return;
+      }
       _addCurrentOption();
     }
     if (buyNow) {
@@ -12363,6 +12553,8 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
       if (item['gender'] != null && item['gender'] != '-')
         'gender': item['gender'],
       if (item['removePocket'] == true) 'removePocket': true,
+      if (_configuredOptionsPayload().isNotEmpty)
+        'productOptions': _configuredOptionsPayload(),
     };
     return options.isEmpty ? null : options;
   }
@@ -13104,7 +13296,12 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                   ],
 
                   // ══════════════════════════════
-                  // [5] 수량
+                  // [5] 관리자 상품등록 옵션·추가구매 옵션
+                  // ══════════════════════════════
+                  _buildConfiguredOptions(r),
+
+                  // ══════════════════════════════
+                  // [6] 수량
                   // ══════════════════════════════
                   Row(
                     children: [

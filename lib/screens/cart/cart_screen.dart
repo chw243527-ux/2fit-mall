@@ -623,6 +623,23 @@ class CartScreen extends StatelessWidget {
     for (final entry in options.entries) {
       final value = entry.value;
       if (value == null || value.toString().trim().isEmpty) continue;
+      if (entry.key == 'productOptions' && value is Map) {
+        for (final productOption in value.entries) {
+          final detail = productOption.value;
+          if (detail is Map) {
+            final selected = detail['value'];
+            final extra = (detail['extraPrice'] as num?)?.toDouble() ?? 0;
+            if (selected != null && selected.toString().trim().isNotEmpty) {
+              labels.add(
+                '${productOption.key}: $selected${extra == 0 ? '' : ' (+${_formatPrice(extra)})'}',
+              );
+            }
+          } else if (detail != null) {
+            labels.add('${productOption.key}: $detail');
+          }
+        }
+        continue;
+      }
       if (value is bool) {
         labels.add('${names[entry.key] ?? entry.key}: ${value ? '선택' : '미선택'}');
       } else if (value is List) {
@@ -1300,6 +1317,25 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                     color: AppColors.textSecondary,
                   ),
                 ),
+                if (item.customOptions?['productOptions'] is Map)
+                  Text(
+                    (item.customOptions!['productOptions'] as Map)
+                        .entries
+                        .map((entry) {
+                          final detail = entry.value;
+                          final value = detail is Map
+                              ? detail['value']
+                              : detail;
+                          return '${entry.key}: $value';
+                        })
+                        .join(' · '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
               ],
             ),
           ),
