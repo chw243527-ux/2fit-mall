@@ -2036,6 +2036,7 @@ class ProductProvider extends ChangeNotifier {
           createdAt: p.createdAt,
           sectionImages: p.sectionImages,
           sectionDescriptions: p.sectionDescriptions,
+          productSettings: p.productSettings,
         );
         notifyListeners();
       }

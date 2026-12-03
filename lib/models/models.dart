@@ -79,6 +79,9 @@ class ProductModel {
   final String editorialSource;
   final bool editorialLocked;
 
+  /// 관리자 상품등록 설정 (옵션·추가구매·SEO·구매 제한 등)
+  final Map<String, dynamic> productSettings;
+
   ProductModel({
     required this.id,
     required this.name,
@@ -127,6 +130,7 @@ class ProductModel {
     this.editorialMaterialText = '',
     this.editorialSource = '',
     this.editorialLocked = false,
+    this.productSettings = const {},
   });
 
   /// 현재 언어에 맞는 상품명 반환 (번역 없으면 원본 한국어 사용)
@@ -226,6 +230,7 @@ class ProductModel {
     String? editorialMaterialText,
     String? editorialSource,
     bool? editorialLocked,
+    Map<String, dynamic>? productSettings,
   }) {
     return ProductModel(
       id: id ?? this.id,
@@ -277,6 +282,7 @@ class ProductModel {
           editorialMaterialText ?? this.editorialMaterialText,
       editorialSource: editorialSource ?? this.editorialSource,
       editorialLocked: editorialLocked ?? this.editorialLocked,
+      productSettings: productSettings ?? this.productSettings,
     );
   }
 
@@ -284,6 +290,7 @@ class ProductModel {
   ProductModel copyWithTranslations({
     Map<String, String>? nameTranslations,
     Map<String, String>? descriptionTranslations,
+    Map<String, dynamic>? productSettings,
   }) {
     return ProductModel(
       id: id,
@@ -333,6 +340,7 @@ class ProductModel {
       editorialMaterialText: editorialMaterialText,
       editorialSource: editorialSource,
       editorialLocked: editorialLocked,
+      productSettings: productSettings,
     );
   }
 
@@ -538,6 +546,9 @@ class ProductModel {
       descriptionTranslations: json['descriptionTranslations'] != null
           ? Map<String, String>.from(json['descriptionTranslations'] as Map)
           : const {},
+      productSettings: json['productSettings'] is Map
+          ? Map<String, dynamic>.from(json['productSettings'] as Map)
+          : const {},
     );
   }
 
@@ -592,6 +603,7 @@ class ProductModel {
       'sectionDescriptions': sectionDescriptions,
       'nameTranslations': nameTranslations,
       'descriptionTranslations': descriptionTranslations,
+      'productSettings': productSettings,
     };
   }
 
@@ -646,6 +658,7 @@ class ProductModel {
       editorialMaterialText: editorialMaterialText,
       editorialSource: editorialSource,
       editorialLocked: editorialLocked,
+      productSettings: productSettings,
     );
   }
 }

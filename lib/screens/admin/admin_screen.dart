@@ -19694,6 +19694,63 @@ class _ProductFormDialog extends StatefulWidget {
 }
 
 class _ProductFormDialogState extends State<_ProductFormDialog> {
+  static const List<String> _productOptionTypes = [
+    'select',
+    'text',
+    'image',
+    'quickClick',
+  ];
+
+  final List<Map<String, dynamic>> _optionDrafts = [];
+  final List<Map<String, dynamic>> _additionalPurchaseDrafts = [];
+
+  void _disposeOptionDraft(Map<String, dynamic> draft) {
+    for (final key in const ['name', 'values', 'imageUrl', 'extraPrice']) {
+      (draft[key] as TextEditingController?)?.dispose();
+    }
+  }
+
+  Map<String, dynamic> _newOptionDraft({Map<String, dynamic>? source}) {
+    final rawValues = source?['values'];
+    return {
+      'name': TextEditingController(text: source?['name']?.toString() ?? ''),
+      'type': source?['type']?.toString() ?? 'select',
+      'required': source?['required'] == true,
+      'values': TextEditingController(
+        text: rawValues is List ? rawValues.join(', ') : '',
+      ),
+      'imageUrl': TextEditingController(
+        text: source?['imageUrl']?.toString() ?? '',
+      ),
+      'extraPrice': TextEditingController(
+        text: source?['extraPrice']?.toString() ?? '0',
+      ),
+    };
+  }
+
+  void _initProductSettingDrafts(Map<String, dynamic> settings) {
+    final rawOptions = settings['options'];
+    if (rawOptions is List) {
+      for (final item in rawOptions) {
+        if (item is Map) {
+          _optionDrafts.add(
+            _newOptionDraft(source: Map<String, dynamic>.from(item)),
+          );
+        }
+      }
+    }
+    final rawAdditional = settings['additionalPurchase'];
+    if (rawAdditional is List) {
+      for (final item in rawAdditional) {
+        if (item is Map) {
+          _additionalPurchaseDrafts.add(
+            _newOptionDraft(source: Map<String, dynamic>.from(item)),
+          );
+        }
+      }
+    }
+  }
+
   // ── 텍스트 컨트롤러
   late final TextEditingController _nameCtrl;
   late final TextEditingController _productCodeCtrl;
@@ -19708,6 +19765,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   late final TextEditingController _countryOfOriginCtrl;
   late final TextEditingController _manufacturedAtCtrl;
   late final TextEditingController _bottomLengthCtrl; // 하의길이 직접 입력
+  late final TextEditingController _seoTitleCtrl;
+  late final TextEditingController _seoKeywordsCtrl;
+  late final TextEditingController _seoAltCtrl;
+  late final TextEditingController _displayOrderCtrl;
 
   // ── 자동번역 상태
   Map<String, String> _nameTranslations = {};
@@ -19844,6 +19905,9 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   bool _isGroup = false;
   bool _isReadyMade = false; // 기성품
   bool _isActive = true;
+  bool _singlePurchaseOnly = false;
+  bool _adultOnly = false;
+  bool _isSetProduct = false;
 
   // 수정 모드: existing 이 있고 복사 모드가 아닐 때
   bool get _isEdit => widget.existing != null && !widget.isCopy;
@@ -19911,6 +19975,27 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     );
     _manufacturedAtCtrl = TextEditingController(text: e?.manufacturedAt ?? '');
     _bottomLengthCtrl = TextEditingController(text: e?.bottomLength ?? '');
+    final productSettings = e?.productSettings ?? const <String, dynamic>{};
+    final seo = productSettings['seo'] is Map
+        ? Map<String, dynamic>.from(productSettings['seo'] as Map)
+        : const <String, dynamic>{};
+    _seoTitleCtrl = TextEditingController(text: seo['title']?.toString() ?? '');
+    _seoKeywordsCtrl = TextEditingController(
+      text: seo['keywords']?.toString() ?? '',
+    );
+    _seoAltCtrl = TextEditingController(text: seo['imageAlt']?.toString() ?? '');
+    _displayOrderCtrl = TextEditingController(
+      text: productSettings['displayOrder']?.toString() ?? '0',
+    );
+    final restrictions = productSettings['purchaseRestrictions'] is Map
+        ? Map<String, dynamic>.from(
+            productSettings['purchaseRestrictions'] as Map,
+          )
+        : const <String, dynamic>{};
+    _singlePurchaseOnly = restrictions['singlePurchaseOnly'] == true;
+    _adultOnly = restrictions['adultOnly'] == true;
+    _isSetProduct = productSettings['isSetProduct'] == true;
+    _initProductSettingDrafts(productSettings);
 
     // 기존 번역 로드
     if (e != null && e.nameTranslations.isNotEmpty) {
@@ -20013,6 +20098,16 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     _countryOfOriginCtrl.dispose();
     _manufacturedAtCtrl.dispose();
     _bottomLengthCtrl.dispose();
+    _seoTitleCtrl.dispose();
+    _seoKeywordsCtrl.dispose();
+    _seoAltCtrl.dispose();
+    _displayOrderCtrl.dispose();
+    for (final draft in _optionDrafts) {
+      _disposeOptionDraft(draft);
+    }
+    for (final draft in _additionalPurchaseDrafts) {
+      _disposeOptionDraft(draft);
+    }
     for (final c in _sizeStockCtrls.values) {
       c.dispose();
     }
@@ -20141,6 +20236,50 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   }
 
   // ── 저장
+  Map<String, dynamic> _optionDraftToJson(Map<String, dynamic> draft) {
+    final values = (draft['values'] as TextEditingController)
+        .text
+        .split(',')
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty)
+        .toList();
+    return {
+      'name': (draft['name'] as TextEditingController).text.trim(),
+      'type': draft['type']?.toString() ?? 'select',
+      'required': draft['required'] == true,
+      'values': values,
+      'imageUrl': (draft['imageUrl'] as TextEditingController).text.trim(),
+      'extraPrice':
+          double.tryParse((draft['extraPrice'] as TextEditingController).text) ??
+          0,
+    };
+  }
+
+  Map<String, dynamic> _buildProductSettings() {
+    return {
+      'version': 1,
+      'isSetProduct': _isSetProduct,
+      'displayOrder': int.tryParse(_displayOrderCtrl.text.trim()) ?? 0,
+      'purchaseRestrictions': {
+        'singlePurchaseOnly': _singlePurchaseOnly,
+        'adultOnly': _adultOnly,
+      },
+      'seo': {
+        'title': _seoTitleCtrl.text.trim(),
+        'keywords': _seoKeywordsCtrl.text.trim(),
+        'imageAlt': _seoAltCtrl.text.trim(),
+      },
+      'options': _optionDrafts
+          .map(_optionDraftToJson)
+          .where((option) => (option['name'] as String).isNotEmpty)
+          .toList(),
+      'additionalPurchase': _additionalPurchaseDrafts
+          .map(_optionDraftToJson)
+          .where((option) => (option['name'] as String).isNotEmpty)
+          .toList(),
+    };
+  }
+
   Future<void> _save() async {
     if (_nameCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(
@@ -20289,6 +20428,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       // ── 상세페이지 섹션 이미지 유지: 기존 sectionImages를 그대로 보존
       sectionImages: widget.existing?.sectionImages ?? const {},
       sectionDescriptions: widget.existing?.sectionDescriptions ?? const {},
+      productSettings: _buildProductSettings(),
     );
     if (mounted) setState(() => _isSaving = true);
     try {
@@ -21772,6 +21912,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                           ],
                         ),
                       ),
+                    _buildProductSettingsSection(),
                     const SizedBox(height: 8),
                   ],
                 ),
@@ -21919,6 +22060,278 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _settingField(
+    TextEditingController controller,
+    String label,
+    String hint, {
+    int maxLines = 1,
+  }) {
+    return TextField(
+      controller: controller,
+      maxLines: maxLines,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        filled: true,
+        fillColor: Colors.white,
+        isDense: true,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(9),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+      ),
+    );
+  }
+
+  Widget _optionDraftCard(
+    Map<String, dynamic> draft,
+    int index,
+    List<Map<String, dynamic>> drafts,
+  ) {
+    final type = draft['type']?.toString() ?? 'select';
+    final typeLabel = {
+      'select': '선택 옵션',
+      'text': '작성 옵션',
+      'image': '이미지 옵션',
+      'quickClick': '바로클릭 옵션',
+    };
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _settingField(
+                  draft['name'] as TextEditingController,
+                  '옵션명',
+                  '예: 색상, 각인 요청사항',
+                ),
+              ),
+              const SizedBox(width: 8),
+              DropdownButton<String>(
+                value: _productOptionTypes.contains(type) ? type : 'select',
+                items: _productOptionTypes
+                    .map(
+                      (value) => DropdownMenuItem(
+                        value: value,
+                        child: Text(typeLabel[value] ?? value),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value == null) return;
+                  setState(() => draft['type'] = value);
+                },
+              ),
+              IconButton(
+                tooltip: '옵션 삭제',
+                onPressed: () {
+                  setState(() {
+                    _disposeOptionDraft(draft);
+                    drafts.removeAt(index);
+                  });
+                },
+                icon: const Icon(Icons.delete_outline, color: AppColors.error),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (type != 'text')
+            _settingField(
+              draft['values'] as TextEditingController,
+              type == 'image' ? '옵션 항목명' : '옵션 항목',
+              type == 'image'
+                  ? '예: 하늘색, 귀걸이, 가방 (쉼표로 구분)'
+                  : '예: 화이트, 블랙, 베이지 (쉼표로 구분)',
+            ),
+          if (type == 'image') ...[
+            const SizedBox(height: 8),
+            _settingField(
+              draft['imageUrl'] as TextEditingController,
+              '이미지 URL',
+              '선택 항목 대표 이미지 URL (선택사항)',
+            ),
+          ],
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _settingField(
+                  draft['extraPrice'] as TextEditingController,
+                  '추가금액(원)',
+                  '0',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Row(
+                children: [
+                  Checkbox(
+                    value: draft['required'] == true,
+                    onChanged: (value) =>
+                        setState(() => draft['required'] = value == true),
+                  ),
+                  const Text('필수 선택', style: TextStyle(fontSize: 12)),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _optionDraftSection(
+    String title,
+    List<Map<String, dynamic>> drafts, {
+    required String addLabel,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceGray,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () => setState(() {
+                  drafts.add(_newOptionDraft());
+                }),
+                icon: const Icon(Icons.add, size: 16),
+                label: Text(addLabel),
+              ),
+            ],
+          ),
+          if (drafts.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                '등록된 항목이 없습니다.',
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+            )
+          else
+            ...drafts.asMap().entries.map(
+              (entry) => _optionDraftCard(entry.value, entry.key, drafts),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProductSettingsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Divider(height: 28),
+        const Text(
+          '상품 옵션 및 판매 설정',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          '이미지의 상품등록 기능을 상품별로 설정합니다. 옵션 값은 쉼표로 구분해 입력하세요.',
+          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 10),
+        _optionDraftSection('상품 옵션', _optionDrafts, addLabel: '옵션 추가'),
+        const SizedBox(height: 10),
+        _optionDraftSection(
+          '추가구매 옵션',
+          _additionalPurchaseDrafts,
+          addLabel: '추가상품 추가',
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            children: [
+              CheckboxListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                value: _isSetProduct,
+                title: const Text('세트 상품', style: TextStyle(fontSize: 13)),
+                subtitle: const Text(
+                  '여러 상품을 하나의 세트로 판매하는 상품으로 표시합니다.',
+                  style: TextStyle(fontSize: 11),
+                ),
+                onChanged: (value) =>
+                    setState(() => _isSetProduct = value == true),
+              ),
+              CheckboxListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                value: _singlePurchaseOnly,
+                title: const Text('단독 구매 불가', style: TextStyle(fontSize: 13)),
+                subtitle: const Text(
+                  '다른 상품과 함께 구매할 때만 주문할 수 있습니다.',
+                  style: TextStyle(fontSize: 11),
+                ),
+                onChanged: (value) =>
+                    setState(() => _singlePurchaseOnly = value == true),
+              ),
+              CheckboxListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                value: _adultOnly,
+                title: const Text('성인 구매 제한', style: TextStyle(fontSize: 13)),
+                subtitle: const Text(
+                  '성인 인증 회원만 구매할 수 있도록 제한합니다.',
+                  style: TextStyle(fontSize: 11),
+                ),
+                onChanged: (value) => setState(() => _adultOnly = value == true),
+              ),
+              _settingField(_displayOrderCtrl, '진열 순서', '숫자가 작을수록 먼저 표시됩니다.'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('상품 SEO 설정', style: TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              _settingField(_seoTitleCtrl, 'SEO 제목', '검색 결과에 표시할 제목'),
+              const SizedBox(height: 8),
+              _settingField(_seoKeywordsCtrl, 'SEO 키워드', '키워드를 쉼표로 구분해 입력'),
+              const SizedBox(height: 8),
+              _settingField(_seoAltCtrl, '대표 이미지 ALT', '이미지를 설명하는 대체 텍스트'),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
