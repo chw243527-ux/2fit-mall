@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/models.dart';
 import '../../services/order_service.dart';
+import '../../services/recent_product_service.dart';
 import '../../utils/theme.dart';
 
 class AdminAnalyticsDashboardTab extends StatefulWidget {
@@ -19,6 +20,37 @@ class _AdminAnalyticsDashboardTabState
   int _periodDays = 30;
   String _orderType = '전체';
   bool _showComparison = true;
+  RecentProductSettings _recentSettings = const RecentProductSettings();
+  bool _recentSettingsLoading = true;
+  bool _recentSettingsSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRecentSettings();
+  }
+
+  Future<void> _loadRecentSettings() async {
+    final settings = await RecentProductService.loadSettings();
+    if (!mounted) return;
+    setState(() {
+      _recentSettings = settings;
+      _recentSettingsLoading = false;
+    });
+  }
+
+  Future<void> _saveRecentSettings() async {
+    setState(() => _recentSettingsSaving = true);
+    final saved = await RecentProductService.saveSettings(_recentSettings);
+    if (!mounted) return;
+    setState(() => _recentSettingsSaving = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(saved ? '최근 본 상품 설정을 저장했습니다.' : '설정 저장에 실패했습니다.'),
+        backgroundColor: saved ? AppColors.success : AppColors.error,
+      ),
+    );
+  }
 
   String _money(double value) {
     final s = value.round().toString();
@@ -171,6 +203,8 @@ class _AdminAnalyticsDashboardTabState
             ),
             const SizedBox(height: 18),
             _buildFilters(),
+            const SizedBox(height: 12),
+            _buildRecentProductSettings(),
             if (loading) const LinearProgressIndicator(minHeight: 2),
             const SizedBox(height: 16),
             if (ga4 == null)
@@ -223,6 +257,73 @@ class _AdminAnalyticsDashboardTabState
       FilterChip(label: const Text('이전 기간 비교'), selected: _showComparison, onSelected: (v) => setState(() => _showComparison = v)),
     ],
   );
+
+  Widget _buildRecentProductSettings() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: _box(),
+      child: Wrap(
+        spacing: 18,
+        runSpacing: 12,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          const SizedBox(
+            width: 180,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('최근 본 상품 설정', style: TextStyle(fontWeight: FontWeight.w800)),
+                SizedBox(height: 4),
+                Text('고객 홈 화면 노출 기준', style: TextStyle(fontSize: 11, color: Colors.grey)),
+              ],
+            ),
+          ),
+          if (_recentSettingsLoading)
+            const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
+          else ...[
+            DropdownButton<int>(
+              value: _recentSettings.maxItems,
+              underline: const SizedBox.shrink(),
+              items: const [5, 10, 15, 20]
+                  .map((value) => DropdownMenuItem(value: value, child: Text('최대 $value개')))
+                  .toList(),
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() => _recentSettings = RecentProductSettings(
+                  maxItems: value,
+                  expiryDays: _recentSettings.expiryDays,
+                ));
+              },
+            ),
+            DropdownButton<int>(
+              value: _recentSettings.expiryDays,
+              underline: const SizedBox.shrink(),
+              items: const [0, 7, 14, 30, 60, 90]
+                  .map((value) => DropdownMenuItem(
+                    value: value,
+                    child: Text(value == 0 ? '만료 없음' : '$value일 후 만료'),
+                  ))
+                  .toList(),
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() => _recentSettings = RecentProductSettings(
+                  maxItems: _recentSettings.maxItems,
+                  expiryDays: value,
+                ));
+              },
+            ),
+            FilledButton.icon(
+              onPressed: _recentSettingsSaving ? null : _saveRecentSettings,
+              icon: _recentSettingsSaving
+                  ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.save_outlined, size: 17),
+              label: const Text('저장'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 
   Widget _kpi(String title, String value, String? change, IconData icon, Color color) => Container(
     padding: const EdgeInsets.all(16),

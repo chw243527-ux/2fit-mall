@@ -19,6 +19,7 @@ import '../../utils/app_localizations.dart';
 import '../../services/analytics_service.dart';
 import '../../services/category_service.dart';
 import '../../services/product_service.dart';
+import '../../services/recent_product_service.dart';
 import '../../services/storage_service.dart';
 import '../../utils/navigation_helper.dart';
 import '../../utils/web_refresh_state.dart'
@@ -212,6 +213,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   @override
   void initState() {
     super.initState();
+    // 최근 본 상품 기능: 저장 실패는 상세페이지 이용을 방해하지 않도록 비동기로 처리합니다.
+    RecentProductService.record(widget.product);
     // 웹 새로고침 뒤에도 현재 상품 상세페이지를 복원합니다.
     saveWebRefreshState('product:${widget.product.id}');
     saveWebRouteState('/product', {'id': widget.product.id});

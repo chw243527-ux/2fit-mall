@@ -20,6 +20,7 @@ import '../orders/group_order_only_screen.dart';
 import '../orders/order_guide_screen.dart';
 import '../admin/admin_screen.dart';
 import '../../services/analytics_service.dart';
+import '../../services/recent_product_service.dart';
 import '../chat/chat_screen.dart';
 import '../../widgets/app_drawer.dart';
 import '../notifications/notification_center_screen.dart';
@@ -60,6 +61,7 @@ class _HomeScreenState extends State<HomeScreen>
   Timer? _bannerTimer;
   static const Duration _videoBannerInterval = Duration(seconds: 10);
   static const Duration _imageBannerInterval = Duration(seconds: 5);
+  late Future<List<ProductModel>> _recentProductsFuture;
 
   // 카테고리 정의 (key 기반, 다국어 텍스트는 loc에서)
   List<Map<String, dynamic>> _getCategoryItems(AppLocalizations loc) => [
@@ -116,6 +118,8 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
+    _recentProductsFuture = RecentProductService.load();
+    RecentProductService.revision.addListener(_reloadRecentProducts);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // 언어 변경 시 번역 트리거
       context.read<LanguageProvider>().triggerTranslation();
@@ -126,6 +130,13 @@ class _HomeScreenState extends State<HomeScreen>
     )..repeat(reverse: true);
     // 배너 자동 슬라이드 타이머 시작
     _startBannerTimer();
+  }
+
+  void _reloadRecentProducts() {
+    if (!mounted) return;
+    setState(() {
+      _recentProductsFuture = RecentProductService.load();
+    });
   }
 
   void _startBannerTimer() {
@@ -192,6 +203,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   void dispose() {
+    RecentProductService.revision.removeListener(_reloadRecentProducts);
     _bannerTimer?.cancel();
     _pcBannerCtrl.dispose();
     _mobileBannerCtrl.dispose();
@@ -245,28 +257,31 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           ),
 
-          // ② 기성품 베스트 섹션
+          // ② 이미지 자료의 재방문 동선: 최근 본 상품
+          SliverToBoxAdapter(child: _buildRecentProductsSection()),
+
+          // ③ 기성품 베스트 섹션
           SliverToBoxAdapter(
             child: _buildPcSectionMaxWidthWrapper(
               child: _buildBestSection(loc),
             ),
           ),
 
-          // ③ 단체주문 섹션 (기성품 베스트 아래)
+          // ④ 단체주문 섹션 (기성품 베스트 아래)
           SliverToBoxAdapter(
             child: _buildPcSectionMaxWidthWrapper(
               child: _buildPcGroupOrderSectionV2(loc),
             ),
           ),
 
-          // ④ 신상품 섹션
+          // ⑤ 신상품 섹션
           SliverToBoxAdapter(
             child: _buildPcSectionMaxWidthWrapper(
               child: _buildNewArrivalsSection(loc),
             ),
           ),
 
-          // ⑤ PC 푸터
+          // ⑥ PC 푸터
           SliverToBoxAdapter(child: _buildPcFooter(loc)),
         ],
       ),
@@ -2842,6 +2857,9 @@ class _HomeScreenState extends State<HomeScreen>
                   slivers: [
                     // ── 배너 ──
                     SliverToBoxAdapter(child: _buildCompactBanner(loc)),
+
+                    // ── 최근 본 상품 ──
+                    SliverToBoxAdapter(child: _buildRecentProductsSection()),
 
                     // ── 기성품 베스트 ──
                     SliverToBoxAdapter(child: _buildBestSection(loc)),
@@ -5598,6 +5616,46 @@ class _HomeScreenState extends State<HomeScreen>
   // 신상품 / 베스트 섹션
   // ────────────────────────────────────────────
 
+  /// 최근 본 상품을 로컬 기록에서 복원하고, 현재 Firestore 상품 데이터가
+  /// 있으면 최신 가격·재고·노출 상태로 병합합니다.
+  Widget _buildRecentProductsSection() {
+    return FutureBuilder<List<ProductModel>>(
+      future: _recentProductsFuture,
+      builder: (context, snapshot) {
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        final providerProducts = context.read<ProductProvider>().products;
+        final latestById = <String, ProductModel>{
+          for (final product in providerProducts
+              .where((product) => product.isActive))
+            product.id: product,
+        };
+        final products = snapshot.data!
+            .map((product) => latestById[product.id] ?? product)
+            // provider 목록이 로드된 뒤에는 목록에 없는 상품을 fallback으로
+            // 되살리지 않아 판매 중지·삭제 상품이 다시 노출되지 않게 합니다.
+            .where((product) =>
+                providerProducts.isEmpty || latestById.containsKey(product.id))
+            .where((product) => product.isActive)
+            .toList();
+        if (products.isEmpty) return const SizedBox.shrink();
+
+        return _buildProductSection(
+          title: context.loc.t('최근 본 상품', '최근 본 상품'),
+          englishTitle: 'RECENTLY VIEWED',
+          accentColor: AppColors.primary,
+          products: products,
+          category: context.loc.t('전체', '전체'),
+          viewAllLabel: context.loc.t('전체 보기', '전체 보기'),
+          isHorizontal: true,
+          maxHorizontalItems: 20,
+        );
+      },
+    );
+  }
+
   /// provider → 캐시 → 더미 순으로 폴백. 절대 빈 리스트 반환 안 함.
   List<ProductModel> _getAllActiveProducts(ProductProvider provider) {
     // ① Firestore 로드 완료된 provider 데이터
@@ -5724,6 +5782,7 @@ class _HomeScreenState extends State<HomeScreen>
     bool isHorizontal = true,
     bool isNewCategory = false, // 신상품 섹션이면 true → CategoryDetailScreen(신상품)로 이동
     bool isReadyMadeCategory = false,
+    int maxHorizontalItems = 10,
   }) {
     final r = Responsive.of(context);
     if (products.isEmpty) return const SizedBox.shrink();
@@ -5863,7 +5922,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
 
-          // ── 가로 스크롤 (최대 10개) ─
+          // ── 가로 스크롤 ─
           if (isHorizontal)
             SizedBox(
               // 2줄 상품명·색상 요약·가격까지 표시하고 불필요한 빈 공간은 줄입니다.
@@ -5876,10 +5935,9 @@ class _HomeScreenState extends State<HomeScreen>
                   r.w(12),
                   6,
                 ), // 상하 6px: shadow 클리핑 방지
-                itemCount: products.length.clamp(0, 10),
+                itemCount: products.length.clamp(0, maxHorizontalItems).toInt(),
                 itemBuilder: (_, i) {
-                  final display = products.take(10).toList();
-                  // ── 상품 카드 (최대 10개) ──
+                  final display = products.take(maxHorizontalItems).toList();
                   final p = display[i];
                   return Container(
                     width: cardW,
