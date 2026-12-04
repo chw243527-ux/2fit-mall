@@ -1038,6 +1038,81 @@ class _AdminScreenState extends State<AdminScreen>
     super.dispose();
   }
 
+  ThemeData _adminTheme(BuildContext context) {
+    final base = Theme.of(context);
+    return base.copyWith(
+      scaffoldBackgroundColor: AppColors.background,
+      cardTheme: CardThemeData(
+        color: AppColors.surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shadowColor: Colors.black.withValues(alpha: .06),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: AppColors.border, width: .8),
+        ),
+      ),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        filled: true,
+        fillColor: AppColors.surface,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+        ),
+      ),
+      dataTableTheme: const DataTableThemeData(
+        headingRowColor: WidgetStatePropertyAll(AppColors.surfaceGray),
+        headingTextStyle: TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+        ),
+        dataTextStyle: TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
+        dividerThickness: .6,
+        horizontalMargin: 16,
+        columnSpacing: 24,
+      ),
+      tabBarTheme: base.tabBarTheme.copyWith(
+        labelColor: AppColors.primary,
+        unselectedLabelColor: AppColors.textSecondary,
+        indicatorColor: AppColors.accent,
+        dividerColor: AppColors.border,
+        labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 42),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(0, 42),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          elevation: 0,
+          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_adminChecking || !_adminAuthorized) {
@@ -1090,13 +1165,15 @@ class _AdminScreenState extends State<AdminScreen>
       {'icon': Icons.insights_rounded, 'label': '분석 대시보드'},
     ];
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Row(
+    return Theme(
+      data: _adminTheme(context),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: Row(
         children: [
-          // ── 좌측 사이드바 (220px) ──
+          // ── 좌측 사이드바 ──
           Container(
-            width: 220,
+            width: 238,
             color: AppColors.primary,
             child: Column(
               children: [
@@ -1483,7 +1560,7 @@ class _AdminScreenState extends State<AdminScreen>
               children: [
                 // 상단 헤더 바
                 Container(
-                  height: 52,
+                  height: 58,
                   color: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Row(
@@ -1521,6 +1598,7 @@ class _AdminScreenState extends State<AdminScreen>
             ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -1588,9 +1666,11 @@ class _AdminScreenState extends State<AdminScreen>
     final currentLabel = _tabCtrl.index < _tabLabels.length
         ? _tabLabels[_tabCtrl.index]
         : '';
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      // ── AppBar: 햄버거 + 현재 탭명 + 알림/로그아웃 ──
+    return Theme(
+      data: _adminTheme(context),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        // ── AppBar: 햄버거 + 현재 탭명 + 알림/로그아웃 ──
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
@@ -1734,7 +1814,7 @@ class _AdminScreenState extends State<AdminScreen>
       ),
       // ── 왼쪽 Drawer (사이드바) ──
       drawer: Drawer(
-        width: 240,
+        width: 280,
         backgroundColor: AppColors.primary,
         child: SafeArea(
           child: Column(
@@ -1995,9 +2075,10 @@ class _AdminScreenState extends State<AdminScreen>
         ),
       ),
       // ── 본문 ──
-      body: AnimatedBuilder(
-        animation: _tabCtrl,
-        builder: (_, __) => _buildCurrentTab(_tabCtrl.index),
+        body: AnimatedBuilder(
+          animation: _tabCtrl,
+          builder: (_, __) => _buildCurrentTab(_tabCtrl.index),
+        ),
       ),
     );
   }
@@ -2126,7 +2207,7 @@ class _AdminScreenState extends State<AdminScreen>
         return Container(
           color: AppColors.background,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

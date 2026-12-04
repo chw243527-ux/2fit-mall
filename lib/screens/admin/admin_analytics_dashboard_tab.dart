@@ -189,165 +189,212 @@ class _AdminAnalyticsDashboardTabState
       color: AppColors.background,
       child: RefreshIndicator(
         onRefresh: () async => setState(() {}),
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Row(
-              children: [
-                const Expanded(
+        child: LayoutBuilder(
+          builder: (_, constraints) => ListView(
+            padding: EdgeInsets.symmetric(
+              horizontal: constraints.maxWidth >= 900 ? 32 : 16,
+              vertical: 24,
+            ),
+            children: [
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1280),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        '분석 대시보드',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
+                    _buildHeader(),
+                    const SizedBox(height: 20),
+                    _buildFilters(),
+                    if (loading) ...[
+                      const SizedBox(height: 10),
+                      const LinearProgressIndicator(minHeight: 2),
+                    ],
+                    const SizedBox(height: 20),
+                    if (ga4 == null) ...[
+                      _notice(
+                        'GA4 집계 데이터 대기 중',
+                        '주문 매출은 바로 표시되며, 방문자·상품조회·장바구니·결제 퍼널은 analytics_daily 집계 문서가 생성되면 표시됩니다.',
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    _section(
+                      '핵심 지표',
+                      LayoutBuilder(
+                        builder: (_, c) => GridView.count(
+                          crossAxisCount: c.maxWidth >= 1000
+                              ? 4
+                              : c.maxWidth >= 600
+                              ? 2
+                              : 1,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: c.maxWidth >= 600 ? 2.55 : 3.5,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            _kpi(
+                              '총 매출',
+                              _money(revenue),
+                              revenueChange == null
+                                  ? null
+                                  : '${revenueChange >= 0 ? '+' : ''}${revenueChange.toStringAsFixed(1)}%',
+                              Icons.payments_rounded,
+                              AppColors.primary,
+                            ),
+                            _kpi(
+                              '결제 완료 주문',
+                              '${_count(paid.length)}건',
+                              null,
+                              Icons.receipt_long_rounded,
+                              AppColors.info,
+                            ),
+                            _kpi(
+                              '평균 주문 금액',
+                              _money(avg),
+                              null,
+                              Icons.shopping_bag_rounded,
+                              AppColors.accent,
+                            ),
+                            _kpi(
+                              '일반 / 단체 주문',
+                              '${_count(regular)} / ${_count(group)}건',
+                              null,
+                              Icons.groups_rounded,
+                              AppColors.success,
+                            ),
+                          ],
                         ),
                       ),
-                      SizedBox(height: 4),
-                      Text(
-                        '매출은 주문 데이터, 행동 지표는 GA4 집계 데이터를 기준으로 표시합니다.',
-                        style: TextStyle(color: Colors.grey, fontSize: 12),
-                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _section('매출 추이', _buildRevenueChart(orders)),
+                    const SizedBox(height: 16),
+                    LayoutBuilder(
+                      builder: (_, c) {
+                        final funnel = _section(
+                          '구매 전환 퍼널',
+                          _buildFunnel(ga4, paid.length),
+                        );
+                        final types = _section(
+                          '주문 유형별 성과',
+                          _buildOrderTypeCard(regular, group, revenue),
+                        );
+                        if (c.maxWidth >= 850) {
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(flex: 6, child: funnel),
+                              const SizedBox(width: 16),
+                              Expanded(flex: 4, child: types),
+                            ],
+                          );
+                        }
+                        return Column(
+                          children: [funnel, const SizedBox(height: 16), types],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    _section('상품별 성과', _buildProductTable(paid)),
+                    const SizedBox(height: 16),
+                    _section('데이터 점검', _buildDataCheck(ga4, paid.length, revenue)),
+                    const SizedBox(height: 16),
+                    _section(
+                      '운영 설정',
+                      _buildRecentProductSettings(),
+                      helper: '고객 홈 화면에 표시되는 최근 본 상품 기준입니다.',
+                    ),
                     ],
                   ),
                 ),
-                IconButton(
-                  onPressed: () => setState(() {}),
-                  icon: const Icon(Icons.refresh_rounded),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            _buildFilters(),
-            const SizedBox(height: 12),
-            _buildRecentProductSettings(),
-            if (loading) const LinearProgressIndicator(minHeight: 2),
-            const SizedBox(height: 16),
-            if (ga4 == null)
-              _notice(
-                'GA4 집계 데이터 대기 중',
-                '현재 이벤트는 수집되고 있습니다. analytics_daily 집계 문서가 생성되면 방문자·상품조회·장바구니·결제 퍼널이 자동으로 표시됩니다.',
               ),
-            const SizedBox(height: 12),
-            LayoutBuilder(
-              builder: (_, c) => GridView.count(
-                crossAxisCount: c.maxWidth >= 1000
-                    ? 4
-                    : c.maxWidth >= 600
-                    ? 2
-                    : 1,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: c.maxWidth >= 600 ? 2.35 : 3.2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  _kpi(
-                    '총 매출',
-                    _money(revenue),
-                    revenueChange == null
-                        ? null
-                        : '${revenueChange >= 0 ? '+' : ''}${revenueChange.toStringAsFixed(1)}%',
-                    Icons.payments_rounded,
-                    AppColors.primary,
-                  ),
-                  _kpi(
-                    '결제 완료 주문',
-                    '${_count(paid.length)}건',
-                    null,
-                    Icons.receipt_long_rounded,
-                    AppColors.info,
-                  ),
-                  _kpi(
-                    '평균 주문 금액',
-                    _money(avg),
-                    null,
-                    Icons.shopping_bag_rounded,
-                    AppColors.accent,
-                  ),
-                  _kpi(
-                    '일반 / 단체 주문',
-                    '${_count(regular)} / ${_count(group)}건',
-                    null,
-                    Icons.groups_rounded,
-                    AppColors.success,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            _section('매출 추이', _buildRevenueChart(orders)),
-            const SizedBox(height: 16),
-            LayoutBuilder(
-              builder: (_, c) {
-                final funnel = _section(
-                  '구매 전환 퍼널',
-                  _buildFunnel(ga4, paid.length),
-                );
-                final types = _section(
-                  '주문 유형별 성과',
-                  _buildOrderTypeCard(regular, group, revenue),
-                );
-                if (c.maxWidth >= 850) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 6, child: funnel),
-                      const SizedBox(width: 16),
-                      Expanded(flex: 4, child: types),
-                    ],
-                  );
-                }
-                return Column(
-                  children: [funnel, const SizedBox(height: 16), types],
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            _section('상품별 성과', _buildProductTable(paid)),
-            const SizedBox(height: 16),
-            _section('데이터 점검', _buildDataCheck(ga4, paid.length, revenue)),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildFilters() => Wrap(
-    spacing: 10,
-    runSpacing: 8,
-    crossAxisAlignment: WrapCrossAlignment.center,
+  Widget _buildHeader() => Row(
     children: [
-      DropdownButton<int>(
-        value: _periodDays,
-        items: const [7, 30, 90, 365]
-            .map((d) => DropdownMenuItem(value: d, child: Text('최근 $d일')))
-            .toList(),
-        onChanged: (v) => setState(() => _periodDays = v ?? 30),
+      Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: const Icon(Icons.insights_rounded, color: Colors.white),
       ),
-      DropdownButton<String>(
-        value: _orderType,
-        items: const [
-          '전체',
-          '일반 주문',
-          '단체주문',
-        ].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-        onChanged: (v) => setState(() => _orderType = v ?? '전체'),
+      const SizedBox(width: 12),
+      const Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '분석 대시보드',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+            ),
+            SizedBox(height: 4),
+            Text(
+              '매출은 주문 데이터, 행동 지표는 GA4 집계 데이터를 기준으로 표시합니다.',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            ),
+          ],
+        ),
       ),
-      FilterChip(
-        label: const Text('이전 기간 비교'),
-        selected: _showComparison,
-        onSelected: (v) => setState(() => _showComparison = v),
+      IconButton.filledTonal(
+        tooltip: '새로고침',
+        onPressed: () => setState(() {}),
+        icon: const Icon(Icons.refresh_rounded),
       ),
     ],
   );
 
+  Widget _buildFilters() => Container(
+    padding: const EdgeInsets.fromLTRB(16, 13, 16, 14),
+    decoration: _box(),
+    child: Wrap(
+      spacing: 18,
+      runSpacing: 10,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        const Text(
+          '조회 기준',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+        ),
+        DropdownButtonHideUnderline(
+          child: DropdownButton<int>(
+            value: _periodDays,
+            borderRadius: BorderRadius.circular(12),
+            items: const [7, 30, 90, 365]
+                .map((d) => DropdownMenuItem(value: d, child: Text('최근 $d일')))
+                .toList(),
+            onChanged: (v) => setState(() => _periodDays = v ?? 30),
+          ),
+        ),
+        DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            value: _orderType,
+            borderRadius: BorderRadius.circular(12),
+            items: const ['전체', '일반 주문', '단체주문']
+                .map((v) => DropdownMenuItem(value: v, child: Text(v)))
+                .toList(),
+            onChanged: (v) => setState(() => _orderType = v ?? '전체'),
+          ),
+        ),
+        FilterChip(
+          label: const Text('이전 기간 비교'),
+          selected: _showComparison,
+          onSelected: (v) => setState(() => _showComparison = v),
+        ),
+      ],
+    ),
+  );
+
   Widget _buildRecentProductSettings() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: _box(),
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
       child: Wrap(
         spacing: 18,
         runSpacing: 12,
@@ -491,15 +538,32 @@ class _AdminAnalyticsDashboardTabState
     ),
   );
 
-  Widget _section(String title, Widget child) => Container(
+  Widget _section(String title, Widget child, {String? helper}) => Container(
     padding: const EdgeInsets.all(18),
     decoration: _box(),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            if (helper != null) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  helper,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: 16),
         child,
