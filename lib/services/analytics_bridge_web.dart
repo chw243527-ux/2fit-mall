@@ -1,3 +1,6 @@
+// This file is only selected for web builds that provide the JS interop APIs.
+// ignore_for_file: sdk_version_since
+
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
