@@ -5628,16 +5628,20 @@ class _HomeScreenState extends State<HomeScreen>
 
         final providerProducts = context.read<ProductProvider>().products;
         final latestById = <String, ProductModel>{
-          for (final product in providerProducts
-              .where((product) => product.isActive))
+          for (final product in providerProducts.where(
+            (product) => product.isActive,
+          ))
             product.id: product,
         };
         final products = snapshot.data!
             .map((product) => latestById[product.id] ?? product)
             // provider 목록이 로드된 뒤에는 목록에 없는 상품을 fallback으로
             // 되살리지 않아 판매 중지·삭제 상품이 다시 노출되지 않게 합니다.
-            .where((product) =>
-                providerProducts.isEmpty || latestById.containsKey(product.id))
+            .where(
+              (product) =>
+                  providerProducts.isEmpty ||
+                  latestById.containsKey(product.id),
+            )
             .where((product) => product.isActive)
             .toList();
         if (products.isEmpty) return const SizedBox.shrink();

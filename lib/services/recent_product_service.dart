@@ -58,10 +58,13 @@ class RecentProductService {
               .get(const GetOptions(source: Source.server));
           if (snapshot.exists) {
             final settings = RecentProductSettings.fromMap(snapshot.data());
-            await prefs.setString(_settingsCacheKey, jsonEncode({
-              'maxItems': settings.maxItems,
-              'expiryDays': settings.expiryDays,
-            }));
+            await prefs.setString(
+              _settingsCacheKey,
+              jsonEncode({
+                'maxItems': settings.maxItems,
+                'expiryDays': settings.expiryDays,
+              }),
+            );
             return settings;
           }
         } catch (_) {
@@ -86,12 +89,17 @@ class RecentProductService {
   static Future<bool> saveSettings(RecentProductSettings settings) async {
     try {
       final normalized = settings.normalized();
-      await _db.doc(_settingsPath).set(normalized.toMap(), SetOptions(merge: true));
+      await _db
+          .doc(_settingsPath)
+          .set(normalized.toMap(), SetOptions(merge: true));
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_settingsCacheKey, jsonEncode({
-        'maxItems': normalized.maxItems,
-        'expiryDays': normalized.expiryDays,
-      }));
+      await prefs.setString(
+        _settingsCacheKey,
+        jsonEncode({
+          'maxItems': normalized.maxItems,
+          'expiryDays': normalized.expiryDays,
+        }),
+      );
       revision.value++;
       return true;
     } catch (_) {
@@ -164,7 +172,8 @@ class RecentProductService {
         // 구버전 데이터에는 조회 시각이 없으므로, 만료 정책이 켜진 뒤에는
         // 오래된 것으로 간주하여 새 정책이 확실히 적용되도록 제외합니다.
         if (!product.isActive ||
-            (cutoff != null && (viewedAt == null || viewedAt.isBefore(cutoff)))) {
+            (cutoff != null &&
+                (viewedAt == null || viewedAt.isBefore(cutoff)))) {
           continue;
         }
         if (result.every((item) => item.product.id != product.id)) {
