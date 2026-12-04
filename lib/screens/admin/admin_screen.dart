@@ -1143,38 +1143,6 @@ class _AdminScreenState extends State<AdminScreen>
   // PC 레이아웃: 좌측 사이드바 + 우측 컨텐츠
   // ══════════════════════════════════════════════
   Widget _buildPcLayout(dynamic user) {
-    // ── 새 탭 순서 ──
-    // 0: 대시보드  1: 주문관리  2: 디자인요청  3: 배송관리  4: 채팅상담
-    // 5: 재고관리  6: 상품관리  7: 교환/반품  8: 리뷰관리  9: 배너관리
-    // 10: 직원관리  11: 회원관리  12: 공지관리  13: 매출통계  14: 카테고리관리  15: 섹션관리  16: 쿠폰관리  17: 색상관리
-    final tabs = [
-      {'icon': Icons.dashboard_rounded, 'label': '대시보드'},
-      {'icon': Icons.receipt_long_rounded, 'label': '주문관리'},
-      {'icon': Icons.design_services_rounded, 'label': '디자인요청'},
-      {'icon': Icons.local_shipping_rounded, 'label': '배송관리'},
-      {'icon': Icons.chat_rounded, 'label': '채팅상담'},
-      {'icon': Icons.warehouse_rounded, 'label': '재고관리'},
-      {'icon': Icons.inventory_2_rounded, 'label': '상품관리'},
-      {'icon': Icons.swap_horiz_rounded, 'label': '교환/반품'},
-      {'icon': Icons.rate_review_rounded, 'label': '리뷰관리'},
-      {'icon': Icons.image_rounded, 'label': '배너관리'},
-      {'icon': Icons.badge_rounded, 'label': '직원관리'},
-      {'icon': Icons.people_alt_rounded, 'label': '회원관리'},
-      {'icon': Icons.campaign_rounded, 'label': '공지관리'},
-      {'icon': Icons.bar_chart_rounded, 'label': '매출통계'},
-      // ── 주문관리 소분류 (들여쓰기로 표시) ──
-      {'icon': Icons.folder_special_rounded, 'label': '카테고리관리', 'sub': true},
-      {'icon': Icons.layers_rounded, 'label': '섹션관리', 'sub': true},
-      {'icon': Icons.local_activity_rounded, 'label': '쿠폰관리', 'sub': true},
-      {'icon': Icons.palette_rounded, 'label': '색상관리', 'sub': true},
-      {'icon': Icons.groups_rounded, 'label': '단체주문관리'},
-      {'icon': Icons.account_balance_rounded, 'label': '정산·매입관리'},
-      {'icon': Icons.receipt_long_rounded, 'label': '환불 내역'},
-      {'icon': Icons.link_rounded, 'label': 'NEXTR 결제 링크'},
-      {'icon': Icons.history_rounded, 'label': '감사 로그'},
-      {'icon': Icons.insights_rounded, 'label': '분석 대시보드'},
-    ];
-
     return Theme(
       data: _adminTheme(context),
       child: Scaffold(
@@ -1295,102 +1263,8 @@ class _AdminScreenState extends State<AdminScreen>
                     color: Colors.white.withValues(alpha: 0.06),
                   ),
                   const SizedBox(height: 8),
-                  // 탭 메뉴
-                  Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      itemCount: tabs.length,
-                      itemBuilder: (ctx, i) {
-                        final isSelected = _tabCtrl.index == i;
-                        final hasNotif =
-                            i == 4 && _pendingChatCount > 0; // 채팅상담 = index 4
-                        final isSub = tabs[i]['sub'] == true;
-                        return GestureDetector(
-                          onTap: () => setState(() => _tabCtrl.animateTo(i)),
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 2),
-                            padding: EdgeInsets.only(
-                              left: isSub ? 26 : 12,
-                              right: 12,
-                              top: isSub ? 7 : 10,
-                              bottom: isSub ? 7 : 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? AppColors.accent.withValues(alpha: 0.15)
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(8),
-                              border: isSelected
-                                  ? Border.all(
-                                      color: AppColors.accent.withValues(
-                                        alpha: 0.3,
-                                      ),
-                                    )
-                                  : null,
-                            ),
-                            child: Row(
-                              children: [
-                                if (isSub) ...[
-                                  Container(
-                                    width: 2,
-                                    height: 14,
-                                    margin: const EdgeInsets.only(right: 6),
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? AppColors.accent
-                                          : Colors.white24,
-                                      borderRadius: BorderRadius.circular(1),
-                                    ),
-                                  ),
-                                ],
-                                Icon(
-                                  tabs[i]['icon'] as IconData,
-                                  size: isSub ? 13 : 16,
-                                  color: isSelected
-                                      ? AppColors.accent
-                                      : Colors.white38,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    tabs[i]['label'] as String,
-                                    style: TextStyle(
-                                      color: isSelected
-                                          ? AppColors.accent
-                                          : Colors.white54,
-                                      fontSize: isSub ? 11 : 12,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w700
-                                          : FontWeight.w400,
-                                    ),
-                                  ),
-                                ),
-                                if (hasNotif)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 5,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.error,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      '$_pendingChatCount',
-                                      style: const TextStyle(
-                                        fontSize: 9,
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                  // 탭 메뉴: PC와 모바일이 같은 업무 그룹을 공유합니다.
+                  Expanded(child: _buildGroupedMenu()),
                   // 알림 + 뒤로가기 + 로그아웃
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -1579,10 +1453,9 @@ class _AdminScreenState extends State<AdminScreen>
                     child: Row(
                       children: [
                         Text(
-                          _tabCtrl.index < tabs.length
-                              ? tabs[_tabCtrl.index]['label'] as String
-                              : _tabLabels.elementAtOrNull(_tabCtrl.index) ??
-                                    '',
+                          _tabCtrl.index < _tabLabels.length
+                              ? _tabLabels[_tabCtrl.index]
+                              : '',
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -1675,6 +1548,115 @@ class _AdminScreenState extends State<AdminScreen>
   ];
   // 소분류(들여쓰기) 인덱스
   static const _subTabIndices = {14, 15, 16, 17};
+
+  // PC 사이드바와 모바일 Drawer에서 동일한 업무 흐름을 사용합니다.
+  // 메뉴 인덱스는 _tabLabels/_tabIcons 및 _buildCurrentTab과 동일하게 유지합니다.
+  static const _menuGroups = [
+    _AdminMenuGroup('오늘의 업무', [0, 1, 2, 3, 4]),
+    _AdminMenuGroup('상품·콘텐츠', [5, 6, 9, 14, 15, 16, 17]),
+    _AdminMenuGroup('고객·운영', [7, 8, 11, 12, 10]),
+    _AdminMenuGroup('정산·분석', [18, 19, 20, 21, 22, 13, 23]),
+  ];
+
+  Widget _buildGroupedMenu({bool closeDrawer = false}) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      children: [
+        for (final group in _menuGroups) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 13, 12, 6),
+            child: Text(
+              group.title,
+              style: const TextStyle(
+                color: Colors.white38,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: .4,
+              ),
+            ),
+          ),
+          for (final i in group.indices)
+            _buildGroupedMenuItem(i, closeDrawer: closeDrawer),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildGroupedMenuItem(int i, {required bool closeDrawer}) {
+    final isSelected = _tabCtrl.index == i;
+    final isSub = _subTabIndices.contains(i);
+    final hasNotif = i == 4 && _pendingChatCount > 0;
+    return GestureDetector(
+      onTap: () {
+        setState(() => _tabCtrl.animateTo(i));
+        if (closeDrawer) Navigator.of(context).pop();
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 2),
+        padding: EdgeInsets.only(
+          left: isSub ? 24 : 12,
+          right: 12,
+          top: isSub ? 7 : 10,
+          bottom: isSub ? 7 : 10,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColors.accent.withValues(alpha: 0.15)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: isSelected
+              ? Border.all(color: AppColors.accent.withValues(alpha: 0.3))
+              : null,
+        ),
+        child: Row(
+          children: [
+            if (isSub)
+              Container(
+                width: 2,
+                height: 13,
+                margin: const EdgeInsets.only(right: 6),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.accent : Colors.white24,
+                  borderRadius: BorderRadius.circular(1),
+                ),
+              ),
+            Icon(
+              _tabIcons[i],
+              size: isSub ? 13 : 16,
+              color: isSelected ? AppColors.accent : Colors.white38,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                _tabLabels[i],
+                style: TextStyle(
+                  color: isSelected ? AppColors.accent : Colors.white54,
+                  fontSize: isSub ? 11 : 12,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ),
+            if (hasNotif)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.error,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  _pendingChatCount > 9 ? '9+' : '$_pendingChatCount',
+                  style: const TextStyle(
+                    fontSize: 9,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildMobileLayout(dynamic user) {
     final currentLabel = _tabCtrl.index < _tabLabels.length
@@ -1941,104 +1923,8 @@ class _AdminScreenState extends State<AdminScreen>
                   height: 1,
                   color: Colors.white.withValues(alpha: 0.06),
                 ),
-                // 탭 목록
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                    itemCount: _tabLabels.length,
-                    itemBuilder: (ctx, i) {
-                      final isSelected = _tabCtrl.index == i;
-                      final isSub = _subTabIndices.contains(i);
-                      final hasNotif = i == 4 && _pendingChatCount > 0;
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() => _tabCtrl.animateTo(i));
-                          Navigator.pop(ctx); // Drawer 닫기
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 2),
-                          padding: EdgeInsets.only(
-                            left: isSub ? 24 : 12,
-                            right: 12,
-                            top: isSub ? 7 : 10,
-                            bottom: isSub ? 7 : 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.accent.withValues(alpha: 0.15)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
-                            border: isSelected
-                                ? Border.all(
-                                    color: AppColors.accent.withValues(
-                                      alpha: 0.3,
-                                    ),
-                                  )
-                                : null,
-                          ),
-                          child: Row(
-                            children: [
-                              if (isSub) ...[
-                                Container(
-                                  width: 2,
-                                  height: 13,
-                                  margin: const EdgeInsets.only(right: 6),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? AppColors.accent
-                                        : Colors.white24,
-                                    borderRadius: BorderRadius.circular(1),
-                                  ),
-                                ),
-                              ],
-                              Icon(
-                                _tabIcons[i],
-                                size: isSub ? 13 : 15,
-                                color: isSelected
-                                    ? AppColors.accent
-                                    : Colors.white38,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  _tabLabels[i],
-                                  style: TextStyle(
-                                    color: isSelected
-                                        ? AppColors.accent
-                                        : Colors.white54,
-                                    fontSize: isSub ? 11 : 12,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w700
-                                        : FontWeight.w400,
-                                  ),
-                                ),
-                              ),
-                              if (hasNotif)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 5,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.error,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    '$_pendingChatCount',
-                                    style: const TextStyle(
-                                      fontSize: 9,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+                // 탭 목록: PC와 같은 업무 그룹형 메뉴
+                Expanded(child: _buildGroupedMenu(closeDrawer: true)),
                 // 하단: 홈으로 + 로그아웃
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -19120,6 +19006,13 @@ class _AdminScreenState extends State<AdminScreen>
       ),
     );
   }
+}
+
+class _AdminMenuGroup {
+  const _AdminMenuGroup(this.title, this.indices);
+
+  final String title;
+  final List<int> indices;
 }
 
 // ══════════════════════════════════════════════════════════════
