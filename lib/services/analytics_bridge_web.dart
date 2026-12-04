@@ -10,7 +10,7 @@ void sendGtagEvent(String eventName, Map<String, dynamic> params) {
   for (final entry in params.entries) {
     jsParams[entry.key] = _toJs(entry.value);
   }
-  gtag.callAsFunction<JSAny?>('event'.toJS, eventName.toJS, jsParams);
+  gtag.callAsFunction('event'.toJS, eventName.toJS, jsParams);
 }
 
 JSAny? _toJs(Object? value) {

@@ -175,8 +175,8 @@ class _AdminAnalyticsDashboardTabState
     required bool loading,
   }) {
     final paid = orders.where(_isPaid).toList();
-    final revenue = paid.fold<double>(0, (sum, o) => sum + o.totalAmount);
-    final avg = paid.isEmpty ? 0 : revenue / paid.length;
+    final revenue = paid.fold<double>(0, (total, o) => total + o.totalAmount);
+    final double avg = paid.isEmpty ? 0 : revenue / paid.length;
     final group = paid
         .where((o) => o.orderType == 'group' || o.orderType == 'additional')
         .length;

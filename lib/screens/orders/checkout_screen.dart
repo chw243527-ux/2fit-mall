@@ -3257,7 +3257,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
 
     AnalyticsService.logBeginCheckout(
-      totalValue: secureOrder.amount!,
+      totalValue: secureOrder.amount!.toDouble(),
       items: widget.cart.items
           .map(
             (item) => {
