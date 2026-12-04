@@ -1055,7 +1055,10 @@ class _AdminScreenState extends State<AdminScreen>
       inputDecorationTheme: base.inputDecorationTheme.copyWith(
         filled: true,
         fillColor: AppColors.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: AppColors.border),
@@ -1091,13 +1094,18 @@ class _AdminScreenState extends State<AdminScreen>
         indicatorColor: AppColors.accent,
         dividerColor: AppColors.border,
         labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 42),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
         ),
       ),
@@ -1105,7 +1113,9 @@ class _AdminScreenState extends State<AdminScreen>
         style: ElevatedButton.styleFrom(
           minimumSize: const Size(0, 42),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           elevation: 0,
           textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
         ),
@@ -1170,434 +1180,438 @@ class _AdminScreenState extends State<AdminScreen>
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: Row(
-        children: [
-          // ── 좌측 사이드바 ──
-          Container(
-            width: 238,
-            color: AppColors.primary,
-            child: Column(
-              children: [
-                // 로고 영역
-                Container(
-                  padding: const EdgeInsets.fromLTRB(16, 40, 16, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: AppColors.accent,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(
-                              Icons.admin_panel_settings_rounded,
-                              color: Colors.white,
-                              size: 18,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          const Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'NEXTR',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              Text(
-                                '관리자 콘솔',
-                                style: TextStyle(
-                                  color: Colors.white38,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
+          children: [
+            // ── 좌측 사이드바 ──
+            Container(
+              width: 238,
+              color: AppColors.primary,
+              child: Column(
+                children: [
+                  // 로고 영역
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(16, 40, 16, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
                           children: [
                             Container(
-                              width: 26,
-                              height: 26,
+                              width: 34,
+                              height: 34,
                               decoration: BoxDecoration(
-                                color: AppColors.accent.withValues(alpha: 0.2),
-                                shape: BoxShape.circle,
+                                color: AppColors.accent,
+                                borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Icon(
-                                Icons.person_rounded,
-                                size: 14,
-                                color: AppColors.accent,
+                                Icons.admin_panel_settings_rounded,
+                                color: Colors.white,
+                                size: 18,
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    user?.name ?? '관리자',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
+                            const SizedBox(width: 10),
+                            const Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'NEXTR',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
                                   ),
-                                  Text(
-                                    user?.email ?? '',
-                                    style: const TextStyle(
-                                      color: Colors.white38,
-                                      fontSize: 9,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // 구분선
-                Container(
-                  height: 1,
-                  color: Colors.white.withValues(alpha: 0.06),
-                ),
-                const SizedBox(height: 8),
-                // 탭 메뉴
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    itemCount: tabs.length,
-                    itemBuilder: (ctx, i) {
-                      final isSelected = _tabCtrl.index == i;
-                      final hasNotif =
-                          i == 4 && _pendingChatCount > 0; // 채팅상담 = index 4
-                      final isSub = tabs[i]['sub'] == true;
-                      return GestureDetector(
-                        onTap: () => setState(() => _tabCtrl.animateTo(i)),
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 2),
-                          padding: EdgeInsets.only(
-                            left: isSub ? 26 : 12,
-                            right: 12,
-                            top: isSub ? 7 : 10,
-                            bottom: isSub ? 7 : 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.accent.withValues(alpha: 0.15)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
-                            border: isSelected
-                                ? Border.all(
-                                    color: AppColors.accent.withValues(
-                                      alpha: 0.3,
-                                    ),
-                                  )
-                                : null,
-                          ),
-                          child: Row(
-                            children: [
-                              if (isSub) ...[
-                                Container(
-                                  width: 2,
-                                  height: 14,
-                                  margin: const EdgeInsets.only(right: 6),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? AppColors.accent
-                                        : Colors.white24,
-                                    borderRadius: BorderRadius.circular(1),
+                                ),
+                                Text(
+                                  '관리자 콘솔',
+                                  style: TextStyle(
+                                    color: Colors.white38,
+                                    fontSize: 10,
                                   ),
                                 ),
                               ],
-                              Icon(
-                                tabs[i]['icon'] as IconData,
-                                size: isSub ? 13 : 16,
-                                color: isSelected
-                                    ? AppColors.accent
-                                    : Colors.white38,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 26,
+                                height: 26,
+                                decoration: BoxDecoration(
+                                  color: AppColors.accent.withValues(
+                                    alpha: 0.2,
+                                  ),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.person_rounded,
+                                  size: 14,
+                                  color: AppColors.accent,
+                                ),
                               ),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: 8),
                               Expanded(
-                                child: Text(
-                                  tabs[i]['label'] as String,
-                                  style: TextStyle(
-                                    color: isSelected
-                                        ? AppColors.accent
-                                        : Colors.white54,
-                                    fontSize: isSub ? 11 : 12,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w700
-                                        : FontWeight.w400,
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      user?.name ?? '관리자',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text(
+                                      user?.email ?? '',
+                                      style: const TextStyle(
+                                        color: Colors.white38,
+                                        fontSize: 9,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              if (hasNotif)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 5,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.error,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    '$_pendingChatCount',
-                                    style: const TextStyle(
-                                      fontSize: 9,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
                             ],
                           ),
                         ),
-                      );
-                    },
-                  ),
-                ),
-                // 알림 + 뒤로가기 + 로그아웃
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.06),
-                      ),
+                      ],
                     ),
                   ),
-                  child: Column(
-                    children: [
-                      // 홈으로 뒤로가기 버튼
-                      SizedBox(
-                        width: double.infinity,
-                        child: TextButton.icon(
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 8,
+                  // 구분선
+                  Container(
+                    height: 1,
+                    color: Colors.white.withValues(alpha: 0.06),
+                  ),
+                  const SizedBox(height: 8),
+                  // 탭 메뉴
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      itemCount: tabs.length,
+                      itemBuilder: (ctx, i) {
+                        final isSelected = _tabCtrl.index == i;
+                        final hasNotif =
+                            i == 4 && _pendingChatCount > 0; // 채팅상담 = index 4
+                        final isSub = tabs[i]['sub'] == true;
+                        return GestureDetector(
+                          onTap: () => setState(() => _tabCtrl.animateTo(i)),
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 2),
+                            padding: EdgeInsets.only(
+                              left: isSub ? 26 : 12,
+                              right: 12,
+                              top: isSub ? 7 : 10,
+                              bottom: isSub ? 7 : 10,
                             ),
-                            backgroundColor: Colors.white.withValues(
-                              alpha: 0.06,
-                            ),
-                            shape: RoundedRectangleBorder(
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.accent.withValues(alpha: 0.15)
+                                  : Colors.transparent,
                               borderRadius: BorderRadius.circular(8),
+                              border: isSelected
+                                  ? Border.all(
+                                      color: AppColors.accent.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                    )
+                                  : null,
                             ),
-                          ),
-                          icon: const Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            size: 14,
-                            color: Colors.white70,
-                          ),
-                          label: Text(
-                            widget.adminOnly ? '관리자 로그인으로 돌아가기' : '홈으로 돌아가기',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          onPressed: _handleAdminExit,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: StreamBuilder<List<AdminNotification>>(
-                              stream: AdminNotificationStore.stream,
-                              builder: (ctx, _) {
-                                final unread =
-                                    AdminNotificationStore.unreadCount;
-                                return TextButton.icon(
-                                  style: TextButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 8,
-                                    ),
-                                    backgroundColor: unread > 0
-                                        ? AppColors.accent.withValues(
-                                            alpha: 0.12,
-                                          )
-                                        : Colors.transparent,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
+                            child: Row(
+                              children: [
+                                if (isSub) ...[
+                                  Container(
+                                    width: 2,
+                                    height: 14,
+                                    margin: const EdgeInsets.only(right: 6),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? AppColors.accent
+                                          : Colors.white24,
+                                      borderRadius: BorderRadius.circular(1),
                                     ),
                                   ),
-                                  icon: Stack(
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      Icon(
-                                        unread > 0
-                                            ? Icons.notifications_active_rounded
-                                            : Icons.notifications_outlined,
-                                        size: 16,
+                                ],
+                                Icon(
+                                  tabs[i]['icon'] as IconData,
+                                  size: isSub ? 13 : 16,
+                                  color: isSelected
+                                      ? AppColors.accent
+                                      : Colors.white38,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    tabs[i]['label'] as String,
+                                    style: TextStyle(
+                                      color: isSelected
+                                          ? AppColors.accent
+                                          : Colors.white54,
+                                      fontSize: isSub ? 11 : 12,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w700
+                                          : FontWeight.w400,
+                                    ),
+                                  ),
+                                ),
+                                if (hasNotif)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.error,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      '$_pendingChatCount',
+                                      style: const TextStyle(
+                                        fontSize: 9,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  // 알림 + 뒤로가기 + 로그아웃
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.06),
+                        ),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        // 홈으로 뒤로가기 버튼
+                        SizedBox(
+                          width: double.infinity,
+                          child: TextButton.icon(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 8,
+                              ),
+                              backgroundColor: Colors.white.withValues(
+                                alpha: 0.06,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 14,
+                              color: Colors.white70,
+                            ),
+                            label: Text(
+                              widget.adminOnly ? '관리자 로그인으로 돌아가기' : '홈으로 돌아가기',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Colors.white70,
+                              ),
+                            ),
+                            onPressed: _handleAdminExit,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: StreamBuilder<List<AdminNotification>>(
+                                stream: AdminNotificationStore.stream,
+                                builder: (ctx, _) {
+                                  final unread =
+                                      AdminNotificationStore.unreadCount;
+                                  return TextButton.icon(
+                                    style: TextButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 8,
+                                      ),
+                                      backgroundColor: unread > 0
+                                          ? AppColors.accent.withValues(
+                                              alpha: 0.12,
+                                            )
+                                          : Colors.transparent,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                    icon: Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        Icon(
+                                          unread > 0
+                                              ? Icons
+                                                    .notifications_active_rounded
+                                              : Icons.notifications_outlined,
+                                          size: 16,
+                                          color: unread > 0
+                                              ? AppColors.accent
+                                              : Colors.white38,
+                                        ),
+                                        if (unread > 0)
+                                          Positioned(
+                                            right: -4,
+                                            top: -4,
+                                            child: Container(
+                                              width: 12,
+                                              height: 12,
+                                              decoration: const BoxDecoration(
+                                                color: AppColors.error,
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: Text(
+                                                '$unread',
+                                                style: const TextStyle(
+                                                  fontSize: 7,
+                                                  color: Colors.white,
+                                                ),
+                                                textAlign: TextAlign.center,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    label: Text(
+                                      unread > 0 ? '알림 $unread' : '알림',
+                                      style: TextStyle(
+                                        fontSize: 11,
                                         color: unread > 0
                                             ? AppColors.accent
                                             : Colors.white38,
                                       ),
-                                      if (unread > 0)
-                                        Positioned(
-                                          right: -4,
-                                          top: -4,
-                                          child: Container(
-                                            width: 12,
-                                            height: 12,
-                                            decoration: const BoxDecoration(
-                                              color: AppColors.error,
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: Text(
-                                              '$unread',
-                                              style: const TextStyle(
-                                                fontSize: 7,
-                                                color: Colors.white,
-                                              ),
-                                              textAlign: TextAlign.center,
-                                            ),
-                                          ),
+                                    ),
+                                    onPressed: () {
+                                      setState(() {});
+                                      _showAdminNotifications();
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            IconButton(
+                              icon: const Icon(
+                                Icons.logout_rounded,
+                                size: 16,
+                                color: Colors.white38,
+                              ),
+                              onPressed: () async {
+                                final confirmed = await showDialog<bool>(
+                                  context: context,
+                                  builder: (_) => AlertDialog(
+                                    title: const Text('로그아웃'),
+                                    content: const Text('관리자 계정에서 로그아웃하시겠습니까?'),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.pop(context, false),
+                                        child: const Text('취소'),
+                                      ),
+                                      ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.error,
                                         ),
+                                        onPressed: () =>
+                                            Navigator.pop(context, true),
+                                        child: const Text(
+                                          '로그아웃',
+                                          style: TextStyle(color: Colors.white),
+                                        ),
+                                      ),
                                     ],
                                   ),
-                                  label: Text(
-                                    unread > 0 ? '알림 $unread' : '알림',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: unread > 0
-                                          ? AppColors.accent
-                                          : Colors.white38,
-                                    ),
-                                  ),
-                                  onPressed: () {
-                                    setState(() {});
-                                    _showAdminNotifications();
-                                  },
                                 );
+                                if (confirmed == true && context.mounted) {
+                                  await AuthService.logout();
+                                  if (!context.mounted) return;
+                                  context.read<UserProvider>().logout();
+                                  context.read<CartProvider>().clearCart();
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                      builder: (_) => const LoginScreen(),
+                                    ),
+                                    (r) => false,
+                                  );
+                                }
                               },
+                              tooltip: '로그아웃',
                             ),
-                          ),
-                          const SizedBox(width: 4),
-                          IconButton(
-                            icon: const Icon(
-                              Icons.logout_rounded,
-                              size: 16,
-                              color: Colors.white38,
-                            ),
-                            onPressed: () async {
-                              final confirmed = await showDialog<bool>(
-                                context: context,
-                                builder: (_) => AlertDialog(
-                                  title: const Text('로그아웃'),
-                                  content: const Text('관리자 계정에서 로그아웃하시겠습니까?'),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () =>
-                                          Navigator.pop(context, false),
-                                      child: const Text('취소'),
-                                    ),
-                                    ElevatedButton(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: AppColors.error,
-                                      ),
-                                      onPressed: () =>
-                                          Navigator.pop(context, true),
-                                      child: const Text(
-                                        '로그아웃',
-                                        style: TextStyle(color: Colors.white),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                              if (confirmed == true && context.mounted) {
-                                await AuthService.logout();
-                                if (!context.mounted) return;
-                                context.read<UserProvider>().logout();
-                                context.read<CartProvider>().clearCart();
-                                Navigator.of(context).pushAndRemoveUntil(
-                                  MaterialPageRoute(
-                                    builder: (_) => const LoginScreen(),
-                                  ),
-                                  (r) => false,
-                                );
-                              }
-                            },
-                            tooltip: '로그아웃',
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // ── 우측 컨텐츠 ──
-          Expanded(
-            child: Column(
-              children: [
-                // 상단 헤더 바
-                Container(
-                  height: 58,
-                  color: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(
-                    children: [
-                      Text(
-                        _tabCtrl.index < tabs.length
-                            ? tabs[_tabCtrl.index]['label'] as String
-                            : _tabLabels.elementAtOrNull(_tabCtrl.index) ?? '',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          ],
                         ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        _today(),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF9E9E9E),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                Container(height: 1, color: AppColors.border),
-                // 탭 컨텐츠 - 현재 탭만 렌더링 (AnimatedBuilder 기반)
-                Expanded(
-                  child: AnimatedBuilder(
-                    animation: _tabCtrl,
-                    builder: (_, __) => _buildCurrentTab(_tabCtrl.index),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+            // ── 우측 컨텐츠 ──
+            Expanded(
+              child: Column(
+                children: [
+                  // 상단 헤더 바
+                  Container(
+                    height: 58,
+                    color: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Row(
+                      children: [
+                        Text(
+                          _tabCtrl.index < tabs.length
+                              ? tabs[_tabCtrl.index]['label'] as String
+                              : _tabLabels.elementAtOrNull(_tabCtrl.index) ??
+                                    '',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          _today(),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF9E9E9E),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(height: 1, color: AppColors.border),
+                  // 탭 컨텐츠 - 현재 탭만 렌더링 (AnimatedBuilder 기반)
+                  Expanded(
+                    child: AnimatedBuilder(
+                      animation: _tabCtrl,
+                      builder: (_, __) => _buildCurrentTab(_tabCtrl.index),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1671,410 +1685,422 @@ class _AdminScreenState extends State<AdminScreen>
       child: Scaffold(
         backgroundColor: AppColors.background,
         // ── AppBar: 햄버거 + 현재 탭명 + 알림/로그아웃 ──
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        toolbarHeight: 50,
-        leading: Builder(
-          builder: (ctx) => IconButton(
-            icon: const Icon(Icons.menu_rounded, size: 22, color: Colors.white),
-            onPressed: () => Scaffold.of(ctx).openDrawer(),
-          ),
-        ),
-        title: Row(
-          children: [
-            Container(
-              width: 26,
-              height: 26,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: const Icon(
-                Icons.admin_panel_settings_rounded,
+        appBar: AppBar(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          toolbarHeight: 50,
+          leading: Builder(
+            builder: (ctx) => IconButton(
+              icon: const Icon(
+                Icons.menu_rounded,
+                size: 22,
                 color: Colors.white,
-                size: 14,
               ),
+              onPressed: () => Scaffold.of(ctx).openDrawer(),
             ),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+          title: Row(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Icon(
+                  Icons.admin_panel_settings_rounded,
+                  color: Colors.white,
+                  size: 14,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    currentLabel,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                  Text(
+                    user?.name ?? '',
+                    style: TextStyle(
+                      fontSize: 9,
+                      color: Colors.white.withValues(alpha: 0.5),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            // 알림 배지
+            StreamBuilder<List<AdminNotification>>(
+              stream: AdminNotificationStore.stream,
+              builder: (ctx, _) {
+                final unread = AdminNotificationStore.unreadCount;
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        unread > 0
+                            ? Icons.notifications_active_rounded
+                            : Icons.notifications_outlined,
+                        size: 19,
+                        color: unread > 0 ? AppColors.accent : Colors.white,
+                      ),
+                      onPressed: () {
+                        setState(() {});
+                        _showAdminNotifications();
+                      },
+                    ),
+                    if (unread > 0)
+                      Positioned(
+                        right: 4,
+                        top: 4,
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: const BoxDecoration(
+                            color: AppColors.error,
+                            shape: BoxShape.circle,
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: 16,
+                            minHeight: 16,
+                          ),
+                          child: Text(
+                            unread > 9 ? '9+' : '$unread',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w900,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.logout_rounded, size: 19),
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (_) => AlertDialog(
+                    title: const Text('로그아웃'),
+                    content: const Text('관리자 계정에서 로그아웃하시겠습니까?'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, false),
+                        child: const Text('취소'),
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.error,
+                        ),
+                        onPressed: () => Navigator.pop(context, true),
+                        child: const Text(
+                          '로그아웃',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed == true && context.mounted) {
+                  await AuthService.logout();
+                  if (!context.mounted) return;
+                  context.read<UserProvider>().logout();
+                  context.read<CartProvider>().clearCart();
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    (r) => false,
+                  );
+                }
+              },
+            ),
+            const SizedBox(width: 4),
+          ],
+        ),
+        // ── 왼쪽 Drawer (사이드바) ──
+        drawer: Drawer(
+          width: 280,
+          backgroundColor: AppColors.primary,
+          child: SafeArea(
+            child: Column(
               children: [
-                Text(
-                  currentLabel,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.2,
+                // 로고 + 사용자 정보
+                Container(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: AppColors.accent,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(
+                              Icons.admin_panel_settings_rounded,
+                              color: Colors.white,
+                              size: 17,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          const Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'NEXTR',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                '관리자 콘솔',
+                                style: TextStyle(
+                                  color: Colors.white38,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                color: AppColors.accent.withValues(alpha: 0.2),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.person_rounded,
+                                size: 13,
+                                color: AppColors.accent,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    user?.name ?? '관리자',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    user?.email ?? '',
+                                    style: const TextStyle(
+                                      color: Colors.white38,
+                                      fontSize: 9,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  user?.name ?? '',
-                  style: TextStyle(
-                    fontSize: 9,
-                    color: Colors.white.withValues(alpha: 0.5),
+                Container(
+                  height: 1,
+                  color: Colors.white.withValues(alpha: 0.06),
+                ),
+                // 탭 목록
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                    itemCount: _tabLabels.length,
+                    itemBuilder: (ctx, i) {
+                      final isSelected = _tabCtrl.index == i;
+                      final isSub = _subTabIndices.contains(i);
+                      final hasNotif = i == 4 && _pendingChatCount > 0;
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() => _tabCtrl.animateTo(i));
+                          Navigator.pop(ctx); // Drawer 닫기
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 2),
+                          padding: EdgeInsets.only(
+                            left: isSub ? 24 : 12,
+                            right: 12,
+                            top: isSub ? 7 : 10,
+                            bottom: isSub ? 7 : 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? AppColors.accent.withValues(alpha: 0.15)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(8),
+                            border: isSelected
+                                ? Border.all(
+                                    color: AppColors.accent.withValues(
+                                      alpha: 0.3,
+                                    ),
+                                  )
+                                : null,
+                          ),
+                          child: Row(
+                            children: [
+                              if (isSub) ...[
+                                Container(
+                                  width: 2,
+                                  height: 13,
+                                  margin: const EdgeInsets.only(right: 6),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? AppColors.accent
+                                        : Colors.white24,
+                                    borderRadius: BorderRadius.circular(1),
+                                  ),
+                                ),
+                              ],
+                              Icon(
+                                _tabIcons[i],
+                                size: isSub ? 13 : 15,
+                                color: isSelected
+                                    ? AppColors.accent
+                                    : Colors.white38,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _tabLabels[i],
+                                  style: TextStyle(
+                                    color: isSelected
+                                        ? AppColors.accent
+                                        : Colors.white54,
+                                    fontSize: isSub ? 11 : 12,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w400,
+                                  ),
+                                ),
+                              ),
+                              if (hasNotif)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.error,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    '$_pendingChatCount',
+                                    style: const TextStyle(
+                                      fontSize: 9,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                // 하단: 홈으로 + 로그아웃
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.06),
+                      ),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 8,
+                            ),
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.06,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 13,
+                            color: Colors.white70,
+                          ),
+                          label: const Text(
+                            '홈으로 돌아가기',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.white70,
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.pop(context);
+                            if (Navigator.canPop(context)) {
+                              Navigator.pop(context);
+                            } else {
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  builder: (_) => const HomeScreen(),
+                                ),
+                                (r) => false,
+                              );
+                            }
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ],
-        ),
-        actions: [
-          // 알림 배지
-          StreamBuilder<List<AdminNotification>>(
-            stream: AdminNotificationStore.stream,
-            builder: (ctx, _) {
-              final unread = AdminNotificationStore.unreadCount;
-              return Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  IconButton(
-                    icon: Icon(
-                      unread > 0
-                          ? Icons.notifications_active_rounded
-                          : Icons.notifications_outlined,
-                      size: 19,
-                      color: unread > 0 ? AppColors.accent : Colors.white,
-                    ),
-                    onPressed: () {
-                      setState(() {});
-                      _showAdminNotifications();
-                    },
-                  ),
-                  if (unread > 0)
-                    Positioned(
-                      right: 4,
-                      top: 4,
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: const BoxDecoration(
-                          color: AppColors.error,
-                          shape: BoxShape.circle,
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
-                        ),
-                        child: Text(
-                          unread > 9 ? '9+' : '$unread',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w900,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout_rounded, size: 19),
-            onPressed: () async {
-              final confirmed = await showDialog<bool>(
-                context: context,
-                builder: (_) => AlertDialog(
-                  title: const Text('로그아웃'),
-                  content: const Text('관리자 계정에서 로그아웃하시겠습니까?'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context, false),
-                      child: const Text('취소'),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.error,
-                      ),
-                      onPressed: () => Navigator.pop(context, true),
-                      child: const Text(
-                        '로그아웃',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-              if (confirmed == true && context.mounted) {
-                await AuthService.logout();
-                if (!context.mounted) return;
-                context.read<UserProvider>().logout();
-                context.read<CartProvider>().clearCart();
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                  (r) => false,
-                );
-              }
-            },
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      // ── 왼쪽 Drawer (사이드바) ──
-      drawer: Drawer(
-        width: 280,
-        backgroundColor: AppColors.primary,
-        child: SafeArea(
-          child: Column(
-            children: [
-              // 로고 + 사용자 정보
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: AppColors.accent,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.admin_panel_settings_rounded,
-                            color: Colors.white,
-                            size: 17,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'NEXTR',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              '관리자 콘솔',
-                              style: TextStyle(
-                                color: Colors.white38,
-                                fontSize: 10,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              color: AppColors.accent.withValues(alpha: 0.2),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.person_rounded,
-                              size: 13,
-                              color: AppColors.accent,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  user?.name ?? '관리자',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  user?.email ?? '',
-                                  style: const TextStyle(
-                                    color: Colors.white38,
-                                    fontSize: 9,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(height: 1, color: Colors.white.withValues(alpha: 0.06)),
-              // 탭 목록
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                  itemCount: _tabLabels.length,
-                  itemBuilder: (ctx, i) {
-                    final isSelected = _tabCtrl.index == i;
-                    final isSub = _subTabIndices.contains(i);
-                    final hasNotif = i == 4 && _pendingChatCount > 0;
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() => _tabCtrl.animateTo(i));
-                        Navigator.pop(ctx); // Drawer 닫기
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 2),
-                        padding: EdgeInsets.only(
-                          left: isSub ? 24 : 12,
-                          right: 12,
-                          top: isSub ? 7 : 10,
-                          bottom: isSub ? 7 : 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.accent.withValues(alpha: 0.15)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(8),
-                          border: isSelected
-                              ? Border.all(
-                                  color: AppColors.accent.withValues(
-                                    alpha: 0.3,
-                                  ),
-                                )
-                              : null,
-                        ),
-                        child: Row(
-                          children: [
-                            if (isSub) ...[
-                              Container(
-                                width: 2,
-                                height: 13,
-                                margin: const EdgeInsets.only(right: 6),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? AppColors.accent
-                                      : Colors.white24,
-                                  borderRadius: BorderRadius.circular(1),
-                                ),
-                              ),
-                            ],
-                            Icon(
-                              _tabIcons[i],
-                              size: isSub ? 13 : 15,
-                              color: isSelected
-                                  ? AppColors.accent
-                                  : Colors.white38,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                _tabLabels[i],
-                                style: TextStyle(
-                                  color: isSelected
-                                      ? AppColors.accent
-                                      : Colors.white54,
-                                  fontSize: isSub ? 11 : 12,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w400,
-                                ),
-                              ),
-                            ),
-                            if (hasNotif)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.error,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  '$_pendingChatCount',
-                                  style: const TextStyle(
-                                    fontSize: 9,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              // 하단: 홈으로 + 로그아웃
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.06),
-                    ),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: TextButton.icon(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 8,
-                          ),
-                          backgroundColor: Colors.white.withValues(alpha: 0.06),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        icon: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 13,
-                          color: Colors.white70,
-                        ),
-                        label: const Text(
-                          '홈으로 돌아가기',
-                          style: TextStyle(fontSize: 11, color: Colors.white70),
-                        ),
-                        onPressed: () {
-                          Navigator.pop(context);
-                          if (Navigator.canPop(context)) {
-                            Navigator.pop(context);
-                          } else {
-                            Navigator.of(context).pushAndRemoveUntil(
-                              MaterialPageRoute(
-                                builder: (_) => const HomeScreen(),
-                              ),
-                              (r) => false,
-                            );
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ),
         ),
-      ),
-      // ── 본문 ──
+        // ── 본문 ──
         body: AnimatedBuilder(
           animation: _tabCtrl,
           builder: (_, __) => _buildCurrentTab(_tabCtrl.index),

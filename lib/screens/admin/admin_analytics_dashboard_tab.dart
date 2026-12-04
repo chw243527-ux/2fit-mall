@@ -202,108 +202,115 @@ class _AdminAnalyticsDashboardTabState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                    _buildHeader(),
-                    const SizedBox(height: 20),
-                    _buildFilters(),
-                    if (loading) ...[
-                      const SizedBox(height: 10),
-                      const LinearProgressIndicator(minHeight: 2),
-                    ],
-                    const SizedBox(height: 20),
-                    if (ga4 == null) ...[
-                      _notice(
-                        'GA4 집계 데이터 대기 중',
-                        '주문 매출은 바로 표시되며, 방문자·상품조회·장바구니·결제 퍼널은 analytics_daily 집계 문서가 생성되면 표시됩니다.',
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    _section(
-                      '핵심 지표',
-                      LayoutBuilder(
-                        builder: (_, c) => GridView.count(
-                          crossAxisCount: c.maxWidth >= 1000
-                              ? 4
-                              : c.maxWidth >= 600
-                              ? 2
-                              : 1,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: c.maxWidth >= 600 ? 2.55 : 3.5,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          children: [
-                            _kpi(
-                              '총 매출',
-                              _money(revenue),
-                              revenueChange == null
-                                  ? null
-                                  : '${revenueChange >= 0 ? '+' : ''}${revenueChange.toStringAsFixed(1)}%',
-                              Icons.payments_rounded,
-                              AppColors.primary,
-                            ),
-                            _kpi(
-                              '결제 완료 주문',
-                              '${_count(paid.length)}건',
-                              null,
-                              Icons.receipt_long_rounded,
-                              AppColors.info,
-                            ),
-                            _kpi(
-                              '평균 주문 금액',
-                              _money(avg),
-                              null,
-                              Icons.shopping_bag_rounded,
-                              AppColors.accent,
-                            ),
-                            _kpi(
-                              '일반 / 단체 주문',
-                              '${_count(regular)} / ${_count(group)}건',
-                              null,
-                              Icons.groups_rounded,
-                              AppColors.success,
-                            ),
-                          ],
+                      _buildHeader(),
+                      const SizedBox(height: 20),
+                      _buildFilters(),
+                      if (loading) ...[
+                        const SizedBox(height: 10),
+                        const LinearProgressIndicator(minHeight: 2),
+                      ],
+                      const SizedBox(height: 20),
+                      if (ga4 == null) ...[
+                        _notice(
+                          'GA4 집계 데이터 대기 중',
+                          '주문 매출은 바로 표시되며, 방문자·상품조회·장바구니·결제 퍼널은 analytics_daily 집계 문서가 생성되면 표시됩니다.',
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      _section(
+                        '핵심 지표',
+                        LayoutBuilder(
+                          builder: (_, c) => GridView.count(
+                            crossAxisCount: c.maxWidth >= 1000
+                                ? 4
+                                : c.maxWidth >= 600
+                                ? 2
+                                : 1,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            childAspectRatio: c.maxWidth >= 600 ? 2.55 : 3.5,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            children: [
+                              _kpi(
+                                '총 매출',
+                                _money(revenue),
+                                revenueChange == null
+                                    ? null
+                                    : '${revenueChange >= 0 ? '+' : ''}${revenueChange.toStringAsFixed(1)}%',
+                                Icons.payments_rounded,
+                                AppColors.primary,
+                              ),
+                              _kpi(
+                                '결제 완료 주문',
+                                '${_count(paid.length)}건',
+                                null,
+                                Icons.receipt_long_rounded,
+                                AppColors.info,
+                              ),
+                              _kpi(
+                                '평균 주문 금액',
+                                _money(avg),
+                                null,
+                                Icons.shopping_bag_rounded,
+                                AppColors.accent,
+                              ),
+                              _kpi(
+                                '일반 / 단체 주문',
+                                '${_count(regular)} / ${_count(group)}건',
+                                null,
+                                Icons.groups_rounded,
+                                AppColors.success,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    _section('매출 추이', _buildRevenueChart(orders)),
-                    const SizedBox(height: 16),
-                    LayoutBuilder(
-                      builder: (_, c) {
-                        final funnel = _section(
-                          '구매 전환 퍼널',
-                          _buildFunnel(ga4, paid.length),
-                        );
-                        final types = _section(
-                          '주문 유형별 성과',
-                          _buildOrderTypeCard(regular, group, revenue),
-                        );
-                        if (c.maxWidth >= 850) {
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(height: 16),
+                      _section('매출 추이', _buildRevenueChart(orders)),
+                      const SizedBox(height: 16),
+                      LayoutBuilder(
+                        builder: (_, c) {
+                          final funnel = _section(
+                            '구매 전환 퍼널',
+                            _buildFunnel(ga4, paid.length),
+                          );
+                          final types = _section(
+                            '주문 유형별 성과',
+                            _buildOrderTypeCard(regular, group, revenue),
+                          );
+                          if (c.maxWidth >= 850) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 6, child: funnel),
+                                const SizedBox(width: 16),
+                                Expanded(flex: 4, child: types),
+                              ],
+                            );
+                          }
+                          return Column(
                             children: [
-                              Expanded(flex: 6, child: funnel),
-                              const SizedBox(width: 16),
-                              Expanded(flex: 4, child: types),
+                              funnel,
+                              const SizedBox(height: 16),
+                              types,
                             ],
                           );
-                        }
-                        return Column(
-                          children: [funnel, const SizedBox(height: 16), types],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    _section('상품별 성과', _buildProductTable(paid)),
-                    const SizedBox(height: 16),
-                    _section('데이터 점검', _buildDataCheck(ga4, paid.length, revenue)),
-                    const SizedBox(height: 16),
-                    _section(
-                      '운영 설정',
-                      _buildRecentProductSettings(),
-                      helper: '고객 홈 화면에 표시되는 최근 본 상품 기준입니다.',
-                    ),
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      _section('상품별 성과', _buildProductTable(paid)),
+                      const SizedBox(height: 16),
+                      _section(
+                        '데이터 점검',
+                        _buildDataCheck(ga4, paid.length, revenue),
+                      ),
+                      const SizedBox(height: 16),
+                      _section(
+                        '운영 설정',
+                        _buildRecentProductSettings(),
+                        helper: '고객 홈 화면에 표시되는 최근 본 상품 기준입니다.',
+                      ),
                     ],
                   ),
                 ),
@@ -377,9 +384,11 @@ class _AdminAnalyticsDashboardTabState
           child: DropdownButton<String>(
             value: _orderType,
             borderRadius: BorderRadius.circular(12),
-            items: const ['전체', '일반 주문', '단체주문']
-                .map((v) => DropdownMenuItem(value: v, child: Text(v)))
-                .toList(),
+            items: const [
+              '전체',
+              '일반 주문',
+              '단체주문',
+            ].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
             onChanged: (v) => setState(() => _orderType = v ?? '전체'),
           ),
         ),
