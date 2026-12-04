@@ -2003,60 +2003,101 @@ class _AdminScreenState extends State<AdminScreen>
     // ReorderableListView·Firestore 데이터가 진입 전에 렌더링될 수 있습니다.
     // 현재 탭만 지연 생성해 화면별 렌더링 예외가 전체 페이지 재시작으로
     // 번지지 않도록 합니다.
+    late final Widget content;
     switch (index) {
       case 0:
-        return _buildDashboard();
+        content = _buildDashboard();
+        break;
       case 1:
-        return _buildOrderManagement();
+        content = _buildOrderManagement();
+        break;
       case 2:
-        return _buildDesignRequests();
+        content = _buildDesignRequests();
+        break;
       case 3:
-        return const AdminDeliveryTab();
+        content = const AdminDeliveryTab();
+        break;
       case 4:
-        return _buildChatManagement();
+        content = _buildChatManagement();
+        break;
       case 5:
-        return AdminInventoryTab(
+        content = AdminInventoryTab(
           adminId: FirebaseAuth.instance.currentUser?.uid ?? 'admin',
         );
+        break;
       case 6:
-        return _buildProductManagement();
+        content = _buildProductManagement();
+        break;
       case 7:
-        return const AdminExchangeTab();
+        content = const AdminExchangeTab();
+        break;
       case 8:
-        return const AdminReviewTab();
+        content = const AdminReviewTab();
+        break;
       case 9:
-        return _buildBannerManagement();
+        content = _buildBannerManagement();
+        break;
       case 10:
-        return const AdminStaffTab();
+        content = const AdminStaffTab();
+        break;
       case 11:
-        return _buildMemberManagement();
+        content = _buildMemberManagement();
+        break;
       case 12:
-        return _buildNoticeManagement();
+        content = _buildNoticeManagement();
+        break;
       case 13:
-        return const AdminSalesStatsTab();
+        content = const AdminSalesStatsTab();
+        break;
       case 14:
-        return const _CategoryManagementTab();
+        content = const _CategoryManagementTab();
+        break;
       case 15:
-        return _buildSectionManagement();
+        content = _buildSectionManagement();
+        break;
       case 16:
-        return const AdminCouponTab();
+        content = const AdminCouponTab();
+        break;
       case 17:
-        return _buildColorManagement();
+        content = _buildColorManagement();
+        break;
       case 18:
-        return const AdminGroupOrderInquiryTab();
+        content = const AdminGroupOrderInquiryTab();
+        break;
       case 19:
-        return const AdminSettlementTab();
+        content = const AdminSettlementTab();
+        break;
       case 20:
-        return const AdminRefundHistoryTab();
+        content = const AdminRefundHistoryTab();
+        break;
       case 21:
-        return const AdminNextrPaymentLinkTab();
+        content = const AdminNextrPaymentLinkTab();
+        break;
       case 22:
-        return const AdminAuditLogTab();
+        content = const AdminAuditLogTab();
+        break;
       case 23:
-        return const AdminAnalyticsDashboardTab();
+        content = const AdminAnalyticsDashboardTab();
+        break;
       default:
-        return _buildDashboard();
+        content = _buildDashboard();
+        break;
     }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 1100;
+        return Container(
+          color: AppColors.background,
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: isWide ? 1560 : double.infinity,
+            ),
+            child: SizedBox(width: double.infinity, child: content),
+          ),
+        );
+      },
+    );
   }
 
   // ══════════════════════════════════════════════
@@ -2123,6 +2164,40 @@ class _AdminScreenState extends State<AdminScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '운영 대시보드',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            '오늘 처리해야 할 주문과 운영 현황을 한눈에 확인하세요.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton.filledTonal(
+                      tooltip: '새로고침',
+                      onPressed: () => setState(() {}),
+                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
                 // ── 날짜 & 상태 ──
                 Row(
                   children: [
@@ -2140,53 +2215,53 @@ class _AdminScreenState extends State<AdminScreen>
                 ),
                 const SizedBox(height: 12),
 
-                // ── KPI 카드 2x2 그리드 ──
-                Row(
-                  children: [
-                    Expanded(
-                      child: _kpiCard(
+                LayoutBuilder(
+                  builder: (_, constraints) {
+                    final columns = constraints.maxWidth >= 1100
+                        ? 4
+                        : constraints.maxWidth >= 560
+                        ? 2
+                        : 1;
+                    final cards = [
+                      _kpiCard(
                         '오늘 주문',
                         '${todayOrders.length}',
                         Icons.receipt_long_rounded,
                         AppColors.info,
                         '+${todayOrders.length}',
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _kpiCard(
+                      _kpiCard(
                         '이번달 매출',
                         _fmtMillions(monthRevenue),
                         Icons.attach_money_rounded,
                         AppColors.success,
                         '${monthOrders.length}건',
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _kpiCard(
+                      _kpiCard(
                         '제작 진행',
                         '$inProgress',
                         Icons.precision_manufacturing_rounded,
                         AppColors.primary,
                         '처리중',
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _kpiCard(
+                      _kpiCard(
                         '배송 완료',
                         '$deliveredToday',
                         Icons.local_shipping_rounded,
                         AppColors.info,
                         '오늘',
                       ),
-                    ),
-                  ],
+                    ];
+                    return GridView.count(
+                      crossAxisCount: columns,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 8,
+                      childAspectRatio: columns == 1 ? 4.4 : 1.9,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: cards,
+                    );
+                  },
                 ),
                 const SizedBox(height: 16),
 
