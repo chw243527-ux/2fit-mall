@@ -1,5 +1,6 @@
 // analytics_service.dart - GA4 이벤트 트래킹 서비스
 import 'package:flutter/foundation.dart';
+import 'analytics_bridge.dart';
 
 /// GA4 이벤트 트래킹 서비스
 /// 웹 플랫폼에서 JavaScript gtag 함수 호출
@@ -10,17 +11,10 @@ class AnalyticsService {
   static void _logEvent(String eventName, Map<String, dynamic> params) {
     if (!kIsWeb) return;
     try {
-      // Web 플랫폼에서 JS gtag 호출
-      _callGtag(eventName, params);
+      // web/index.html에서 초기화한 gtag로 실제 전송
+      sendGtagEvent(eventName, params);
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
-    }
-  }
-
-  static void _callGtag(String eventName, Map<String, dynamic> params) {
-    // dart:js_interop 방식으로 gtag 호출
-    if (kIsWeb) {
-      _gtagEventWeb(eventName, params);
     }
   }
 
@@ -167,47 +161,5 @@ class AnalyticsService {
       'item_id': itemId,
     });
     if (kDebugMode) debugPrint('[GA4] share: $method, $itemId');
-  }
-}
-
-// Web 전용 gtag 호출 헬퍼 (조건부 임포트로 분리)
-void _gtagEventWeb(String eventName, Map<String, dynamic> params) {
-  // Web 플랫폼: index.html의 gtag 함수를 JavaScript eval로 호출
-  if (!kIsWeb) return;
-
-  try {
-    // Flutter Web에서 JavaScript 인터페이스 호출
-    // window.gtag가 로드된 경우 이벤트 전송
-    // ignore: unused_local_variable
-    final paramsJson = _encodeParams(params);
-    // ignore: avoid_dynamic_calls
-    // JS 호출은 dart:html 또는 dart:js_interop를 통해 처리됨
-    // 현재는 kIsWeb 체크 후 로깅만 처리 (빌드 환경에서 실제 gtag는 HTML에서 직접 로드됨)
-    if (kDebugMode) debugPrint('client_operation_failed');
-  } catch (e) {
-    if (kDebugMode) debugPrint('client_operation_failed');
-  }
-}
-
-String _encodeParams(Map<String, dynamic> params) {
-  try {
-    final buffer = StringBuffer('{');
-    var first = true;
-    for (final entry in params.entries) {
-      if (!first) buffer.write(',');
-      first = false;
-      buffer.write('"${entry.key}":');
-      if (entry.value is String) {
-        buffer.write('"${entry.value}"');
-      } else if (entry.value is List) {
-        buffer.write('[...]');
-      } else {
-        buffer.write(entry.value);
-      }
-    }
-    buffer.write('}');
-    return buffer.toString();
-  } catch (_) {
-    return '{}';
   }
 }

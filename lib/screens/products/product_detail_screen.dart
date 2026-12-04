@@ -9420,6 +9420,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           onPressed: () {
                             if (up.isLoggedIn) {
                               up.toggleWishlist(product.id);
+                              if (!isWish) {
+                                AnalyticsService.logAddToWishlist(
+                                  itemId: product.id,
+                                  itemName: product.name,
+                                  price: product.price,
+                                );
+                              }
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text(loc.loginRequired)),
@@ -10175,6 +10182,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       color,
       quantity: qty,
       extraPrice: extra,
+    );
+    AnalyticsService.logAddToCart(
+      itemId: product.id,
+      itemName: product.name,
+      price: product.price + extra,
+      quantity: qty,
+      category: product.category,
     );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

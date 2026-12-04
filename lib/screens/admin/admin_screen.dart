@@ -48,6 +48,7 @@ import 'admin_refund_history_tab.dart';
 import 'admin_settlement_tab.dart';
 import 'admin_nextr_payment_link_tab.dart';
 import 'admin_audit_log_tab.dart';
+import 'admin_analytics_dashboard_tab.dart';
 import '../orders/group_order_test_screen.dart';
 import '../../services/order_excel_service.dart';
 import '../../utils/web_utils.dart'
@@ -375,10 +376,10 @@ class _AdminScreenState extends State<AdminScreen>
   @override
   void initState() {
     super.initState();
-    _tabCtrl = TabController(length: 23, vsync: this);
+    _tabCtrl = TabController(length: 24, vsync: this);
     _verifyAdminAccess();
     // initialTab이 지정된 경우 해당 탭으로 이동
-    if (widget.initialTab > 0 && widget.initialTab < 23) {
+    if (widget.initialTab > 0 && widget.initialTab < 24) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _tabCtrl.animateTo(widget.initialTab);
       });
@@ -1085,6 +1086,8 @@ class _AdminScreenState extends State<AdminScreen>
       {'icon': Icons.account_balance_rounded, 'label': '정산·매입관리'},
       {'icon': Icons.receipt_long_rounded, 'label': '환불 내역'},
       {'icon': Icons.link_rounded, 'label': 'NEXTR 결제 링크'},
+      {'icon': Icons.history_rounded, 'label': '감사 로그'},
+      {'icon': Icons.insights_rounded, 'label': '분석 대시보드'},
     ];
 
     return Scaffold(
@@ -1550,6 +1553,7 @@ class _AdminScreenState extends State<AdminScreen>
     '환불 내역',
     'NEXTR 결제 링크',
     '감사 로그',
+    '분석 대시보드',
   ];
   static const _tabIcons = [
     Icons.dashboard_rounded,
@@ -1575,6 +1579,7 @@ class _AdminScreenState extends State<AdminScreen>
     Icons.receipt_long_rounded,
     Icons.link_rounded,
     Icons.history_rounded,
+    Icons.insights_rounded,
   ];
   // 소분류(들여쓰기) 인덱스
   static const _subTabIndices = {14, 15, 16, 17};
@@ -2054,6 +2059,8 @@ class _AdminScreenState extends State<AdminScreen>
         return const AdminNextrPaymentLinkTab();
       case 22:
         return const AdminAuditLogTab();
+      case 23:
+        return const AdminAnalyticsDashboardTab();
       default:
         return _buildDashboard();
     }
@@ -2221,6 +2228,12 @@ class _AdminScreenState extends State<AdminScreen>
                 ),
                 const SizedBox(height: 16),
 
+                // ── 운영 자동화 요약
+                _sectionTitle('운영 자동화 요약', Icons.auto_awesome_rounded),
+                const SizedBox(height: 8),
+                _buildOperationsSummary(allOrders),
+                const SizedBox(height: 16),
+
                 // ── 최근 주문 ──
                 _sectionTitle('최근 주문', Icons.history_rounded),
                 const SizedBox(height: 8),
@@ -2332,6 +2345,188 @@ class _AdminScreenState extends State<AdminScreen>
           ),
         );
       },
+    );
+  }
+
+  /// 외부 서비스 계약 없이 현재 NEXTR 주문·재고 데이터로 제공할 수 있는
+  /// 셀피아 PRO 유사 운영 기능을 한 곳에 모읍니다.
+  Widget _buildOperationsSummary(List<OrderModel> orders) {
+    final paymentWaiting = orders.where((o) => o.isPaymentPending).length;
+    final shippingWaiting = orders.where((o) {
+      if (o.status != OrderStatus.shipped) return false;
+      final tracking = o.customOptions?['trackingNumber']?.toString() ?? '';
+      return tracking.trim().isEmpty;
+    }).length;
+    final consultationWaiting = orders.where((o) {
+      if (!o.isGroupOrder) return false;
+      final status = o.consultationStatus;
+      return status == 'in_progress' || status == 'pending';
+    }).length;
+    final orderPathCounts = <String, int>{};
+    for (final order in orders) {
+      final raw =
+          order.customOptions?['orderSource'] ??
+          order.customOptions?['source'] ??
+          order.paymentMethod;
+      final source = raw.toString().trim().isEmpty ? '쇼핑몰' : raw.toString();
+      orderPathCounts[source] = (orderPathCounts[source] ?? 0) + 1;
+    }
+    final sortedPaths = orderPathCounts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final topOrderPath = sortedPaths.isEmpty ? '데이터 없음' : sortedPaths.first.key;
+
+    return Column(
+      children: [
+        FutureBuilder<List<InventoryModel>>(
+          future: InventoryService.fetchAll(),
+          builder: (context, snapshot) {
+            final inventory = snapshot.data ?? const <InventoryModel>[];
+            final lowStock = inventory.where((e) => e.needsReorder).length;
+            final outOfStock = inventory.where((e) => e.totalStock <= 0).length;
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 650 ? 4 : 2;
+                return GridView.count(
+                  crossAxisCount: columns,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                  childAspectRatio: columns == 4 ? 1.75 : 1.55,
+                  children: [
+                    _operationMetric(
+                      '결제 대기',
+                      '$paymentWaiting건',
+                      Icons.payments_outlined,
+                      paymentWaiting > 0
+                          ? AppColors.warning
+                          : AppColors.success,
+                      onTap: () => _tabCtrl.animateTo(1),
+                    ),
+                    _operationMetric(
+                      '송장 입력 대기',
+                      '$shippingWaiting건',
+                      Icons.local_shipping_outlined,
+                      shippingWaiting > 0
+                          ? AppColors.warning
+                          : AppColors.success,
+                      onTap: () => _tabCtrl.animateTo(3),
+                    ),
+                    _operationMetric(
+                      '상담 처리 대기',
+                      '$consultationWaiting건',
+                      Icons.support_agent_rounded,
+                      consultationWaiting > 0
+                          ? AppColors.info
+                          : AppColors.success,
+                      onTap: () => _tabCtrl.animateTo(18),
+                    ),
+                    _operationMetric(
+                      '부족/품절 재고',
+                      '$lowStock/$outOfStock',
+                      Icons.inventory_2_outlined,
+                      lowStock > 0 ? AppColors.error : AppColors.success,
+                      onTap: () => _tabCtrl.animateTo(5),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        ),
+        const SizedBox(height: 8),
+        Container(
+          decoration: _cardDeco(),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.route_rounded,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '가장 많은 주문 경로: $topOrderPath',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => _tabCtrl.animateTo(13),
+                child: const Text('통계 보기'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          decoration: _cardDeco(),
+          padding: const EdgeInsets.all(12),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _operationAction('재고 관리', Icons.inventory_2_outlined, 5),
+              _operationAction('배송·송장', Icons.local_shipping_outlined, 3),
+              _operationAction('주문 분석', Icons.analytics_outlined, 13),
+              _operationAction('쿠폰 분석', Icons.local_offer_outlined, 16),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _operationMetric(
+    String title,
+    String value,
+    IconData icon,
+    Color color, {
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: _cardDeco(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 20, color: color),
+            const SizedBox(height: 6),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: color,
+              ),
+            ),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 10,
+                color: AppColors.textSecondary,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _operationAction(String label, IconData icon, int tabIndex) {
+    return ActionChip(
+      avatar: Icon(icon, size: 15, color: AppColors.primary),
+      label: Text(label, style: const TextStyle(fontSize: 11)),
+      onPressed: () => _tabCtrl.animateTo(tabIndex),
     );
   }
 

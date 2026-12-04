@@ -11,6 +11,7 @@ import '../../services/auth_service.dart';
 import '../../services/payment_service.dart';
 import '../../services/secure_checkout_service.dart';
 import '../../services/point_service.dart';
+import '../../services/analytics_service.dart';
 import '../main_screen.dart';
 import '../auth/login_screen.dart';
 import '../../widgets/address_search_widget.dart';
@@ -3254,6 +3255,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       setState(() => _isProcessing = false);
       return;
     }
+
+    AnalyticsService.logBeginCheckout(
+      totalValue: secureOrder.amount!,
+      items: widget.cart.items
+          .map(
+            (item) => {
+              'item_id': item.product.id,
+              'item_name': item.product.name,
+              'price': item.unitPrice,
+              'quantity': item.quantity,
+              'item_category': item.product.category,
+            },
+          )
+          .toList(),
+    );
 
     // 무통장입금은 서버에서 검증된 대기 주문을 생성한 뒤 주문 내역으로 이동합니다.
     if (secureOrder.bankTransfer) {
