@@ -549,8 +549,9 @@ class _AdminAnalyticsDashboardTabState
             DateTime(o.createdAt.year, o.createdAt.month, o.createdAt.day),
           )
           .inDays;
-      if (diff >= 0 && diff < points.length)
+      if (diff >= 0 && diff < points.length) {
         points[points.length - diff - 1] += o.totalAmount;
+      }
     }
     final maxY = points.fold<double>(0, (m, v) => v > m ? v : m);
     return SizedBox(
@@ -679,11 +680,12 @@ class _AdminAnalyticsDashboardTabState
     }
     final rows = map.values.toList()
       ..sort((a, b) => b.revenue.compareTo(a.revenue));
-    if (rows.isEmpty)
+    if (rows.isEmpty) {
       return const Text(
         '선택한 기간의 상품 매출 데이터가 없습니다.',
         style: TextStyle(color: Colors.grey),
       );
+    }
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
@@ -714,11 +716,12 @@ class _AdminAnalyticsDashboardTabState
   }
 
   Widget _buildDataCheck(_Ga4Summary? ga4, int paidOrders, double revenue) {
-    if (ga4 == null)
+    if (ga4 == null) {
       return _notice(
         'GA4 대조 대기',
         'Firestore 매출·주문 지표는 표시 중입니다. GA4 Data API 또는 analytics_daily 집계 작업을 연결하면 구매 이벤트와 자동 대조할 수 있습니다.',
       );
+    }
     final countDiff = ga4.purchases - paidOrders;
     final revenueDiff = ga4.revenue - revenue;
     return Wrap(
