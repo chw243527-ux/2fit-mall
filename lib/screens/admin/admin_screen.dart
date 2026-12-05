@@ -15791,9 +15791,12 @@ class _AdminScreenState extends State<AdminScreen>
       product.middleCategory,
       product.subCategory,
     ].join(' ').toLowerCase();
-    final normalizedProductCategory =
-        productCategory.replaceAll(RegExp(r'\s+'), '');
-    final isSleevelessCategory = productCategory.contains('싱글렛') ||
+    final normalizedProductCategory = productCategory.replaceAll(
+      RegExp(r'\s+'),
+      '',
+    );
+    final isSleevelessCategory =
+        productCategory.contains('싱글렛') ||
         normalizedProductCategory.contains('라운드티') ||
         normalizedProductCategory.contains('나시') ||
         normalizedProductCategory.contains('민소매') ||
@@ -19281,7 +19284,9 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${widget.sectionLabel} 이미지 ${uploadedCount}장 업로드 완료'),
+            content: Text(
+              '${widget.sectionLabel} 이미지 ${uploadedCount}장 업로드 완료',
+            ),
             backgroundColor: AppColors.primary,
           ),
         );
@@ -19474,9 +19479,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
     final ok = await context.read<ProductProvider>().updateSectionCardItems(
       widget.product.id,
       widget.sectionKey,
-      _cardItems
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList(),
+      _cardItems.map((item) => Map<String, dynamic>.from(item)).toList(),
     );
     if (!mounted) return;
     setState(() => _isSavingCardItems = false);
@@ -19516,9 +19519,9 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
     if (!mounted) return;
     if (url.isEmpty) {
       setState(() => _isSavingCardItems = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('원형 이미지 업로드에 실패했습니다')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('원형 이미지 업로드에 실패했습니다')));
       return;
     }
     _cardItems[index]['imageUrl'] = url;
@@ -19567,7 +19570,8 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                 onPressed: _isSavingCardItems
                     ? null
                     : () => setState(
-                        () => _cardItems.add({'imageUrl': '', 'description': ''}),
+                        () =>
+                            _cardItems.add({'imageUrl': '', 'description': ''}),
                       ),
                 icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
                 label: const Text('원형 추가'),
@@ -19715,9 +19719,8 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                   ),
                   IconButton(
                     tooltip: '원단 무게 삭제',
-                    onPressed: () => setState(
-                      () => _fabricWeights.removeAt(entry.key),
-                    ),
+                    onPressed: () =>
+                        setState(() => _fabricWeights.removeAt(entry.key)),
                     icon: const Icon(
                       Icons.remove_circle_outline_rounded,
                       color: AppColors.error,

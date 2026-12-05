@@ -5360,8 +5360,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             'description': item['description']?.toString() ?? '',
           },
         )
-        .where((item) =>
-            item['imageUrl']!.isNotEmpty || item['description']!.isNotEmpty)
+        .where(
+          (item) =>
+              item['imageUrl']!.isNotEmpty || item['description']!.isNotEmpty,
+        )
         .toList();
   }
 
@@ -5374,7 +5376,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         final imageUrl = item['imageUrl'] ?? '';
         final description = item['description']?.trim() ?? '';
         return Padding(
-          padding: EdgeInsets.only(bottom: r.h(index == items.length - 1 ? 0 : 12)),
+          padding: EdgeInsets.only(
+            bottom: r.h(index == items.length - 1 ? 0 : 12),
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -6569,9 +6573,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         (_sectionNumbers[sectionKey] ?? (orderIndex >= 0 ? orderIndex + 1 : 1))
             .toString()
             .padLeft(2, '0');
-    final sectionLabel = (_sectionLabels[sectionKey] ??
-            (sectionKey == 'sleeveless_layout' ? '구성 안내' : title))
-        .trim();
+    final sectionLabel =
+        (_sectionLabels[sectionKey] ??
+                (sectionKey == 'sleeveless_layout' ? '구성 안내' : title))
+            .trim();
     final showSectionLabel =
         isAdmin || !RegExp(r'^섹션\s*[0-9]+[A-Za-z가-힣]*$').hasMatch(sectionLabel);
 

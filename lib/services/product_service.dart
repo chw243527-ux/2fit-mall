@@ -1551,9 +1551,7 @@ class ProductService {
       void updateCachedProduct(List<ProductModel> products) {
         final index = products.indexWhere((p) => p.id == productId);
         if (index < 0) return;
-        products[index] = products[index].copyWith(
-          productSettings: settings,
-        );
+        products[index] = products[index].copyWith(productSettings: settings);
       }
 
       updateCachedProduct(_products);
@@ -1586,7 +1584,10 @@ class ProductService {
       if (rawWeights is Map) {
         allWeights.addAll(Map<String, dynamic>.from(rawWeights));
       }
-      final cleaned = weights.map((value) => value.trim()).where((value) => value.isNotEmpty).toList();
+      final cleaned = weights
+          .map((value) => value.trim())
+          .where((value) => value.isNotEmpty)
+          .toList();
       if (cleaned.isEmpty) {
         allWeights.remove(sectionKey);
       } else {

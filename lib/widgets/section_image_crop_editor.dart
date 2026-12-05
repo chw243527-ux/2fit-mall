@@ -26,10 +26,8 @@ class SectionImageCropEditor extends StatefulWidget {
     return showDialog<Uint8List>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => SectionImageCropEditor(
-        imageBytes: imageBytes,
-        title: title,
-      ),
+      builder: (_) =>
+          SectionImageCropEditor(imageBytes: imageBytes, title: title),
     );
   }
 
@@ -84,9 +82,9 @@ class _SectionImageCropEditorState extends State<SectionImageCropEditor> {
         throw StateError('이미지 미리보기를 준비하지 못했습니다.');
       }
       final image = await renderObject.toImage(
-        pixelRatio: MediaQuery.devicePixelRatioOf(context)
-            .clamp(1.0, 3.0)
-            .toDouble(),
+        pixelRatio: MediaQuery.devicePixelRatioOf(
+          context,
+        ).clamp(1.0, 3.0).toDouble(),
       );
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
@@ -95,9 +93,9 @@ class _SectionImageCropEditorState extends State<SectionImageCropEditor> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isSaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('이미지 저장에 실패했습니다: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('이미지 저장에 실패했습니다: $e')));
     }
   }
 
