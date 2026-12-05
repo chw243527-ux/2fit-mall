@@ -1608,6 +1608,75 @@ class ProductService {
     }
   }
 
+  /// 섹션별 원단·봉제 마감 그룹(제목, 이미지, 항목명, 설명)을 저장합니다.
+  static Future<bool> updateSectionConstructionGroups(
+    String productId,
+    String sectionKey,
+    List<Map<String, dynamic>> groups,
+  ) async {
+    try {
+      final ref = _db.collection('products').doc(productId);
+      final snapshot = await ref.get();
+      if (!snapshot.exists) return false;
+      final data = snapshot.data() ?? <String, dynamic>{};
+      final settings = <String, dynamic>{};
+      final rawSettings = data['productSettings'];
+      if (rawSettings is Map) {
+        settings.addAll(Map<String, dynamic>.from(rawSettings));
+      }
+      final allGroups = <String, dynamic>{};
+      final rawGroups = settings['sectionConstructionGroups'];
+      if (rawGroups is Map) {
+        allGroups.addAll(Map<String, dynamic>.from(rawGroups));
+      }
+      final cleaned = groups
+          .map(
+            (group) => <String, dynamic>{
+              'title': group['title']?.toString().trim() ?? '',
+              'items': (group['items'] is List ? group['items'] as List : [])
+                  .whereType<Map>()
+                  .map(
+                    (item) => <String, dynamic>{
+                      'imageUrl': item['imageUrl']?.toString() ?? '',
+                      'title': item['title']?.toString() ?? '',
+                      'description': item['description']?.toString() ?? '',
+                    },
+                  )
+                  .where(
+                    (item) =>
+                        item['imageUrl'].toString().isNotEmpty ||
+                        item['title'].toString().trim().isNotEmpty ||
+                        item['description'].toString().trim().isNotEmpty,
+                  )
+                  .toList(),
+            },
+          )
+          .where(
+            (group) =>
+                group['title'].toString().trim().isNotEmpty ||
+                (group['items'] as List).isNotEmpty,
+          )
+          .toList();
+      if (cleaned.isEmpty) {
+        allGroups.remove(sectionKey);
+      } else {
+        allGroups[sectionKey] = cleaned;
+      }
+      settings['sectionConstructionGroups'] = allGroups;
+      await ref.update({'productSettings': settings});
+      final index = _products.indexWhere((p) => p.id == productId);
+      if (index >= 0) {
+        _products[index] = _products[index].copyWith(productSettings: settings);
+        _cache = List.from(_products);
+        await _persist();
+      }
+      return true;
+    } catch (e) {
+      if (kDebugMode) debugPrint('client_operation_failed');
+      return false;
+    }
+  }
+
   static Future<bool> updateMainImages(
     String productId,
     List<String> urls,

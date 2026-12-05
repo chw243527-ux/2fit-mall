@@ -2036,6 +2036,22 @@ class ProductProvider extends ChangeNotifier {
     return true;
   }
 
+  Future<bool> updateSectionConstructionGroups(
+    String productId,
+    String sectionKey,
+    List<Map<String, dynamic>> groups,
+  ) async {
+    final result = await ProductService.updateSectionConstructionGroups(
+      productId,
+      sectionKey,
+      groups,
+    );
+    if (!result) return false;
+    await loadAdminProducts();
+    notifyListeners();
+    return true;
+  }
+
   /// 메인 이미지 업데이트 → 즉시 notifyListeners
   Future<bool> updateMainImages(String productId, List<String> urls) async {
     final result = await ProductService.updateMainImages(productId, urls);

@@ -19211,6 +19211,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
   late final TextEditingController _numberCtrl;
   final List<Map<String, String>> _cardItems = [];
   final List<String> _fabricWeights = [];
+  final List<Map<String, dynamic>> _constructionGroups = [];
 
   bool get _isCardLayoutSection => widget.sectionKey == 'sleeveless_layout';
 
@@ -19447,6 +19448,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
   void _loadCardItems() {
     _cardItems.clear();
     _fabricWeights.clear();
+    _constructionGroups.clear();
     final raw = widget.product.productSettings['sectionCardItems'];
     final sectionRaw = raw is Map ? raw[widget.sectionKey] : null;
     if (sectionRaw is List) {
@@ -19468,6 +19470,32 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
             .map((value) => value.toString())
             .where((value) => value.trim().isNotEmpty),
       );
+    }
+    final rawConstruction =
+        widget.product.productSettings['sectionConstructionGroups'];
+    final sectionConstruction = rawConstruction is Map
+        ? rawConstruction[widget.sectionKey]
+        : null;
+    if (sectionConstruction is List) {
+      for (final rawGroup in sectionConstruction) {
+        if (rawGroup is! Map) continue;
+        final items = <Map<String, String>>[];
+        final rawItems = rawGroup['items'];
+        if (rawItems is List) {
+          for (final rawItem in rawItems) {
+            if (rawItem is! Map) continue;
+            items.add({
+              'imageUrl': rawItem['imageUrl']?.toString() ?? '',
+              'title': rawItem['title']?.toString() ?? '',
+              'description': rawItem['description']?.toString() ?? '',
+            });
+          }
+        }
+        _constructionGroups.add({
+          'title': rawGroup['title']?.toString() ?? '',
+          'items': items,
+        });
+      }
     }
   }
 
@@ -19541,6 +19569,65 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
       ),
     );
     if (ok) _refresh();
+  }
+
+  Future<void> _saveConstructionGroups() async {
+    if (_isSavingCardItems) return;
+    setState(() => _isSavingCardItems = true);
+    final ok = await context
+        .read<ProductProvider>()
+        .updateSectionConstructionGroups(
+          widget.product.id,
+          widget.sectionKey,
+          _constructionGroups,
+        );
+    if (!mounted) return;
+    setState(() => _isSavingCardItems = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(ok ? '원단·봉제 마감 구성이 저장되었습니다' : '구성 저장에 실패했습니다'),
+        backgroundColor: ok ? AppColors.primary : AppColors.error,
+      ),
+    );
+    if (ok) _refresh();
+  }
+
+  Future<void> _pickConstructionImage(int groupIndex, int itemIndex) async {
+    final file = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 90,
+      maxWidth: 1600,
+      maxHeight: 1600,
+    );
+    if (file == null || !mounted) return;
+    final originalBytes = await file.readAsBytes();
+    if (!mounted) return;
+    final bytes = await SectionImageCropEditor.open(
+      context,
+      imageBytes: originalBytes,
+      title: '구성 이미지 ${groupIndex + 1}-${itemIndex + 1}',
+    );
+    if (bytes == null || bytes.isEmpty || !mounted) return;
+    setState(() => _isSavingCardItems = true);
+    final url = await StorageService.uploadSectionImage(
+      productId: widget.product.id,
+      sectionKey: widget.sectionKey,
+      bytes: bytes,
+      fileName:
+          'construction_${DateTime.now().millisecondsSinceEpoch}_$groupIndex-$itemIndex.png',
+      contentType: 'image/png',
+    );
+    if (!mounted) return;
+    if (url.isEmpty) {
+      setState(() => _isSavingCardItems = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('구성 이미지 업로드에 실패했습니다')));
+      return;
+    }
+    final items = _constructionGroups[groupIndex]['items'] as List;
+    (items[itemIndex] as Map<String, String>)['imageUrl'] = url;
+    setState(() => _isSavingCardItems = false);
   }
 
   Widget _buildCardItemEditor() {
@@ -19735,6 +19822,210 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                 onPressed: _saveFabricWeights,
                 icon: const Icon(Icons.save_rounded, size: 16),
                 label: const Text('원단 무게 저장'),
+              ),
+            ),
+          const SizedBox(height: 14),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  '원단·봉제 마감 구성',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: _isSavingCardItems
+                    ? null
+                    : () => setState(
+                        () => _constructionGroups.add({
+                          'title': '',
+                          'items': <Map<String, String>>[],
+                        }),
+                      ),
+                icon: const Icon(Icons.add_rounded, size: 16),
+                label: const Text('그룹 추가'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            '시안처럼 원단 무게, 봉제 마감 등 그룹별로 이미지·항목명·설명을 등록하세요.',
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          ),
+          ..._constructionGroups.asMap().entries.map((groupEntry) {
+            final groupIndex = groupEntry.key;
+            final group = groupEntry.value;
+            final items = group['items'] as List<Map<String, String>>;
+            return Container(
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          initialValue: group['title']?.toString() ?? '',
+                          decoration: const InputDecoration(
+                            labelText: '그룹 제목',
+                            hintText: '예: 원단 무게 / 봉제 마감',
+                            border: OutlineInputBorder(),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 9,
+                            ),
+                          ),
+                          onChanged: (value) => group['title'] = value,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: '그룹 삭제',
+                        onPressed: _isSavingCardItems
+                            ? null
+                            : () => setState(
+                                () => _constructionGroups.removeAt(groupIndex),
+                              ),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: AppColors.error,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          '그룹 항목',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: _isSavingCardItems
+                            ? null
+                            : () => setState(
+                                () => items.add({
+                                  'imageUrl': '',
+                                  'title': '',
+                                  'description': '',
+                                }),
+                              ),
+                        icon: const Icon(Icons.add_circle_outline, size: 15),
+                        label: const Text('항목 추가'),
+                      ),
+                    ],
+                  ),
+                  ...items.asMap().entries.map((itemEntry) {
+                    final itemIndex = itemEntry.key;
+                    final item = itemEntry.value;
+                    final imageUrl = item['imageUrl'] ?? '';
+                    return Container(
+                      margin: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8F9FB),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          GestureDetector(
+                            onTap: _isSavingCardItems
+                                ? null
+                                : () => _pickConstructionImage(
+                                    groupIndex,
+                                    itemIndex,
+                                  ),
+                            child: Container(
+                              width: 72,
+                              height: 72,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEFF2F7),
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: imageUrl.isEmpty
+                                  ? const Icon(
+                                      Icons.add_photo_alternate_rounded,
+                                      color: AppColors.textHint,
+                                    )
+                                  : Image.network(imageUrl, fit: BoxFit.cover),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                TextFormField(
+                                  initialValue: item['title'],
+                                  decoration: const InputDecoration(
+                                    labelText: '항목명',
+                                    hintText: '예: 80g · 초경량 원단',
+                                    border: OutlineInputBorder(),
+                                    isDense: true,
+                                  ),
+                                  onChanged: (value) => item['title'] = value,
+                                ),
+                                const SizedBox(height: 6),
+                                TextFormField(
+                                  initialValue: item['description'],
+                                  maxLines: 2,
+                                  decoration: const InputDecoration(
+                                    labelText: '설명',
+                                    hintText: '특징과 착용감을 입력하세요.',
+                                    border: OutlineInputBorder(),
+                                    isDense: true,
+                                  ),
+                                  onChanged: (value) =>
+                                      item['description'] = value,
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: '항목 삭제',
+                            onPressed: _isSavingCardItems
+                                ? null
+                                : () =>
+                                      setState(() => items.removeAt(itemIndex)),
+                            icon: const Icon(
+                              Icons.remove_circle_outline_rounded,
+                              color: AppColors.error,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            );
+          }),
+          if (_constructionGroups.isNotEmpty)
+            Align(
+              alignment: Alignment.centerRight,
+              child: ElevatedButton.icon(
+                onPressed: _isSavingCardItems ? null : _saveConstructionGroups,
+                icon: _isSavingCardItems
+                    ? const SizedBox(
+                        width: 15,
+                        height: 15,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save_rounded, size: 16),
+                label: const Text('원단·봉제 구성 저장'),
               ),
             ),
         ],

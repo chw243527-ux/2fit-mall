@@ -332,10 +332,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   Set<String> _productSettingsSectionCardKeys() {
     final raw = widget.product.productSettings['sectionCardItems'];
     final rawWeights = widget.product.productSettings['sectionFabricWeights'];
+    final rawConstruction =
+        widget.product.productSettings['sectionConstructionGroups'];
     final keys = <String>{};
     if (raw is Map) keys.addAll(raw.keys.map((key) => key.toString()));
     if (rawWeights is Map) {
       keys.addAll(rawWeights.keys.map((key) => key.toString()));
+    }
+    if (rawConstruction is Map) {
+      keys.addAll(rawConstruction.keys.map((key) => key.toString()));
     }
     return keys
         .map((key) => key.toString().trim())
@@ -5491,6 +5496,186 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     );
   }
 
+  List<Map<String, dynamic>> _sectionConstructionGroups(String sectionKey) {
+    final raw = widget.product.productSettings['sectionConstructionGroups'];
+    final sectionRaw = raw is Map ? raw[sectionKey] : null;
+    if (sectionRaw is! List) return const [];
+    return sectionRaw
+        .whereType<Map>()
+        .map(
+          (group) => <String, dynamic>{
+            'title': group['title']?.toString() ?? '',
+            'items': (group['items'] is List ? group['items'] as List : [])
+                .whereType<Map>()
+                .map(
+                  (item) => <String, String>{
+                    'imageUrl': item['imageUrl']?.toString() ?? '',
+                    'title': item['title']?.toString() ?? '',
+                    'description': item['description']?.toString() ?? '',
+                  },
+                )
+                .where(
+                  (item) =>
+                      item['imageUrl']!.isNotEmpty ||
+                      item['title']!.trim().isNotEmpty ||
+                      item['description']!.trim().isNotEmpty,
+                )
+                .toList(),
+          },
+        )
+        .where((group) => (group['items'] as List).isNotEmpty)
+        .toList();
+  }
+
+  Widget _buildSectionConstructionGroups(List<Map<String, dynamic>> groups) {
+    final r = Responsive.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: groups.asMap().entries.map((groupEntry) {
+        final group = groupEntry.value;
+        final title = group['title']?.toString().trim() ?? '';
+        final englishTitle = title == '원단 무게'
+            ? 'FABRIC WEIGHT'
+            : title == '봉제 마감'
+            ? 'SEWING FINISH'
+            : '';
+        final items = (group['items'] as List).cast<Map<String, String>>();
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: r.h(groupEntry.key == groups.length - 1 ? 0 : 28),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title.isNotEmpty) ...[
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: r.sp(22),
+                    fontWeight: FontWeight.w900,
+                    height: 1.15,
+                  ),
+                ),
+                if (englishTitle.isNotEmpty) ...[
+                  SizedBox(height: r.h(4)),
+                  Text(
+                    englishTitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.textHint,
+                      fontSize: r.sp(10),
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                ],
+                SizedBox(height: r.h(14)),
+              ],
+              ...items.asMap().entries.map((itemEntry) {
+                final item = itemEntry.value;
+                final imageUrl = item['imageUrl'] ?? '';
+                final itemTitle = item['title']?.trim() ?? '';
+                final description = item['description']?.trim() ?? '';
+                return Padding(
+                  padding: EdgeInsets.only(
+                    bottom: r.h(itemEntry.key == items.length - 1 ? 0 : 12),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: r.w(116),
+                        height: r.w(116),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF5F5F2),
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(
+                            color: const Color(0xFFDDE36A),
+                            width: 2,
+                          ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x1A7D8520),
+                              blurRadius: 8,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: imageUrl.isEmpty
+                            ? Icon(
+                                Icons.image_outlined,
+                                color: AppColors.textHint,
+                                size: r.sp(28),
+                              )
+                            : NetImage(
+                                imageUrl,
+                                fit: BoxFit.cover,
+                                backgroundColor: const Color(0xFFF5F5F2),
+                              ),
+                      ),
+                      SizedBox(width: r.w(14)),
+                      Expanded(
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: r.w(14),
+                            vertical: r.h(12),
+                          ),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFFCFCF8),
+                            border: Border(
+                              left: BorderSide(
+                                color: Color(0xFFC6D900),
+                                width: 4,
+                              ),
+                              top: BorderSide(color: Color(0xFF252525)),
+                              right: BorderSide(color: Color(0xFF252525)),
+                              bottom: BorderSide(color: Color(0xFF252525)),
+                            ),
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (itemTitle.isNotEmpty)
+                                Text(
+                                  itemTitle,
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: r.sp(15),
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.25,
+                                  ),
+                                ),
+                              if (description.isNotEmpty) ...[
+                                if (itemTitle.isNotEmpty)
+                                  SizedBox(height: r.h(5)),
+                                Text(
+                                  description,
+                                  style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: r.sp(11.5),
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
   /// 공통 라이트박스 오픈 (섹션 이미지용)
   void _openLightbox(List<String> imgs, int initialIndex) {
     showImageLightbox(context, imgs, initialIndex: initialIndex);
@@ -6538,6 +6723,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         : storedImages;
     final cardItems = _sectionCardItems(sectionKey);
     final fabricWeights = _sectionFabricWeights(sectionKey);
+    final constructionGroups = _sectionConstructionGroups(sectionKey);
     // 섹션 본문은 반드시 현재 상품에 저장된 내용만 사용합니다.
     // 전역 카탈로그 설명은 관리자 편집용 기본 문구일 뿐, 다른 상품의
     // 상세페이지에 콘텐츠로 상속되면 안 됩니다.
@@ -6563,7 +6749,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         images.isEmpty &&
         description.isEmpty &&
         cardItems.isEmpty &&
-        fabricWeights.isEmpty) {
+        fabricWeights.isEmpty &&
+        constructionGroups.isEmpty) {
       return null;
     }
 
@@ -6667,6 +6854,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             isAdmin
                 ? _buildAdminImageSection(sectionKey, title, true)
                 : _buildSectionImageSlider(sectionKey, images: images),
+          ],
+          if (constructionGroups.isNotEmpty) ...[
+            SizedBox(height: r.h(28)),
+            _buildSectionConstructionGroups(constructionGroups),
           ],
           if (images.isEmpty && description.isEmpty && isAdmin)
             Padding(
