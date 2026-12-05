@@ -102,6 +102,7 @@ class StorageService {
     required Uint8List bytes,
     required String fileName,
     String? section,
+    String contentType = 'image/jpeg',
   }) async {
     try {
       final sectionPath = section ?? sectionKey;
@@ -110,7 +111,7 @@ class StorageService {
       );
       final task = await ref.putData(
         bytes,
-        SettableMetadata(contentType: 'image/jpeg'),
+        SettableMetadata(contentType: contentType),
       );
       return await task.ref.getDownloadURL();
     } catch (e) {

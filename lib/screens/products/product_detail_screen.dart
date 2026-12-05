@@ -297,18 +297,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ..clear()
             ..addAll(orderedKeys);
         }
-        // 카탈로그 저장 직후 상품 문서가 먼저 도착하거나, 구버전
-        // 카탈로그에 사용자 정의 키가 빠져 있어도 상품에 저장된
-        // 설명·이미지 섹션은 고객 화면에 즉시 표시합니다.
-        final productKeys = <String>{
-          ..._productSectionDescriptions.keys,
-          ..._sectionImages.keys,
-        };
-        for (final key in productKeys) {
-          if (key.trim().isEmpty) continue;
-          if (!_sectionOrder.contains(key)) _sectionOrder.add(key);
-          _activeSectionKeys.add(key);
-        }
+      }
+      // 카탈로그 저장 직후 상품 문서가 먼저 도착하거나, 구버전
+      // 카탈로그에 사용자 정의 키가 빠져 있어도 상품에 저장된
+      // 설명·이미지 섹션은 고객 화면에 즉시 표시합니다.
+      final productKeys = <String>{
+        ..._productSectionDescriptions.keys,
+        ..._sectionImages.keys,
+        ..._productSettingsSectionCardKeys(),
+      };
+      for (final key in productKeys) {
+        if (key.trim().isEmpty) continue;
+        if (!_sectionOrder.contains(key)) _sectionOrder.add(key);
+        _activeSectionKeys.add(key);
       }
       _sectionCatalogLoaded = true;
       if (mounted) setState(() {});
@@ -317,6 +318,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       for (final key in {
         ..._productSectionDescriptions.keys,
         ..._sectionImages.keys,
+        ..._productSettingsSectionCardKeys(),
       }) {
         if (key.trim().isEmpty) continue;
         if (!_sectionOrder.contains(key)) _sectionOrder.add(key);
@@ -325,6 +327,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       _sectionCatalogConfigured = true;
       _sectionCatalogLoaded = true;
     }
+  }
+
+  Set<String> _productSettingsSectionCardKeys() {
+    final raw = widget.product.productSettings['sectionCardItems'];
+    final rawWeights = widget.product.productSettings['sectionFabricWeights'];
+    final keys = <String>{};
+    if (raw is Map) keys.addAll(raw.keys.map((key) => key.toString()));
+    if (rawWeights is Map) {
+      keys.addAll(rawWeights.keys.map((key) => key.toString()));
+    }
+    return keys
+        .map((key) => key.toString().trim())
+        .where((key) => key.isNotEmpty)
+        .toSet();
   }
 
   /// 스크롤 위치를 감지해 탭 하이라이트 자동 추적
@@ -5332,6 +5348,145 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     );
   }
 
+  List<Map<String, String>> _sectionCardItems(String sectionKey) {
+    final raw = widget.product.productSettings['sectionCardItems'];
+    final sectionRaw = raw is Map ? raw[sectionKey] : null;
+    if (sectionRaw is! List) return const [];
+    return sectionRaw
+        .whereType<Map>()
+        .map(
+          (item) => <String, String>{
+            'imageUrl': item['imageUrl']?.toString() ?? '',
+            'description': item['description']?.toString() ?? '',
+          },
+        )
+        .where((item) =>
+            item['imageUrl']!.isNotEmpty || item['description']!.isNotEmpty)
+        .toList();
+  }
+
+  Widget _buildSectionCardItems(List<Map<String, String>> items) {
+    final r = Responsive.of(context);
+    return Column(
+      children: items.asMap().entries.map((entry) {
+        final index = entry.key;
+        final item = entry.value;
+        final imageUrl = item['imageUrl'] ?? '';
+        final description = item['description']?.trim() ?? '';
+        return Padding(
+          padding: EdgeInsets.only(bottom: r.h(index == items.length - 1 ? 0 : 12)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: r.w(78),
+                height: r.w(78),
+                padding: EdgeInsets.all(r.w(3)),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                  border: Border.all(color: AppColors.accent, width: 1.2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.accent.withValues(alpha: 0.12),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: ClipOval(
+                  child: Container(
+                    color: const Color(0xFFF0F2F6),
+                    child: imageUrl.isEmpty
+                        ? Icon(
+                            Icons.image_outlined,
+                            color: AppColors.textHint,
+                            size: r.sp(24),
+                          )
+                        : NetImage(
+                            imageUrl,
+                            width: r.w(72),
+                            height: r.w(72),
+                            fit: BoxFit.cover,
+                            backgroundColor: const Color(0xFFF0F2F6),
+                          ),
+                  ),
+                ),
+              ),
+              SizedBox(width: r.w(16)),
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: r.w(14),
+                    vertical: r.h(13),
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFE8EDF2)),
+                  ),
+                  child: Text(
+                    description.isEmpty ? '구성 안내' : description,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: r.sp(14),
+                      fontWeight: FontWeight.w500,
+                      height: 1.55,
+                      letterSpacing: -0.1,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  List<String> _sectionFabricWeights(String sectionKey) {
+    final raw = widget.product.productSettings['sectionFabricWeights'];
+    final sectionRaw = raw is Map ? raw[sectionKey] : null;
+    if (sectionRaw is! List) return const [];
+    return sectionRaw
+        .map((value) => value.toString().trim())
+        .where((value) => value.isNotEmpty)
+        .toList();
+  }
+
+  Widget _buildSectionFabricWeights(List<String> weights) {
+    final r = Responsive.of(context);
+    return Wrap(
+      spacing: r.w(8),
+      runSpacing: r.h(8),
+      children: weights
+          .map(
+            (weight) => Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: r.w(13),
+                vertical: r.h(9),
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.accent.withValues(alpha: 0.35),
+                ),
+              ),
+              child: Text(
+                weight,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: r.sp(13),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          )
+          .toList(),
+    );
+  }
+
   /// 공통 라이트박스 오픈 (섹션 이미지용)
   void _openLightbox(List<String> imgs, int initialIndex) {
     showImageLightbox(context, imgs, initialIndex: initialIndex);
@@ -6377,6 +6532,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final images = useSeamlessPatternFallback
         ? <String>[_seamlessPatternAsset, ...storedImages]
         : storedImages;
+    final cardItems = _sectionCardItems(sectionKey);
+    final fabricWeights = _sectionFabricWeights(sectionKey);
     // 섹션 본문은 반드시 현재 상품에 저장된 내용만 사용합니다.
     // 전역 카탈로그 설명은 관리자 편집용 기본 문구일 뿐, 다른 상품의
     // 상세페이지에 콘텐츠로 상속되면 안 됩니다.
@@ -6388,13 +6545,23 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final title =
         (_sectionTitles[sectionKey] ??
                 _sectionLabels[sectionKey] ??
-                (sectionKey == 'pattern_guide' ? '유니폼 패턴' : sectionKey))
+                (sectionKey == 'pattern_guide'
+                    ? '유니폼 패턴'
+                    : sectionKey == 'sleeveless_layout'
+                    ? '상품 구성 및 제작 안내'
+                    : sectionKey))
             .trim();
 
     // 상품별 설명이나 이미지가 저장되지 않은 섹션은 고객 화면에
     // 기본 틀조차 만들지 않습니다. 관리자는 해당 섹션을 계속 편집할 수
     // 있도록 활성 섹션 카드를 확인할 수 있습니다.
-    if (!isAdmin && images.isEmpty && description.isEmpty) return null;
+    if (!isAdmin &&
+        images.isEmpty &&
+        description.isEmpty &&
+        cardItems.isEmpty &&
+        fabricWeights.isEmpty) {
+      return null;
+    }
 
     final r = Responsive.of(context);
     final orderIndex = _sectionOrder.indexOf(sectionKey);
@@ -6402,7 +6569,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         (_sectionNumbers[sectionKey] ?? (orderIndex >= 0 ? orderIndex + 1 : 1))
             .toString()
             .padLeft(2, '0');
-    final sectionLabel = (_sectionLabels[sectionKey] ?? title).trim();
+    final sectionLabel = (_sectionLabels[sectionKey] ??
+            (sectionKey == 'sleeveless_layout' ? '구성 안내' : title))
+        .trim();
     final showSectionLabel =
         isAdmin || !RegExp(r'^섹션\s*[0-9]+[A-Za-z가-힣]*$').hasMatch(sectionLabel);
 
@@ -6470,6 +6639,23 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 letterSpacing: -0.05,
               ),
             ),
+          ],
+          if (cardItems.isNotEmpty) ...[
+            SizedBox(height: r.h(18)),
+            _buildSectionCardItems(cardItems),
+          ],
+          if (fabricWeights.isNotEmpty) ...[
+            SizedBox(height: r.h(4)),
+            Text(
+              '원단 무게',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: r.sp(14),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            SizedBox(height: r.h(9)),
+            _buildSectionFabricWeights(fabricWeights),
           ],
           if (images.isNotEmpty) ...[
             SizedBox(height: r.h(18)),

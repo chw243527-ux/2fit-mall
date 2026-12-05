@@ -2003,6 +2003,39 @@ class ProductProvider extends ChangeNotifier {
     return true;
   }
 
+  /// 상품별 섹션 원형 이미지·설명 항목을 저장합니다.
+  Future<bool> updateSectionCardItems(
+    String productId,
+    String sectionKey,
+    List<Map<String, dynamic>> items,
+  ) async {
+    final result = await ProductService.updateSectionCardItems(
+      productId,
+      sectionKey,
+      items,
+    );
+    if (!result) return false;
+    await loadAdminProducts();
+    notifyListeners();
+    return true;
+  }
+
+  Future<bool> updateSectionFabricWeights(
+    String productId,
+    String sectionKey,
+    List<String> weights,
+  ) async {
+    final result = await ProductService.updateSectionFabricWeights(
+      productId,
+      sectionKey,
+      weights,
+    );
+    if (!result) return false;
+    await loadAdminProducts();
+    notifyListeners();
+    return true;
+  }
+
   /// 메인 이미지 업데이트 → 즉시 notifyListeners
   Future<bool> updateMainImages(String productId, List<String> urls) async {
     final result = await ProductService.updateMainImages(productId, urls);

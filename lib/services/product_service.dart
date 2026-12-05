@@ -1511,6 +1511,102 @@ class ProductService {
     }
   }
 
+  /// 섹션의 원형 이미지·설명 항목 목록을 저장합니다.
+  /// 기존 상품 설정은 유지하고 sectionCardItems만 병합합니다.
+  static Future<bool> updateSectionCardItems(
+    String productId,
+    String sectionKey,
+    List<Map<String, dynamic>> items,
+  ) async {
+    try {
+      final ref = _db.collection('products').doc(productId);
+      final snapshot = await ref.get();
+      if (!snapshot.exists) return false;
+      final data = snapshot.data() ?? <String, dynamic>{};
+      final settings = <String, dynamic>{};
+      final rawSettings = data['productSettings'];
+      if (rawSettings is Map) {
+        settings.addAll(Map<String, dynamic>.from(rawSettings));
+      }
+      final cardItems = <String, dynamic>{};
+      final rawCardItems = settings['sectionCardItems'];
+      if (rawCardItems is Map) {
+        cardItems.addAll(Map<String, dynamic>.from(rawCardItems));
+      }
+      if (items.isEmpty) {
+        cardItems.remove(sectionKey);
+      } else {
+        cardItems[sectionKey] = items
+            .map(
+              (item) => <String, dynamic>{
+                'imageUrl': item['imageUrl']?.toString() ?? '',
+                'description': item['description']?.toString() ?? '',
+              },
+            )
+            .toList();
+      }
+      settings['sectionCardItems'] = cardItems;
+      await ref.update({'productSettings': settings});
+
+      void updateCachedProduct(List<ProductModel> products) {
+        final index = products.indexWhere((p) => p.id == productId);
+        if (index < 0) return;
+        products[index] = products[index].copyWith(
+          productSettings: settings,
+        );
+      }
+
+      updateCachedProduct(_products);
+      _cache = List.from(_products);
+      await _persist();
+      return true;
+    } catch (e) {
+      if (kDebugMode) debugPrint('client_operation_failed');
+      return false;
+    }
+  }
+
+  static Future<bool> updateSectionFabricWeights(
+    String productId,
+    String sectionKey,
+    List<String> weights,
+  ) async {
+    try {
+      final ref = _db.collection('products').doc(productId);
+      final snapshot = await ref.get();
+      if (!snapshot.exists) return false;
+      final data = snapshot.data() ?? <String, dynamic>{};
+      final settings = <String, dynamic>{};
+      final rawSettings = data['productSettings'];
+      if (rawSettings is Map) {
+        settings.addAll(Map<String, dynamic>.from(rawSettings));
+      }
+      final allWeights = <String, dynamic>{};
+      final rawWeights = settings['sectionFabricWeights'];
+      if (rawWeights is Map) {
+        allWeights.addAll(Map<String, dynamic>.from(rawWeights));
+      }
+      final cleaned = weights.map((value) => value.trim()).where((value) => value.isNotEmpty).toList();
+      if (cleaned.isEmpty) {
+        allWeights.remove(sectionKey);
+      } else {
+        allWeights[sectionKey] = cleaned;
+      }
+      settings['sectionFabricWeights'] = allWeights;
+      await ref.update({'productSettings': settings});
+      final index = _products.indexWhere((p) => p.id == productId);
+      if (index >= 0) {
+        _products[index] = _products[index].copyWith(productSettings: settings);
+        _cache = List.from(_products);
+        await _persist();
+      }
+      return true;
+    } catch (e) {
+      if (kDebugMode) debugPrint('client_operation_failed');
+      return false;
+    }
+  }
+
   static Future<bool> updateMainImages(
     String productId,
     List<String> urls,

@@ -33,6 +33,7 @@ import 'package:http/http.dart' as http;
 import 'admin_inventory_tab.dart';
 import '../../utils/constants.dart';
 import '../../widgets/image_lightbox.dart';
+import '../../widgets/section_image_crop_editor.dart';
 import '../../widgets/group_order_pdf_preview.dart';
 import '../../widgets/team_gallery_admin.dart';
 import '../auth/login_screen.dart';
@@ -15783,6 +15784,35 @@ class _AdminScreenState extends State<AdminScreen>
     }
     if (product == null) return result;
 
+    // 싱글렛·라운드티·나시 상품은 별도 구성 이미지를 바로 등록할 수
+    // 있도록 전용 섹션을 자동으로 제공합니다.
+    final productCategory = [
+      product.category,
+      product.middleCategory,
+      product.subCategory,
+    ].join(' ').toLowerCase();
+    final normalizedProductCategory =
+        productCategory.replaceAll(RegExp(r'\s+'), '');
+    final isSleevelessCategory = productCategory.contains('싱글렛') ||
+        normalizedProductCategory.contains('라운드티') ||
+        normalizedProductCategory.contains('나시') ||
+        normalizedProductCategory.contains('민소매') ||
+        productCategory.contains('sleeveless') ||
+        productCategory.contains('singlet') ||
+        normalizedProductCategory.contains('roundtee');
+    if (isSleevelessCategory && knownKeys.add('sleeveless_layout')) {
+      result.add({
+        'key': 'sleeveless_layout',
+        'label': '구성 안내',
+        'number': result.length + 1,
+        'title': '상품 구성 및 제작 안내',
+        'description': '앞면·뒷면·원단·사이즈 등 상품 구성을 안내하는 이미지입니다.',
+        'thumbUrl': '',
+        'active': true,
+        'icon': Icons.view_quilt_rounded,
+      });
+    }
+
     const fallbackTitles = <String, String>{
       's1': '메인 배너',
       's2': '상품설명',
@@ -19171,10 +19201,15 @@ class _AdminSectionCard extends StatefulWidget {
 class _AdminSectionCardState extends State<_AdminSectionCard> {
   bool _expanded = false;
   bool _isUploading = false;
+  bool _isSavingCardItems = false;
   final _urlCtrl = TextEditingController();
   late final TextEditingController _titleCtrl;
   late final TextEditingController _descriptionCtrl;
   late final TextEditingController _numberCtrl;
+  final List<Map<String, String>> _cardItems = [];
+  final List<String> _fabricWeights = [];
+
+  bool get _isCardLayoutSection => widget.sectionKey == 'sleeveless_layout';
 
   @override
   void dispose() {
@@ -19209,18 +19244,35 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
       }
 
       final current = List<String>.from(_imgs);
+      var uploadedCount = 0;
       for (int i = 0; i < files.length; i++) {
-        final bytes = await files[i].readAsBytes();
+        final originalBytes = await files[i].readAsBytes();
+        if (!mounted) return;
+        final bytes = await SectionImageCropEditor.open(
+          context,
+          imageBytes: originalBytes,
+          title: '${widget.sectionLabel} 이미지 ${i + 1}',
+        );
+        // 편집기에서 취소한 이미지는 업로드하지 않습니다.
+        if (bytes == null || bytes.isEmpty) continue;
         // Firebase Storage에 업로드
         final url = await StorageService.uploadSectionImage(
           productId: widget.product.id,
           sectionKey: widget.sectionKey,
           bytes: bytes,
-          fileName: '${DateTime.now().millisecondsSinceEpoch}_$i.jpg',
+          fileName: '${DateTime.now().millisecondsSinceEpoch}_$i.png',
+          contentType: 'image/png',
         );
-        current.add(url);
+        if (url.isNotEmpty) {
+          current.add(url);
+          uploadedCount++;
+        }
       }
       if (!mounted) return;
+      if (uploadedCount == 0) {
+        setState(() => _isUploading = false);
+        return;
+      }
       await context.read<ProductProvider>().updateSectionImages(
         widget.product.id,
         widget.sectionKey,
@@ -19229,7 +19281,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${widget.sectionLabel} 이미지 ${files.length}장 업로드 완료'),
+            content: Text('${widget.sectionLabel} 이미지 ${uploadedCount}장 업로드 완료'),
             backgroundColor: AppColors.primary,
           ),
         );
@@ -19361,6 +19413,16 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
           widget.product.sectionDescriptions[widget.sectionKey] ??
           widget.sectionDescription,
     );
+    _loadCardItems();
+  }
+
+  @override
+  void didUpdateWidget(covariant _AdminSectionCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.product.id != widget.product.id ||
+        oldWidget.sectionKey != widget.sectionKey) {
+      _loadCardItems();
+    }
   }
 
   Future<void> _saveProductDescription() async {
@@ -19377,6 +19439,306 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
       ),
     );
     if (ok) _refresh();
+  }
+
+  void _loadCardItems() {
+    _cardItems.clear();
+    _fabricWeights.clear();
+    final raw = widget.product.productSettings['sectionCardItems'];
+    final sectionRaw = raw is Map ? raw[widget.sectionKey] : null;
+    if (sectionRaw is List) {
+      for (final item in sectionRaw) {
+        if (item is! Map) continue;
+        _cardItems.add({
+          'imageUrl': item['imageUrl']?.toString() ?? '',
+          'description': item['description']?.toString() ?? '',
+        });
+      }
+    }
+    final rawWeights = widget.product.productSettings['sectionFabricWeights'];
+    final sectionWeights = rawWeights is Map
+        ? rawWeights[widget.sectionKey]
+        : null;
+    if (sectionWeights is List) {
+      _fabricWeights.addAll(
+        sectionWeights
+            .map((value) => value.toString())
+            .where((value) => value.trim().isNotEmpty),
+      );
+    }
+  }
+
+  Future<void> _saveCardItems() async {
+    if (_isSavingCardItems) return;
+    setState(() => _isSavingCardItems = true);
+    final ok = await context.read<ProductProvider>().updateSectionCardItems(
+      widget.product.id,
+      widget.sectionKey,
+      _cardItems
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList(),
+    );
+    if (!mounted) return;
+    setState(() => _isSavingCardItems = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(ok ? '원형 이미지 구성 항목이 저장되었습니다' : '구성 항목 저장에 실패했습니다'),
+        backgroundColor: ok ? AppColors.primary : AppColors.error,
+      ),
+    );
+    if (ok) _refresh();
+  }
+
+  Future<void> _pickCardItemImage(int index) async {
+    final file = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 90,
+      maxWidth: 1600,
+      maxHeight: 1600,
+    );
+    if (file == null || !mounted) return;
+    final originalBytes = await file.readAsBytes();
+    if (!mounted) return;
+    final bytes = await SectionImageCropEditor.open(
+      context,
+      imageBytes: originalBytes,
+      title: '원형 이미지 ${index + 1}',
+    );
+    if (bytes == null || bytes.isEmpty || !mounted) return;
+    setState(() => _isSavingCardItems = true);
+    final url = await StorageService.uploadSectionImage(
+      productId: widget.product.id,
+      sectionKey: widget.sectionKey,
+      bytes: bytes,
+      fileName: 'card_${DateTime.now().millisecondsSinceEpoch}_$index.png',
+      contentType: 'image/png',
+    );
+    if (!mounted) return;
+    if (url.isEmpty) {
+      setState(() => _isSavingCardItems = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('원형 이미지 업로드에 실패했습니다')),
+      );
+      return;
+    }
+    _cardItems[index]['imageUrl'] = url;
+    if (mounted) setState(() => _isSavingCardItems = false);
+    await _saveCardItems();
+  }
+
+  Future<void> _saveFabricWeights() async {
+    final ok = await context.read<ProductProvider>().updateSectionFabricWeights(
+      widget.product.id,
+      widget.sectionKey,
+      _fabricWeights,
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(ok ? '원단 무게 항목이 저장되었습니다' : '원단 무게 저장에 실패했습니다'),
+        backgroundColor: ok ? AppColors.primary : AppColors.error,
+      ),
+    );
+    if (ok) _refresh();
+  }
+
+  Widget _buildCardItemEditor() {
+    if (!_isCardLayoutSection) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F9FC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  '원형 이미지 구성',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: _isSavingCardItems
+                    ? null
+                    : () => setState(
+                        () => _cardItems.add({'imageUrl': '', 'description': ''}),
+                      ),
+                icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
+                label: const Text('원형 추가'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            '원형 이미지를 추가하고 항목별 설명을 입력하세요. 필요 없는 항목은 삭제할 수 있습니다.',
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          ),
+          if (_cardItems.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(top: 12),
+              child: Text(
+                '등록된 원형 항목이 없습니다.',
+                style: TextStyle(fontSize: 12, color: AppColors.textHint),
+              ),
+            ),
+          ..._cardItems.asMap().entries.map((entry) {
+            final index = entry.key;
+            final item = entry.value;
+            final imageUrl = item['imageUrl'] ?? '';
+            return Container(
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  GestureDetector(
+                    onTap: _isSavingCardItems
+                        ? null
+                        : () => _pickCardItemImage(index),
+                    child: ClipOval(
+                      child: Container(
+                        width: 68,
+                        height: 68,
+                        color: const Color(0xFFEFF2F7),
+                        child: imageUrl.isEmpty
+                            ? const Icon(
+                                Icons.add_photo_alternate_rounded,
+                                color: AppColors.textHint,
+                              )
+                            : Image.network(imageUrl, fit: BoxFit.cover),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextFormField(
+                      initialValue: item['description'],
+                      maxLines: 3,
+                      decoration: InputDecoration(
+                        labelText: '항목 ${index + 1} 설명',
+                        hintText: '예: 통기성 메쉬 원단, 앞면 로고 위치 등',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 9,
+                        ),
+                      ),
+                      onChanged: (value) => item['description'] = value,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: '원형 항목 삭제',
+                    onPressed: _isSavingCardItems
+                        ? null
+                        : () => setState(() => _cardItems.removeAt(index)),
+                    icon: const Icon(
+                      Icons.remove_circle_outline_rounded,
+                      color: AppColors.error,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+          if (_cardItems.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: ElevatedButton.icon(
+                onPressed: _isSavingCardItems ? null : _saveCardItems,
+                icon: _isSavingCardItems
+                    ? const SizedBox(
+                        width: 15,
+                        height: 15,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save_rounded, size: 16),
+                label: const Text('원형 구성 저장'),
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  '원단 무게',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => setState(() => _fabricWeights.add('')),
+                icon: const Icon(Icons.add_rounded, size: 16),
+                label: const Text('무게 추가'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            '예: 120g, 150g, 180g처럼 상품에 적용 가능한 원단 무게를 추가하세요.',
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          ),
+          ..._fabricWeights.asMap().entries.map(
+            (entry) => Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      initialValue: entry.value,
+                      decoration: InputDecoration(
+                        labelText: '원단 무게 ${entry.key + 1}',
+                        hintText: '예: 150g',
+                        border: const OutlineInputBorder(),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 9,
+                        ),
+                      ),
+                      onChanged: (value) => _fabricWeights[entry.key] = value,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: '원단 무게 삭제',
+                    onPressed: () => setState(
+                      () => _fabricWeights.removeAt(entry.key),
+                    ),
+                    icon: const Icon(
+                      Icons.remove_circle_outline_rounded,
+                      color: AppColors.error,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_fabricWeights.isNotEmpty)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _saveFabricWeights,
+                icon: const Icon(Icons.save_rounded, size: 16),
+                label: const Text('원단 무게 저장'),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -19795,6 +20157,9 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                       ),
                     ],
                   ),
+
+                  // ── 원형 이미지 + 항목별 설명 구성 ──
+                  _buildCardItemEditor(),
 
                   // ── 등록된 이미지 목록 ──
                   if (hasImages) ...[
