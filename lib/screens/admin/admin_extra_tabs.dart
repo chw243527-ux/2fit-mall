@@ -1275,7 +1275,8 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
                           ? IconButton.outlined(
                               onPressed: () => showDialog(
                                 context: context,
-                                builder: (_) => const AdminRolePermissionsDialog(),
+                                builder: (_) =>
+                                    const AdminRolePermissionsDialog(),
                               ),
                               icon: const Icon(Icons.security_rounded),
                               tooltip: '역할별 메뉴 권한',
@@ -1283,9 +1284,13 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
                           : OutlinedButton.icon(
                               onPressed: () => showDialog(
                                 context: context,
-                                builder: (_) => const AdminRolePermissionsDialog(),
+                                builder: (_) =>
+                                    const AdminRolePermissionsDialog(),
                               ),
-                              icon: const Icon(Icons.security_rounded, size: 16),
+                              icon: const Icon(
+                                Icons.security_rounded,
+                                size: 16,
+                              ),
                               label: const Text('역할별 메뉴 권한'),
                             );
                     },

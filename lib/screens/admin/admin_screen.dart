@@ -2016,11 +2016,21 @@ class _AdminScreenState extends State<AdminScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.lock_outline_rounded, size: 48, color: AppColors.primary.withValues(alpha: .55)),
+            Icon(
+              Icons.lock_outline_rounded,
+              size: 48,
+              color: AppColors.primary.withValues(alpha: .55),
+            ),
             const SizedBox(height: 12),
-            const Text('이 메뉴를 볼 수 있는 권한이 없습니다', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            const Text(
+              '이 메뉴를 볼 수 있는 권한이 없습니다',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 6),
-            const Text('관리자에게 역할별 메뉴 접근 권한을 요청해 주세요.', style: TextStyle(color: Colors.grey)),
+            const Text(
+              '관리자에게 역할별 메뉴 접근 권한을 요청해 주세요.',
+              style: TextStyle(color: Colors.grey),
+            ),
           ],
         ),
       ),
