@@ -18,6 +18,7 @@ import 'dart:io';
 import '../../models/models.dart';
 import '../../services/auth_service.dart';
 import '../../services/order_service.dart';
+import 'admin_permissions.dart';
 
 // ══════════════════════════════════════════════
 // 매출 통계 탭 위젯
@@ -1115,13 +1116,11 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
                   if (targetUid == null || targetUid.isEmpty) {
                     throw StateError('직원 계정 식별자가 없습니다.');
                   }
-                  await FirebaseFirestore.instance
-                      .collection('users')
-                      .doc(targetUid)
-                      .update({
-                        'staffRole': staffRole,
-                        'staffRoleUpdatedAt': FieldValue.serverTimestamp(),
-                      });
+                  await _syncStaffAdminClaim(
+                    targetUid: targetUid,
+                    grant: true,
+                    staffRole: staffRole,
+                  );
                   await _writeStaffAudit(
                     action: 'staff_role_changed',
                     targetUid: targetUid,
@@ -1265,6 +1264,29 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                               ),
+                            );
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  Builder(
+                    builder: (context) {
+                      final compact = MediaQuery.of(context).size.width < 560;
+                      return compact
+                          ? IconButton.outlined(
+                              onPressed: () => showDialog(
+                                context: context,
+                                builder: (_) => const AdminRolePermissionsDialog(),
+                              ),
+                              icon: const Icon(Icons.security_rounded),
+                              tooltip: '역할별 메뉴 권한',
+                            )
+                          : OutlinedButton.icon(
+                              onPressed: () => showDialog(
+                                context: context,
+                                builder: (_) => const AdminRolePermissionsDialog(),
+                              ),
+                              icon: const Icon(Icons.security_rounded, size: 16),
+                              label: const Text('역할별 메뉴 권한'),
                             );
                     },
                   ),

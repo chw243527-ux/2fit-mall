@@ -22,6 +22,10 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.get('admin', false) == true;
     }
 
+    function isOwnerAdmin() {
+      return isAdmin() && request.auth.token.email == 'chw243527@gmail.com';
+    }
+
     // 관리자 FCM 토큰 필드 검증
     function isValidAdminToken(data) {
       return data.keys().hasAll(['token'])
@@ -643,6 +647,12 @@ service cloud.firestore {
     match /admin_audit_logs/{logId} {
       allow read, create: if isAdmin();
       allow update, delete: if false;
+    }
+
+    // 관리자 역할별 메뉴 보기 권한. 역할 정책 변경은 소유자 관리자만 허용합니다.
+    match /admin_role_permissions/{roleId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if isOwnerAdmin();
     }
 
     // 구매 팀 사진 갤러리: 공개 읽기, 관리자만 등록·수정·삭제

@@ -49,6 +49,7 @@ import 'admin_settlement_tab.dart';
 import 'admin_nextr_payment_link_tab.dart';
 import 'admin_audit_log_tab.dart';
 import 'admin_analytics_dashboard_tab.dart';
+import 'admin_permissions.dart';
 import '../orders/group_order_test_screen.dart';
 import '../../services/order_excel_service.dart';
 import '../../utils/web_utils.dart'
@@ -372,6 +373,7 @@ class _AdminScreenState extends State<AdminScreen>
   List<Map<String, dynamic>>? _cachedMembers;
   bool _adminChecking = true;
   bool _adminAuthorized = false;
+  Set<int> _allowedAdminTabs = Set<int>.from(AdminPermissionCatalog.allTabs);
 
   @override
   void initState() {
@@ -405,11 +407,19 @@ class _AdminScreenState extends State<AdminScreen>
       }
     }
     if (!mounted) return;
+    final allowedTabs = authorized
+        ? await AdminPermissionCatalog.loadForCurrentUser()
+        : <int>{};
+    if (!mounted) return;
     setState(() {
       _adminChecking = false;
       _adminAuthorized = authorized;
+      _allowedAdminTabs = allowedTabs;
     });
     if (authorized) {
+      if (!_allowedAdminTabs.contains(_tabCtrl.index)) {
+        _tabCtrl.animateTo(0);
+      }
       _loadAdminSettings();
       _loadContentCatalogs();
       _prefetchData();
@@ -1576,7 +1586,8 @@ class _AdminScreenState extends State<AdminScreen>
             ),
           ),
           for (final i in group.indices)
-            _buildGroupedMenuItem(i, closeDrawer: closeDrawer),
+            if (_allowedAdminTabs.contains(i))
+              _buildGroupedMenuItem(i, closeDrawer: closeDrawer),
         ],
       ],
     );
@@ -1998,7 +2009,28 @@ class _AdminScreenState extends State<AdminScreen>
   // ══════════════════════════════════════════════
   // 현재 탭 인덱스에 맞는 위젯만 빌드 (핵심 렌더링 메서드)
   // ══════════════════════════════════════════════
+  Widget _buildPermissionDeniedView() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.lock_outline_rounded, size: 48, color: AppColors.primary.withValues(alpha: .55)),
+            const SizedBox(height: 12),
+            const Text('이 메뉴를 볼 수 있는 권한이 없습니다', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            const Text('관리자에게 역할별 메뉴 접근 권한을 요청해 주세요.', style: TextStyle(color: Colors.grey)),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildCurrentTab(int index) {
+    if (!_allowedAdminTabs.contains(index)) {
+      return _buildPermissionDeniedView();
+    }
     // 숨겨진 탭까지 동시에 빌드하면 iPhone Safari에서 섹션관리의
     // ReorderableListView·Firestore 데이터가 진입 전에 렌더링될 수 있습니다.
     // 현재 탭만 지연 생성해 화면별 렌더링 예외가 전체 페이지 재시작으로
