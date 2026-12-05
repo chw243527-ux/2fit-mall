@@ -34,6 +34,32 @@ const SOLAPI_API_SECRET = defineSecret('SOLAPI_API_SECRET');
 const SOLAPI_SENDER_PHONE = '01074409990';
 // 단체주문 접수 알림톡 템플릿은 카카오 검수 승인 후 Secret/환경설정으로 등록합니다.
 const KAKAO_GROUP_ORDER_TEMPLATE_ID = defineString('KAKAO_GROUP_ORDER_TEMPLATE_ID', { default: '' });
+// 첨부된 NEXTR 최종안 템플릿은 카카오 검수 승인 후 각각 연결합니다.
+// 승인 전에는 빈 값으로 두어 미승인 템플릿으로 고객에게 발송하지 않습니다.
+const KAKAO_REGULAR_ORDER_RECEIVED_TEMPLATE_ID = defineString('KAKAO_REGULAR_ORDER_RECEIVED_TEMPLATE_ID', { default: '' });
+const KAKAO_REGULAR_PAYMENT_COMPLETE_TEMPLATE_ID = defineString('KAKAO_REGULAR_PAYMENT_COMPLETE_TEMPLATE_ID', { default: '' });
+const KAKAO_BANK_DEPOSIT_GUIDE_TEMPLATE_ID = defineString('KAKAO_BANK_DEPOSIT_GUIDE_TEMPLATE_ID', { default: '' });
+const KAKAO_BANK_DEPOSIT_COMPLETE_TEMPLATE_ID = defineString('KAKAO_BANK_DEPOSIT_COMPLETE_TEMPLATE_ID', { default: '' });
+const KAKAO_BANK_DEPOSIT_EXPIRED_TEMPLATE_ID = defineString('KAKAO_BANK_DEPOSIT_EXPIRED_TEMPLATE_ID', { default: '' });
+const KAKAO_REGULAR_PREPARING_TEMPLATE_ID = defineString('KAKAO_REGULAR_PREPARING_TEMPLATE_ID', { default: '' });
+const KAKAO_REGULAR_SHIPPED_TEMPLATE_ID = defineString('KAKAO_REGULAR_SHIPPED_TEMPLATE_ID', { default: '' });
+const KAKAO_REGULAR_DELIVERED_TEMPLATE_ID = defineString('KAKAO_REGULAR_DELIVERED_TEMPLATE_ID', { default: '' });
+const KAKAO_REGULAR_CANCELLED_TEMPLATE_ID = defineString('KAKAO_REGULAR_CANCELLED_TEMPLATE_ID', { default: '' });
+const KAKAO_REGULAR_REFUNDED_TEMPLATE_ID = defineString('KAKAO_REGULAR_REFUNDED_TEMPLATE_ID', { default: '' });
+const KAKAO_GROUP_CONSULTING_TEMPLATE_ID = defineString('KAKAO_GROUP_CONSULTING_TEMPLATE_ID', { default: '' });
+const KAKAO_GROUP_PAYMENT_GUIDE_TEMPLATE_ID = defineString('KAKAO_GROUP_PAYMENT_GUIDE_TEMPLATE_ID', { default: '' });
+const KAKAO_GROUP_PAYMENT_LINK_EXPIRED_TEMPLATE_ID = defineString('KAKAO_GROUP_PAYMENT_LINK_EXPIRED_TEMPLATE_ID', { default: '' });
+const KAKAO_GROUP_PAYMENT_COMPLETE_TEMPLATE_ID = defineString('KAKAO_GROUP_PAYMENT_COMPLETE_TEMPLATE_ID', { default: '' });
+const KAKAO_GROUP_DESIGN_CONFIRMATION_TEMPLATE_ID = defineString('KAKAO_GROUP_DESIGN_CONFIRMATION_TEMPLATE_ID', { default: '' });
+const KAKAO_GROUP_DESIGN_REVISION_TEMPLATE_ID = defineString('KAKAO_GROUP_DESIGN_REVISION_TEMPLATE_ID', { default: '' });
+const KAKAO_GROUP_PRODUCTION_TEMPLATE_ID = defineString('KAKAO_GROUP_PRODUCTION_TEMPLATE_ID', { default: '' });
+const KAKAO_GROUP_SHIPPED_TEMPLATE_ID = defineString('KAKAO_GROUP_SHIPPED_TEMPLATE_ID', { default: '' });
+const KAKAO_GROUP_DELIVERED_TEMPLATE_ID = defineString('KAKAO_GROUP_DELIVERED_TEMPLATE_ID', { default: '' });
+const KAKAO_CUSTOMER_CHAT_REPLY_NEW_TEMPLATE_ID = defineString('KAKAO_CUSTOMER_CHAT_REPLY_NEW_TEMPLATE_ID', { default: '' });
+const KAKAO_CUSTOMER_CHAT_ALERT_TEMPLATE_ID = defineString('KAKAO_CUSTOMER_CHAT_ALERT_TEMPLATE_ID', { default: '' });
+const NEXTR_PUBLIC_MYPAGE_URL = 'https://nextr.co.kr/#/mypage';
+const NEXTR_PUBLIC_HOME_URL = 'https://nextr.co.kr/';
+const NEXTR_KAKAO_CHAT_URL = 'http://pf.kakao.com/_MQxjXX/chat';
 // 1년 독점 만료 7일 전 알림톡 템플릿은 카카오 검수 승인 후 등록합니다.
 // 템플릿이 아직 없으면 앱 알림과 이메일을 먼저 발송합니다.
 const KAKAO_EXCLUSIVE_RENEWAL_TEMPLATE_ID = defineString('KAKAO_EXCLUSIVE_RENEWAL_TEMPLATE_ID', { default: 'KA01TP260902045837018eSUqvyeROrY' });
@@ -130,6 +156,10 @@ exports.onNewOrder = onDocumentCreated(
       orderId: event.params.orderId,
       data,
     });
+    await _sendRegularOrderReceiptNotification({
+      orderId: event.params.orderId,
+      data,
+    });
     const tokens = await _getAdminTokens();
     if (tokens.length > 0) {
       const amount = data.totalAmount ? `${_fmt(data.totalAmount)}원` : '';
@@ -158,6 +188,80 @@ exports.onNewOrder = onDocumentCreated(
     }
   } catch (e) { console.error('onNewOrder error', { code: _errorCode(e, 'new-order-handler-failed') }); }
 });
+
+function _nextrOrderTemplateContext(orderId, order) {
+  const items = Array.isArray(order.items) ? order.items : [];
+  const itemSummary = (items.length
+    ? `${items[0].productName || '상품'}${items.length > 1 ? ` 외 ${items.length - 1}건` : ''}`
+    : '상품').slice(0, 160);
+  const quantity = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const trackingNumber = String(order.trackingNumber || order.invoiceNumber || '').slice(0, 80);
+  const courier = String(order.courierName || order.deliveryCompany || '한진택배').slice(0, 60);
+  return {
+    '#{고객명}': String(order.userName || '고객').slice(0, 80),
+    '#{주문번호}': String(orderId).slice(0, 80),
+    '#{주문상품}': itemSummary,
+    '#{상품명}': itemSummary,
+    '#{주문수량}': String(quantity),
+    '#{결제금액}': Number(order.totalAmount || 0).toLocaleString('ko-KR'),
+    '#{결제방법}': String(order.paymentMethod || '-').slice(0, 40),
+    '#{취소금액}': Number(order.refundAmount ?? order.totalAmount ?? 0).toLocaleString('ko-KR'),
+    '#{취소사유}': String(order.cancelReason || '고객 요청').slice(0, 120),
+    '#{환불금액}': Number(order.refundAmount ?? 0).toLocaleString('ko-KR'),
+    '#{환불사유}': String(order.cancelReason || '주문 취소').slice(0, 120),
+    '#{택배사}': courier,
+    '#{운송장번호}': trackingNumber || '-',
+    '#{배송조회URL}': `${NEXTR_PUBLIC_MYPAGE_URL}`,
+    '#{주문내역URL}': NEXTR_PUBLIC_MYPAGE_URL,
+    '#{카카오채널URL}': NEXTR_KAKAO_CHAT_URL,
+    '#{쇼핑몰URL}': NEXTR_PUBLIC_HOME_URL,
+    '#{결제링크}': String(order.paymentLinkUrl || order.paymentUrl || NEXTR_PUBLIC_MYPAGE_URL).slice(0, 500),
+    '#{은행명}': String(order.virtualAccount?.bankName || order.bankName || '-').slice(0, 60),
+    '#{계좌번호}': String(order.virtualAccount?.accountNumber || order.accountNumber || '-').slice(0, 80),
+    '#{예금주}': String(order.virtualAccount?.customerName || order.accountHolder || 'NEXTR').slice(0, 60),
+    '#{입금기한}': _formatKstTime(order.expiresAt?.toDate?.() || new Date()),
+  };
+}
+
+async function _sendConfiguredNextrOrderAlimtalk({ orderId, before, after }) {
+  const isGroup = String(after.orderType || '') === 'group';
+  const paidNow = after.paymentStatus === 'paid' && before.paymentStatus !== 'paid';
+  const expiredNow = after.paymentStatus === 'expired' && before.paymentStatus !== 'expired';
+  let templateParam = null;
+  if (expiredNow) {
+    templateParam = isGroup
+      ? KAKAO_GROUP_PAYMENT_LINK_EXPIRED_TEMPLATE_ID
+      : KAKAO_BANK_DEPOSIT_EXPIRED_TEMPLATE_ID;
+  } else if (paidNow) {
+    templateParam = isGroup
+      ? KAKAO_GROUP_PAYMENT_COMPLETE_TEMPLATE_ID
+      : (before.paymentStatus === 'awaiting_deposit' ? KAKAO_BANK_DEPOSIT_COMPLETE_TEMPLATE_ID : KAKAO_REGULAR_PAYMENT_COMPLETE_TEMPLATE_ID);
+  } else if (isGroup && after.status === 'design_review' && before.status !== 'design_review') {
+    templateParam = KAKAO_GROUP_DESIGN_CONFIRMATION_TEMPLATE_ID;
+  } else if (isGroup && ['processing', 'production'].includes(String(after.status))) {
+    templateParam = KAKAO_GROUP_PRODUCTION_TEMPLATE_ID;
+  } else if (!isGroup && after.status === 'processing') {
+    templateParam = KAKAO_REGULAR_PREPARING_TEMPLATE_ID;
+  } else if (after.status === 'shipped') {
+    templateParam = isGroup ? KAKAO_GROUP_SHIPPED_TEMPLATE_ID : KAKAO_REGULAR_SHIPPED_TEMPLATE_ID;
+  } else if (after.status === 'delivered') {
+    templateParam = isGroup ? KAKAO_GROUP_DELIVERED_TEMPLATE_ID : KAKAO_REGULAR_DELIVERED_TEMPLATE_ID;
+  } else if (after.status === 'cancelled') {
+    templateParam = KAKAO_REGULAR_CANCELLED_TEMPLATE_ID;
+  } else if (after.status === 'refunded') {
+    templateParam = KAKAO_REGULAR_REFUNDED_TEMPLATE_ID;
+  }
+  if (!templateParam) return null;
+  const templateId = templateParam.value().trim();
+  if (!templateId) return null;
+  const phone = String(after.ordererPhone || after.userPhone || '').replace(/[^0-9+]/g, '');
+  if (!/^\+?[0-9]{8,15}$/.test(phone)) return null;
+  return _sendSolapiAlimtalk({
+    phone,
+    templateId,
+    variables: _nextrOrderTemplateContext(orderId, after),
+  });
+}
 
 // ══════════════════════════════════════════════════════
 // 2) 주문 상태 변경 알림 (기존)
@@ -226,8 +330,24 @@ exports.onOrderStatusChanged = onDocumentUpdated(
         });
       }
     }
+    let configuredAlimtalkSent = false;
+    try {
+      const configuredResult = await _sendConfiguredNextrOrderAlimtalk({
+        orderId: event.params.orderId,
+        before,
+        after,
+      });
+      configuredAlimtalkSent = configuredResult?.ok === true;
+    } catch (configuredError) {
+      console.error('configured NEXTR order alimtalk failed', {
+        orderId: event.params.orderId,
+        code: _errorCode(configuredError, 'configured-order-alimtalk-failed'),
+      });
+    }
     // 결제 완료·배송·취소는 FCM 권한이 없어도 전화번호로 안내합니다.
-    if (['confirmed', 'shipped', 'delivered', 'cancelled', 'refunded'].includes(after.status)) {
+    if (!configuredAlimtalkSent
+      && ['confirmed', 'shipped', 'delivered', 'cancelled', 'refunded'].includes(after.status)
+      && !(after.orderType === 'group' && after.status === 'confirmed')) {
       // 주문 시 입력한 주문자 전화번호로만 발송합니다.
       // ordererPhone은 신규 주문의 명시 필드이며 userPhone은 기존 주문 호환용입니다.
       const phone = String(after.ordererPhone || after.userPhone || '').replace(/[^0-9+]/g, '');
@@ -375,6 +495,16 @@ exports.onDesignRevisionChangedNotification = onDocumentUpdated(
             notificationId: notificationRef.id,
           },
         });
+      }
+      if (isRequest && after.orderType === 'group') {
+        const templateId = KAKAO_GROUP_DESIGN_REVISION_TEMPLATE_ID.value().trim();
+        const phone = String(after.ordererPhone || after.userPhone || '').replace(/[^0-9+]/g, '');
+        if (templateId && /^\+?[0-9]{8,15}$/.test(phone)) {
+          const variables = _nextrOrderTemplateContext(event.params.orderId, after);
+          variables['#{수정횟수}'] = String(afterRequest.count || afterRequest.revisionCount || after.designRevisionCount || 1);
+          variables['#{남은수정횟수}'] = String(Math.max(0, 2 - Number(variables['#{수정횟수}'] || 0)));
+          await _sendSolapiAlimtalk({ phone, templateId, variables });
+        }
       }
     } catch (error) {
       console.error('design notification failed', {
@@ -3259,6 +3389,49 @@ exports.sendSolapiOrderNotification = onRequest(
 // ══════════════════════════════════════════════════════
 // 단체주문 고객 접수 알림: 알림톡 + 이메일
 // ══════════════════════════════════════════════════════
+async function _sendRegularOrderReceiptNotification({ orderId, data }) {
+  const orderType = String(data.orderType || data.customOptions?.orderType || 'regular');
+  if (orderType === 'group' || orderType === 'additional') return;
+  const phone = String(data.userPhone || data.ordererPhone || '').replace(/[^0-9+]/g, '');
+  const templateId = data.paymentStatus === 'awaiting_deposit'
+    ? KAKAO_BANK_DEPOSIT_GUIDE_TEMPLATE_ID.value().trim()
+    : KAKAO_REGULAR_ORDER_RECEIVED_TEMPLATE_ID.value().trim();
+  if (!templateId || !/^\+?[0-9]{8,15}$/.test(phone)) return;
+
+  const markerRef = db.collection('orders').doc(orderId)
+    .collection('notification_deliveries').doc('regular_order_receipt');
+  const claim = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(markerRef);
+    if (snap.data()?.status === 'sent') return false;
+    tx.set(markerRef, { status: 'processing', updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    return true;
+  });
+  if (!claim) return;
+
+  const items = Array.isArray(data.items) ? data.items : [];
+  const itemSummary = (items.length
+    ? `${items[0].productName || '상품'}${items.length > 1 ? ` 외 ${items.length - 1}건` : ''}`
+    : '상품').slice(0, 160);
+  const name = String(data.userName || '고객').slice(0, 80);
+  const variables = {
+    '#{고객명}': name,
+    '#{주문번호}': String(orderId).slice(0, 80),
+    '#{주문상품}': itemSummary,
+    '#{결제금액}': Number(data.totalAmount || 0).toLocaleString('ko-KR'),
+    '#{결제방법}': String(data.paymentMethod || '-').slice(0, 40),
+    '#{은행명}': String(data.virtualAccount?.bankName || data.bankName || '-').slice(0, 60),
+    '#{계좌번호}': String(data.virtualAccount?.accountNumber || data.accountNumber || '-').slice(0, 80),
+    '#{예금주}': String(data.virtualAccount?.customerName || data.accountHolder || 'NEXTR').slice(0, 60),
+    '#{입금기한}': _formatKstTime(data.expiresAt?.toDate?.() || new Date()),
+  };
+  try {
+    const result = await _sendSolapiAlimtalk({ phone, templateId, variables });
+    await markerRef.set({ status: result.ok ? 'sent' : 'failed', statusCode: result.statusCode, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  } catch (error) {
+    await markerRef.set({ status: 'failed', errorCode: _errorCode(error, 'regular-order-receipt-failed'), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  }
+}
+
 async function _sendGroupOrderReceiptNotifications({ orderId, data }) {
   // 일반 상품 주문에는 발송하지 않고 단체주문만 대상으로 합니다.
   const orderType = String(data.orderType || data.customOptions?.orderType || '');
@@ -3308,8 +3481,8 @@ async function _sendGroupOrderReceiptNotifications({ orderId, data }) {
           '#{주문번호}': orderNumber,
           '#{팀명}': teamName,
           '#{상품명}': itemSummary,
-          '#{수량}': String(quantity),
-          '#{접수일시}': _formatKstTime(new Date()),
+          '#{주문수량}': String(quantity),
+          '#{결제금액}': amount,
         },
       });
       results.alimtalk = result.ok ? 'sent' : `failed_${result.statusCode}`;
@@ -4371,3 +4544,42 @@ exports.submitGroupOrderInquiry = onRequest({ cors: PAYMENT_CORS }, async (req, 
     return res.status(500).json({ error: '단체주문서 제출 중 오류가 발생했습니다.' });
   }
 });
+
+// 단체주문 문의 상태가 관리자 화면에서 변경되면 고객에게 자동 안내합니다.
+exports.onGroupOrderInquiryStatusChanged = onDocumentUpdated(
+  { document: 'group_order_inquiries/{inquiryId}', secrets: [SOLAPI_API_KEY, SOLAPI_API_SECRET] },
+  async (event) => {
+    const before = event.data?.before?.data();
+    const after = event.data?.after?.data();
+    if (!before || !after || before.status === after.status) return;
+    const status = String(after.status || '').trim().toLowerCase();
+    const isConsulting = ['consulting', '상담중', '상담 진행중'].includes(status);
+    const isPaymentGuide = ['consultation_completed', 'consulting_completed', '상담완료', '결제대기'].includes(status);
+    if (!isConsulting && !isPaymentGuide) return;
+    const templateId = (isPaymentGuide
+      ? KAKAO_GROUP_PAYMENT_GUIDE_TEMPLATE_ID
+      : KAKAO_GROUP_CONSULTING_TEMPLATE_ID).value().trim();
+    const phone = String(after.phone || after.customerPhone || after.managerPhone || '').replace(/[^0-9+]/g, '');
+    if (!templateId || !/^\+?[0-9]{8,15}$/.test(phone)) return;
+    const pricing = after.pricing && typeof after.pricing === 'object' ? after.pricing : {};
+    const quantity = Number(after.quantity || after.totalCount || 0);
+    const variables = {
+      '#{고객명}': String(after.managerName || after.customerName || '고객').slice(0, 80),
+      '#{주문번호}': String(after.orderNumber || event.params.inquiryId).slice(0, 80),
+      '#{상품명}': String(after.product?.name || after.productName || '단체주문 상품').slice(0, 160),
+      '#{주문수량}': String(quantity),
+      '#{결제금액}': Number(pricing.finalAmount || after.finalAmount || 0).toLocaleString('ko-KR'),
+      '#{결제링크}': String(pricing.paymentLinkUrl || after.paymentLinkUrl || NEXTR_PUBLIC_MYPAGE_URL).slice(0, 500),
+      '#{주문내역URL}': NEXTR_PUBLIC_MYPAGE_URL,
+      '#{카카오채널URL}': NEXTR_KAKAO_CHAT_URL,
+    };
+    try {
+      await _sendSolapiAlimtalk({ phone, templateId, variables });
+    } catch (error) {
+      console.error('group inquiry status alimtalk failed', {
+        inquiryId: event.params.inquiryId,
+        code: _errorCode(error, 'group-inquiry-alimtalk-failed'),
+      });
+    }
+  },
+);
