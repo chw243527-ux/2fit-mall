@@ -417,9 +417,6 @@ class _AdminScreenState extends State<AdminScreen>
       _allowedAdminTabs = allowedTabs;
     });
     if (authorized) {
-      if (!_allowedAdminTabs.contains(_tabCtrl.index)) {
-        _tabCtrl.animateTo(0);
-      }
       _loadAdminSettings();
       _loadContentCatalogs();
       _prefetchData();

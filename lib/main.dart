@@ -289,7 +289,7 @@ _WebInitialRoute? _readWebInitialRoute() {
     if (!directRoutes.contains(path)) return null;
 
     final arguments = <String, String>{};
-    for (final key in ['id', 'name', 'category', 'search']) {
+    for (final key in ['id', 'name', 'category', 'search', 'tab']) {
       final value = query[key];
       if (value != null && value.isNotEmpty) arguments[key] = value;
     }
@@ -636,9 +636,16 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
                 settings: settings,
               );
             case '/admin':
+              final args = settings.arguments is Map
+                  ? Map<String, dynamic>.from(settings.arguments as Map)
+                  : const <String, dynamic>{};
+              final initialAdminTab = int.tryParse('${args['tab'] ?? ''}');
               return MaterialPageRoute(
-                builder: (_) =>
-                    const LoginScreen(redirectPath: '/admin', adminOnly: true),
+                builder: (_) => LoginScreen(
+                  redirectPath: '/admin',
+                  adminOnly: true,
+                  initialAdminTab: initialAdminTab,
+                ),
                 settings: settings,
               );
             // 토스페이먼츠 결제 성공 콜백
@@ -848,10 +855,13 @@ class _AdminAuthGate extends StatefulWidget {
 
 class _AdminAuthGateState extends State<_AdminAuthGate> {
   AuthResult? _result;
+  int? _initialAdminTab;
 
   @override
   void initState() {
     super.initState();
+    final rawTab = _readWebInitialRoute()?.arguments['tab'];
+    _initialAdminTab = int.tryParse(rawTab ?? '');
     _restoreAdminSession();
   }
 
@@ -875,7 +885,7 @@ class _AdminAuthGateState extends State<_AdminAuthGate> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (result.success && result.user?.isAdmin == true) {
-      return const AdminScreen();
+      return AdminScreen(initialTab: _initialAdminTab ?? 0, adminOnly: true);
     }
     return const LoginScreen(adminOnly: true);
   }

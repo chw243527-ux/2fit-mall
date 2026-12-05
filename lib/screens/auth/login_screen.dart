@@ -21,8 +21,14 @@ import '../../utils/responsive.dart';
 class LoginScreen extends StatefulWidget {
   final String? redirectPath;
   final bool adminOnly;
+  final int? initialAdminTab;
 
-  const LoginScreen({super.key, this.redirectPath, this.adminOnly = false});
+  const LoginScreen({
+    super.key,
+    this.redirectPath,
+    this.adminOnly = false,
+    this.initialAdminTab,
+  });
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -35,7 +41,10 @@ class _LoginScreenState extends State<LoginScreen>
   Widget _targetAfterLogin({bool isAdmin = false}) {
     if (widget.adminOnly) {
       return isAdmin
-          ? const AdminScreen(adminOnly: true)
+          ? AdminScreen(
+              initialTab: widget.initialAdminTab ?? 0,
+              adminOnly: true,
+            )
           : const LoginScreen(adminOnly: true);
     }
     switch (widget.redirectPath) {
@@ -49,7 +58,10 @@ class _LoginScreenState extends State<LoginScreen>
         return const NotificationCenterScreen();
       case '/admin':
         return isAdmin
-            ? const AdminScreen(adminOnly: true)
+            ? AdminScreen(
+                initialTab: widget.initialAdminTab ?? 0,
+                adminOnly: true,
+              )
             : const MainScreen();
       default:
         // 관리자 권한이 확인된 계정은 로그인 직후 관리자 대시보드로 이동합니다.
