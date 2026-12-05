@@ -170,10 +170,11 @@ class _AdminRolePermissionsDialogState
         ).showSnackBar(SnackBar(content: Text('$_role 메뉴 권한을 저장했습니다.')));
       }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('권한 저장에 실패했습니다: $e')));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
