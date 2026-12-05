@@ -19284,9 +19284,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              '${widget.sectionLabel} 이미지 ${uploadedCount}장 업로드 완료',
-            ),
+            content: Text('${widget.sectionLabel} 이미지 $uploadedCount장 업로드 완료'),
             backgroundColor: AppColors.primary,
           ),
         );

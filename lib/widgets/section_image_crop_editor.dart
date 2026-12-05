@@ -103,7 +103,7 @@ class _SectionImageCropEditorState extends State<SectionImageCropEditor> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final maxPreviewWidth = (screenWidth - 64).clamp(220.0, 460.0).toDouble();
-    final maxPreviewHeight = 460.0;
+    const maxPreviewHeight = 460.0;
     var previewWidth = maxPreviewWidth;
     var previewHeight = previewWidth / _imageAspectRatio;
     if (previewHeight > maxPreviewHeight) {
