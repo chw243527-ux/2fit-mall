@@ -135,20 +135,24 @@ class _AdminScreenState extends State<AdminScreen>
       'label': '싱글렛 히어로',
       'number': 9,
       'title': '커스텀 러닝 싱글렛',
+      'description': '앞면·뒷면과 주문 전 확인사항을 안내합니다.',
       'icon': Icons.bolt_rounded,
     },
     {
       'key': 'fabric_guide',
-      'label': '원단 안내',
+      'label': '원단 무게',
       'number': 10,
-      'title': '원단과 기능 비교',
+      'title': '원단 무게 및 질감 안내',
+      'description':
+          '원단 무게에 따라 두께와 질감, 비침과 착용감이 달라집니다. 이미지를 확대해 차이를 확인할 수 있습니다.',
       'icon': Icons.texture_rounded,
     },
     {
       'key': 'pattern_guide',
       'label': '패턴 안내',
       'number': 11,
-      'title': '유니폼 패턴',
+      'title': '싱글렛 패턴',
+      'description': 'A TYPE과 B TYPE 패턴 및 남성·여성 정면·후면 구성을 확인해 주세요.',
       'icon': Icons.design_services_rounded,
     },
     {
@@ -156,6 +160,7 @@ class _AdminScreenState extends State<AdminScreen>
       'label': '싱글렛 사이즈',
       'number': 12,
       'title': '타입별 사이즈 안내',
+      'description': '색상코드 안내 후 사이즈 측정표와 신체 치수 측정 방법을 확인해 주세요.',
       'icon': Icons.straighten_rounded,
     },
     {
@@ -163,13 +168,15 @@ class _AdminScreenState extends State<AdminScreen>
       'label': '색상 안내',
       'number': 13,
       'title': '컬러 가이드',
+      'description': '원하는 색상과 색상코드를 상담 시 함께 전달해 주세요.',
       'icon': Icons.palette_outlined,
     },
     {
       'key': 'custom_process',
-      'label': '제작 과정',
+      'label': '봉제 마감',
       'number': 14,
-      'title': '유니폼 제작 과정',
+      'title': '봉제 마감 안내',
+      'description': '일반봉제와 심리스 봉제 마감의 차이를 확인해 주세요.',
       'icon': Icons.account_tree_rounded,
     },
     {
@@ -177,6 +184,7 @@ class _AdminScreenState extends State<AdminScreen>
       'label': '배송 안내',
       'number': 15,
       'title': '배송·고객센터·교환반품 안내',
+      'description': '세탁, 배송, 교환·환불·반품, 고객센터, 리뷰와 상품 문의 안내입니다.',
       'icon': Icons.local_shipping_rounded,
     },
   ];
@@ -15763,6 +15771,33 @@ class _AdminScreenState extends State<AdminScreen>
   // ══════════════════════════════════════════════
   // TAB 6 : 섹션 관리
   // ══════════════════════════════════════════════
+  String? _sportswearDefaultSectionImage(ProductModel product, String key) {
+    final label = [
+      product.name,
+      product.category,
+      product.middleCategory,
+      product.subCategory,
+    ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    final isSportswear = label.contains('싱글렛') ||
+        label.contains('라운드티') ||
+        label.contains('나시') ||
+        label.contains('민소매') ||
+        label.contains('singlet') ||
+        label.contains('roundtee') ||
+        label.contains('sleeveless');
+    if (!isSportswear) return null;
+    const assets = <String, String>{
+      'pattern_guide': 'assets/images/nextr_sportswear_pattern_guide.png',
+      'fabric_guide': 'assets/images/nextr_sportswear_fabric_guide.png',
+      'custom_process': 'assets/images/nextr_sportswear_sewing_guide.png',
+      'size_guide': 'assets/images/nextr_sportswear_size_guide.png',
+      'color_guide': 'assets/images/nextr_sportswear_color_guide.png',
+      'delivery_notice':
+          'assets/images/nextr_sportswear_delivery_notice.png',
+    };
+    return assets[key];
+  }
+
   List<Map<String, dynamic>> _sectionsForProduct(ProductModel? product) {
     final result = <Map<String, dynamic>>[];
     final knownKeys = <String>{};
@@ -15787,6 +15822,7 @@ class _AdminScreenState extends State<AdminScreen>
     // 싱글렛·라운드티·나시 상품은 별도 구성 이미지를 바로 등록할 수
     // 있도록 전용 섹션을 자동으로 제공합니다.
     final productCategory = [
+      product.name,
       product.category,
       product.middleCategory,
       product.subCategory,
@@ -16139,7 +16175,12 @@ class _AdminScreenState extends State<AdminScreen>
                     itemBuilder: (_, i) {
                       final sec = sectionsForProduct[i];
                       final key = sec['key'] as String;
-                      final imgs = selectedProduct.sectionImages[key] ?? [];
+                      final storedImgs = selectedProduct.sectionImages[key];
+                      final defaultImg = storedImgs == null
+                          ? _sportswearDefaultSectionImage(selectedProduct, key)
+                          : null;
+                      final imgs = storedImgs ??
+                          (defaultImg == null ? <String>[] : <String>[defaultImg]);
                       return Padding(
                         key: ValueKey(key),
                         padding: const EdgeInsets.only(bottom: 10),
@@ -19212,6 +19253,8 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
   final List<Map<String, String>> _cardItems = [];
   final List<String> _fabricWeights = [];
   final List<Map<String, dynamic>> _constructionGroups = [];
+  double _imageHeightRatio = 1.08;
+  bool _isSavingImageLayout = false;
 
   bool get _isCardLayoutSection => widget.sectionKey == 'sleeveless_layout';
 
@@ -19230,6 +19273,14 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
   void _refresh() {
     widget.onUpdated();
     setState(() {});
+  }
+
+  void _loadImageLayout() {
+    final rawLayouts = widget.product.productSettings['sectionImageLayouts'];
+    final raw = rawLayouts is Map ? rawLayouts[widget.sectionKey] : null;
+    _imageHeightRatio = raw is num
+        ? raw.toDouble().clamp(0.45, 2.8).toDouble()
+        : 1.08;
   }
 
   // 이미지 파일 선택 & Firebase Storage 업로드
@@ -19326,9 +19377,78 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
     }
   }
 
+  Future<void> _replaceImage(int index) async {
+    final file = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 90,
+      maxWidth: 2400,
+      maxHeight: 2400,
+    );
+    if (file == null || !mounted) return;
+    final originalBytes = await file.readAsBytes();
+    if (!mounted) return;
+    final bytes = await SectionImageCropEditor.open(
+      context,
+      imageBytes: originalBytes,
+      title: '${widget.sectionLabel} 이미지 교체',
+    );
+    if (bytes == null || bytes.isEmpty || !mounted) return;
+    setState(() => _isUploading = true);
+    try {
+      final url = await StorageService.uploadSectionImage(
+        productId: widget.product.id,
+        sectionKey: widget.sectionKey,
+        bytes: bytes,
+        fileName: '${DateTime.now().millisecondsSinceEpoch}_replace.png',
+        contentType: 'image/png',
+      );
+      if (url.isEmpty) throw Exception('이미지 URL이 비어 있습니다.');
+      final current = List<String>.from(_imgs);
+      if (index < 0 || index >= current.length) {
+        current.add(url);
+      } else {
+        current[index] = url;
+      }
+      await context.read<ProductProvider>().updateSectionImages(
+        widget.product.id,
+        widget.sectionKey,
+        current,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${widget.sectionLabel} 이미지가 교체되었습니다'),
+            backgroundColor: AppColors.primary,
+          ),
+        );
+        _refresh();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('이미지 교체 실패: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+    if (mounted) setState(() => _isUploading = false);
+  }
+
   // 이미지 삭제
   Future<void> _deleteImage(int index) async {
-    final current = List<String>.from(_imgs)..removeAt(index);
+    final current = List<String>.from(_imgs);
+    if (index < 0 || index >= current.length) {
+      await context.read<ProductProvider>().updateSectionImages(
+        widget.product.id,
+        widget.sectionKey,
+        [],
+      );
+      _refresh();
+      return;
+    }
+    current.removeAt(index);
     await context.read<ProductProvider>().updateSectionImages(
       widget.product.id,
       widget.sectionKey,
@@ -19417,6 +19537,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
           widget.product.sectionDescriptions[widget.sectionKey] ??
           widget.sectionDescription,
     );
+    _loadImageLayout();
     _loadCardItems();
   }
 
@@ -19425,6 +19546,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.product.id != widget.product.id ||
         oldWidget.sectionKey != widget.sectionKey) {
+      _loadImageLayout();
       _loadCardItems();
     }
   }
@@ -19439,6 +19561,25 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(ok ? '이 상품의 섹션 설명이 저장되었습니다' : '섹션 설명 저장에 실패했습니다'),
+        backgroundColor: ok ? AppColors.primary : AppColors.error,
+      ),
+    );
+    if (ok) _refresh();
+  }
+
+  Future<void> _saveImageLayout() async {
+    if (_isSavingImageLayout) return;
+    setState(() => _isSavingImageLayout = true);
+    final ok = await context.read<ProductProvider>().updateSectionImageLayout(
+      widget.product.id,
+      widget.sectionKey,
+      _imageHeightRatio,
+    );
+    if (!mounted) return;
+    setState(() => _isSavingImageLayout = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(ok ? '이미지 표시 칸 크기가 저장되었습니다' : '표시 칸 저장에 실패했습니다'),
         backgroundColor: ok ? AppColors.primary : AppColors.error,
       ),
     );
@@ -20035,7 +20176,10 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
 
   @override
   Widget build(BuildContext context) {
-    final imgs = _imgs;
+    // widget.images에는 저장 이미지 또는 카테고리 기본 이미지가 전달됩니다.
+    // 업로드·삭제·순서 저장은 _imgs(저장된 이미지) 기준으로 처리합니다.
+    final imgs = widget.images;
+    final storedImgs = _imgs;
     final hasImages = imgs.isNotEmpty;
     final productDescription =
         widget.product.sectionDescriptions[widget.sectionKey]?.trim() ?? '';
@@ -20302,6 +20446,82 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                   ),
                   const SizedBox(height: 8),
 
+                  if (widget.sectionKey == 'pattern_guide' && imgs.length == 1)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF4F8FA),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  '싱글렛 패턴 표시 칸 조절',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '${(_imageHeightRatio * 100).round()}%',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            '이미지는 자르지 않고, 상세페이지에서 보이는 칸의 높이만 조절합니다.',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          Slider(
+                            value: _imageHeightRatio,
+                            min: 0.45,
+                            max: 2.8,
+                            divisions: 47,
+                            activeColor: AppColors.primary,
+                            label: '${(_imageHeightRatio * 100).round()}%',
+                            onChanged: _isSavingImageLayout
+                                ? null
+                                : (value) => setState(
+                                    () => _imageHeightRatio = value,
+                                  ),
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton.icon(
+                              onPressed: _isSavingImageLayout
+                                  ? null
+                                  : _saveImageLayout,
+                              icon: _isSavingImageLayout
+                                  ? const SizedBox(
+                                      width: 14,
+                                      height: 14,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.save_rounded, size: 15),
+                              label: const Text('표시 칸 저장'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
                   // ── 이미지 추가 버튼들 ──
                   Row(
                     children: [
@@ -20488,25 +20708,37 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                         ),
                         child: Row(
                           children: [
-                            // 이미지 썸네일
-                            ClipRRect(
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(10),
-                                bottomLeft: Radius.circular(10),
+                            // 이미지 썸네일을 누르면 해당 이미지 교체
+                            GestureDetector(
+                              onTap: _isUploading
+                                  ? null
+                                  : () => _replaceImage(idx),
+                              child: ClipRRect(
+                                borderRadius: const BorderRadius.only(
+                                  topLeft: Radius.circular(10),
+                                  bottomLeft: Radius.circular(10),
+                                ),
+                                child: isBase64
+                                    ? Image.memory(
+                                        base64Decode(url.split(',').last),
+                                        width: 70,
+                                        height: 70,
+                                        fit: BoxFit.cover,
+                                      )
+                                    : url.startsWith('assets/')
+                                    ? Image.asset(
+                                        url,
+                                        width: 70,
+                                        height: 70,
+                                        fit: BoxFit.cover,
+                                      )
+                                    : NetImage(
+                                        url,
+                                        width: 70,
+                                        height: 70,
+                                        fit: BoxFit.cover,
+                                      ),
                               ),
-                              child: isBase64
-                                  ? Image.memory(
-                                      base64Decode(url.split(',').last),
-                                      width: 70,
-                                      height: 70,
-                                      fit: BoxFit.cover,
-                                    )
-                                  : NetImage(
-                                      url,
-                                      width: 70,
-                                      height: 70,
-                                      fit: BoxFit.cover,
-                                    ),
                             ),
                             // 이미지 정보
                             Expanded(
@@ -20549,7 +20781,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                               children: [
                                 // 위로
                                 IconButton(
-                                  onPressed: idx > 0
+                                  onPressed: idx > 0 && idx < storedImgs.length
                                       ? () => _moveUp(idx)
                                       : null,
                                   icon: Icon(
@@ -20564,7 +20796,8 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                                 ),
                                 // 아래로
                                 IconButton(
-                                  onPressed: idx < imgs.length - 1
+                                  onPressed: idx < imgs.length - 1 &&
+                                          idx + 1 < storedImgs.length
                                       ? () => _moveDown(idx)
                                       : null,
                                   icon: Icon(

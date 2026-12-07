@@ -2036,6 +2036,22 @@ class ProductProvider extends ChangeNotifier {
     return true;
   }
 
+  Future<bool> updateSectionImageLayout(
+    String productId,
+    String sectionKey,
+    double heightRatio,
+  ) async {
+    final result = await ProductService.updateSectionImageLayout(
+      productId,
+      sectionKey,
+      heightRatio,
+    );
+    if (!result) return false;
+    await loadAdminProducts();
+    notifyListeners();
+    return true;
+  }
+
   Future<bool> updateSectionConstructionGroups(
     String productId,
     String sectionKey,

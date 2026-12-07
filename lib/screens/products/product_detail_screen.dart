@@ -98,6 +98,52 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       'assets/images/nextr_color_change_guide_4x5.webp';
   static const _groupOrderGuideAsset =
       'assets/images/nextr_group_order_guide.png';
+  static const _sportswearSectionAssets = <String, String>{
+    'pattern_guide': 'assets/images/nextr_sportswear_pattern_guide.png',
+    'fabric_guide': 'assets/images/nextr_sportswear_fabric_guide.png',
+    'custom_process': 'assets/images/nextr_sportswear_sewing_guide.png',
+    'size_guide': 'assets/images/nextr_sportswear_size_guide.png',
+    'color_guide': 'assets/images/nextr_sportswear_color_guide.png',
+    'delivery_notice':
+        'assets/images/nextr_sportswear_delivery_notice.png',
+  };
+
+  static const _sportswearSectionDescriptions = <String, String>{
+    'singlet_hero':
+        '싱글렛·라운드티·나시의 앞면과 뒷면, 착용 목적과 주문 전 확인사항을 안내합니다.',
+    'fabric_guide':
+        '원단 무게에 따라 두께와 질감, 비침과 착용감이 달라집니다. 이미지를 확대해 원단 차이를 확인할 수 있습니다.',
+    'pattern_guide':
+        'A TYPE과 B TYPE 패턴을 비교하고 남성·여성 정면과 후면 구성을 확인해 주세요.',
+    'size_guide':
+        '색상코드 안내 후 사이즈 측정표와 신체 치수 측정 방법을 확인해 주세요.',
+    'color_guide':
+        '원하는 색상과 색상코드를 상담 시 함께 전달해 주세요. 모니터 환경에 따라 실제 색상은 달라질 수 있습니다.',
+    'custom_process':
+        '일반봉제와 심리스 봉제 마감의 차이를 확인하고 상품에 맞는 제작 방식을 선택할 수 있습니다.',
+    'delivery_notice':
+        '세탁, 배송, 교환·환불·반품, 고객센터, 상품 리뷰와 문의 이용 안내를 확인해 주세요.',
+  };
+  static const _sportswearSectionTitles = <String, String>{
+    'singlet_hero': '싱글렛·라운드티·나시 안내',
+    'fabric_guide': '원단 무게 및 질감 안내',
+    'pattern_guide': '싱글렛 패턴',
+    'size_guide': '타입별 사이즈 안내',
+    'color_guide': '컬러 가이드',
+    'custom_process': '봉제 마감 안내',
+    'delivery_notice': '배송·고객센터·교환반품 안내',
+  };
+
+  List<String> _sportswearFallbackImages(ProductModel product, String key) {
+    if (!_isGroupOrderGuideProduct(product)) return const [];
+    final asset = _sportswearSectionAssets[key];
+    return asset == null ? const [] : <String>[asset];
+  }
+
+  String _sportswearFallbackDescription(ProductModel product, String key) {
+    if (!_isGroupOrderGuideProduct(product)) return '';
+    return _sportswearSectionDescriptions[key] ?? '';
+  }
   static const _fabricConstructionGuideAsset =
       'assets/images/nextr_fabric_construction_guide.png';
   static const _fabricConstructionGuideMobileAsset =
@@ -5381,7 +5427,12 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         final width = constraints.maxWidth.isFinite && constraints.maxWidth > 0
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
-        final height = width * 1.08;
+        final rawLayouts = widget.product.productSettings['sectionImageLayouts'];
+        final rawRatio = rawLayouts is Map ? rawLayouts[sectionKey] : null;
+        final ratio = rawRatio is num
+            ? rawRatio.toDouble().clamp(0.45, 2.8).toDouble()
+            : 1.08;
+        final height = width * ratio;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -6663,23 +6714,15 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           (key) =>
               !_sectionCatalogConfigured ||
               _activeSectionKeys.contains(key) ||
+              (_isGroupOrderGuideProduct(product) &&
+                  (runflexOrder.contains(key) || key == 'singlet_hero')) ||
               (key == 'pattern_guide' && _isSeamlessProduct(product)),
         )
         .toList();
     final sections = <Widget>[];
-    var insertedGuide = false;
     for (final key in visibleKeys) {
-      if (key == 'design' && _isGroupOrderGuideProduct(product)) {
-        sections.add(_buildGroupOrderGuideImage());
-        sections.add(_buildFabricConstructionGuideImage());
-        insertedGuide = true;
-      }
       final section = _buildManagedOnlySection(key, isAdmin);
       if (section != null) sections.add(section);
-    }
-    if (!insertedGuide && _isGroupOrderGuideProduct(product)) {
-      sections.insert(0, _buildGroupOrderGuideImage());
-      sections.insert(1, _buildFabricConstructionGuideImage());
     }
 
     if (sections.isEmpty) {
@@ -6785,23 +6828,16 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           (key) =>
               !_sectionCatalogConfigured ||
               _activeSectionKeys.contains(key) ||
+              (_isGroupOrderGuideProduct(product) &&
+                  (key == 'singlet_hero' ||
+                      _sportswearSectionAssets.containsKey(key))) ||
               (key == 'pattern_guide' && _isSeamlessProduct(product)),
         )
         .toList();
     final sections = <Widget>[];
-    var insertedGuide = false;
     for (final key in visibleKeys) {
-      if (key == 'design' && _isGroupOrderGuideProduct(product)) {
-        sections.add(_buildGroupOrderGuideImage());
-        sections.add(_buildFabricConstructionGuideImage());
-        insertedGuide = true;
-      }
       final section = _buildManagedOnlySection(key, isAdmin);
       if (section != null) sections.add(section);
-    }
-    if (!insertedGuide && _isGroupOrderGuideProduct(product)) {
-      sections.insert(0, _buildGroupOrderGuideImage());
-      sections.insert(1, _buildFabricConstructionGuideImage());
     }
 
     if (sections.isEmpty) return const SizedBox.shrink();
@@ -6813,13 +6849,19 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   Widget? _buildManagedOnlySection(String sectionKey, bool isAdmin) {
     final storedImages = _sectionImages[sectionKey] ?? const <String>[];
+    final hasExplicitImageList = _sectionImages.containsKey(sectionKey);
     final useSeamlessPatternFallback =
         !isAdmin &&
         sectionKey == 'pattern_guide' &&
         _isSeamlessProduct(widget.product);
+    final fallbackImages = _sportswearFallbackImages(widget.product, sectionKey);
     final images = useSeamlessPatternFallback
         ? <String>[_seamlessPatternAsset, ...storedImages]
-        : storedImages;
+        : storedImages.isNotEmpty
+        ? storedImages
+        : hasExplicitImageList
+        ? const <String>[]
+        : fallbackImages;
     final cardItems = _sectionCardItems(sectionKey);
     final fabricWeights = _sectionFabricWeights(sectionKey);
     final constructionGroups = _sectionConstructionGroups(sectionKey);
@@ -6829,11 +6871,12 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final description =
         (_productSectionDescriptions[sectionKey] ??
                 _sectionDescriptions[sectionKey] ??
-                '')
+                _sportswearFallbackDescription(widget.product, sectionKey))
             .trim();
     final title =
         (_sectionTitles[sectionKey] ??
                 _sectionLabels[sectionKey] ??
+                _sportswearSectionTitles[sectionKey] ??
                 (sectionKey == 'pattern_guide'
                     ? '유니폼 패턴'
                     : sectionKey == 'sleeveless_layout'

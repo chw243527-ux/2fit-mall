@@ -1608,6 +1608,48 @@ class ProductService {
     }
   }
 
+  /// 섹션 이미지 표시 칸의 높이 비율을 상품별로 저장합니다.
+  static Future<bool> updateSectionImageLayout(
+    String productId,
+    String sectionKey,
+    double heightRatio,
+  ) async {
+    try {
+      final ref = _db.collection('products').doc(productId);
+      final snapshot = await ref.get();
+      if (!snapshot.exists) return false;
+      final data = snapshot.data() ?? <String, dynamic>{};
+      final settings = <String, dynamic>{};
+      final rawSettings = data['productSettings'];
+      if (rawSettings is Map) {
+        settings.addAll(Map<String, dynamic>.from(rawSettings));
+      }
+      final layouts = <String, dynamic>{};
+      final rawLayouts = settings['sectionImageLayouts'];
+      if (rawLayouts is Map) {
+        layouts.addAll(Map<String, dynamic>.from(rawLayouts));
+      }
+      final normalized = heightRatio.clamp(0.45, 2.8).toDouble();
+      if ((normalized - 1.08).abs() < 0.01) {
+        layouts.remove(sectionKey);
+      } else {
+        layouts[sectionKey] = normalized;
+      }
+      settings['sectionImageLayouts'] = layouts;
+      await ref.update({'productSettings': settings});
+      final index = _products.indexWhere((p) => p.id == productId);
+      if (index >= 0) {
+        _products[index] = _products[index].copyWith(productSettings: settings);
+        _cache = List.from(_products);
+        await _persist();
+      }
+      return true;
+    } catch (e) {
+      if (kDebugMode) debugPrint('client_operation_failed');
+      return false;
+    }
+  }
+
   /// 섹션별 원단·봉제 마감 그룹(제목, 이미지, 항목명, 설명)을 저장합니다.
   static Future<bool> updateSectionConstructionGroups(
     String productId,
