@@ -99,23 +99,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   static const _groupOrderGuideAsset =
       'assets/images/nextr_group_order_guide.png';
   static const _sportswearStructuredFallbackImages = <String, List<String>>{
-    'pattern_guide': [
-      'assets/images/nextr_sportswear_pattern_a_male_front.png',
-      'assets/images/nextr_sportswear_pattern_a_male_back.png',
-      'assets/images/nextr_sportswear_pattern_a_female_front.png',
-      'assets/images/nextr_sportswear_pattern_a_female_back.png',
-      'assets/images/nextr_sportswear_pattern_b_male_front.png',
-      'assets/images/nextr_sportswear_pattern_b_male_back.png',
-      'assets/images/nextr_sportswear_pattern_b_female_front.png',
-      'assets/images/nextr_sportswear_pattern_b_female_back.png',
-    ],
-    'fabric_guide': [
-      'assets/images/nextr_sportswear_fabric_80g.png',
-      'assets/images/nextr_sportswear_fabric_90g.png',
-    ],
-    'custom_process': [
-      'assets/images/nextr_sportswear_seamless_finish.png',
-      'assets/images/nextr_sportswear_standard_finish.png',
+    'pattern_guide': ['assets/images/singlet_detail/01_pattern.png'],
+    'fabric_guide': ['assets/images/singlet_detail/02_fabric_weight.png'],
+    'custom_process': ['assets/images/singlet_detail/03_sewing_finish.png'],
+    'quick_spec_guide': ['assets/images/singlet_detail/04_quick_spec.png'],
+    'size_guide': ['assets/images/singlet_detail/05_size_guide.png'],
+    'washing_guide': ['assets/images/singlet_detail/06_washing_tip.png'],
+    'seller_notice': ['assets/images/singlet_detail/07_seller_notice.png'],
+    'customer_center': ['assets/images/singlet_detail/08_customer_center.png'],
+    'reviews_questions': [
+      'assets/images/singlet_detail/09_reviews_questions.png',
     ],
   };
 
@@ -129,15 +122,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         '원하는 색상과 색상코드를 상담 시 함께 전달해 주세요. 모니터 환경에 따라 실제 색상은 달라질 수 있습니다.',
     'custom_process': '일반봉제와 심리스 봉제 마감의 차이를 확인하고 상품에 맞는 제작 방식을 선택할 수 있습니다.',
     'delivery_notice': '세탁, 배송, 교환·환불·반품, 고객센터, 상품 리뷰와 문의 이용 안내를 확인해 주세요.',
+    'quick_spec_guide': '원단 무게별 착용감과 활용도를 한눈에 비교해 보세요.',
+    'washing_guide': '상품을 오래 입기 위한 세탁 및 관리 방법을 확인해 주세요.',
+    'seller_notice': '판매처 정보와 배송·교환·환불·반품 이용 안내입니다.',
+    'customer_center': '상담 가능 시간과 고객센터 연락처를 확인해 주세요.',
+    'reviews_questions': '상품 리뷰와 상품 문의를 확인하고 상담을 이용해 주세요.',
   };
   static const _sportswearSectionTitles = <String, String>{
     'singlet_hero': '싱글렛·라운드티·나시 안내',
     'fabric_guide': '원단 무게 및 질감 안내',
-    'pattern_guide': '싱글렛 패턴',
-    'size_guide': '타입별 사이즈 안내',
+    'pattern_guide': '싱글렛 제작사양안내',
+    'size_guide': '사이즈 측정표',
     'color_guide': '컬러 가이드',
     'custom_process': '봉제 마감 안내',
     'delivery_notice': '배송·고객센터·교환반품 안내',
+    'quick_spec_guide': '원단 무게 한눈에 비교',
+    'washing_guide': '제품을 오래 입기 위한 세탁 안내',
+    'seller_notice': '판매처 및 이용 안내',
+    'customer_center': '고객센터',
+    'reviews_questions': '상품 리뷰 및 문의',
   };
 
   String _sportswearFallbackDescription(ProductModel product, String key) {
@@ -262,6 +265,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   final Map<String, String> _productSectionDescriptions = {};
   final Map<String, String> _sectionLabels = {};
   final Map<String, String> _sectionTitles = {};
+  final Map<String, String> _sectionSubtitles = {};
   final Map<String, int> _sectionNumbers = {};
   final Set<String> _activeSectionKeys = {};
   // 관리자 카탈로그를 읽었는지 여부와 활성 섹션이 0개인 상태를 구분합니다.
@@ -338,6 +342,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           final key = raw['key']?.toString().trim() ?? '';
           final label = raw['label']?.toString().trim() ?? '';
           final title = raw['title']?.toString().trim() ?? '';
+          final subtitle = raw['subtitle']?.toString().trim() ?? '';
           final description = raw['description']?.toString().trim() ?? '';
           if (key.isNotEmpty && !orderedKeys.contains(key)) {
             orderedKeys.add(key);
@@ -350,6 +355,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           }
           if (key.isNotEmpty && title.isNotEmpty) {
             _sectionTitles[key] = title;
+          }
+          if (key.isNotEmpty && subtitle.isNotEmpty) {
+            _sectionSubtitles[key] = subtitle;
           }
           if (key.isNotEmpty) {
             final rawNumber = raw['number'];
@@ -5611,12 +5619,15 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         .map(
           (item) => <String, String>{
             'imageUrl': item['imageUrl']?.toString() ?? '',
+            'title': item['title']?.toString() ?? '',
             'description': item['description']?.toString() ?? '',
           },
         )
         .where(
           (item) =>
-              item['imageUrl']!.isNotEmpty || item['description']!.isNotEmpty,
+              item['imageUrl']!.isNotEmpty ||
+              item['title']!.isNotEmpty ||
+              item['description']!.isNotEmpty,
         )
         .toList();
   }
@@ -5628,6 +5639,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         final index = entry.key;
         final item = entry.value;
         final imageUrl = item['imageUrl'] ?? '';
+        final itemTitle = item['title']?.trim() ?? '';
         final description = item['description']?.trim() ?? '';
         return Padding(
           padding: EdgeInsets.only(
@@ -5683,15 +5695,37 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: const Color(0xFFE8EDF2)),
                   ),
-                  child: Text(
-                    description.isEmpty ? '구성 안내' : description,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: r.sp(14),
-                      fontWeight: FontWeight.w500,
-                      height: 1.55,
-                      letterSpacing: -0.1,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (itemTitle.isNotEmpty)
+                        Text(
+                          itemTitle,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: r.sp(14),
+                            fontWeight: FontWeight.w800,
+                            height: 1.35,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      if (itemTitle.isNotEmpty && description.isNotEmpty)
+                        SizedBox(height: r.h(4)),
+                      Text(
+                        description.isEmpty
+                            ? (itemTitle.isEmpty ? '구성 안내' : '')
+                            : description,
+                        style: TextStyle(
+                          color: itemTitle.isNotEmpty
+                              ? AppColors.textSecondary
+                              : AppColors.textPrimary,
+                          fontSize: r.sp(itemTitle.isNotEmpty ? 12 : 14),
+                          fontWeight: FontWeight.w500,
+                          height: 1.55,
+                          letterSpacing: -0.1,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -6835,8 +6869,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       'pattern_guide',
       'fabric_guide',
       'custom_process',
+      'quick_spec_guide',
       'color_guide',
       'size_guide',
+      'washing_guide',
+      'seller_notice',
+      'customer_center',
+      'reviews_questions',
       'delivery_notice',
     ];
     final registeredKeys = _sectionOrder
@@ -6851,11 +6890,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               (_isGroupOrderGuideProduct(product) &&
                   (runflexOrder.contains(key) || key == 'singlet_hero')) ||
               (key == 'pattern_guide' && _isSeamlessProduct(product)),
-        )
-        // 사이즈·세탁·판매처 안내는 상세 본문 하단의 공통 위젯에서
-        // 시안과 같은 순서로 한 번만 렌더링합니다.
-        .where(
-          (key) => isAdmin || (key != 'size_guide' && key != 'delivery_notice'),
         )
         .toList();
     final sections = <Widget>[];
@@ -7009,10 +7043,100 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               height: 1.7,
             ),
           ),
+          if (isSportswearGuide) ...[
+            SizedBox(height: r.h(24)),
+            _buildSportswearMarketingChoices(),
+            SizedBox(height: r.h(20)),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => _scrollToSection(_keyDesign),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.textPrimary,
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(vertical: r.h(13)),
+                      shape: const RoundedRectangleBorder(),
+                    ),
+                    child: const Text('제작 사양 확인하기'),
+                  ),
+                ),
+                SizedBox(width: r.w(10)),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _openKakaoChannelInquiry(product),
+                    icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
+                    label: const Text('카카오채널 상담'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.textPrimary,
+                      side: const BorderSide(color: AppColors.textPrimary),
+                      padding: EdgeInsets.symmetric(vertical: r.h(12)),
+                      shape: const RoundedRectangleBorder(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: r.h(12)),
+            Text(
+              '구매 전 확인: 원단 무게·봉제 방식에 따라 질감, 비침, 착용감이 달라질 수 있습니다. 색상은 모니터 환경에 따라 실제와 다르게 보일 수 있습니다.',
+              style: TextStyle(
+                color: AppColors.textHint,
+                fontSize: r.sp(11),
+                height: 1.55,
+              ),
+            ),
+          ],
           SizedBox(height: r.h(28)),
           const Divider(height: 1, color: AppColors.border),
         ],
       ),
+    );
+  }
+
+  Widget _buildSportswearMarketingChoices() {
+    final r = Responsive.of(context);
+    const choices = <({String title, String detail})>[
+      (title: '패턴', detail: 'A / B TYPE'),
+      (title: '원단', detail: '80g / 90g'),
+      (title: '봉제', detail: '심리스 / 일반'),
+      (title: '사이즈', detail: '실측표'),
+    ];
+    return Row(
+      children: choices
+          .map(
+            (choice) => Expanded(
+              child: Container(
+                margin: EdgeInsets.only(right: choice == choices.last ? 0 : r.w(7)),
+                padding: EdgeInsets.only(top: r.h(9)),
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: AppColors.accent, width: 2)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      choice.title,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: r.sp(12),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(height: r.h(3)),
+                    Text(
+                      choice.detail,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: r.sp(10),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          )
+          .toList(),
     );
   }
 
@@ -7249,6 +7373,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   Widget _buildSportswearStyledSection({
     required String sectionKey,
     required String title,
+    String? subtitle,
     required String description,
     required List<String> images,
     required List<Map<String, String>> cardItems,
@@ -7262,9 +7387,11 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         padding: EdgeInsets.fromLTRB(r.w(20), r.h(10), r.w(20), r.h(28)),
         child: _buildSportswearSectionHeader(
           title,
-          isSportswearGuide
-              ? 'SINGLET / ROUND TEE / SLEEVELESS'
-              : 'PRODUCT DETAIL',
+          subtitle?.trim().isNotEmpty == true
+              ? subtitle!.trim()
+              : (isSportswearGuide
+                    ? 'SINGLET / ROUND TEE / SLEEVELESS'
+                    : 'PRODUCT DETAIL'),
           description: description,
         ),
       );
@@ -7279,6 +7406,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             _ => 'NEXTR DETAIL',
           }
         : 'NEXTR DETAIL';
+    final resolvedSubtitle = _sectionSubtitles[sectionKey]?.trim();
     final defaultCards = isSportswearGuide && sectionKey == 'fabric_guide'
         ? <Map<String, String>>[
             {
@@ -7313,7 +7441,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         children: [
           _buildSportswearSectionHeader(
             title,
-            englishTitle,
+            resolvedSubtitle?.isNotEmpty == true
+                ? resolvedSubtitle!
+                : englishTitle,
             description: description,
           ),
           SizedBox(height: r.h(18)),
@@ -7437,6 +7567,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     ? '상품 구성 안내'
                     : sectionKey))
             .trim();
+    final subtitle = _sectionSubtitles[sectionKey]?.trim();
 
     // 상품별 설명이나 이미지가 저장되지 않은 섹션은 고객 화면에
     // 기본 틀조차 만들지 않습니다. 관리자는 해당 섹션을 계속 편집할 수
@@ -7476,6 +7607,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       return _buildSportswearStyledSection(
         sectionKey: sectionKey,
         title: title,
+        subtitle: subtitle,
         description: description,
         images: storedImages.isNotEmpty
             ? storedImages
@@ -7538,6 +7670,18 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               letterSpacing: -0.35,
             ),
           ),
+          if (subtitle != null && subtitle.isNotEmpty) ...[
+            SizedBox(height: r.h(5)),
+            Text(
+              subtitle,
+              style: TextStyle(
+                color: AppColors.accent,
+                fontSize: r.sp(10),
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.35,
+              ),
+            ),
+          ],
           if (description.isNotEmpty) ...[
             SizedBox(height: r.h(10)),
             Text(

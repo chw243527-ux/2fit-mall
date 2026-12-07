@@ -1550,9 +1550,45 @@ class _HomeScreenState extends State<HomeScreen>
 
   // ── PC 로컬 asset 배너 (Firestore 배너 없을 때 즉시 표시) ──
   Widget _buildPcLocalBanner(AppLocalizations loc) {
-    return const VideoBannerWidget(
-      videoUrl: 'assets/images/banner_video.mp4',
-      thumbnailUrl: 'assets/images/banner_custom_fit.jpg',
+    return GestureDetector(
+      onTap: () => widget.onNavigate?.call(1),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(
+            color: Colors.white,
+            child: Image.asset(
+              'assets/images/nextr_sportswear_marketing_banner.png',
+              fit: BoxFit.contain,
+              width: double.infinity,
+              height: double.infinity,
+            ),
+          ),
+          Positioned(
+            left: 84,
+            bottom: 58,
+            child: ElevatedButton.icon(
+              onPressed: () => widget.onNavigate?.call(1),
+              icon: const Icon(Icons.arrow_forward_rounded, size: 20),
+              label: const Text('제작 사양 확인하기'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                elevation: 4,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
+                shape: const StadiumBorder(),
+                textStyle: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -3339,21 +3375,61 @@ class _HomeScreenState extends State<HomeScreen>
         : _withEliteOrderBanner(bannerProv.activeBanners);
     final mq = MediaQuery.of(context);
     final screenW = mq.size.width;
-    // ── 배너 높이: 모바일은 예시 화면처럼 정사각형, 태블릿은 16:9 ──
-    // 모바일에서 배너가 화면 너비와 거의 같은 높이로 보여 이미지와
-    // 핵심 디자인이 충분히 노출되도록 합니다. 이미지와 영상은 배너
-    // 영역을 가득 채우고, 원본 비율이 다르면 중앙 기준으로 크롭합니다.
+    // ── 배너 높이: 모바일은 시안형 라운드 이미지 배너, 태블릿/PC는 16:9 ──
+    // 모바일 fallback 자산(2880x3372)의 원본 비율을 유지해 흰색 여백,
+    // 라운드 이미지, 하단 메시지가 잘리지 않도록 합니다.
     final isMobile = screenW < kMobileBreakpoint;
-    final bannerH = isMobile ? screenW : screenW * 9 / 16;
+    final bannerH = isMobile ? screenW * 3372 / 2880 : screenW * 9 / 16;
 
-    // Firestore 배너가 없을 때는 로컬 asset 동영상만 표시
+    // Firestore 배너가 없을 때는 제작 사양 안내용 로컬 마케팅 배너를 표시합니다.
     if (activeBanners.isEmpty) {
       return SizedBox(
         width: double.infinity,
         height: bannerH,
-        child: const VideoBannerWidget(
-          videoUrl: 'assets/images/banner_video.mp4',
-          thumbnailUrl: 'assets/images/banner_custom_fit.jpg',
+        child: GestureDetector(
+          onTap: () => widget.onNavigate?.call(1),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ColoredBox(
+                color: Colors.white,
+                child: Image.asset(
+                  isMobile
+                      ? 'assets/images/nextr_sportswear_marketing_banner_mobile.png'
+                      : 'assets/images/nextr_sportswear_marketing_banner.png',
+                  fit: BoxFit.contain,
+                  width: double.infinity,
+                  height: double.infinity,
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 18,
+                child: Center(
+                  child: ElevatedButton.icon(
+                    onPressed: () => widget.onNavigate?.call(1),
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                    label: const Text('제작 사양 확인하기'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 3,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 22,
+                        vertical: 13,
+                      ),
+                      shape: const StadiumBorder(),
+                      textStyle: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }

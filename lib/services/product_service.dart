@@ -1540,6 +1540,7 @@ class ProductService {
             .map(
               (item) => <String, dynamic>{
                 'imageUrl': item['imageUrl']?.toString() ?? '',
+                'title': item['title']?.toString() ?? '',
                 'description': item['description']?.toString() ?? '',
               },
             )

@@ -38,6 +38,7 @@ import '../../widgets/group_order_pdf_preview.dart';
 import '../../widgets/team_gallery_admin.dart';
 import '../auth/login_screen.dart';
 import '../home/home_screen.dart';
+import '../products/product_detail_screen.dart';
 import '../chat/chat_screen.dart';
 import 'admin_extra_tabs.dart';
 import 'admin_delivery_tab.dart';
@@ -151,7 +152,7 @@ class _AdminScreenState extends State<AdminScreen>
       'key': 'pattern_guide',
       'label': '패턴 안내',
       'number': 11,
-      'title': '싱글렛 패턴',
+      'title': '싱글렛 제작사양안내',
       'description': 'A TYPE과 B TYPE 패턴 및 남성·여성 정면·후면 구성을 확인해 주세요.',
       'icon': Icons.design_services_rounded,
     },
@@ -180,9 +181,49 @@ class _AdminScreenState extends State<AdminScreen>
       'icon': Icons.account_tree_rounded,
     },
     {
+      'key': 'quick_spec_guide',
+      'label': '원단 비교',
+      'number': 15,
+      'title': '원단 무게 한눈에 비교',
+      'description': '원단 무게별 착용감과 활용도를 한눈에 비교해 보세요.',
+      'icon': Icons.compare_arrows_rounded,
+    },
+    {
+      'key': 'washing_guide',
+      'label': '세탁 안내',
+      'number': 16,
+      'title': '제품을 오래 입기 위한 세탁 안내',
+      'description': '상품을 오래 입기 위한 세탁 및 관리 방법을 확인해 주세요.',
+      'icon': Icons.local_laundry_service_rounded,
+    },
+    {
+      'key': 'seller_notice',
+      'label': '판매처 안내',
+      'number': 17,
+      'title': '판매처 및 이용 안내',
+      'description': '판매처 정보와 배송·교환·환불·반품 이용 안내입니다.',
+      'icon': Icons.info_outline_rounded,
+    },
+    {
+      'key': 'customer_center',
+      'label': '고객센터',
+      'number': 18,
+      'title': '고객센터',
+      'description': '상담 가능 시간과 고객센터 연락처를 확인해 주세요.',
+      'icon': Icons.support_agent_rounded,
+    },
+    {
+      'key': 'reviews_questions',
+      'label': '리뷰·문의',
+      'number': 19,
+      'title': '상품 리뷰 및 문의',
+      'description': '상품 리뷰와 상품 문의를 확인하고 상담을 이용해 주세요.',
+      'icon': Icons.rate_review_outlined,
+    },
+    {
       'key': 'delivery_notice',
       'label': '배송 안내',
-      'number': 15,
+      'number': 20,
       'title': '배송·고객센터·교환반품 안내',
       'description': '세탁, 배송, 교환·환불·반품, 고객센터, 리뷰와 상품 문의 안내입니다.',
       'icon': Icons.local_shipping_rounded,
@@ -213,6 +254,11 @@ class _AdminScreenState extends State<AdminScreen>
     'color_guide',
     'custom_process',
     'delivery_notice',
+    'quick_spec_guide',
+    'washing_guide',
+    'seller_notice',
+    'customer_center',
+    'reviews_questions',
   };
   static const _contentCatalogDocumentId = 'admin_content_catalog';
 
@@ -961,6 +1007,9 @@ class _AdminScreenState extends State<AdminScreen>
       'label': item['label']?.toString() ?? '섹션',
       'number': _parseSectionNumber(item['number'], 1),
       'title': item['title']?.toString() ?? '이름 없는 섹션',
+      'subtitle': item['subtitle']?.toString().trim().isNotEmpty == true
+          ? item['subtitle'].toString().trim()
+          : _defaultSectionSubtitle(key),
       'description': item['description']?.toString() ?? '',
       'thumbUrl': item['thumbUrl']?.toString() ?? '',
       'active': item['active'] != false,
@@ -973,6 +1022,37 @@ class _AdminScreenState extends State<AdminScreen>
         ? raw.toInt()
         : int.tryParse(raw?.toString() ?? '');
     return parsed != null && parsed > 0 ? parsed : fallback;
+  }
+
+  String _defaultSectionSubtitle(String key) {
+    switch (key) {
+      case 'singlet_hero':
+        return 'SINGLET / ROUND TEE / SLEEVELESS';
+      case 'pattern_guide':
+        return 'SINGLET PATTERN';
+      case 'fabric_guide':
+        return 'FABRIC WEIGHT';
+      case 'custom_process':
+        return 'SEWING FINISH';
+      case 'color_guide':
+        return 'COLOR GUIDE';
+      case 'size_guide':
+        return 'SIZE GUIDE';
+      case 'delivery_notice':
+        return 'CUSTOMER CARE';
+      case 'quick_spec_guide':
+        return 'QUICK SPEC GUIDE';
+      case 'washing_guide':
+        return 'WASHING TIP';
+      case 'seller_notice':
+        return 'NOTICE';
+      case 'customer_center':
+        return 'CUSTOMER CARE';
+      case 'reviews_questions':
+        return 'REVIEW / Q&A';
+      default:
+        return '';
+    }
   }
 
   IconData _sectionIconForKey(String key) {
@@ -1014,6 +1094,7 @@ class _AdminScreenState extends State<AdminScreen>
     'label': item['label'],
     'number': item['number'],
     'title': item['title'],
+    'subtitle': item['subtitle'] ?? '',
     'description': item['description'] ?? '',
     'thumbUrl': item['thumbUrl'] ?? '',
     'active': item['active'] != false,
@@ -15788,12 +15869,18 @@ class _AdminScreenState extends State<AdminScreen>
         label.contains('sleeveless');
     if (!isSportswear) return null;
     const assets = <String, String>{
-      'pattern_guide': 'assets/images/nextr_sportswear_pattern_guide.png',
-      'fabric_guide': 'assets/images/nextr_sportswear_fabric_guide.png',
-      'custom_process': 'assets/images/nextr_sportswear_sewing_guide.png',
-      'size_guide': 'assets/images/nextr_sportswear_size_guide.png',
+      'pattern_guide': 'assets/images/singlet_detail/01_pattern.png',
+      'fabric_guide': 'assets/images/singlet_detail/02_fabric_weight.png',
+      'custom_process': 'assets/images/singlet_detail/03_sewing_finish.png',
+      'quick_spec_guide': 'assets/images/singlet_detail/04_quick_spec.png',
+      'size_guide': 'assets/images/singlet_detail/05_size_guide.png',
       'color_guide': 'assets/images/nextr_sportswear_color_guide.png',
-      'delivery_notice': 'assets/images/nextr_sportswear_delivery_notice.png',
+      'washing_guide': 'assets/images/singlet_detail/06_washing_tip.png',
+      'seller_notice': 'assets/images/singlet_detail/07_seller_notice.png',
+      'customer_center': 'assets/images/singlet_detail/08_customer_center.png',
+      'reviews_questions':
+          'assets/images/singlet_detail/09_reviews_questions.png',
+      'delivery_notice': 'assets/images/singlet_detail/07_seller_notice.png',
     };
     return assets[key];
   }
@@ -15934,7 +16021,7 @@ class _AdminScreenState extends State<AdminScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '섹션 이미지 관리',
+                          '상세페이지 섹션 관리',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -15942,7 +16029,7 @@ class _AdminScreenState extends State<AdminScreen>
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          '상품별 섹션 이미지 관리',
+                          '고객 화면과 동일하게 확인하고 바로 수정',
                           style: TextStyle(
                             fontSize: 10,
                             color: AppColors.textSecondary,
@@ -15953,6 +16040,20 @@ class _AdminScreenState extends State<AdminScreen>
                     ),
                   ),
                   const SizedBox(width: 6),
+                  if (selectedProduct != null)
+                    IconButton(
+                      tooltip: '고객용 상세페이지 미리보기',
+                      onPressed: () => _openSectionDetailPreview(
+                        selectedProduct,
+                      ),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.accentSoft,
+                        foregroundColor: AppColors.primary,
+                        padding: const EdgeInsets.all(8),
+                      ),
+                      icon: const Icon(Icons.visibility_rounded, size: 18),
+                    ),
+                  const SizedBox(width: 4),
                   // 섹션 추가 버튼
                   ElevatedButton.icon(
                     onPressed: () => _showAddSectionDialog(),
@@ -16195,20 +16296,24 @@ class _AdminScreenState extends State<AdminScreen>
                               sectionNumber: (sec['number'] ?? i + 1)
                                   .toString(),
                               sectionTitle: sec['title'] as String,
+                              sectionSubtitle:
+                                  (sec['subtitle'] as String?) ?? '',
                               sectionDescription:
                                   (sec['description'] as String?) ?? '',
                               icon: sec['icon'] as IconData,
                               images: imgs,
                               product: selectedProduct,
                               onUpdated: () => setState(() {}),
-                              onSaveSettings: (number, title, description) =>
-                                  _saveSectionSettingsByKey(
-                                    key,
-                                    selectedProduct.id,
-                                    number,
-                                    title,
-                                    description,
-                                  ),
+                              onSaveSettings:
+                                  (number, title, subtitle, description) =>
+                                      _saveSectionSettingsByKey(
+                                        key,
+                                        selectedProduct.id,
+                                        number,
+                                        title,
+                                        subtitle,
+                                        description,
+                                      ),
                               onMoveUp: () => _moveSectionByKey(key, -1),
                               onMoveDown: () => _moveSectionByKey(key, 1),
                               onArchive: () => _confirmDeleteSectionByKey(key),
@@ -16220,6 +16325,18 @@ class _AdminScreenState extends State<AdminScreen>
                   ),
           ),
       ],
+    );
+  }
+
+  void _openSectionDetailPreview(ProductModel product) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProductDetailScreen(
+          product: product,
+          groupOrderContext: product.isGroupOnly || product.isGroup,
+          fromGroupOrderCatalog: product.isGroupOnly || product.isGroup,
+        ),
+      ),
     );
   }
 
@@ -16526,6 +16643,7 @@ class _AdminScreenState extends State<AdminScreen>
     String productId,
     String number,
     String title,
+    String subtitle,
     String description,
   ) async {
     final index = _customSectionIndex(key);
@@ -16540,6 +16658,7 @@ class _AdminScreenState extends State<AdminScreen>
           _customSections[createdIndex] = {
             ..._customSections[createdIndex],
             'number': parsedNumber,
+            'subtitle': subtitle.trim(),
           };
         });
         await _persistContentCatalogs();
@@ -16557,6 +16676,7 @@ class _AdminScreenState extends State<AdminScreen>
         ..._customSections[index],
         'number': parsedNumber,
         'title': trimmedTitle,
+        'subtitle': subtitle.trim(),
         'description': description.trim(),
       };
     });
@@ -19214,12 +19334,18 @@ class _AdminSectionCard extends StatefulWidget {
   final String sectionLabel;
   final String sectionNumber;
   final String sectionTitle;
+  final String sectionSubtitle;
   final String sectionDescription;
   final IconData icon;
   final List<String> images;
   final ProductModel product;
   final VoidCallback onUpdated;
-  final Future<void> Function(String number, String title, String description)?
+  final Future<void> Function(
+    String number,
+    String title,
+    String subtitle,
+    String description,
+  )?
   onSaveSettings;
   final VoidCallback? onMoveUp;
   final VoidCallback? onMoveDown;
@@ -19230,6 +19356,7 @@ class _AdminSectionCard extends StatefulWidget {
     required this.sectionLabel,
     required this.sectionNumber,
     required this.sectionTitle,
+    this.sectionSubtitle = '',
     this.sectionDescription = '',
     required this.icon,
     required this.images,
@@ -19251,6 +19378,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
   bool _isSavingCardItems = false;
   final _urlCtrl = TextEditingController();
   late final TextEditingController _titleCtrl;
+  late final TextEditingController _subtitleCtrl;
   late final TextEditingController _descriptionCtrl;
   late final TextEditingController _numberCtrl;
   final List<Map<String, String>> _cardItems = [];
@@ -19265,6 +19393,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
   void dispose() {
     _urlCtrl.dispose();
     _titleCtrl.dispose();
+    _subtitleCtrl.dispose();
     _descriptionCtrl.dispose();
     _numberCtrl.dispose();
     super.dispose();
@@ -19534,6 +19663,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
   void initState() {
     super.initState();
     _titleCtrl = TextEditingController(text: widget.sectionTitle);
+    _subtitleCtrl = TextEditingController(text: widget.sectionSubtitle);
     _numberCtrl = TextEditingController(text: widget.sectionNumber);
     _descriptionCtrl = TextEditingController(
       text:
@@ -19547,6 +19677,20 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
   @override
   void didUpdateWidget(covariant _AdminSectionCard oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.sectionTitle != widget.sectionTitle) {
+      _titleCtrl.text = widget.sectionTitle;
+    }
+    if (oldWidget.sectionSubtitle != widget.sectionSubtitle) {
+      _subtitleCtrl.text = widget.sectionSubtitle;
+    }
+    if (oldWidget.sectionDescription != widget.sectionDescription) {
+      _descriptionCtrl.text =
+          widget.product.sectionDescriptions[widget.sectionKey] ??
+          widget.sectionDescription;
+    }
+    if (oldWidget.sectionNumber != widget.sectionNumber) {
+      _numberCtrl.text = widget.sectionNumber;
+    }
     if (oldWidget.product.id != widget.product.id ||
         oldWidget.sectionKey != widget.sectionKey) {
       _loadImageLayout();
@@ -19600,6 +19744,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
         if (item is! Map) continue;
         _cardItems.add({
           'imageUrl': item['imageUrl']?.toString() ?? '',
+          'title': item['title']?.toString() ?? '',
           'description': item['description']?.toString() ?? '',
         });
       }
@@ -19799,8 +19944,11 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                 onPressed: _isSavingCardItems
                     ? null
                     : () => setState(
-                        () =>
-                            _cardItems.add({'imageUrl': '', 'description': ''}),
+                        () => _cardItems.add({
+                          'imageUrl': '',
+                          'title': '',
+                          'description': '',
+                        }),
                       ),
                 icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
                 label: const Text('원형 추가'),
@@ -19855,21 +20003,41 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: TextFormField(
-                      initialValue: item['description'],
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        labelText: '항목 ${index + 1} 설명',
-                        hintText: '예: 통기성 메쉬 원단, 앞면 로고 위치 등',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                    child: Column(
+                      children: [
+                        TextFormField(
+                          initialValue: item['title'],
+                          decoration: InputDecoration(
+                            labelText: '항목 ${index + 1} 제목',
+                            hintText: '예: 통기성 메쉬 원단',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 9,
+                            ),
+                          ),
+                          onChanged: (value) => item['title'] = value,
                         ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 9,
+                        const SizedBox(height: 6),
+                        TextFormField(
+                          initialValue: item['description'],
+                          maxLines: 3,
+                          decoration: InputDecoration(
+                            labelText: '항목 ${index + 1} 설명',
+                            hintText: '예: 앞면 로고 위치와 착용 특징을 입력하세요.',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 9,
+                            ),
+                          ),
+                          onChanged: (value) => item['description'] = value,
                         ),
-                      ),
-                      onChanged: (value) => item['description'] = value,
+                      ],
                     ),
                   ),
                   IconButton(
@@ -20424,6 +20592,16 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                   ),
                   const SizedBox(height: 8),
                   TextField(
+                    controller: _subtitleCtrl,
+                    maxLines: 1,
+                    decoration: const InputDecoration(
+                      labelText: '작은 제목 / 영문 부제목',
+                      hintText: '예: SINGLET PATTERN, FABRIC WEIGHT',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
                     controller: _descriptionCtrl,
                     maxLines: 3,
                     decoration: const InputDecoration(
@@ -20441,6 +20619,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                           : () => widget.onSaveSettings!(
                               _numberCtrl.text,
                               _titleCtrl.text,
+                              _subtitleCtrl.text,
                               _descriptionCtrl.text,
                             ),
                       icon: const Icon(Icons.save_rounded, size: 16),
