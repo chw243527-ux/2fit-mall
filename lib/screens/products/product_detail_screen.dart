@@ -73,10 +73,35 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         (haystack.contains('싱글렛') || haystack.contains('singlet'));
   }
 
+  /// 판매자 상담 후 결제하는 상의 카테고리의 공통 주문 안내 이미지입니다.
+  bool _isGroupOrderGuideProduct(ProductModel product) {
+    final label = [
+      product.name,
+      product.category,
+      product.middleCategory,
+      product.subCategory,
+    ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    return label.contains('싱글렛') ||
+        label.contains('singlet') ||
+        label.contains('라운드티') ||
+        label.contains('roundtee') ||
+        label.contains('roundt-shirt') ||
+        label.contains('roundtshirt') ||
+        label.contains('나시') ||
+        label.contains('민소매') ||
+        label.contains('sleeveless');
+  }
+
   static const _seamlessPatternAsset =
       'assets/images/nextr_seamless_uniform_pattern.png';
   static const _singletColorChangeGuideAsset =
       'assets/images/nextr_color_change_guide_4x5.webp';
+  static const _groupOrderGuideAsset =
+      'assets/images/nextr_group_order_guide.png';
+  static const _fabricConstructionGuideAsset =
+      'assets/images/nextr_fabric_construction_guide.png';
+  static const _fabricConstructionGuideMobileAsset =
+      'assets/images/nextr_fabric_construction_guide_mobile.png';
 
   /// 상품명·분류·소재·설명에 심리스 표기가 있는 상품만 유니폼 패턴
   /// 기본 이미지를 적용합니다.
@@ -1677,6 +1702,45 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   Widget _buildAiImageNoticeBanner() {
     final isMobile = MediaQuery.sizeOf(context).width < 600;
     return StoreNoticeCard(compact: isMobile);
+  }
+
+  /// 싱글렛·라운드티·나시 상세페이지에서 디자인 이미지보다 먼저 보여주는
+  /// 판매자 상담 및 결제 진행 안내 이미지입니다.
+  Widget _buildGroupOrderGuideImage() {
+    final r = Responsive.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(r.w(16), r.h(8), r.w(16), r.h(18)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.asset(
+          _groupOrderGuideAsset,
+          width: double.infinity,
+          fit: BoxFit.contain,
+          semanticLabel: '싱글렛 라운드티 나시 단체주문 진행 안내',
+        ),
+      ),
+    );
+  }
+
+  /// 싱글렛·라운드티·나시 상세페이지의 제작사양·색상코드·사이즈·
+  /// 세탁 및 이용 안내를 하나의 긴 안내 이미지로 표시합니다.
+  Widget _buildFabricConstructionGuideImage() {
+    final r = Responsive.of(context);
+    final isMobile = MediaQuery.sizeOf(context).width < 600;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(r.w(16), r.h(8), r.w(16), r.h(18)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.asset(
+          isMobile
+              ? _fabricConstructionGuideMobileAsset
+              : _fabricConstructionGuideAsset,
+          width: double.infinity,
+          fit: BoxFit.contain,
+          semanticLabel: '싱글렛 제작사양과 사이즈 및 이용 안내',
+        ),
+      ),
+    );
   }
 
   // ══ 모바일: 메인이미지 아래 디자인 이미지 배너 ══
@@ -5552,7 +5616,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   title,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: AppColors.primary,
                     fontSize: r.sp(22),
                     fontWeight: FontWeight.w900,
                     height: 1.15,
@@ -5589,17 +5653,17 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         width: r.w(116),
                         height: r.w(116),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F2),
-                          borderRadius: BorderRadius.circular(5),
+                          color: const Color(0xFFF3F7F8),
+                          borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: const Color(0xFFDDE36A),
-                            width: 2,
+                            color: AppColors.primary.withValues(alpha: 0.32),
+                            width: 1.5,
                           ),
-                          boxShadow: const [
+                          boxShadow: [
                             BoxShadow(
-                              color: Color(0x1A7D8520),
+                              color: AppColors.primary.withValues(alpha: 0.10),
                               blurRadius: 8,
-                              offset: Offset(0, 3),
+                              offset: const Offset(0, 3),
                             ),
                           ],
                         ),
@@ -5613,7 +5677,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             : NetImage(
                                 imageUrl,
                                 fit: BoxFit.cover,
-                                backgroundColor: const Color(0xFFF5F5F2),
+                                backgroundColor: const Color(0xFFF3F7F8),
                               ),
                       ),
                       SizedBox(width: r.w(14)),
@@ -5623,18 +5687,27 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             horizontal: r.w(14),
                             vertical: r.h(12),
                           ),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFFCFCF8),
-                            border: Border(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FBFC),
+                            border: const Border(
                               left: BorderSide(
-                                color: Color(0xFFC6D900),
-                                width: 4,
+                                color: AppColors.primary,
+                                width: 3,
                               ),
-                              top: BorderSide(color: Color(0xFF252525)),
-                              right: BorderSide(color: Color(0xFF252525)),
-                              bottom: BorderSide(color: Color(0xFF252525)),
+                              top: BorderSide(color: Color(0xFFD7E2E6)),
+                              right: BorderSide(color: Color(0xFFD7E2E6)),
+                              bottom: BorderSide(color: Color(0xFFD7E2E6)),
                             ),
-                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(8),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.03),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -6585,16 +6658,29 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         .where((key) => key != 's6' && !runflexOrder.contains(key))
         .toList();
     final orderedKeys = <String>[...runflexOrder, ...registeredKeys];
-    final sections = orderedKeys
+    final visibleKeys = orderedKeys
         .where(
           (key) =>
               !_sectionCatalogConfigured ||
               _activeSectionKeys.contains(key) ||
               (key == 'pattern_guide' && _isSeamlessProduct(product)),
         )
-        .map((key) => _buildManagedOnlySection(key, isAdmin))
-        .whereType<Widget>()
         .toList();
+    final sections = <Widget>[];
+    var insertedGuide = false;
+    for (final key in visibleKeys) {
+      if (key == 'design' && _isGroupOrderGuideProduct(product)) {
+        sections.add(_buildGroupOrderGuideImage());
+        sections.add(_buildFabricConstructionGuideImage());
+        insertedGuide = true;
+      }
+      final section = _buildManagedOnlySection(key, isAdmin);
+      if (section != null) sections.add(section);
+    }
+    if (!insertedGuide && _isGroupOrderGuideProduct(product)) {
+      sections.insert(0, _buildGroupOrderGuideImage());
+      sections.insert(1, _buildFabricConstructionGuideImage());
+    }
 
     if (sections.isEmpty) {
       return _buildManagedOnlyEditorial(product, isAdmin);
@@ -6693,7 +6779,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     if (!isAdmin && !_sectionCatalogLoaded) {
       return const SizedBox.shrink();
     }
-    final sections = _sectionOrder
+    final visibleKeys = _sectionOrder
         .where((key) => key != 's6') // 사이즈표는 별도 공통 영역에서 유지
         .where(
           (key) =>
@@ -6701,9 +6787,22 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               _activeSectionKeys.contains(key) ||
               (key == 'pattern_guide' && _isSeamlessProduct(product)),
         )
-        .map((key) => _buildManagedOnlySection(key, isAdmin))
-        .whereType<Widget>()
         .toList();
+    final sections = <Widget>[];
+    var insertedGuide = false;
+    for (final key in visibleKeys) {
+      if (key == 'design' && _isGroupOrderGuideProduct(product)) {
+        sections.add(_buildGroupOrderGuideImage());
+        sections.add(_buildFabricConstructionGuideImage());
+        insertedGuide = true;
+      }
+      final section = _buildManagedOnlySection(key, isAdmin);
+      if (section != null) sections.add(section);
+    }
+    if (!insertedGuide && _isGroupOrderGuideProduct(product)) {
+      sections.insert(0, _buildGroupOrderGuideImage());
+      sections.insert(1, _buildFabricConstructionGuideImage());
+    }
 
     if (sections.isEmpty) return const SizedBox.shrink();
     return Column(
