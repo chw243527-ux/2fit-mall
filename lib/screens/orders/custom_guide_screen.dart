@@ -36,7 +36,7 @@ class CustomGuideScreen extends StatelessWidget {
                 _step(
                   1,
                   '단체주문 상품 선택',
-                  '등록된 단체주문 상품을 선택합니다. 단체주문은 최소 5장 이상부터 가능합니다. 싱글렛·라운드티는 판매자 상담 후 결제하고, 그 외 카테고리는 쇼핑몰에서 주문서 작성 후 바로 결제합니다.',
+                  '등록된 단체주문 상품을 선택합니다. 단체 주문은 최소 5장부터 가능합니다. 싱글렛·라운드티는 판매자 상담 후 결제하고, 그 외 카테고리는 쇼핑몰에서 주문서 작성 후 바로 결제합니다.',
                 ),
                 _step(
                   2,
@@ -46,7 +46,7 @@ class CustomGuideScreen extends StatelessWidget {
                 _step(
                   3,
                   '카테고리별 주문 진행',
-                  '싱글렛·라운드티는 주문서 작성 후 다운로드하여 카카오채널로 전달합니다. 싱글렛·라운드티를 제외한 카테고리는 쇼핑몰 내부 주문서 작성 후 바로 결제합니다.',
+                  '싱글렛·라운드티는 주문서 작성 후 파일을 다운로드해 카카오채널로 전달합니다. 그 외 카테고리는 쇼핑몰에서 주문서를 작성한 뒤 바로 결제합니다.',
                 ),
                 _step(
                   4,
@@ -56,17 +56,17 @@ class CustomGuideScreen extends StatelessWidget {
                 _step(
                   5,
                   '상담완료 및 결제',
-                  '싱글렛·라운드티는 관리자가 상담완료로 변경하면 결제링크가 생성됩니다. 구매자는 카카오채널로 받은 링크 또는 마이페이지의 카드 결제하기 버튼으로 토스 결제를 진행합니다. 연락처가 회원 정보와 일치하면 결제 전 주문이 마이페이지에 표시됩니다.',
+                  '싱글렛·라운드티는 관리자가 상담 완료로 변경하면 결제 링크가 생성됩니다. 구매자는 카카오채널로 받은 링크 또는 마이페이지의 카드 결제하기 버튼으로 토스 결제를 진행합니다. 연락처가 회원 정보와 일치하면 결제 전 주문이 마이페이지에 표시됩니다.',
                 ),
                 _step(
                   6,
                   '결제 확인 및 디자인 수정중',
-                  '결제가 완료되면 결제 상태는 결제완료로 기록됩니다. 싱글렛·라운드티는 관리자가 결제를 확인한 후 주문 상태와 상담 상태를 디자인 수정중으로 직접 변경합니다. 이때부터 디자인 검토가 시작되어 주문취소가 불가합니다.',
+                  '결제가 완료되면 결제 상태는 결제 완료로 기록됩니다. 싱글렛·라운드티는 관리자가 결제를 확인한 후 주문 상태와 상담 상태를 디자인 수정 중으로 직접 변경합니다. 이때부터 디자인 검토가 시작되어 주문 취소가 불가합니다.',
                 ),
                 _step(
                   7,
                   '디자인 검토 및 수정',
-                  '판매자가 주문서와 디자인 요구사항을 확인해 제작용 디자인을 준비합니다. 디자인 수정은 1차와 2차를 포함해 최대 2회까지 가능하며, 최종 디자인이 확정되면 제작을 시작합니다.',
+                  '마이페이지에서 디자인 수정을 누르면 카카오채널로 연결됩니다. 카카오채널에서 수정 요청 내용을 전달해 주세요. 디자인 수정은 최대 2회까지 가능하며, 최종 디자인이 확정되면 제작을 시작합니다.',
                 ),
                 _step(
                   8,
@@ -76,12 +76,12 @@ class CustomGuideScreen extends StatelessWidget {
                 _step(
                   9,
                   '배송 준비 및 구매확정',
-                  '제작 완료 후 검수·포장하여 발송합니다. 주문 상태는 제작·준비 중 → 배송 중 → 배송 완료로 변경되며, 운송장번호가 등록되면 마이페이지에서 배송조회가 가능합니다. 상품 수령 후 구매확정을 진행합니다.',
+                  '제작 완료 후 검수·포장하여 발송합니다. 주문 상태는 제작·준비 중 → 배송 중 → 배송 완료로 변경되며, 운송장 번호가 등록되면 마이페이지에서 배송 조회가 가능합니다. 상품 수령 후 구매 확정을 진행합니다.',
                 ),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(4, 0, 4, 0),
                   child: Text(
-                    '※ 색상 변경은 무료이며 심리스 등 별도 유료 옵션만 최종 금액에 반영됩니다. 디자인 수정은 최대 2회까지 가능합니다.',
+                    '※ 색상 변경은 무료이며, 심리스 등 별도 유료 옵션만 최종 금액에 반영됩니다. 디자인 수정은 최대 2회까지 가능합니다.',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -257,6 +257,18 @@ class CustomGuideScreen extends StatelessWidget {
   }
 
   Widget _step(int number, String title, String description) {
+    final icon = switch (number) {
+      1 => Icons.shopping_cart_outlined,
+      2 => Icons.forum_outlined,
+      3 => Icons.check_circle_outline_rounded,
+      4 => Icons.edit_note_rounded,
+      5 => Icons.design_services_outlined,
+      6 => Icons.precision_manufacturing_outlined,
+      7 => Icons.rate_review_outlined,
+      8 => Icons.factory_outlined,
+      9 => Icons.local_shipping_outlined,
+      _ => Icons.info_outline_rounded,
+    };
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -267,16 +279,22 @@ class CustomGuideScreen extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 14,
-            backgroundColor: AppColors.primary,
-            child: Text(
-              '$number',
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
+          Column(
+            children: [
+              CircleAvatar(
+                radius: 14,
+                backgroundColor: AppColors.primary,
+                child: Text(
+                  '$number',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(height: 7),
+              Icon(icon, size: 19, color: AppColors.primary),
+            ],
           ),
           const SizedBox(width: 12),
           Expanded(

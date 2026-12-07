@@ -3096,7 +3096,7 @@ class _PcOrderCard extends StatelessWidget {
                   btns.add(
                     _ActionBtn(
                       icon: Icons.edit_note_rounded,
-                      label: context.loc.t('디자인 수정 요청', '디자인 수정 요청'),
+                      label: context.loc.t('디자인 수정\n카카오채널', '디자인 수정\n카카오채널'),
                       color: AppColors.accentStrong,
                       badge: '${order.remainingDesignRevisions}회',
                       onTap: order.canRequestDesignRevision
@@ -6419,7 +6419,7 @@ class _MobileOrderCard extends StatelessWidget {
                   row2.add(
                     _ActionBtn(
                       icon: Icons.edit_note_rounded,
-                      label: context.loc.t('디자인 수정 요청', '디자인 수정 요청'),
+                      label: context.loc.t('디자인 수정\n카카오채널', '디자인 수정\n카카오채널'),
                       color: AppColors.accentStrong,
                       badge: '${order.remainingDesignRevisions}회',
                       onTap: order.canRequestDesignRevision
