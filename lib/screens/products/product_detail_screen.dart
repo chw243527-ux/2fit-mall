@@ -7065,7 +7065,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => _openKakaoChannelInquiry(product),
-                    icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
+                    icon: const Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 17,
+                    ),
                     label: const Text('카카오채널 상담'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.textPrimary,
@@ -7107,10 +7110,14 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           .map(
             (choice) => Expanded(
               child: Container(
-                margin: EdgeInsets.only(right: choice == choices.last ? 0 : r.w(7)),
+                margin: EdgeInsets.only(
+                  right: choice == choices.last ? 0 : r.w(7),
+                ),
                 padding: EdgeInsets.only(top: r.h(9)),
                 decoration: const BoxDecoration(
-                  border: Border(top: BorderSide(color: AppColors.accent, width: 2)),
+                  border: Border(
+                    top: BorderSide(color: AppColors.accent, width: 2),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

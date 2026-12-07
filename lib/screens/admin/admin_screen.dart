@@ -16043,9 +16043,8 @@ class _AdminScreenState extends State<AdminScreen>
                   if (selectedProduct != null)
                     IconButton(
                       tooltip: '고객용 상세페이지 미리보기',
-                      onPressed: () => _openSectionDetailPreview(
-                        selectedProduct,
-                      ),
+                      onPressed: () =>
+                          _openSectionDetailPreview(selectedProduct),
                       style: IconButton.styleFrom(
                         backgroundColor: AppColors.accentSoft,
                         foregroundColor: AppColors.primary,
