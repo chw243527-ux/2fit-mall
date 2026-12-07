@@ -3376,10 +3376,10 @@ class _HomeScreenState extends State<HomeScreen>
     final mq = MediaQuery.of(context);
     final screenW = mq.size.width;
     // ── 배너 높이: 모바일은 시안형 라운드 이미지 배너, 태블릿/PC는 16:9 ──
-    // 모바일 fallback 자산(2880x3372)의 원본 비율을 유지해 흰색 여백,
+    // 모바일 fallback 자산(2640x3136)의 원본 비율을 유지해 흰색 여백,
     // 라운드 이미지, 하단 메시지가 잘리지 않도록 합니다.
     final isMobile = screenW < kMobileBreakpoint;
-    final bannerH = isMobile ? screenW * 3372 / 2880 : screenW * 9 / 16;
+    final bannerH = isMobile ? screenW * 3136 / 2640 : screenW * 9 / 16;
 
     // Firestore 배너가 없을 때는 제작 사양 안내용 로컬 마케팅 배너를 표시합니다.
     if (activeBanners.isEmpty) {
@@ -3395,7 +3395,7 @@ class _HomeScreenState extends State<HomeScreen>
                 color: Colors.white,
                 child: Image.asset(
                   isMobile
-                      ? 'assets/images/nextr_sportswear_marketing_banner_mobile.png'
+                      ? 'assets/images/nextr_sportswear_marketing_banner_mobile_filled.png'
                       : 'assets/images/nextr_sportswear_marketing_banner.png',
                   fit: BoxFit.contain,
                   width: double.infinity,
@@ -3405,23 +3405,26 @@ class _HomeScreenState extends State<HomeScreen>
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: 18,
+                bottom: 14,
                 child: Center(
                   child: ElevatedButton.icon(
                     onPressed: () => widget.onNavigate?.call(1),
-                    icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 15),
                     label: const Text('제작 사양 확인하기'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       elevation: 3,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 22,
-                        vertical: 13,
+                        horizontal: 17,
+                        vertical: 9,
                       ),
                       shape: const StadiumBorder(),
                       textStyle: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
