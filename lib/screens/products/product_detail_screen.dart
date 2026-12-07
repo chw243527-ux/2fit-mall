@@ -1883,6 +1883,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   /// 싱글렛·라운드티·나시 상세페이지에서 디자인 이미지보다 먼저 보여주는
   /// 판매자 상담 및 결제 진행 안내 이미지입니다.
+  // ignore: unused_element
   Widget _buildGroupOrderGuideImage() {
     final r = Responsive.of(context);
     return Padding(
@@ -1901,6 +1902,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   /// 싱글렛·라운드티·나시 상세페이지의 제작사양·색상코드·사이즈·
   /// 세탁 및 이용 안내를 하나의 긴 안내 이미지로 표시합니다.
+  // ignore: unused_element
   Widget _buildFabricConstructionGuideImage() {
     final r = Responsive.of(context);
     final isMobile = MediaQuery.sizeOf(context).width < 600;
@@ -6866,7 +6868,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       return _buildManagedOnlyEditorial(product, isAdmin);
     }
 
-    final r = Responsive.of(context);
     final description = product.description.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -10013,6 +10014,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   Widget _buildShippingReturnNotice(ProductModel product) {
     final r = Responsive.of(context);
     final isGroup = _isGroupOrderProduct(product);
+    final isSportswear = _isGroupOrderGuideProduct(product);
     final preparation = isGroup
         ? '주문 확정 후 제작·검수, 14~21일 소요'
         : '재고에 따라 2일에서 7일 소요';
@@ -11402,6 +11404,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   /// 첨부된 NEXTR 사이즈 측정표를 사용할 상품군입니다.
   /// 싱글렛 상의와 2.5부·5부 하의 상세페이지에만 적용하고,
   /// 그 외 상품은 기존 앱 내 사이즈표를 유지합니다.
+  // ignore: unused_element
   bool _usesAttachedSingletSizeGuide(ProductModel p) {
     final label = '${p.category} ${p.middleCategory} ${p.subCategory} ${p.name}'
         .toLowerCase()
@@ -11421,6 +11424,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         bottomLength.contains('5부');
   }
 
+  // ignore: unused_element
   Widget _buildAttachedSingletSizeGuide() {
     final r = Responsive.of(context);
     return Semantics(
