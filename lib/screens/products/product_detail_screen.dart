@@ -120,20 +120,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   };
 
   static const _sportswearSectionDescriptions = <String, String>{
-    'singlet_hero':
-        '싱글렛·라운드티·나시의 앞면과 뒷면, 착용 목적과 주문 전 확인사항을 안내합니다.',
+    'singlet_hero': '싱글렛·라운드티·나시의 앞면과 뒷면, 착용 목적과 주문 전 확인사항을 안내합니다.',
     'fabric_guide':
         '원단 무게에 따라 두께와 질감, 비침과 착용감이 달라집니다. 이미지를 확대해 원단 차이를 확인할 수 있습니다.',
-    'pattern_guide':
-        'A TYPE과 B TYPE 패턴을 비교하고 남성·여성 정면과 후면 구성을 확인해 주세요.',
-    'size_guide':
-        '색상코드 안내 후 사이즈 측정표와 신체 치수 측정 방법을 확인해 주세요.',
+    'pattern_guide': 'A TYPE과 B TYPE 패턴을 비교하고 남성·여성 정면과 후면 구성을 확인해 주세요.',
+    'size_guide': '색상코드 안내 후 사이즈 측정표와 신체 치수 측정 방법을 확인해 주세요.',
     'color_guide':
         '원하는 색상과 색상코드를 상담 시 함께 전달해 주세요. 모니터 환경에 따라 실제 색상은 달라질 수 있습니다.',
-    'custom_process':
-        '일반봉제와 심리스 봉제 마감의 차이를 확인하고 상품에 맞는 제작 방식을 선택할 수 있습니다.',
-    'delivery_notice':
-        '세탁, 배송, 교환·환불·반품, 고객센터, 상품 리뷰와 문의 이용 안내를 확인해 주세요.',
+    'custom_process': '일반봉제와 심리스 봉제 마감의 차이를 확인하고 상품에 맞는 제작 방식을 선택할 수 있습니다.',
+    'delivery_notice': '세탁, 배송, 교환·환불·반품, 고객센터, 상품 리뷰와 문의 이용 안내를 확인해 주세요.',
   };
   static const _sportswearSectionTitles = <String, String>{
     'singlet_hero': '싱글렛·라운드티·나시 안내',
@@ -149,6 +144,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     if (!_isGroupOrderGuideProduct(product)) return '';
     return _sportswearSectionDescriptions[key] ?? '';
   }
+
   static const _fabricConstructionGuideAsset =
       'assets/images/nextr_fabric_construction_guide.png';
   static const _fabricConstructionGuideMobileAsset =
@@ -868,9 +864,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('신체 둘레 측정 안내', style: TextStyle(fontSize: r.sp(20), fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+        Text(
+          '신체 둘레 측정 안내',
+          style: TextStyle(
+            fontSize: r.sp(20),
+            fontWeight: FontWeight.w900,
+            color: AppColors.textPrimary,
+          ),
+        ),
         SizedBox(height: r.h(6)),
-        Text('줄자를 옷이 아닌 몸에 한 바퀴 둘러 측정해 주세요.', style: TextStyle(fontSize: r.sp(12), color: AppColors.textSecondary, height: 1.55)),
+        Text(
+          '줄자를 옷이 아닌 몸에 한 바퀴 둘러 측정해 주세요.',
+          style: TextStyle(
+            fontSize: r.sp(12),
+            color: AppColors.textSecondary,
+            height: 1.55,
+          ),
+        ),
         SizedBox(height: r.h(17)),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -879,21 +889,51 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             return Wrap(
               spacing: gap,
               runSpacing: r.h(17),
-              children: measurements.map((item) => SizedBox(
-                width: width,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(item.$1, style: TextStyle(fontSize: r.sp(11), fontWeight: FontWeight.w900, color: AppColors.accent)),
-                    SizedBox(width: r.w(9)),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(item.$2, style: TextStyle(fontSize: r.sp(14), fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
-                      SizedBox(height: r.h(4)),
-                      Text(item.$3, style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary, height: 1.45)),
-                    ])),
-                  ],
-                ),
-              )).toList(),
+              children: measurements
+                  .map(
+                    (item) => SizedBox(
+                      width: width,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.$1,
+                            style: TextStyle(
+                              fontSize: r.sp(11),
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.accent,
+                            ),
+                          ),
+                          SizedBox(width: r.w(9)),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.$2,
+                                  style: TextStyle(
+                                    fontSize: r.sp(14),
+                                    fontWeight: FontWeight.w900,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                SizedBox(height: r.h(4)),
+                                Text(
+                                  item.$3,
+                                  style: TextStyle(
+                                    fontSize: r.sp(11),
+                                    color: AppColors.textSecondary,
+                                    height: 1.45,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                  .toList(),
             );
           },
         ),
@@ -905,7 +945,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             color: Color(0xFFF4FBFC),
             border: Border(left: BorderSide(color: AppColors.accent, width: 3)),
           ),
-          child: Text('도해의 고리는 줄자를 신체에 한 바퀴 둘러 재는 위치를 나타냅니다. 표의 수치는 신체 둘레이며, 옷의 단면·총장 실측값이 아닙니다.', style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary, height: 1.55)),
+          child: Text(
+            '도해의 고리는 줄자를 신체에 한 바퀴 둘러 재는 위치를 나타냅니다. 표의 수치는 신체 둘레이며, 옷의 단면·총장 실측값이 아닙니다.',
+            style: TextStyle(
+              fontSize: r.sp(11),
+              color: AppColors.textSecondary,
+              height: 1.55,
+            ),
+          ),
         ),
       ],
     );
@@ -5511,7 +5558,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         final width = constraints.maxWidth.isFinite && constraints.maxWidth > 0
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
-        final rawLayouts = widget.product.productSettings['sectionImageLayouts'];
+        final rawLayouts =
+            widget.product.productSettings['sectionImageLayouts'];
         final rawRatio = rawLayouts is Map ? rawLayouts[sectionKey] : null;
         final ratio = rawRatio is num
             ? rawRatio.toDouble().clamp(0.45, 2.8).toDouble()
@@ -6805,8 +6853,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         // 사이즈·세탁·판매처 안내는 상세 본문 하단의 공통 위젯에서
         // 시안과 같은 순서로 한 번만 렌더링합니다.
         .where(
-          (key) =>
-              isAdmin || (key != 'size_guide' && key != 'delivery_notice'),
+          (key) => isAdmin || (key != 'size_guide' && key != 'delivery_notice'),
         )
         .toList();
     final sections = <Widget>[];
@@ -6823,10 +6870,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final description = product.description.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _buildSportswearLeadHeader(product, description),
-        ...sections,
-      ],
+      children: [_buildSportswearLeadHeader(product, description), ...sections],
     );
   }
 
@@ -6904,8 +6948,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         : '상품';
     final leadDescription = description.isEmpty
         ? isSportswearGuide
-            ? '싱글렛 패턴과 원단·봉제 마감을 확인하고\n단체주문 제작 사양을 선택해보세요.'
-            : '상품의 디자인과 소재, 사이즈 및 구매 전 안내사항을 확인해보세요.'
+              ? '싱글렛 패턴과 원단·봉제 마감을 확인하고\n단체주문 제작 사양을 선택해보세요.'
+              : '상품의 디자인과 소재, 사이즈 및 구매 전 안내사항을 확인해보세요.'
         : description;
     return Container(
       color: Colors.white,
@@ -7099,9 +7143,23 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       const Expanded(child: Divider(color: AppColors.border)),
                       Container(
                         margin: EdgeInsets.symmetric(horizontal: r.w(10)),
-                        padding: EdgeInsets.symmetric(horizontal: r.w(18), vertical: r.h(6)),
-                        decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(20)),
-                        child: Text(entry.key, style: TextStyle(color: Colors.white, fontSize: r.sp(11), fontWeight: FontWeight.w900, letterSpacing: .8)),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: r.w(18),
+                          vertical: r.h(6),
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.accent,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          entry.key,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: r.sp(11),
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: .8,
+                          ),
+                        ),
                       ),
                       const Expanded(child: Divider(color: AppColors.border)),
                     ],
@@ -7134,23 +7192,45 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               width: items.length == 1 ? constraints.maxWidth : width,
               child: Container(
                 decoration: const BoxDecoration(
-                  border: Border(left: BorderSide(color: AppColors.accent, width: 3)),
+                  border: Border(
+                    left: BorderSide(color: AppColors.accent, width: 3),
+                  ),
                   color: Color(0xFFF9FCFC),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (image.isNotEmpty) _buildSportswearImage(image, height: width * .72),
+                    if (image.isNotEmpty)
+                      _buildSportswearImage(image, height: width * .72),
                     Padding(
-                      padding: EdgeInsets.fromLTRB(r.w(12), r.h(11), r.w(12), r.h(14)),
+                      padding: EdgeInsets.fromLTRB(
+                        r.w(12),
+                        r.h(11),
+                        r.w(12),
+                        r.h(14),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (title.isNotEmpty)
-                            Text(title, style: TextStyle(fontSize: r.sp(16), fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+                            Text(
+                              title,
+                              style: TextStyle(
+                                fontSize: r.sp(16),
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
                           if (description.isNotEmpty) ...[
                             SizedBox(height: r.h(7)),
-                            Text(description, style: TextStyle(fontSize: r.sp(12), color: AppColors.textSecondary, height: 1.6)),
+                            Text(
+                              description,
+                              style: TextStyle(
+                                fontSize: r.sp(12),
+                                color: AppColors.textSecondary,
+                                height: 1.6,
+                              ),
+                            ),
                           ],
                         ],
                       ),
@@ -7181,7 +7261,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         padding: EdgeInsets.fromLTRB(r.w(20), r.h(10), r.w(20), r.h(28)),
         child: _buildSportswearSectionHeader(
           title,
-          isSportswearGuide ? 'SINGLET / ROUND TEE / SLEEVELESS' : 'PRODUCT DETAIL',
+          isSportswearGuide
+              ? 'SINGLET / ROUND TEE / SLEEVELESS'
+              : 'PRODUCT DETAIL',
           description: description,
         ),
       );
@@ -7198,13 +7280,26 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         : 'NEXTR DETAIL';
     final defaultCards = isSportswearGuide && sectionKey == 'fabric_guide'
         ? <Map<String, String>>[
-            {'title': '80g · 경량 원단', 'description': '가볍고 산뜻한 착용감으로 빠른 움직임과 여름철 운동에 적합합니다.'},
-            {'title': '90g · 밸런스 원단', 'description': '가벼움과 안정적인 형태감을 균형 있게 갖춰 다양한 운동에 활용하기 좋습니다.'},
+            {
+              'title': '80g · 경량 원단',
+              'description': '가볍고 산뜻한 착용감으로 빠른 움직임과 여름철 운동에 적합합니다.',
+            },
+            {
+              'title': '90g · 밸런스 원단',
+              'description': '가벼움과 안정적인 형태감을 균형 있게 갖춰 다양한 운동에 활용하기 좋습니다.',
+            },
           ]
         : isSportswearGuide && sectionKey == 'custom_process'
         ? <Map<String, String>>[
-            {'title': '심리스 봉제', 'description': '봉제선 없이 원단을 접어 안쪽에서 본딩 처리해 피부에 닿는 자극을 줄이고 깔끔하게 마감합니다.'},
-            {'title': '일반 봉제', 'description': '안정적인 봉제선으로 형태를 잡아주며 깔끔한 실루엣과 내구성을 갖췄습니다.'},
+            {
+              'title': '심리스 봉제',
+              'description':
+                  '봉제선 없이 원단을 접어 안쪽에서 본딩 처리해 피부에 닿는 자극을 줄이고 깔끔하게 마감합니다.',
+            },
+            {
+              'title': '일반 봉제',
+              'description': '안정적인 봉제선으로 형태를 잡아주며 깔끔한 실루엣과 내구성을 갖췄습니다.',
+            },
           ]
         : const <Map<String, String>>[];
     final cards = cardItems.isNotEmpty ? cardItems : defaultCards;
@@ -7215,10 +7310,22 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildSportswearSectionHeader(title, englishTitle, description: description),
+          _buildSportswearSectionHeader(
+            title,
+            englishTitle,
+            description: description,
+          ),
           SizedBox(height: r.h(18)),
           if (sectionKey == 'pattern_guide' && isSportswearGuide) ...[
-            Center(child: Text('남성·여성 공용 패턴을 비교해보세요.', style: TextStyle(color: AppColors.textSecondary, fontSize: r.sp(13)))),
+            Center(
+              child: Text(
+                '남성·여성 공용 패턴을 비교해보세요.',
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: r.sp(13),
+                ),
+              ),
+            ),
             SizedBox(height: r.h(16)),
           ],
           if (shownImages.isNotEmpty)
@@ -7226,16 +7333,42 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 ? _buildSportswearPatternGroups(shownImages)
                 : _buildSportswearImageGrid(shownImages),
           if (sectionKey == 'color_guide') ...[
-            Text('원하는 색상과 색상코드를 상담 시 함께 전달해 주세요.', style: TextStyle(color: AppColors.textSecondary, fontSize: r.sp(13), height: 1.6)),
+            Text(
+              '원하는 색상과 색상코드를 상담 시 함께 전달해 주세요.',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: r.sp(13),
+                height: 1.6,
+              ),
+            ),
             SizedBox(height: r.h(14)),
             Wrap(
               spacing: r.w(8),
               runSpacing: r.h(8),
-              children: widget.product.colors.map((color) => Container(
-                padding: EdgeInsets.symmetric(horizontal: r.w(12), vertical: r.h(9)),
-                decoration: BoxDecoration(color: const Color(0xFFF4F8F8), border: Border.all(color: AppColors.accent.withValues(alpha: .35))),
-                child: Text(color, style: TextStyle(fontSize: r.sp(12), fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-              )).toList(),
+              children: widget.product.colors
+                  .map(
+                    (color) => Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: r.w(12),
+                        vertical: r.h(9),
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF4F8F8),
+                        border: Border.all(
+                          color: AppColors.accent.withValues(alpha: .35),
+                        ),
+                      ),
+                      child: Text(
+                        color,
+                        style: TextStyle(
+                          fontSize: r.sp(12),
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
             ),
           ],
           if (cards.isNotEmpty) ...[
@@ -7244,7 +7377,14 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           ],
           if (fabricWeights.isNotEmpty) ...[
             SizedBox(height: r.h(18)),
-            Text('원단 무게에 따라 질감과 착용감이 달라집니다.', style: TextStyle(color: AppColors.textSecondary, fontSize: r.sp(13), height: 1.6)),
+            Text(
+              '원단 무게에 따라 질감과 착용감이 달라집니다.',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: r.sp(13),
+                height: 1.6,
+              ),
+            ),
             SizedBox(height: r.h(10)),
             _buildSectionFabricWeights(fabricWeights),
           ],
@@ -9475,7 +9615,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final isSportswearGuide = _isGroupOrderGuideProduct(product);
     final adultHeaders = isSportswearGuide
         ? ['사이즈', '가슴둘레', '허리둘레', '엉덩이둘레', '권장 키']
-        : ['SIZE', 'HEIGHT\n(cm)', 'WEIGHT\n(kg)', 'CHEST\n(cm)', 'WAIST\n(inch)'];
+        : [
+            'SIZE',
+            'HEIGHT\n(cm)',
+            'WEIGHT\n(kg)',
+            'CHEST\n(cm)',
+            'WAIST\n(inch)',
+          ];
     final adultRows = isSportswearGuide
         ? const [
             ['S', '84~88', '64~68', '88~92', '160~165'],

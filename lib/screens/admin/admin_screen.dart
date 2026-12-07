@@ -15778,7 +15778,8 @@ class _AdminScreenState extends State<AdminScreen>
       product.middleCategory,
       product.subCategory,
     ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
-    final isSportswear = label.contains('싱글렛') ||
+    final isSportswear =
+        label.contains('싱글렛') ||
         label.contains('라운드티') ||
         label.contains('나시') ||
         label.contains('민소매') ||
@@ -15792,8 +15793,7 @@ class _AdminScreenState extends State<AdminScreen>
       'custom_process': 'assets/images/nextr_sportswear_sewing_guide.png',
       'size_guide': 'assets/images/nextr_sportswear_size_guide.png',
       'color_guide': 'assets/images/nextr_sportswear_color_guide.png',
-      'delivery_notice':
-          'assets/images/nextr_sportswear_delivery_notice.png',
+      'delivery_notice': 'assets/images/nextr_sportswear_delivery_notice.png',
     };
     return assets[key];
   }
@@ -16179,8 +16179,11 @@ class _AdminScreenState extends State<AdminScreen>
                       final defaultImg = storedImgs == null
                           ? _sportswearDefaultSectionImage(selectedProduct, key)
                           : null;
-                      final imgs = storedImgs ??
-                          (defaultImg == null ? <String>[] : <String>[defaultImg]);
+                      final imgs =
+                          storedImgs ??
+                          (defaultImg == null
+                              ? <String>[]
+                              : <String>[defaultImg]);
                       return Padding(
                         key: ValueKey(key),
                         padding: const EdgeInsets.only(bottom: 10),
@@ -20496,9 +20499,8 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                             label: '${(_imageHeightRatio * 100).round()}%',
                             onChanged: _isSavingImageLayout
                                 ? null
-                                : (value) => setState(
-                                    () => _imageHeightRatio = value,
-                                  ),
+                                : (value) =>
+                                      setState(() => _imageHeightRatio = value),
                           ),
                           Align(
                             alignment: Alignment.centerRight,
@@ -20796,7 +20798,8 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                                 ),
                                 // 아래로
                                 IconButton(
-                                  onPressed: idx < imgs.length - 1 &&
+                                  onPressed:
+                                      idx < imgs.length - 1 &&
                                           idx + 1 < storedImgs.length
                                       ? () => _moveDown(idx)
                                       : null,
