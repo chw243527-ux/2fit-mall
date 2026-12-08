@@ -262,7 +262,8 @@ class CartProvider extends ChangeNotifier {
         final productData = Map<String, dynamic>.from(data['product'] as Map);
         _items.add(
           CartItem(
-            id: data['id']?.toString() ??
+            id:
+                data['id']?.toString() ??
                 '${productData['id']}_${DateTime.now().microsecondsSinceEpoch}',
             product: ProductModel.fromJson(productData),
             selectedSize: data['size']?.toString() ?? '',
