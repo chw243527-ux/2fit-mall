@@ -2232,6 +2232,22 @@ class BannerProvider extends ChangeNotifier {
   String? _error;
   StreamSubscription<List<BannerModel>>? _bannerSub;
 
+  static const _singletCollectionBanner = BannerModel(
+    id: 'singlet_collection_2026',
+    order: 0,
+    title: '2FIT 싱글렛 컬렉션',
+    tag: 'PERFORMANCE / NEW SEASON',
+    titleKo: '컬러와 그래픽으로 완성한\n싱글렛',
+    titleEn: '2FIT SINGLET\nCOLLECTION',
+    ctaKo: '싱글렛 제품 보기',
+    ctaEn: 'VIEW SINGLET COLLECTION',
+    imageUrl: 'assets/images/banners/2fit_singlet_current_style_pc.png',
+    mobileImageUrl:
+        'assets/images/banners/2fit_singlet_current_style_mobile_actual.png',
+    accentColor: 0xFF111827,
+    btnAction: 5,
+  );
+
   List<BannerModel> get banners => _banners;
   bool get loading => _loading;
   String? get error => _error;
@@ -2239,6 +2255,9 @@ class BannerProvider extends ChangeNotifier {
   /// 홈 화면에서 표시할 활성 배너 (active==true, order 정렬)
   List<BannerModel> get activeBanners {
     final active = _banners.where((b) => b.active).toList();
+    if (!active.any((b) => b.id == _singletCollectionBanner.id)) {
+      active.add(_singletCollectionBanner);
+    }
     // order 기준 정렬 (이미 서비스에서 정렬되지만 이중 보장)
     active.sort((a, b) => a.order.compareTo(b.order));
     return active;
@@ -2252,7 +2271,6 @@ class BannerProvider extends ChangeNotifier {
     // 기본 데이터 없으면 시드 (에러 무시 - 이미 데이터 있으면 스킵됨)
     try {
       await BannerService.seedDefaultBanners();
-      unawaited(BannerService.ensureSingletCollectionBanner());
       await BannerService.ensureWinterMainBanner();
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
