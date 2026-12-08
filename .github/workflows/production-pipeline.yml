@@ -55,6 +55,7 @@ jobs:
     secrets: inherit
 
   deploy-android:
+    if: github.event_name == 'workflow_dispatch'
     needs: quality
     uses: ./.github/workflows/android-play-internal.yml
     with:

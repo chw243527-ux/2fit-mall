@@ -7046,40 +7046,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           if (isSportswearGuide) ...[
             SizedBox(height: r.h(24)),
             _buildSportswearMarketingChoices(),
-            SizedBox(height: r.h(20)),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => _scrollToSection(_keyDesign),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.textPrimary,
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: r.h(13)),
-                      shape: const RoundedRectangleBorder(),
-                    ),
-                    child: const Text('제작 사양 확인하기'),
-                  ),
-                ),
-                SizedBox(width: r.w(10)),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _openKakaoChannelInquiry(product),
-                    icon: const Icon(
-                      Icons.chat_bubble_outline_rounded,
-                      size: 17,
-                    ),
-                    label: const Text('카카오채널 상담'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.textPrimary,
-                      side: const BorderSide(color: AppColors.textPrimary),
-                      padding: EdgeInsets.symmetric(vertical: r.h(12)),
-                      shape: const RoundedRectangleBorder(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
             SizedBox(height: r.h(12)),
             Text(
               '구매 전 확인: 원단 무게·봉제 방식에 따라 질감, 비침, 착용감이 달라질 수 있습니다. 색상은 모니터 환경에 따라 실제와 다르게 보일 수 있습니다.',
