@@ -3395,7 +3395,7 @@ class _HomeScreenState extends State<HomeScreen>
                 color: Colors.white,
                 child: Image.asset(
                   isMobile
-                      ? 'assets/images/nextr_sportswear_marketing_banner_mobile_tight.png'
+                      ? 'assets/images/nextr_sportswear_marketing_banner_mobile_tight.webp'
                       : 'assets/images/nextr_sportswear_marketing_banner.png',
                   fit: BoxFit.contain,
                   width: double.infinity,
