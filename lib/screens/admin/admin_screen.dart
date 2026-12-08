@@ -15985,7 +15985,39 @@ class _AdminScreenState extends State<AdminScreen>
       });
       knownKeys.add(key);
     }
-    return result;
+
+    // 고객 상세페이지(_buildRunflexDetail)와 관리자 섹션관리의 순서를
+    // 동일하게 맞춥니다. 고객 화면은 공통 운영 섹션을 먼저 렌더링한
+    // 뒤, 카탈로그에 등록된 사용자 정의 섹션을 이어서 표시합니다.
+    const detailSectionOrder = <String>[
+      'singlet_hero',
+      'pattern_guide',
+      'fabric_guide',
+      'custom_process',
+      'quick_spec_guide',
+      'color_guide',
+      'size_guide',
+      'washing_guide',
+      'seller_notice',
+      'customer_center',
+      'reviews_questions',
+      'delivery_notice',
+    ];
+    final byKey = <String, Map<String, dynamic>>{
+      for (final section in result) section['key'] as String: section,
+    };
+    final ordered = <Map<String, dynamic>>[];
+    for (final key in detailSectionOrder) {
+      final section = byKey.remove(key);
+      if (section != null) ordered.add(section);
+    }
+    ordered.addAll(byKey.values);
+
+    // 관리자에서 순서를 바꾼 결과가 번호에도 바로 반영되도록 정규화합니다.
+    for (var index = 0; index < ordered.length; index++) {
+      ordered[index] = {...ordered[index], 'number': index + 1};
+    }
+    return ordered;
   }
 
   Widget _buildSectionManagement() {
@@ -16752,35 +16784,46 @@ class _AdminScreenState extends State<AdminScreen>
     if (oldIndex < newIndex) newIndex -= 1;
     final movingKey = displayed[oldIndex]['key']?.toString() ?? '';
     if (movingKey.isEmpty) return;
-    final targetKey = newIndex < displayed.length
-        ? displayed[newIndex]['key']?.toString() ?? ''
-        : '';
-    if (targetKey.isEmpty && newIndex < displayed.length) return;
 
-    // 이미지 키만 남아 있는 구버전 섹션도 드래그 시 정식 카탈로그로 편입합니다.
-    for (final section in displayed) {
-      final key = section['key']?.toString() ?? '';
-      if (key.isNotEmpty && _customSectionIndex(key) < 0) {
-        _customSections.add(Map<String, dynamic>.from(section));
-      }
-    }
+    // 화면에 표시된 순서가 곧 고객 상세페이지의 순서이므로,
+    // 관리자 카탈로그도 동일한 표시 목록을 기준으로 재구성합니다.
+    final displayedKeys = displayed
+        .map((section) => section['key']?.toString() ?? '')
+        .where((key) => key.isNotEmpty)
+        .toList();
+    final movedDisplayedKeys = List<String>.from(displayedKeys)
+      ..removeAt(oldIndex)
+      ..insert(newIndex, movingKey);
     final before = _customSections
         .map((section) => Map<String, dynamic>.from(section))
         .toList();
-    final currentKeys = _customSections
-        .map((section) => section['key']?.toString() ?? '')
-        .toList();
-    final from = currentKeys.indexOf(movingKey);
-    if (from < 0) return;
-    final moving = _customSections.removeAt(from);
-    if (targetKey.isEmpty) {
-      _customSections.add(moving);
-    } else {
-      final target = _customSectionIndex(targetKey);
-      _customSections.insert(
-        target < 0 ? _customSections.length : target,
-        moving,
+    final sectionsByKey = <String, Map<String, dynamic>>{
+      for (final section in _customSections)
+        section['key']?.toString() ?? '': section,
+    };
+    for (final section in displayed) {
+      final key = section['key']?.toString() ?? '';
+      if (key.isNotEmpty) {
+        sectionsByKey.putIfAbsent(
+          key,
+          () => Map<String, dynamic>.from(section),
+        );
+      }
+    }
+    _customSections
+      ..clear()
+      ..addAll(
+        movedDisplayedKeys
+            .map((key) => sectionsByKey[key])
+            .whereType<Map<String, dynamic>>()
+            .map((section) => Map<String, dynamic>.from(section)),
       );
+    // 표시 목록에 없던 레거시 항목은 마지막에 보존합니다.
+    for (final section in before) {
+      final key = section['key']?.toString() ?? '';
+      if (key.isNotEmpty && !_customSections.any((s) => s['key'] == key)) {
+        _customSections.add(Map<String, dynamic>.from(section));
+      }
     }
     final saved = await _persistContentCatalogs();
     if (!saved && mounted) {

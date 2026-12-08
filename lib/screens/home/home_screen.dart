@@ -1484,40 +1484,48 @@ class _HomeScreenState extends State<HomeScreen>
             final b = banners[idx];
             // videoUrl이 설정된 배너는 순서와 관계없이 동영상 우선
             final videoUrl = b.videoUrl?.isNotEmpty == true ? b.videoUrl : null;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                // ── 배경색 (이미지/비디오 로딩 전 placeholder) ──
-                const ColoredBox(color: AppColors.textPrimary),
-                // ── 배경 미디어 ──
-                if (videoUrl != null)
-                  VideoBannerWidget(
-                    videoUrl: videoUrl,
-                    thumbnailUrl: b.imageUrl,
-                  )
-                else if (b.imageUrl.startsWith('assets/'))
-                  Image.asset(
-                    b.imageUrl,
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: double.infinity,
-                  )
-                else if (b.imageUrl.isNotEmpty)
-                  NetImage(
-                    b.imageUrl,
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: double.infinity,
-                  )
-                else
-                  const ColoredBox(color: AppColors.primary),
-                if (b.btnAction == 5)
-                  Positioned(
-                    left: 84,
-                    bottom: 58,
-                    child: _buildSingletBannerCta(b),
-                  ),
-              ],
+            return GestureDetector(
+              // 싱글렛 배너는 CTA 버튼뿐 아니라 이미지 전체를 눌러도
+              // 싱글렛 상품 목록으로 이동합니다.
+              onTap: b.btnAction == 5
+                  ? () => _openBannerAction(b.btnAction)
+                  : null,
+              behavior: HitTestBehavior.opaque,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // ── 배경색 (이미지/비디오 로딩 전 placeholder) ──
+                  const ColoredBox(color: AppColors.textPrimary),
+                  // ── 배경 미디어 ──
+                  if (videoUrl != null)
+                    VideoBannerWidget(
+                      videoUrl: videoUrl,
+                      thumbnailUrl: b.imageUrl,
+                    )
+                  else if (b.imageUrl.startsWith('assets/'))
+                    Image.asset(
+                      b.imageUrl,
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      height: double.infinity,
+                    )
+                  else if (b.imageUrl.isNotEmpty)
+                    NetImage(
+                      b.imageUrl,
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      height: double.infinity,
+                    )
+                  else
+                    const ColoredBox(color: AppColors.primary),
+                  if (b.btnAction == 5)
+                    Positioned(
+                      left: 84,
+                      bottom: 58,
+                      child: _buildSingletBannerCta(b),
+                    ),
+                ],
+              ),
             );
           },
         ),
@@ -5296,11 +5304,21 @@ class _HomeScreenState extends State<HomeScreen>
       );
     }
 
-    if (videoUrl != null) {
-      return Stack(
+    final media = videoUrl != null
+        ? buildVideoBanner()
+        : imageUrl.isNotEmpty
+        ? buildImageBanner()
+        : const ColoredBox(color: AppColors.accent);
+    return GestureDetector(
+      // 모바일도 싱글렛 배너 어느 위치를 눌러도 상품 목록으로 이동합니다.
+      onTap: banner.btnAction == 5
+          ? () => _openBannerAction(banner.btnAction)
+          : null,
+      behavior: HitTestBehavior.opaque,
+      child: Stack(
         fit: StackFit.expand,
         children: [
-          buildVideoBanner(),
+          media,
           if (banner.btnAction == 5)
             Positioned(
               left: 28,
@@ -5308,23 +5326,8 @@ class _HomeScreenState extends State<HomeScreen>
               child: _buildSingletBannerCta(banner, compact: true),
             ),
         ],
-      );
-    }
-    if (imageUrl.isNotEmpty) {
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          buildImageBanner(),
-          if (banner.btnAction == 5)
-            Positioned(
-              left: 28,
-              bottom: 28,
-              child: _buildSingletBannerCta(banner, compact: true),
-            ),
-        ],
-      );
-    }
-    return const ColoredBox(color: AppColors.accent);
+      ),
+    );
   }
 
   // ────────────────────────────────────────────
