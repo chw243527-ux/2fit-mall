@@ -1491,9 +1491,16 @@ class AuthService {
         // 사용해 OAuth 복귀 후 Firebase 세션이 유지되도록 합니다.
         final provider = GoogleAuthProvider()
           ..addScope('email')
-          ..addScope('profile');
+          ..addScope('profile')
+          // Google 브라우저 세션이 마지막 계정을 자동 재사용하지 않고
+          // 로그인할 때마다 계정 선택 화면을 보여주도록 합니다.
+          ..setCustomParameters({'prompt': 'select_account'});
         userCredential = await _auth.signInWithPopup(provider);
       } else {
+        // 네이티브 Google SDK가 직전 계정을 자동 재사용하지 않도록
+        // 로그인 시작 전에 SDK 세션을 정리합니다. Firebase Auth 세션은
+        // 별도의 AuthService.logout()에서 처리합니다.
+        await _googleSignIn.signOut();
         googleUser = await _googleSignIn.signIn();
         if (googleUser == null) {
           return const AuthResult(success: false, error: '구글 로그인이 취소되었습니다.');
