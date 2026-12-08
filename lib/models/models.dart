@@ -1544,10 +1544,11 @@ class BannerModel {
   final String titleEn; // 슬라이드 메인 타이틀 (영어)
   final String ctaKo; // CTA 버튼 텍스트 (한국어)
   final String ctaEn; // CTA 버튼 텍스트 (영어)
-  final String imageUrl; // 배경 이미지 URL (Firebase Storage)
+  final String imageUrl; // PC 배경 이미지 URL 또는 asset 경로
+  final String? mobileImageUrl; // 모바일 전용 이미지 URL 또는 asset 경로
   final String? videoUrl; // 동영상 URL (설정된 배너에서 사용, null이면 이미지)
   final int accentColor; // accent 색상 (ARGB int)
-  final int btnAction; // 0=신상, 1=베스트, 2=단체주문, 3=쿠폰다운로드, 4=엘리트 안내
+  final int btnAction; // 0=신상, 1=베스트, 2=단체주문, 3=쿠폰다운로드, 4=엘리트 안내, 5=싱글렛
   final DateTime? startDate; // 노출 시작일 (null=제한없음)
   final DateTime? endDate; // 노출 종료일 (null=제한없음)
   final String? couponId; // btnAction==3 일 때 연결할 쿠폰 ID
@@ -1563,6 +1564,7 @@ class BannerModel {
     this.ctaKo = '',
     this.ctaEn = '',
     this.imageUrl = '',
+    this.mobileImageUrl,
     this.videoUrl,
     this.accentColor = 0xFFE53935,
     this.btnAction = 0,
@@ -1598,6 +1600,7 @@ class BannerModel {
       ctaKo: (d['ctaKo'] as String?) ?? '',
       ctaEn: (d['ctaEn'] as String?) ?? '',
       imageUrl: (d['imageUrl'] as String?) ?? '',
+      mobileImageUrl: d['mobileImageUrl'] as String?,
       videoUrl: d['videoUrl'] as String?,
       accentColor: (d['accentColor'] as num?)?.toInt() ?? 0xFFE53935,
       btnAction: (d['btnAction'] as num?)?.toInt() ?? 0,
@@ -1617,6 +1620,8 @@ class BannerModel {
     'ctaKo': ctaKo,
     'ctaEn': ctaEn,
     'imageUrl': imageUrl,
+    if (mobileImageUrl != null && mobileImageUrl!.isNotEmpty)
+      'mobileImageUrl': mobileImageUrl,
     if (videoUrl != null && videoUrl!.isNotEmpty) 'videoUrl': videoUrl,
     'accentColor': accentColor,
     'btnAction': btnAction,
@@ -1642,6 +1647,7 @@ class BannerModel {
     String? ctaKo,
     String? ctaEn,
     String? imageUrl,
+    String? mobileImageUrl,
     String? videoUrl,
     int? accentColor,
     int? btnAction,
@@ -1659,6 +1665,7 @@ class BannerModel {
     ctaKo: ctaKo ?? this.ctaKo,
     ctaEn: ctaEn ?? this.ctaEn,
     imageUrl: imageUrl ?? this.imageUrl,
+    mobileImageUrl: mobileImageUrl ?? this.mobileImageUrl,
     videoUrl: videoUrl ?? this.videoUrl,
     accentColor: accentColor ?? this.accentColor,
     btnAction: btnAction ?? this.btnAction,

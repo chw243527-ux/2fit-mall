@@ -1511,6 +1511,12 @@ class _HomeScreenState extends State<HomeScreen>
                   )
                 else
                   const ColoredBox(color: AppColors.primary),
+                if (b.btnAction == 5)
+                  Positioned(
+                    left: 84,
+                    bottom: 58,
+                    child: _buildSingletBannerCta(b),
+                  ),
               ],
             );
           },
@@ -5214,6 +5220,40 @@ class _HomeScreenState extends State<HomeScreen>
     ];
   }
 
+  void _openBannerAction(int action) {
+    if (action == 5) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const ProductListScreen(searchQuery: '싱글렛'),
+        ),
+      );
+      return;
+    }
+    widget.onNavigate?.call(1);
+  }
+
+  Widget _buildSingletBannerCta(BannerModel banner, {bool compact = false}) {
+    return ElevatedButton.icon(
+      onPressed: () => _openBannerAction(banner.btnAction),
+      icon: Icon(Icons.arrow_forward_rounded, size: compact ? 15 : 20),
+      label: Text(banner.ctaKo),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 4,
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 17 : 24,
+          vertical: compact ? 9 : 16,
+        ),
+        shape: const StadiumBorder(),
+        textStyle: TextStyle(
+          fontSize: compact ? 13 : 17,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+
   // ── 모바일 배너 개별 슬라이드 아이템 (BannerModel 기반) ──
   Widget _buildFullBannerItem(BannerModel banner) {
     // videoUrl이 설정된 배너는 순서와 관계없이 동영상 우선
@@ -5221,6 +5261,9 @@ class _HomeScreenState extends State<HomeScreen>
         ? banner.videoUrl
         : null;
     final imageUrl = banner.imageUrl;
+    final mobileImageUrl = banner.mobileImageUrl?.isNotEmpty == true
+        ? banner.mobileImageUrl!
+        : imageUrl;
     // 겨울 배너는 제목과 CTA가 이미지 안에 포함된 완성형 디자인입니다.
     // 앱에서 별도 오버레이를 추가하면 모바일에서 문구가 겹치므로 제외합니다.
     final imageContainsCopy =
@@ -5234,9 +5277,9 @@ class _HomeScreenState extends State<HomeScreen>
     Widget buildImageBanner() {
       return ColoredBox(
         color: AppColors.textPrimary,
-        child: imageUrl.startsWith('assets/')
+        child: mobileImageUrl.startsWith('assets/')
             ? Image.asset(
-                imageUrl,
+                mobileImageUrl,
                 // 16:9 배너 영역을 가득 채웁니다.
                 fit: imageContainsCopy ? BoxFit.contain : BoxFit.cover,
                 alignment: Alignment.center,
@@ -5244,7 +5287,7 @@ class _HomeScreenState extends State<HomeScreen>
                 height: double.infinity,
               )
             : NetImage(
-                imageUrl,
+                mobileImageUrl,
                 fit: imageContainsCopy ? BoxFit.contain : BoxFit.cover,
                 alignment: Alignment.center,
                 width: double.infinity,
@@ -5253,8 +5296,34 @@ class _HomeScreenState extends State<HomeScreen>
       );
     }
 
-    if (videoUrl != null) return buildVideoBanner();
-    if (imageUrl.isNotEmpty) return buildImageBanner();
+    if (videoUrl != null) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          buildVideoBanner(),
+          if (banner.btnAction == 5)
+            Positioned(
+              left: 28,
+              bottom: 28,
+              child: _buildSingletBannerCta(banner, compact: true),
+            ),
+        ],
+      );
+    }
+    if (imageUrl.isNotEmpty) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          buildImageBanner(),
+          if (banner.btnAction == 5)
+            Positioned(
+              left: 28,
+              bottom: 28,
+              child: _buildSingletBannerCta(banner, compact: true),
+            ),
+        ],
+      );
+    }
     return const ColoredBox(color: AppColors.accent);
   }
 

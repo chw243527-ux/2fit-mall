@@ -170,6 +170,41 @@ class BannerService {
     }
   }
 
+  /// 싱글렛 컬렉션 배너를 운영 배너에 최초 1회 등록합니다.
+  static Future<void> ensureSingletCollectionBanner() async {
+    try {
+      final ref = _col.doc('singlet_collection_2026');
+      if ((await ref.get()).exists) return;
+      final existing = await _col.get();
+      final batch = FirebaseFirestore.instance.batch();
+      for (final doc in existing.docs) {
+        final current = (doc.data()['order'] as num?)?.toInt() ?? 99;
+        batch.update(_col.doc(doc.id), {'order': current + 1});
+      }
+      batch.set(
+        ref,
+        const BannerModel(
+          id: 'singlet_collection_2026',
+          order: 0,
+          title: '2FIT 싱글렛 컬렉션',
+          tag: 'PERFORMANCE / NEW SEASON',
+          titleKo: '컬러와 그래픽으로 완성한\n싱글렛',
+          titleEn: '2FIT SINGLET\nCOLLECTION',
+          ctaKo: '싱글렛 제품 보기',
+          ctaEn: 'VIEW SINGLET COLLECTION',
+          imageUrl: 'assets/images/banners/2fit_singlet_current_style_pc.png',
+          mobileImageUrl:
+              'assets/images/banners/2fit_singlet_current_style_mobile_actual.png',
+          accentColor: 0xFF111827,
+          btnAction: 5,
+        ).toFirestore(),
+      );
+      await batch.commit();
+    } catch (e) {
+      if (kDebugMode) debugPrint('client_operation_failed');
+    }
+  }
+
   /// 코드에만 존재하던 겨울 대표 배너를 관리자 관리 대상에 편입합니다.
   /// 문서가 이미 있으면 관리자에서 수정·숨김 처리한 값을 유지합니다.
   static Future<void> ensureWinterMainBanner() async {
