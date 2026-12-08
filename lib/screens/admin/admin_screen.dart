@@ -19712,7 +19712,8 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
   Widget _buildCustomerPreview(List<String> imgs) {
     final title = _titleCtrl.text.trim();
     final description = _descriptionCtrl.text.trim();
-    final hasContent = title.isNotEmpty || description.isNotEmpty || imgs.isNotEmpty;
+    final hasContent =
+        title.isNotEmpty || description.isNotEmpty || imgs.isNotEmpty;
     if (!hasContent) {
       return Container(
         width: double.infinity,
@@ -19791,7 +19792,9 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                               final active = _previewIndex == index;
                               return AnimatedContainer(
                                 duration: const Duration(milliseconds: 180),
-                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                ),
                                 width: active ? 20 : 6,
                                 height: 6,
                                 decoration: BoxDecoration(
@@ -20721,8 +20724,11 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                           padding: EdgeInsets.fromLTRB(14, 12, 14, 0),
                           child: Row(
                             children: [
-                              Icon(Icons.visibility_outlined,
-                                  size: 15, color: AppColors.primary),
+                              Icon(
+                                Icons.visibility_outlined,
+                                size: 15,
+                                color: AppColors.primary,
+                              ),
                               SizedBox(width: 5),
                               Text(
                                 '일반 사용자 상세페이지 미리보기',
