@@ -19375,6 +19375,8 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
   bool _expanded = false;
   bool _isUploading = false;
   bool _isSavingCardItems = false;
+  late final PageController _previewController;
+  int _previewIndex = 0;
   final _urlCtrl = TextEditingController();
   late final TextEditingController _titleCtrl;
   late final TextEditingController _subtitleCtrl;
@@ -19390,6 +19392,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
 
   @override
   void dispose() {
+    _previewController.dispose();
     _urlCtrl.dispose();
     _titleCtrl.dispose();
     _subtitleCtrl.dispose();
@@ -19403,6 +19406,10 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
 
   void _refresh() {
     widget.onUpdated();
+    if (_previewIndex >= _imgs.length) {
+      _previewIndex = 0;
+      if (_previewController.hasClients) _previewController.jumpToPage(0);
+    }
     setState(() {});
   }
 
@@ -19661,6 +19668,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
   @override
   void initState() {
     super.initState();
+    _previewController = PageController();
     _titleCtrl = TextEditingController(text: widget.sectionTitle);
     _subtitleCtrl = TextEditingController(text: widget.sectionSubtitle);
     _numberCtrl = TextEditingController(text: widget.sectionNumber);
@@ -19694,7 +19702,130 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
         oldWidget.sectionKey != widget.sectionKey) {
       _loadImageLayout();
       _loadCardItems();
+      _previewIndex = 0;
+      if (_previewController.hasClients) _previewController.jumpToPage(0);
     }
+  }
+
+  /// 일반 사용자 상품 상세페이지와 같은 섹션 미리보기입니다.
+  /// 이미지가 먼저, 상품별 설명이 그 다음에 표시되는 규칙을 그대로 사용합니다.
+  Widget _buildCustomerPreview(List<String> imgs) {
+    final title = _titleCtrl.text.trim();
+    final description = _descriptionCtrl.text.trim();
+    final hasContent = title.isNotEmpty || description.isNotEmpty || imgs.isNotEmpty;
+    if (!hasContent) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8F9FB),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: const Text(
+          '제목·설명·이미지를 저장하면\n일반 사용자 상세페이지에 표시됩니다.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 12,
+            color: AppColors.textSecondary,
+            height: 1.5,
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(14, 18, 14, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 2,
+            width: 28,
+            color: AppColors.accent,
+            margin: const EdgeInsets.only(bottom: 14),
+          ),
+          Text(
+            title.isEmpty ? widget.sectionTitle : title,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+              height: 1.2,
+              letterSpacing: -0.25,
+            ),
+          ),
+          if (imgs.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth;
+                  return Column(
+                    children: [
+                      SizedBox(
+                        width: width,
+                        height: width * 1.25,
+                        child: PageView.builder(
+                          controller: _previewController,
+                          itemCount: imgs.length,
+                          onPageChanged: (index) =>
+                              setState(() => _previewIndex = index),
+                          itemBuilder: (_, index) => NetImage(
+                            imgs[index],
+                            width: width,
+                            height: width * 1.25,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                      if (imgs.length > 1)
+                        Container(
+                          color: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(imgs.length, (index) {
+                              final active = _previewIndex == index;
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                width: active ? 20 : 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: active
+                                      ? AppColors.primary
+                                      : AppColors.border,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+          if (description.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(
+              description,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                height: 1.65,
+                letterSpacing: -0.05,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   Future<void> _saveProductDescription() async {
@@ -20561,6 +20692,13 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
             ),
           ),
 
+          // 접힌 상태에서도 고객 상세페이지와 같은 콘텐츠를 바로 보여줍니다.
+          if (!_expanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+              child: _buildCustomerPreview(imgs),
+            ),
+
           // ── 펼쳐진 내용 ──
           if (_expanded) ...[
             const Divider(height: 1, color: AppColors.border),
@@ -20569,6 +20707,39 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(14, 12, 14, 0),
+                          child: Row(
+                            children: [
+                              Icon(Icons.visibility_outlined,
+                                  size: 15, color: AppColors.primary),
+                              SizedBox(width: 5),
+                              Text(
+                                '일반 사용자 상세페이지 미리보기',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        _buildCustomerPreview(imgs),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   TextField(
                     controller: _numberCtrl,
                     keyboardType: TextInputType.number,
@@ -20588,6 +20759,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                       hintText: '섹션 제목을 입력하세요',
                       border: OutlineInputBorder(),
                     ),
+                    onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 8),
                   TextField(
@@ -20608,6 +20780,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
                       hintText: '비워두면 설명이 표시되지 않습니다',
                       border: OutlineInputBorder(),
                     ),
+                    onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 8),
                   Align(
