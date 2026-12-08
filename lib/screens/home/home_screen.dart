@@ -5734,6 +5734,7 @@ class _HomeScreenState extends State<HomeScreen>
           viewAllLabel: context.loc.t('전체 보기', '전체 보기'),
           isHorizontal: true,
           maxHorizontalItems: 20,
+          compact: true,
         );
       },
     );
@@ -5866,6 +5867,7 @@ class _HomeScreenState extends State<HomeScreen>
     bool isNewCategory = false, // 신상품 섹션이면 true → CategoryDetailScreen(신상품)로 이동
     bool isReadyMadeCategory = false,
     int maxHorizontalItems = 10,
+    bool compact = false,
   }) {
     final r = Responsive.of(context);
     if (products.isEmpty) return const SizedBox.shrink();
@@ -5873,9 +5875,11 @@ class _HomeScreenState extends State<HomeScreen>
     final screenW = MediaQuery.of(context).size.width;
     final isTabletW = screenW >= 600;
 
-    // ── 카드 크기: PC 220px 고정, 태블릿 28%, 모바일 40%
+    // ── 카드 크기: 최근본 상품은 다른 상품 섹션보다 작게 표시
     final isPc = screenW >= kPcBreakpoint;
-    final cardW = isPc ? 220.0 : (isTabletW ? screenW * 0.28 : screenW * 0.40);
+    final cardW = compact
+        ? (isPc ? 172.0 : (isTabletW ? screenW * 0.22 : screenW * 0.29))
+        : (isPc ? 220.0 : (isTabletW ? screenW * 0.28 : screenW * 0.40));
     final imgH = cardW / kProductCardImageAspectRatio; // 공통 4:5 비율
 
     return Container(
@@ -5898,7 +5902,7 @@ class _HomeScreenState extends State<HomeScreen>
                     Text(
                       englishTitle.toUpperCase(),
                       style: TextStyle(
-                        fontSize: r.sp(9),
+                        fontSize: r.sp(compact ? 8 : 9),
                         fontWeight: FontWeight.w800,
                         color: accentColor == AppColors.primary
                             ? AppColors.textHint
@@ -5910,7 +5914,7 @@ class _HomeScreenState extends State<HomeScreen>
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: r.sp(20),
+                        fontSize: r.sp(compact ? 16 : 20),
                         fontWeight: FontWeight.w900,
                         color: AppColors.textPrimary,
                         letterSpacing: -0.5,
@@ -6009,7 +6013,7 @@ class _HomeScreenState extends State<HomeScreen>
           if (isHorizontal)
             SizedBox(
               // 2줄 상품명·색상 요약·가격까지 표시하고 불필요한 빈 공간은 줄입니다.
-              height: imgH + 155, // 이미지(4:5) + 정보영역 + 최소 안전 여백
+              height: imgH + (compact ? 132 : 155),
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.fromLTRB(

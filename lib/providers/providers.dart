@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import '../services/auth_service.dart';
@@ -17,6 +18,7 @@ import '../services/translation_service.dart';
 import '../services/size_profile_service.dart';
 import '../services/banner_service.dart';
 import '../services/point_service.dart';
+import '../services/personal_storage_scope.dart';
 
 // ── 언어 Provider ──────────────────────────────────────
 class LanguageProvider extends ChangeNotifier
@@ -193,11 +195,16 @@ class LanguageProvider extends ChangeNotifier
 class CartProvider extends ChangeNotifier {
   final List<CartItem> _items = [];
   StreamSubscription<List<ProductModel>>? _productsSubscription;
+  StreamSubscription<User?>? _authSubscription;
   late final Future<void> _restoration;
   Future<void> _persistQueue = Future<void>.value();
+  String? _storageScope;
 
   CartProvider() {
     _restoration = _restoreCart();
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen(
+      (_) => _reloadForCurrentAccount(),
+    );
     _productsSubscription = ProductService.productsStream().listen(
       _syncProducts,
       onError: (Object error, StackTrace stackTrace) {
@@ -208,8 +215,10 @@ class CartProvider extends ChangeNotifier {
 
   Future<void> _restoreCart() async {
     try {
+      _storageScope = await PersonalStorageScope.current();
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getStringList('twofit_cart_v1') ?? const <String>[];
+      final raw = prefs.getStringList(_cartStorageKey(_storageScope!)) ??
+          const <String>[];
       for (final encoded in raw) {
         final data = Map<String, dynamic>.from(jsonDecode(encoded) as Map);
         final productData = Map<String, dynamic>.from(data['product'] as Map);
@@ -235,7 +244,43 @@ class CartProvider extends ChangeNotifier {
 
   Future<void> ensureRestored() => _restoration;
 
+  String _cartStorageKey(String scope) => 'twofit_cart_v2_$scope';
+
+  Future<void> _reloadForCurrentAccount() async {
+    await _restoration;
+    final nextScope = await PersonalStorageScope.current();
+    if (nextScope == _storageScope) return;
+    _storageScope = nextScope;
+    _items.clear();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getStringList(_cartStorageKey(nextScope)) ??
+          const <String>[];
+      for (final encoded in raw) {
+        final data = Map<String, dynamic>.from(jsonDecode(encoded) as Map);
+        final productData = Map<String, dynamic>.from(data['product'] as Map);
+        _items.add(
+          CartItem(
+            id: data['id']?.toString() ??
+                '${productData['id']}_${DateTime.now().microsecondsSinceEpoch}',
+            product: ProductModel.fromJson(productData),
+            selectedSize: data['size']?.toString() ?? '',
+            selectedColor: data['color']?.toString() ?? '',
+            quantity: (data['quantity'] as num?)?.toInt() ?? 1,
+            extraPrice: (data['extraPrice'] as num?)?.toDouble() ?? 0,
+            customOptions: data['customOptions'] is Map
+                ? Map<String, dynamic>.from(data['customOptions'] as Map)
+                : null,
+          ),
+        );
+      }
+    } catch (_) {}
+    notifyListeners();
+  }
+
   Future<void> _persistCart() async {
+    final scope = _storageScope ?? await PersonalStorageScope.current();
+    _storageScope = scope;
     _persistQueue = _persistQueue.then((_) async {
       final prefs = await SharedPreferences.getInstance();
       final snapshot = _items
@@ -251,7 +296,7 @@ class CartProvider extends ChangeNotifier {
             }),
           )
           .toList();
-      await prefs.setStringList('twofit_cart_v1', snapshot);
+      await prefs.setStringList(_cartStorageKey(scope), snapshot);
     });
     await _persistQueue;
   }
@@ -403,6 +448,7 @@ class CartProvider extends ChangeNotifier {
   @override
   void dispose() {
     _productsSubscription?.cancel();
+    _authSubscription?.cancel();
     super.dispose();
   }
 }

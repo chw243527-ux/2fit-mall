@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/models.dart';
+import 'personal_storage_scope.dart';
 
 /// 최근 본 상품 운영 설정.
 ///
@@ -39,7 +40,7 @@ class RecentProductSettings {
 /// 로그인 여부와 무관하게 동작하며 상품 자체는 기기에 저장합니다.
 /// 노출 개수·만료 기간은 관리자가 Firestore에서 조정할 수 있습니다.
 class RecentProductService {
-  static const _storageKey = 'nextr_recent_products_v1';
+  static const _storageKey = 'nextr_recent_products_v2';
   static const _settingsCacheKey = 'nextr_recent_product_settings_v1';
   static const _settingsPath = 'app_settings/recent_product_settings';
   static final ValueNotifier<int> revision = ValueNotifier<int>(0);
@@ -111,17 +112,18 @@ class RecentProductService {
     if (product.id.trim().isEmpty || !product.isActive) return;
     try {
       final prefs = await SharedPreferences.getInstance();
+      final storageKey = await PersonalStorageScope.key(_storageKey);
       // 홈 진입 시 원격 설정을 동기화하고, 상세페이지에서는 캐시를 사용해
       // 상품을 볼 때마다 Firestore를 다시 조회하지 않습니다.
       final settings = await loadSettings(refreshRemote: false);
-      final current = await _read(prefs, settings);
+      final current = await _read(prefs, settings, storageKey);
       current.removeWhere((item) => item.product.id == product.id);
       current.insert(0, _RecentProduct(product, DateTime.now()));
       final limited = current
           .take(settings.maxItems)
           .map((item) => jsonEncode(item.toMap()))
           .toList();
-      await prefs.setStringList(_storageKey, limited);
+      await prefs.setStringList(storageKey, limited);
       revision.value++;
     } catch (_) {
       // 최근 본 상품은 부가 기능이므로 저장 실패가 상품 상세 이용을 막지 않도록 합니다.
@@ -131,12 +133,13 @@ class RecentProductService {
   static Future<List<ProductModel>> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final storageKey = await PersonalStorageScope.key(_storageKey);
       final settings = await loadSettings();
-      final entries = await _read(prefs, settings);
+      final entries = await _read(prefs, settings, storageKey);
       final limited = entries.take(settings.maxItems).toList();
       if (limited.length != entries.length) {
         await prefs.setStringList(
-          _storageKey,
+          storageKey,
           limited.map((item) => jsonEncode(item.toMap())).toList(),
         );
       }
@@ -149,8 +152,9 @@ class RecentProductService {
   static Future<List<_RecentProduct>> _read(
     SharedPreferences prefs,
     RecentProductSettings settings,
+    String storageKey,
   ) async {
-    final raw = prefs.getStringList(_storageKey) ?? const <String>[];
+    final raw = prefs.getStringList(storageKey) ?? const <String>[];
     final result = <_RecentProduct>[];
     final cutoff = settings.expiryDays > 0
         ? DateTime.now().subtract(Duration(days: settings.expiryDays))
@@ -189,7 +193,7 @@ class RecentProductService {
   static Future<void> clear() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_storageKey);
+      await prefs.remove(await PersonalStorageScope.key(_storageKey));
       revision.value++;
     } catch (_) {}
   }

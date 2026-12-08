@@ -27,6 +27,7 @@ import '../../services/banner_service.dart';
 import '../../services/category_service.dart';
 import '../../services/wishlist_coupon_service.dart';
 import '../../services/inventory_service.dart';
+import '../../services/personal_storage_scope.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
@@ -848,21 +849,37 @@ class _AdminScreenState extends State<AdminScreen>
 
   Future<void> _loadAdminSettings() async {
     final prefs = await SharedPreferences.getInstance();
+    final phoneKey = await PersonalStorageScope.key('admin_phone');
+    final chatKey = await PersonalStorageScope.key('notify_chat');
+    final orderKey = await PersonalStorageScope.key('notify_order');
+    final smsKey = await PersonalStorageScope.key('notify_sms');
     if (!mounted) return;
     setState(() {
-      _adminPhone = prefs.getString('admin_phone') ?? '';
-      _notifyNewChat = prefs.getBool('notify_chat') ?? true;
-      _notifyNewOrder = prefs.getBool('notify_order') ?? true;
-      _notifyChatSms = prefs.getBool('notify_sms') ?? false;
+      _adminPhone = prefs.getString(phoneKey) ?? '';
+      _notifyNewChat = prefs.getBool(chatKey) ?? true;
+      _notifyNewOrder = prefs.getBool(orderKey) ?? true;
+      _notifyChatSms = prefs.getBool(smsKey) ?? false;
     });
   }
 
   Future<void> _saveAdminSettings() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('admin_phone', _adminPhone);
-    await prefs.setBool('notify_chat', _notifyNewChat);
-    await prefs.setBool('notify_order', _notifyNewOrder);
-    await prefs.setBool('notify_sms', _notifyChatSms);
+    await prefs.setString(
+      await PersonalStorageScope.key('admin_phone'),
+      _adminPhone,
+    );
+    await prefs.setBool(
+      await PersonalStorageScope.key('notify_chat'),
+      _notifyNewChat,
+    );
+    await prefs.setBool(
+      await PersonalStorageScope.key('notify_order'),
+      _notifyNewOrder,
+    );
+    await prefs.setBool(
+      await PersonalStorageScope.key('notify_sms'),
+      _notifyChatSms,
+    );
   }
 
   Future<void> _sendTestPush() async {
