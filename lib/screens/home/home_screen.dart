@@ -3375,11 +3375,11 @@ class _HomeScreenState extends State<HomeScreen>
         : _withEliteOrderBanner(bannerProv.activeBanners);
     final mq = MediaQuery.of(context);
     final screenW = mq.size.width;
-    // ── 배너 높이: 모바일은 시안형 라운드 이미지 배너, 태블릿/PC는 16:9 ──
-    // 모바일 fallback 자산(2640x3136)의 원본 비율을 유지해 흰색 여백,
+    // ── 배너 높이: 모바일은 여백을 줄인 세로형, 태블릿/PC는 16:9 ──
+    // 모바일 fallback 자산(2360x3136)의 원본 비율을 유지해 흰색 여백,
     // 라운드 이미지, 하단 메시지가 잘리지 않도록 합니다.
     final isMobile = screenW < kMobileBreakpoint;
-    final bannerH = isMobile ? screenW * 3136 / 2640 : screenW * 9 / 16;
+    final bannerH = isMobile ? screenW * 3136 / 2360 : screenW * 9 / 16;
 
     // Firestore 배너가 없을 때는 제작 사양 안내용 로컬 마케팅 배너를 표시합니다.
     if (activeBanners.isEmpty) {
@@ -3395,7 +3395,7 @@ class _HomeScreenState extends State<HomeScreen>
                 color: Colors.white,
                 child: Image.asset(
                   isMobile
-                      ? 'assets/images/nextr_sportswear_marketing_banner_mobile_filled.png'
+                      ? 'assets/images/nextr_sportswear_marketing_banner_mobile_tight.png'
                       : 'assets/images/nextr_sportswear_marketing_banner.png',
                   fit: BoxFit.contain,
                   width: double.infinity,
