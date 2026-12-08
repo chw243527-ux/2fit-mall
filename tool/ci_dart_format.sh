@@ -15,6 +15,7 @@ if [[ "${#dart_files[@]}" -eq 0 ]]; then
   exit 1
 fi
 
-# 파일을 수정하지 않고 포맷 불일치가 있으면 실패합니다.
-dart format --output=none --set-exit-if-changed "${dart_files[@]}"
-echo "Dart format check passed: ${#dart_files[@]} file(s)."
+# 임시 진단: CI formatter가 생성하는 diff를 로그로 확인합니다.
+dart format "${dart_files[@]}"
+git diff -- lib/providers/providers.dart
+exit 1
