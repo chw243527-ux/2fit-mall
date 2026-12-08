@@ -217,8 +217,8 @@ class CartProvider extends ChangeNotifier {
     try {
       _storageScope = await PersonalStorageScope.current();
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getStringList(_cartStorageKey(_storageScope!)) ??
-          const <String>[];
+      final raw =
+          prefs.getStringList(_cartStorageKey(_storageScope!)) ?? const <String>[];
       for (final encoded in raw) {
         final data = Map<String, dynamic>.from(jsonDecode(encoded) as Map);
         final productData = Map<String, dynamic>.from(data['product'] as Map);
@@ -254,8 +254,8 @@ class CartProvider extends ChangeNotifier {
     _items.clear();
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getStringList(_cartStorageKey(nextScope)) ??
-          const <String>[];
+      final raw =
+          prefs.getStringList(_cartStorageKey(nextScope)) ?? const <String>[];
       for (final encoded in raw) {
         final data = Map<String, dynamic>.from(jsonDecode(encoded) as Map);
         final productData = Map<String, dynamic>.from(data['product'] as Map);
