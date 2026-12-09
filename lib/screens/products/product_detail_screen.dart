@@ -912,20 +912,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
   Widget _buildFixedSingletWashingData() {
     final r = Responsive.of(context);
-    const rows = [
-      ('세탁', '30°C 이하 찬물 단독 세탁을 권장합니다.'),
-      ('건조', '열풍 건조는 피하고 통풍이 잘 되는 곳에서 자연 건조해 주세요.'),
-      ('주의', '표백제 사용과 강한 마찰, 고온 다림질을 피해주세요.'),
-    ];
     return _buildFixedSingletSectionShell(
       eyebrow: 'CARE GUIDE',
       title: '세탁 및 관리 안내',
       child: Column(
-        children: rows
+        children: _washingTips
+            .asMap()
             .map(
-              (row) => _buildFixedSingletInfoRow(
-                label: row.$1,
-                value: row.$2,
+              (entry) => _buildFixedSingletInfoRow(
+                label: (entry.key + 1).toString().padLeft(2, '0'),
+                value: entry.value,
               ),
             )
             .toList(),
@@ -993,6 +989,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ('사업자등록번호', AppConstants.businessRegNumber),
           ('통신판매업 신고번호', AppConstants.ecommerceRegNumber),
           ('사업장 주소', AppConstants.companyAddress),
+          ('고객센터', AppConstants.customerServicePhone),
+          ('이메일', AppConstants.customerServiceEmail),
         ],
       ),
       (
@@ -1010,7 +1008,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ('신청 기간', returnPeriod),
           ('반품 주소', '${AppConstants.companyAddress} (접수 전 고객센터 확인)'),
           ('왕복 배송비', '${_fmt(AppConstants.standardShippingFee * 2)}원 (단순 변심 기준)'),
+          ('포장 방법', '상품과 구성품을 훼손 없이 원래 포장 상태에 가깝게 재포장해 주세요.'),
           ('주의사항', '사용 흔적, 세탁, 오염, 구성품 누락 시 제한될 수 있습니다.'),
+        ],
+      ),
+      (
+        '고객센터',
+        <(String, String)>[
+          ('전화', AppConstants.customerServicePhone),
+          ('상담시간', AppConstants.customerServiceHours),
+          ('이메일', AppConstants.customerServiceEmail),
         ],
       ),
     ];
@@ -1028,7 +1035,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               crossAxisCount: columns,
               crossAxisSpacing: r.w(42),
               mainAxisSpacing: r.h(24),
-              mainAxisExtent: columns == 2 ? r.h(250) : r.h(230),
+              mainAxisExtent: r.h(300),
             ),
             itemBuilder: (_, index) {
               final group = groups[index];
