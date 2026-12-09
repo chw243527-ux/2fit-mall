@@ -140,28 +140,26 @@ class _ProductListScreenState extends State<ProductListScreen> {
   }
 
   List<ProductModel> _getFilteredSorted(List<ProductModel> source) {
-    List<ProductModel> list = _searchQuery.isNotEmpty
-        ? source
-              .where(
-                (p) =>
-                    p.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-                    (p.localizedName(
-                      _lang,
-                    )).toLowerCase().contains(_searchQuery.toLowerCase()) ||
-                    p.category.toLowerCase().contains(
-                      _searchQuery.toLowerCase(),
-                    ) ||
-                    p.middleCategory.toLowerCase().contains(
-                      _searchQuery.toLowerCase(),
-                    ) ||
-                    p.subCategory.toLowerCase().contains(
-                      _searchQuery.toLowerCase(),
-                    ) ||
-                    p.description.toLowerCase().contains(
-                      _searchQuery.toLowerCase(),
-                    ),
-              )
-              .toList()
+    final query = _searchQuery.trim().toLowerCase();
+    final isSingletCollectionQuery =
+        query == '싱글렛' || query == 'singlet' || query == 'singlets';
+    List<ProductModel> list = query.isNotEmpty
+        ? source.where((p) {
+            final searchable = [
+              p.name,
+              p.localizedName(_lang),
+              p.category,
+              p.middleCategory,
+              p.subCategory,
+              p.description,
+            ].join(' ').toLowerCase();
+            if (isSingletCollectionQuery) {
+              // 싱글렛 컬렉션은 싱글렛 A/B 타입과 크롭 상품을 함께 노출합니다.
+              return ['싱글렛', 'singlet', '나시', '민소매', 'sleeveless', '크롭', 'crop']
+                  .any(searchable.contains);
+            }
+            return searchable.contains(query);
+          }).toList()
         : List.from(source);
     // 서브카테고리 필터
     if (_selectedSubCategory.isNotEmpty) {
