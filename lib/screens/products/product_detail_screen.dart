@@ -683,7 +683,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ListView(
               controller: _scrollCtrl,
               padding: EdgeInsets.only(bottom: r.h(112)),
-              children: [_buildBasicInfo(product), _buildFixedSingletDetail()],
+              children: [
+                _buildBasicInfo(product),
+                _buildStructuredNineSectionDetail(),
+              ],
             ),
             Align(
               alignment: Alignment.bottomCenter,
@@ -692,6 +695,52 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ],
         ),
       ),
+    );
+  }
+
+  /// 확정 9장 콘텐츠를 상품 상세 본문 안의 독립 섹션으로 렌더링합니다.
+  /// 원본 이미지의 문구·사진·도식은 변경하지 않고 반응형 폭만 조정합니다.
+  Widget _buildStructuredNineSectionDetail() {
+    final r = Responsive.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final contentWidth = constraints.maxWidth >= 980
+            ? 980.0
+            : constraints.maxWidth;
+        return Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: contentWidth),
+            child: Padding(
+              padding: EdgeInsets.only(top: r.h(8), bottom: r.h(8)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < _fixedSingletDetailAssets.length; i++)
+                    RepaintBoundary(
+                      key: ValueKey('fixed-detail-section-$i'),
+                      child: Semantics(
+                        container: true,
+                        label: '상품 상세 섹션 ${i + 1}',
+                        child: Container(
+                          color: Colors.white,
+                          margin: EdgeInsets.only(bottom: r.h(8)),
+                          child: Image.asset(
+                            _fixedSingletDetailAssets[i],
+                            width: double.infinity,
+                            fit: BoxFit.fitWidth,
+                            filterQuality: FilterQuality.high,
+                            errorBuilder: (_, __, ___) =>
+                                const SizedBox.shrink(),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
