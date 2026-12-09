@@ -783,38 +783,127 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 상품별 업로드 디자인 이미지와 첨부한 9장의 고정 상세 이미지를
   /// 상품정보 아래 상세 본문 최상단부터 순서대로 표시합니다.
   Widget _buildFixedSingletDetail() {
+    final r = Responsive.of(context);
     final images = _sectionImages['design'] ?? const <String>[];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (images.isNotEmpty)
-          _buildVerticalDesignImages(
-            images,
-            false,
-            widget.product,
-            displayScale: 0.55,
-            displayHeightScale: 1.25,
-            itemGap: 4,
+    return Container(
+      color: const Color(0xFFF8F8F6),
+      padding: EdgeInsets.only(top: r.h(12), bottom: r.h(8)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(r.w(18), r.h(22), r.w(18), r.h(18)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'PRODUCT DETAIL  /  01—09',
+                  style: TextStyle(
+                    color: AppColors.accent,
+                    fontSize: r.sp(10),
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.55,
+                  ),
+                ),
+                SizedBox(height: r.h(9)),
+                Text(
+                  '싱글렛 상품 안내',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: r.sp(24),
+                    fontWeight: FontWeight.w900,
+                    height: 1.15,
+                    letterSpacing: -0.75,
+                  ),
+                ),
+                SizedBox(height: r.h(8)),
+                Text(
+                  '디자인과 제작 방식부터 원단, 색상, 사이즈, 세탁 및 고객센터 안내까지 순서대로 확인해 보세요.',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: r.sp(13),
+                    height: 1.6,
+                    letterSpacing: -0.1,
+                  ),
+                ),
+              ],
+            ),
           ),
-        for (final asset in _fixedSingletDetailAssets)
-          _buildFixedSingletImage(asset),
-        // 기존에 싱글렛용으로 수정한 공통 안내 영역은 유지합니다.
-        _buildFixedSingletSizeData(widget.product),
-        _buildFixedSingletWashingData(),
-        _buildFixedSingletShippingNotice(widget.product),
-      ],
+          if (images.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: r.w(8)),
+              child: _buildVerticalDesignImages(
+                images,
+                false,
+                widget.product,
+                displayScale: 0.55,
+                displayHeightScale: 1.25,
+                itemGap: 8,
+              ),
+            ),
+          for (var i = 0; i < _fixedSingletDetailAssets.length; i++)
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                r.w(8),
+                i == 0 ? r.h(4) : r.h(8),
+                r.w(8),
+                0,
+              ),
+              child: _buildFixedSingletImage(
+                _fixedSingletDetailAssets[i],
+                number: i + 1,
+              ),
+            ),
+          // 기존에 싱글렛용으로 수정한 공통 안내 영역은 유지합니다.
+          _buildFixedSingletSizeData(widget.product),
+          _buildFixedSingletWashingData(),
+          _buildFixedSingletShippingNotice(widget.product),
+        ],
+      ),
     );
   }
 
-  Widget _buildFixedSingletImage(String asset) {
-    return Container(
-      color: Colors.white,
-      child: Image.asset(
-        asset,
-        width: double.infinity,
-        fit: BoxFit.contain,
-        filterQuality: FilterQuality.high,
-        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+  Widget _buildFixedSingletImage(String asset, {required int number}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        color: Colors.white,
+        child: Stack(
+          children: [
+            Image.asset(
+              asset,
+              width: double.infinity,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+            Positioned(
+              top: 10,
+              left: 10,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 5,
+                  ),
+                  child: Text(
+                    '${number.toString().padLeft(2, '0')} / 09',
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.0,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
