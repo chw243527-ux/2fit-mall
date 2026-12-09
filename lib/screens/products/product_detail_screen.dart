@@ -723,7 +723,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     ];
     if (_sectionCatalogConfigured) {
       sections.removeWhere(
-        (section) => !_activeSectionKeys.contains(section['key']),
+        (section) =>
+            _sectionOrder.contains(section['key']) &&
+            !_activeSectionKeys.contains(section['key']),
       );
       sections.sort((a, b) {
         final ai = _sectionOrder.indexOf(a['key'] as String);
