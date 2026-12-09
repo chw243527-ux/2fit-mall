@@ -785,7 +785,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (images.isNotEmpty)
-          _buildVerticalDesignImages(images, false, widget.product),
+          _buildVerticalDesignImages(
+            images,
+            false,
+            widget.product,
+            displayScale: 0.55,
+          ),
         for (final asset in _fixedSingletDetailAssets)
           _buildFixedSingletImage(asset),
         // 기존에 싱글렛용으로 수정한 공통 안내 영역은 유지합니다.
@@ -5727,6 +5732,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     List<String> images,
     bool isAdmin,
     ProductModel product,
+    {double displayScale = 0.72}
   ) {
     final r = Responsive.of(context);
     return LayoutBuilder(
@@ -5736,7 +5742,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             : MediaQuery.sizeOf(context).width;
         // 일반 사용자는 상세 흐름을 빠르게 훑을 수 있도록 축소 표시하고,
         // 이미지를 탭했을 때만 라이트박스에서 원본 크기로 확대합니다.
-        final displayWidth = isAdmin ? width : width * 0.72;
+        final displayWidth = isAdmin ? width : width * displayScale;
         final height = displayWidth * 1.08;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.center,
