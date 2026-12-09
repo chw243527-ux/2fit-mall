@@ -256,10 +256,7 @@ class _HomeScreenState extends State<HomeScreen>
               child: ClipRRect(
                 // 싱글렛·슬리브리스 및 향후 추가되는 모든 배너의 외곽 형태 통일
                 borderRadius: BorderRadius.circular(18),
-                child: ColoredBox(
-                  color: Colors.black,
-                  child: bannerWidget,
-                ),
+                child: ColoredBox(color: Colors.black, child: bannerWidget),
               ),
             ),
           ),
