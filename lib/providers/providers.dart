@@ -1687,6 +1687,26 @@ class ProductProvider extends ChangeNotifier {
     _loadSalesCounts();
     // 단체주문 전용 상품 로드
     loadGroupOnlyProducts();
+    // CategoryService는 Firebase 초기화 뒤 비동기로 로드되므로 상품 스트림보다
+    // 늦게 도착할 수 있다. 설정 도착 후 고객용 목록을 한 번 더 정리한다.
+    _refreshAfterCategorySettingsLoad();
+  }
+
+  Future<void> _refreshAfterCategorySettingsLoad() async {
+    await CategoryService.load();
+    _products = _filterProductsForCategory(_products, _currentCategory);
+    _groupOnlyProducts = _groupOnlyProducts
+        .where(
+          (p) =>
+              p.isActive &&
+              CategoryService.isCategoryPathVisible(
+                p.category,
+                p.middleCategory,
+                p.subCategory,
+              ),
+        )
+        .toList();
+    notifyListeners();
   }
 
   /// Firestore 상품 변경을 앱 전체에 실시간 반영한다.
@@ -1716,17 +1736,28 @@ class ProductProvider extends ChangeNotifier {
     List<ProductModel> products,
     String category,
   ) {
-    if (category == '전체') return products;
+    final visible = products
+        .where(
+          (p) =>
+              p.isActive &&
+              CategoryService.isCategoryPathVisible(
+                p.category,
+                p.middleCategory,
+                p.subCategory,
+              ),
+        )
+        .toList();
+    if (category == '전체') return visible;
     if (category == '신상품') {
-      return products.where((p) => p.isNewActive).toList();
+      return visible.where((p) => p.isNewActive).toList();
     }
     if (category == '세일') {
-      return products.where((p) => p.isSale).toList();
+      return visible.where((p) => p.isSale).toList();
     }
     if (category == '단체주문') {
-      return products.where((p) => p.isGroupOnly).toList();
+      return visible.where((p) => p.isGroupOnly).toList();
     }
-    return products.where((p) => p.category == category).toList();
+    return visible.where((p) => p.category == category).toList();
   }
 
   /// 단체주문 전용 상품을 Firestore에서 직접 로드
@@ -2269,7 +2300,17 @@ class BannerProvider extends ChangeNotifier {
 
   /// 홈 화면에서 표시할 활성 배너 (active==true, order 정렬)
   List<BannerModel> get activeBanners {
-    final active = _banners.where((b) => b.active).toList();
+    // 미디어가 비어 있는 Firestore 배너는 고객 화면의 단색 fallback으로
+    // 노출하지 않는다. 새 배너를 추가할 때도 이미지·영상이 있는 배너만 표시한다.
+    final active = _banners
+        .where(
+          (b) =>
+              b.active &&
+              (b.imageUrl.trim().isNotEmpty ||
+                  (b.mobileImageUrl?.trim().isNotEmpty ?? false) ||
+                  (b.videoUrl?.trim().isNotEmpty ?? false)),
+        )
+        .toList();
     if (!active.any((b) => b.id == _singletCollectionBanner.id)) {
       active.add(_singletCollectionBanner);
     }
