@@ -1687,26 +1687,6 @@ class ProductProvider extends ChangeNotifier {
     _loadSalesCounts();
     // 단체주문 전용 상품 로드
     loadGroupOnlyProducts();
-    // CategoryService는 Firebase 초기화 뒤 비동기로 로드되므로 상품 스트림보다
-    // 늦게 도착할 수 있다. 설정 도착 후 고객용 목록을 한 번 더 정리한다.
-    _refreshAfterCategorySettingsLoad();
-  }
-
-  Future<void> _refreshAfterCategorySettingsLoad() async {
-    await CategoryService.load();
-    _products = _filterProductsForCategory(_products, _currentCategory);
-    _groupOnlyProducts = _groupOnlyProducts
-        .where(
-          (p) =>
-              p.isActive &&
-              CategoryService.isCategoryPathVisible(
-                p.category,
-                p.middleCategory,
-                p.subCategory,
-              ),
-        )
-        .toList();
-    notifyListeners();
   }
 
   /// Firestore 상품 변경을 앱 전체에 실시간 반영한다.
@@ -1736,28 +1716,17 @@ class ProductProvider extends ChangeNotifier {
     List<ProductModel> products,
     String category,
   ) {
-    final visible = products
-        .where(
-          (p) =>
-              p.isActive &&
-              CategoryService.isCategoryPathVisible(
-                p.category,
-                p.middleCategory,
-                p.subCategory,
-              ),
-        )
-        .toList();
-    if (category == '전체') return visible;
+    if (category == '전체') return products;
     if (category == '신상품') {
-      return visible.where((p) => p.isNewActive).toList();
+      return products.where((p) => p.isNewActive).toList();
     }
     if (category == '세일') {
-      return visible.where((p) => p.isSale).toList();
+      return products.where((p) => p.isSale).toList();
     }
     if (category == '단체주문') {
-      return visible.where((p) => p.isGroupOnly).toList();
+      return products.where((p) => p.isGroupOnly).toList();
     }
-    return visible.where((p) => p.category == category).toList();
+    return products.where((p) => p.category == category).toList();
   }
 
   /// 단체주문 전용 상품을 Firestore에서 직접 로드
