@@ -101,6 +101,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
     return label.contains('싱글렛') ||
         label.contains('singlet') ||
+        label.contains('라운드티') ||
+        label.contains('roundtee') ||
+        label.contains('roundt-shirt') ||
+        label.contains('roundtshirt') ||
         label.contains('나시') ||
         label.contains('민소매') ||
         label.contains('sleeveless');
