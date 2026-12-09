@@ -697,6 +697,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
   /// 참고 시안처럼 대표 이미지부터 구매 정보, 디테일, 사이즈, 정책까지
   /// 한 흐름으로 읽히는 전체 상세페이지 템플릿입니다.
+  // ignore: unused_element
   Widget _buildFullEditorialDetailLayout(
     BuildContext context,
     ProductModel product,
