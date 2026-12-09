@@ -649,10 +649,53 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
-    // 모든 화면에서 동일한 세로형 에디토리얼 상세 템플릿을 사용합니다.
-    // 기존 모바일/태블릿/PC 레이아웃은 구매 기능의 호환성을 위해 남겨두되
-    // 고객 화면의 진입점에서는 더 이상 사용하지 않습니다.
-    return _buildFullEditorialDetailLayout(context, product, isAdmin);
+    // 레거시 상세 템플릿을 거치지 않고 확정 9장 전용 화면으로 진입합니다.
+    return _buildNineImageOnlyDetailLayout(product, isAdmin);
+  }
+
+  /// 레거시 섹션·탭·판매처 안내를 사용하지 않는 신규 상세 화면입니다.
+  /// 상품 기본정보와 구매바는 유지하고, 본문에는 확정 이미지 9장만 표시합니다.
+  Widget _buildNineImageOnlyDetailLayout(ProductModel product, bool isAdmin) {
+    final r = Responsive.of(context);
+    return wrapWithPopScope(
+      context,
+      Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          centerTitle: true,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          title: Text(
+            '상품 상세',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: r.sp(15),
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        body: Stack(
+          children: [
+            ListView(
+              controller: _scrollCtrl,
+              padding: EdgeInsets.only(bottom: r.h(112)),
+              children: [
+                _buildBasicInfo(product),
+                _buildFixedSingletDetail(),
+              ],
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: _buildBottomBar(product),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// 참고 시안처럼 대표 이미지부터 구매 정보, 디테일, 사이즈, 정책까지
