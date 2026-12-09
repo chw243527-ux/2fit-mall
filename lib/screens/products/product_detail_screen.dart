@@ -129,15 +129,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   // 첨부된 9장 상세 이미지의 고정 순서입니다. 상품별 업로드 디자인과
   // 별도로 싱글렛 상세 본문에 항상 표시합니다.
   static const _fixedSingletDetailAssets = <String>[
-    'assets/images/singlet_detail/fixed/01_pattern.png',
-    'assets/images/singlet_detail/fixed/02_sewing_finish.png',
-    'assets/images/singlet_detail/fixed/03_fabric_weight.png',
-    'assets/images/singlet_detail/fixed/04_fabric_compare.png',
-    'assets/images/singlet_detail/fixed/05_color_code.png',
-    'assets/images/singlet_detail/fixed/06_size_guide.png',
-    'assets/images/singlet_detail/fixed/07_washing.png',
-    'assets/images/singlet_detail/fixed/08_seller_notice.png',
-    'assets/images/singlet_detail/fixed/09_customer_center.png',
+    'assets/images/singlet_detail/fixed/01_pattern.webp',
+    'assets/images/singlet_detail/fixed/02_sewing_finish.webp',
+    'assets/images/singlet_detail/fixed/03_fabric_weight.webp',
+    'assets/images/singlet_detail/fixed/04_fabric_compare.webp',
+    'assets/images/singlet_detail/fixed/05_color_code.webp',
+    'assets/images/singlet_detail/fixed/06_size_guide.webp',
+    'assets/images/singlet_detail/fixed/07_washing.webp',
+    'assets/images/singlet_detail/fixed/08_seller_notice.webp',
+    'assets/images/singlet_detail/fixed/09_customer_center.webp',
   ];
 
   static const _sportswearSectionDescriptions = <String, String>{
