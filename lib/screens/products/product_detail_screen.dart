@@ -683,10 +683,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ListView(
               controller: _scrollCtrl,
               padding: EdgeInsets.only(bottom: r.h(112)),
-              children: [
-                _buildBasicInfo(product),
-                _buildFixedSingletDetail(),
-              ],
+              children: [_buildBasicInfo(product), _buildFixedSingletDetail()],
             ),
             Align(
               alignment: Alignment.bottomCenter,
