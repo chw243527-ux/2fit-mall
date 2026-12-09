@@ -154,9 +154,20 @@ class _ProductListScreenState extends State<ProductListScreen> {
               p.description,
             ].join(' ').toLowerCase();
             if (isSingletCollectionQuery) {
-              // 싱글렛 컬렉션은 싱글렛 A/B 타입과 크롭 상품을 함께 노출합니다.
-              return ['싱글렛', 'singlet', '나시', '민소매', 'sleeveless', '크롭', 'crop']
-                  .any(searchable.contains);
+              // 싱글렛 컬렉션은 싱글렛 A/B 타입과 크롭만 노출합니다.
+              // 나시·민소매 상품은 별도 카테고리이므로 포함하지 않습니다.
+              return [
+                '싱글렛',
+                'singlet',
+                '싱글렛 a',
+                '싱글렛 b',
+                'a타입',
+                'b타입',
+                'a type',
+                'b type',
+                '크롭',
+                'crop',
+              ].any(searchable.contains);
             }
             return searchable.contains(query);
           }).toList()
