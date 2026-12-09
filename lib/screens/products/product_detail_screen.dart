@@ -702,6 +702,35 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 원본 이미지의 문구·사진·도식은 변경하지 않고 반응형 폭만 조정합니다.
   Widget _buildStructuredNineSectionDetail() {
     final r = Responsive.of(context);
+    const sectionKeys = <String>[
+      'pattern_guide',
+      'custom_process',
+      'fabric_guide',
+      'quick_spec_guide',
+      'color_guide',
+      'size_guide',
+      'washing_guide',
+      'seller_notice',
+      'customer_center',
+    ];
+    final sections = <Map<String, dynamic>>[
+      for (var i = 0; i < sectionKeys.length; i++)
+        {
+          'key': sectionKeys[i],
+          'asset': _fixedSingletDetailAssets[i],
+          'images': _sectionImages[sectionKeys[i]],
+        },
+    ];
+    if (_sectionCatalogConfigured) {
+      sections.removeWhere(
+        (section) => !_activeSectionKeys.contains(section['key']),
+      );
+      sections.sort((a, b) {
+        final ai = _sectionOrder.indexOf(a['key'] as String);
+        final bi = _sectionOrder.indexOf(b['key'] as String);
+        return (ai < 0 ? 999 : ai).compareTo(bi < 0 ? 999 : bi);
+      });
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final contentWidth = constraints.maxWidth >= 980
@@ -715,7 +744,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (var i = 0; i < _fixedSingletDetailAssets.length; i++)
+                  for (var i = 0; i < sections.length; i++)
                     RepaintBoundary(
                       key: ValueKey('fixed-detail-section-$i'),
                       child: Semantics(
@@ -724,14 +753,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         child: Container(
                           color: Colors.white,
                           margin: EdgeInsets.only(bottom: r.h(8)),
-                          child: Image.asset(
-                            _fixedSingletDetailAssets[i],
-                            width: double.infinity,
-                            fit: BoxFit.fitWidth,
-                            filterQuality: FilterQuality.high,
-                            errorBuilder: (_, __, ___) =>
-                                const SizedBox.shrink(),
-                          ),
+                          child: _buildManagedDetailSection(sections[i], r),
                         ),
                       ),
                     ),
@@ -741,6 +763,45 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ),
         );
       },
+    );
+  }
+
+  Widget _buildManagedDetailSection(
+    Map<String, dynamic> section,
+    Responsive r,
+  ) {
+    final key = section['key'] as String;
+    final managedImages = (section['images'] as List<String>?) ?? const [];
+    final sources = managedImages.isNotEmpty
+        ? managedImages
+        : <String>[section['asset'] as String];
+    final description = _productSectionDescriptions[key]?.trim() ?? '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (description.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.fromLTRB(r.w(16), r.h(12), r.w(16), r.h(8)),
+            child: Text(
+              description,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: r.sp(13),
+                height: 1.55,
+              ),
+            ),
+          ),
+        for (final source in sources)
+          source.startsWith('http')
+              ? NetImage(source, width: double.infinity, fit: BoxFit.fitWidth)
+              : Image.asset(
+                  source,
+                  width: double.infinity,
+                  fit: BoxFit.fitWidth,
+                  filterQuality: FilterQuality.high,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+      ],
     );
   }
 
