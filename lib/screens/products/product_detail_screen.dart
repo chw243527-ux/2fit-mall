@@ -708,7 +708,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                             _buildAiImageNoticeBanner(),
                             RepaintBoundary(
                               key: _keySize,
-                              child: _buildEditorialSizeSection(product, isAdmin),
+                              child: _buildEditorialSizeSection(
+                                product,
+                                isAdmin,
+                              ),
                             ),
                             KeyedSubtree(
                               key: _keyWashing,
@@ -989,7 +992,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         <(String, String)>[
           ('신청 기간', returnPeriod),
           ('반품 주소', '${AppConstants.companyAddress} (접수 전 고객센터 확인)'),
-          ('왕복 배송비', '${_fmt(AppConstants.standardShippingFee * 2)}원 (단순 변심 기준)'),
+          (
+            '왕복 배송비',
+            '${_fmt(AppConstants.standardShippingFee * 2)}원 (단순 변심 기준)',
+          ),
           ('포장 방법', '상품과 구성품을 훼손 없이 원래 포장 상태에 가깝게 재포장해 주세요.'),
           ('주의사항', '사용 흔적, 세탁, 오염, 구성품 누락 시 제한될 수 있습니다.'),
         ],
@@ -1034,10 +1040,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                   ),
                   SizedBox(height: r.h(8)),
                   ...group.$2.map(
-                    (row) => _buildFixedSingletInfoRow(
-                      label: row.$1,
-                      value: row.$2,
-                    ),
+                    (row) =>
+                        _buildFixedSingletInfoRow(label: row.$1, value: row.$2),
                   ),
                 ],
               );
@@ -5733,13 +5737,11 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   Widget _buildVerticalDesignImages(
     List<String> images,
     bool isAdmin,
-    ProductModel product,
-    {
-      double displayScale = 0.72,
-      double displayHeightScale = 1.08,
-      double itemGap = 8,
-    }
-  ) {
+    ProductModel product, {
+    double displayScale = 0.72,
+    double displayHeightScale = 1.08,
+    double itemGap = 8,
+  }) {
     final r = Responsive.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {

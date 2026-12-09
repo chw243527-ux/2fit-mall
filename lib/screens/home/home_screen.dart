@@ -5239,17 +5239,16 @@ class _HomeScreenState extends State<HomeScreen>
 
   void _openBannerAction(int action, {String? bannerId}) {
     if (action == 0) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const ProductListScreen(),
-        ),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const ProductListScreen()));
       return;
     }
     if (action == 1 || action == 6) {
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => (action == 6 ||
+          builder: (_) =>
+              (action == 6 ||
                   bannerId == 'banner_2' ||
                   bannerId?.contains('best') == true)
               ? const ProductListScreen(initialOnlyBest: true)
@@ -5267,9 +5266,9 @@ class _HomeScreenState extends State<HomeScreen>
       return;
     }
     if (action == 4) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const OrderGuideScreen()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const OrderGuideScreen()));
       return;
     }
     if (action == 5 || action == 7) {
@@ -5278,8 +5277,8 @@ class _HomeScreenState extends State<HomeScreen>
           builder: (_) => action == 7 || bannerId == 'tank_collection_2026'
               ? const ProductListScreen(searchQuery: '슬리브리스')
               : bannerId == 'singlet_collection_2026'
-                  ? const ProductListScreen(searchQuery: '싱글렛')
-                  : const ProductListScreen(initialOnlyNew: true),
+              ? const ProductListScreen(searchQuery: '싱글렛')
+              : const ProductListScreen(initialOnlyNew: true),
         ),
       );
       return;
@@ -5367,7 +5366,9 @@ class _HomeScreenState extends State<HomeScreen>
         fit: StackFit.expand,
         children: [
           media,
-          if (banner.btnAction == 4 || banner.btnAction == 5 || banner.btnAction == 7)
+          if (banner.btnAction == 4 ||
+              banner.btnAction == 5 ||
+              banner.btnAction == 7)
             Positioned(
               left: 28,
               bottom: 28,
