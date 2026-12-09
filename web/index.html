@@ -748,6 +748,13 @@
   <script>
     // 배포 버전 확인을 위한 자동 reload는 사용하지 않습니다.
     // iOS Safari는 bfcache·HEAD 응답이 달라질 수 있어 reload 루프가 발생할 수 있습니다.
+    // 단, 뒤로가기 등으로 이전 Flutter 상세 화면이 bfcache에서 복원된 경우에는
+    // 현재 배포본을 다시 읽어 오래된 상세 레이아웃이 남지 않도록 합니다.
+    window.addEventListener('pageshow', function(event) {
+      if (event.persisted) {
+        window.location.reload();
+      }
+    });
 
     // iOS Safari에서 오래된 세션·워커·캐시가 Flutter 초기화를 막을 때
     // fallback의 다시 시도 버튼으로만 명시적인 전체 웹 세션 초기화를 수행합니다.
