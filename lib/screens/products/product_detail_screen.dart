@@ -845,12 +845,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           for (var i = 0; i < _fixedSingletDetailAssets.length; i++)
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                0,
-                i == 0 ? r.h(4) : r.h(8),
-                0,
-                0,
-              ),
+              padding: EdgeInsets.fromLTRB(0, i == 0 ? r.h(4) : r.h(8), 0, 0),
               child: _buildFixedSingletImage(_fixedSingletDetailAssets[i]),
             ),
           // 기존에 싱글렛용으로 수정한 공통 안내 영역은 유지합니다.
