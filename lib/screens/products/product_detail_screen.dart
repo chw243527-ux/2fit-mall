@@ -697,7 +697,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                             _buildFixedSingletDetail(),
                           if (!_isFixedSingletDetailProduct(product))
                             RepaintBoundary(
-                              child: _buildEditorialProductDetail(
+                              child: _buildUniversalDetailLayout(
                                 product,
                                 isAdmin,
                               ),
@@ -905,6 +905,71 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ],
         ),
       ),
+    );
+  }
+
+  /// 모든 상품에 동일한 화이트 상세 프레임과 텍스트 위계를 적용합니다.
+  /// 상품별 섹션 내용과 이미지는 기존 데이터를 그대로 사용합니다.
+  Widget _buildUniversalDetailLayout(ProductModel product, bool isAdmin) {
+    final r = Responsive.of(context);
+    return Container(
+      color: const Color(0xFFF8F8F6),
+      padding: EdgeInsets.only(top: r.h(12), bottom: r.h(8)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(r.w(18), r.h(22), r.w(18), r.h(18)),
+            child: _buildUniversalDetailIntro(product, r),
+          ),
+          _buildEditorialProductDetail(product, isAdmin),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUniversalDetailIntro(ProductModel product, Responsive r) {
+    final category = product.middleCategory.trim().isNotEmpty
+        ? product.middleCategory.trim()
+        : product.category.trim().isNotEmpty
+        ? product.category.trim()
+        : 'PRODUCT';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'PRODUCT DETAIL  /  ${category.toUpperCase()}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: AppColors.accent,
+            fontSize: r.sp(10),
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.55,
+          ),
+        ),
+        SizedBox(height: r.h(9)),
+        Text(
+          '상품 상세 안내',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: r.sp(24),
+            fontWeight: FontWeight.w900,
+            height: 1.15,
+            letterSpacing: -0.75,
+          ),
+        ),
+        SizedBox(height: r.h(8)),
+        Text(
+          '디자인과 소재, 사이즈 및 구매 전 안내사항을 순서대로 확인해 보세요.',
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: r.sp(13),
+            height: 1.6,
+            letterSpacing: -0.1,
+          ),
+        ),
+      ],
     );
   }
 
