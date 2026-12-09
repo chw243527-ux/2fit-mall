@@ -703,9 +703,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                     designImages,
                     isAdmin,
                     product,
-                    displayScale: 1.0,
-                    displayHeightScale: 1.25,
-                    itemGap: 8,
+                    displayScale: 0.72,
+                    displayHeightScale: 1.08,
+                    itemGap: 6,
                   ),
                 _buildStructuredNineSectionDetail(),
               ],
@@ -754,6 +754,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         final bi = _sectionOrder.indexOf(b['key'] as String);
         return (ai < 0 ? 999 : ai).compareTo(bi < 0 ? 999 : bi);
       });
+      final sewingIndex = sections.indexWhere(
+        (section) => section['key'] == 'custom_process',
+      );
+      final fabricIndex = sections.indexWhere(
+        (section) => section['key'] == 'fabric_guide',
+      );
+      if (sewingIndex >= 0 && fabricIndex >= 0 && sewingIndex > fabricIndex) {
+        final sewingSection = sections.removeAt(sewingIndex);
+        sections.insert(fabricIndex, sewingSection);
+      }
     }
     return LayoutBuilder(
       builder: (context, constraints) {
