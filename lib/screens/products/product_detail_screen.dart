@@ -922,35 +922,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  /// 상품정보 아래에는 확정된 9장의 상세 이미지만 원본 순서로 표시합니다.
-  Widget _buildFixedSingletDetail() {
-    final r = Responsive.of(context);
-    return Container(
-      color: Colors.white,
-      padding: EdgeInsets.only(top: r.h(4), bottom: r.h(8)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < _fixedSingletDetailAssets.length; i++)
-            Padding(
-              padding: EdgeInsets.fromLTRB(0, i == 0 ? r.h(4) : r.h(8), 0, 0),
-              child: _buildFixedSingletImage(_fixedSingletDetailAssets[i]),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFixedSingletImage(String asset) {
-    return Image.asset(
-      asset,
-      width: double.infinity,
-      fit: BoxFit.fitWidth,
-      filterQuality: FilterQuality.high,
-      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-    );
-  }
-
   /// 모든 상품에 동일한 화이트 상세 프레임과 텍스트 위계를 적용합니다.
   /// 상품별 섹션 내용과 이미지는 기존 데이터를 그대로 사용합니다.
   // ignore: unused_element
