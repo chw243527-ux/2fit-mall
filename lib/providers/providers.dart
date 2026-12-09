@@ -2232,37 +2232,6 @@ class BannerProvider extends ChangeNotifier {
   String? _error;
   StreamSubscription<List<BannerModel>>? _bannerSub;
 
-  static const _singletCollectionBanner = BannerModel(
-    id: 'singlet_collection_2026',
-    order: 0,
-    title: '2FIT 싱글렛 컬렉션',
-    tag: 'PERFORMANCE / NEW SEASON',
-    titleKo: '컬러와 그래픽으로 완성한\n싱글렛',
-    titleEn: '2FIT SINGLET\nCOLLECTION',
-    ctaKo: '싱글렛 제품 보기',
-    ctaEn: 'VIEW SINGLET COLLECTION',
-    imageUrl: 'assets/images/banners/2fit_singlet_current_style_pc.png',
-    mobileImageUrl:
-        'assets/images/banners/2fit_singlet_current_style_mobile_actual.png',
-    accentColor: 0xFF111827,
-    btnAction: 5,
-  );
-
-  static const _tankCollectionBanner = BannerModel(
-    id: 'tank_collection_2026',
-    order: 1,
-    title: '2FIT 슬리브리스 컬렉션',
-    tag: 'PERFORMANCE SLEEVELESS COLLECTION',
-    titleKo: '가볍게 움직이고\n선명하게 완성하는 슬리브리스',
-    titleEn: 'MOVE LIGHT\nPERFORM BRIGHT',
-    ctaKo: '슬리브리스 제품 보기',
-    ctaEn: 'VIEW SLEEVELESS COLLECTION',
-    imageUrl: 'assets/images/banners/tank_collection_pc.webp',
-    mobileImageUrl: 'assets/images/banners/tank_collection_mobile.webp',
-    accentColor: 0xFF173B46,
-    btnAction: 7,
-  );
-
   List<BannerModel> get banners => _banners;
   bool get loading => _loading;
   String? get error => _error;
@@ -2280,29 +2249,8 @@ class BannerProvider extends ChangeNotifier {
                   (b.videoUrl?.trim().isNotEmpty ?? false)),
         )
         .toList();
-    if (!active.any((b) => b.id == _singletCollectionBanner.id)) {
-      active.add(_singletCollectionBanner);
-    }
-    if (!active.any((b) => b.id == _tankCollectionBanner.id)) {
-      active.add(_tankCollectionBanner);
-    }
     // order 기준 정렬 (이미 서비스에서 정렬되지만 이중 보장)
     active.sort((a, b) => a.order.compareTo(b.order));
-    // 자동 컬렉션 배너는 운영 배너의 order 값과 무관하게 연속 노출합니다.
-    final singletIndex = active.indexWhere(
-      (banner) => banner.id == _singletCollectionBanner.id,
-    );
-    if (singletIndex >= 0) {
-      active.removeWhere(
-        (banner) =>
-            banner.id == _singletCollectionBanner.id ||
-            banner.id == _tankCollectionBanner.id,
-      );
-      var insertAt = singletIndex;
-      if (insertAt > active.length) insertAt = active.length;
-      active.insert(insertAt, _singletCollectionBanner);
-      active.insert(insertAt + 1, _tankCollectionBanner);
-    }
     return active;
   }
 
@@ -2315,6 +2263,7 @@ class BannerProvider extends ChangeNotifier {
     try {
       await BannerService.seedDefaultBanners();
       await BannerService.ensureWinterMainBanner();
+      await BannerService.ensureManagedCollectionBanners();
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
     }

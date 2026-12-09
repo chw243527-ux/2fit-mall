@@ -204,4 +204,83 @@ class BannerService {
       if (kDebugMode) debugPrint('client_operation_failed');
     }
   }
+
+  /// 코드에만 존재하던 컬렉션·단체주문 배너를 관리자 관리 대상으로 편입합니다.
+  /// 이미 문서가 있으면 active/order 등 관리자가 바꾼 값을 유지합니다.
+  static Future<void> ensureManagedCollectionBanners() async {
+    const defaults = <BannerModel>[
+      BannerModel(
+        id: 'singlet_collection_2026',
+        order: 1,
+        title: '2FIT 싱글렛 컬렉션',
+        tag: 'PERFORMANCE / NEW SEASON',
+        titleKo: '컬러와 그래픽으로 완성한\n싱글렛',
+        titleEn: '2FIT SINGLET\nCOLLECTION',
+        ctaKo: '싱글렛 제품 보기',
+        ctaEn: 'VIEW SINGLET COLLECTION',
+        imageUrl: 'assets/images/banners/2fit_singlet_current_style_pc.png',
+        mobileImageUrl:
+            'assets/images/banners/2fit_singlet_current_style_mobile_actual.png',
+        accentColor: 0xFF111827,
+        btnAction: 5,
+      ),
+      BannerModel(
+        id: 'tank_collection_2026',
+        order: 2,
+        title: '2FIT 슬리브리스 컬렉션',
+        tag: 'PERFORMANCE SLEEVELESS COLLECTION',
+        titleKo: '가볍게 움직이고\n선명하게 완성하는 슬리브리스',
+        titleEn: 'MOVE LIGHT\nPERFORM BRIGHT',
+        ctaKo: '슬리브리스 제품 보기',
+        ctaEn: 'VIEW SLEEVELESS COLLECTION',
+        imageUrl: 'assets/images/banners/tank_collection_pc.webp',
+        mobileImageUrl: 'assets/images/banners/tank_collection_mobile.webp',
+        accentColor: 0xFF173B46,
+        btnAction: 7,
+      ),
+      BannerModel(
+        id: 'elite_order_guide',
+        order: 999,
+        title: '엘리트 단체주문 안내',
+        tag: 'ELITE GROUP ORDER',
+        titleKo: '팀을 위한 단체주문\n이렇게 진행하세요',
+        titleEn: 'ELITE GROUP ORDER\nHOW IT WORKS',
+        ctaKo: '주문 방법 보기',
+        ctaEn: 'VIEW ORDER GUIDE',
+        imageUrl: 'assets/images/banners/group_order_guide_pc.webp',
+        mobileImageUrl:
+            'assets/images/banners/group_order_guide_mobile.webp',
+        accentColor: 0xFF111827,
+        btnAction: 4,
+      ),
+    ];
+
+    try {
+      final batch = FirebaseFirestore.instance.batch();
+      var added = false;
+      for (final banner in defaults) {
+        final ref = _col.doc(banner.id);
+        final snap = await ref.get();
+        if (snap.exists) {
+          // 기존 코드 전용 단체주문 배너가 문서로 이미 만들어진 경우에만
+          // 비어 있는 미디어를 새 운영 asset으로 채웁니다. active/order와
+          // 관리자가 수정한 문구는 그대로 보존합니다.
+          if (banner.id == 'elite_order_guide' &&
+              (snap.data()?['imageUrl'] as String? ?? '').trim().isEmpty) {
+            batch.update(ref, {
+              'imageUrl': banner.imageUrl,
+              'mobileImageUrl': banner.mobileImageUrl,
+            });
+            added = true;
+          }
+          continue;
+        }
+        batch.set(ref, banner.toFirestore());
+        added = true;
+      }
+      if (added) await batch.commit();
+    } catch (e) {
+      if (kDebugMode) debugPrint('client_operation_failed');
+    }
+  }
 }

@@ -5218,24 +5218,8 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   List<BannerModel> _withEliteOrderBanner(List<BannerModel> banners) {
-    if (banners.any((banner) => banner.id == 'elite_order_guide')) {
-      return banners;
-    }
-    return [
-      ...banners,
-      const BannerModel(
-        id: 'elite_order_guide',
-        order: 999,
-        title: '엘리트 단체주문 안내',
-        tag: 'ELITE GROUP ORDER',
-        titleKo: '엘리트 단체주문\n이렇게 진행하세요',
-        titleEn: 'ELITE GROUP ORDER\nHOW IT WORKS',
-        ctaKo: '주문 방법 보기',
-        ctaEn: 'VIEW ORDER GUIDE',
-        accentColor: 0xFF111827,
-        btnAction: 4,
-      ),
-    ];
+    // 모든 배너는 Firestore의 관리자 활성화 상태와 순서를 그대로 사용합니다.
+    return banners;
   }
 
   bool _isProductListBannerAction(int action) =>
