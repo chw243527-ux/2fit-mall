@@ -1478,8 +1478,10 @@ class _HomeScreenState extends State<HomeScreen>
 
   // ── PC 배너 슬라이더 본체 (BannerModel 리스트 사용) ──
   Widget _buildPcBannerBody(AppLocalizations loc, List<BannerModel> banners) {
-    return Stack(
-      children: [
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: Stack(
+        children: [
         PageView.builder(
           controller: _pcBannerCtrl,
           onPageChanged: _handleBannerPageChanged,
@@ -1561,7 +1563,8 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           ),
         ),
-      ],
+        ],
+      ),
     );
   }
   // end _buildPcBannerBody
