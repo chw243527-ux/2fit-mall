@@ -657,9 +657,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   /// 레거시 섹션·탭·판매처 안내를 사용하지 않는 신규 상세 화면입니다.
-  /// 상품 기본정보와 구매바는 유지하고, 본문에는 확정 이미지 9장만 표시합니다.
+  /// 대표 이미지·디자인 이미지·상품 기본정보와 구매바를 유지하고,
+  /// 본문에는 확정 9개 섹션을 표시합니다.
   Widget _buildNineImageOnlyDetailLayout(ProductModel product, bool isAdmin) {
     final r = Responsive.of(context);
+    final designImages = _sectionImages['design'] ?? const <String>[];
     return wrapWithPopScope(
       context,
       Scaffold(
@@ -687,7 +689,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               controller: _scrollCtrl,
               padding: EdgeInsets.only(bottom: r.h(112)),
               children: [
+                _buildImageSlider(product),
+                _buildThumbnailBar(product),
                 _buildBasicInfo(product),
+                if (designImages.isNotEmpty)
+                  _buildVerticalDesignImages(
+                    designImages,
+                    isAdmin,
+                    product,
+                    displayScale: 1.0,
+                    displayHeightScale: 1.25,
+                    itemGap: 8,
+                  ),
                 _buildStructuredNineSectionDetail(),
               ],
             ),
