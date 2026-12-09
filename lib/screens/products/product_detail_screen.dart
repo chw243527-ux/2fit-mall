@@ -692,50 +692,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                           _buildImageSlider(product),
                           _buildThumbnailBar(product),
                           KeyedSubtree(child: _buildBasicInfo(product)),
-                          if (!_isGroupOrderProduct(product))
-                            KeyedSubtree(
-                              key: _keyInfo,
-                              child: _buildEditorialLead(product, isAdmin),
-                            ),
-                          // 상품 목록에서 진입하는 모든 상품에 확정 상세 이미지
-                          // 9장을 동일한 순서와 레이아웃으로 표시합니다.
+                          // 상품 목록에서 진입하는 모든 상품은 상품 기본정보
+                          // 아래에 확정 상세 이미지 9장만 표시합니다.
                           _buildFixedSingletDetail(),
-                          if (!_isFixedSingletDetailProduct(product))
-                            RepaintBoundary(
-                              child: _buildUniversalDetailLayout(
-                                product,
-                                isAdmin,
-                              ),
-                            ),
-                          if (_isSingletColorGuideProduct(product))
-                            _buildSingletTypeAndColorGuide(),
-                          if (!_isFixedSingletDetailProduct(product)) ...[
-                            _buildAiImageNoticeBanner(),
-                            RepaintBoundary(
-                              key: _keySize,
-                              child: _buildEditorialSizeSection(
-                                product,
-                                isAdmin,
-                              ),
-                            ),
-                            KeyedSubtree(
-                              key: _keyWashing,
-                              child: _buildWashingTipSection(product),
-                            ),
-                            KeyedSubtree(
-                              key: _keyNotice,
-                              child: _buildShippingReturnNotice(product),
-                            ),
-                            RepaintBoundary(
-                              key: _keyReview,
-                              child: _buildReviewSection(product),
-                            ),
-                            KeyedSubtree(
-                              key: _keyQna,
-                              child: _buildQnaSection(product),
-                            ),
-                            _buildSameDesignColorRecommendations(product),
-                          ],
                           SizedBox(height: r.h(112)),
                         ],
                       ),
