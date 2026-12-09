@@ -126,6 +126,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     ],
   };
 
+  // 첨부된 9장 상세 이미지의 고정 순서입니다. 상품별 업로드 디자인과
+  // 별도로 싱글렛 상세 본문에 항상 표시합니다.
+  static const _fixedSingletDetailAssets = <String>[
+    'assets/images/singlet_detail/fixed/01_pattern.png',
+    'assets/images/singlet_detail/fixed/02_sewing_finish.png',
+    'assets/images/singlet_detail/fixed/03_fabric_weight.png',
+    'assets/images/singlet_detail/fixed/04_fabric_compare.png',
+    'assets/images/singlet_detail/fixed/05_color_code.png',
+    'assets/images/singlet_detail/fixed/06_size_guide.png',
+    'assets/images/singlet_detail/fixed/07_washing.png',
+    'assets/images/singlet_detail/fixed/08_seller_notice.png',
+    'assets/images/singlet_detail/fixed/09_customer_center.png',
+  ];
+
   static const _sportswearSectionDescriptions = <String, String>{
     'singlet_hero': '싱글렛·라운드티·나시의 앞면과 뒷면, 착용 목적과 주문 전 확인사항을 안내합니다.',
     'fabric_guide':
@@ -763,8 +777,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  /// 상품별로 업로드된 디자인 이미지만 상품정보 아래 상세 본문 최상단에 표시합니다.
-  /// 첨부 이미지는 공통 분위기 참고용이며, 상품별 업로드 이미지와 섞지 않습니다.
+  /// 상품별 업로드 디자인 이미지와 첨부한 9장의 고정 상세 이미지를
+  /// 상품정보 아래 상세 본문 최상단부터 순서대로 표시합니다.
   Widget _buildFixedSingletDetail() {
     final images = _sectionImages['design'] ?? const <String>[];
     return Column(
@@ -772,11 +786,26 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       children: [
         if (images.isNotEmpty)
           _buildVerticalDesignImages(images, false, widget.product),
+        for (final asset in _fixedSingletDetailAssets)
+          _buildFixedSingletImage(asset),
         // 기존에 싱글렛용으로 수정한 공통 안내 영역은 유지합니다.
         _buildFixedSingletSizeData(widget.product),
         _buildFixedSingletWashingData(),
         _buildFixedSingletShippingNotice(widget.product),
       ],
+    );
+  }
+
+  Widget _buildFixedSingletImage(String asset) {
+    return Container(
+      color: Colors.white,
+      child: Image.asset(
+        asset,
+        width: double.infinity,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      ),
     );
   }
 
