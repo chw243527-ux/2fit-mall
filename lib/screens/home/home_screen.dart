@@ -255,8 +255,11 @@ class _HomeScreenState extends State<HomeScreen>
               height: MediaQuery.of(context).size.width * (9 / 16),
               child: ClipRRect(
                 // 싱글렛·슬리브리스 및 향후 추가되는 모든 배너의 외곽 형태 통일
-                borderRadius: const BorderRadius.all(Radius.circular(18)),
-                child: ColoredBox(color: Colors.black, child: bannerWidget),
+                borderRadius: BorderRadius.circular(18),
+                child: ColoredBox(
+                  color: Colors.black,
+                  child: bannerWidget,
+                ),
               ),
             ),
           ),
@@ -2913,7 +2916,7 @@ class _HomeScreenState extends State<HomeScreen>
                     // 데이터가 추가·교체되어도 싱글렛 배너와 같은 외곽 형태 유지
                     SliverToBoxAdapter(
                       child: ClipRRect(
-                        borderRadius: const BorderRadius.all(Radius.circular(18)),
+                        borderRadius: BorderRadius.circular(18),
                         child: _buildCompactBanner(loc),
                       ),
                     ),
