@@ -759,14 +759,33 @@
 
     // ── 오래된 Flutter 서비스 워커 정리 및 FCM 워커 등록 ───────────────
     // pwa-strategy=none 빌드에서는 flutter_service_worker.js를 사용하지 않습니다.
-    // 과거 등록분이 남아 있으면 빈 워커 응답과 충돌할 수 있으므로 해제합니다.
+    // 과거 워커가 iOS Safari의 index/main.dart.js를 가로채면 새 배포가 보여도
+    // 이전 상세페이지가 계속 표시될 수 있으므로 워커와 관련 Cache Storage를
+    // 정리한 뒤 현재 탭에서 한 번만 새로고침합니다.
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(registrations) {
-        registrations.forEach(function(registration) {
+        var removedFlutterWorker = false;
+        var cleanupTasks = registrations.map(function(registration) {
           var scriptUrl = registration.active && registration.active.scriptURL || '';
           if (scriptUrl.indexOf('flutter_service_worker.js') !== -1) {
-            registration.unregister();
+            removedFlutterWorker = true;
+            return registration.unregister();
           }
+          return Promise.resolve(false);
+        });
+        return Promise.all(cleanupTasks).then(function() {
+          if (!removedFlutterWorker) return;
+          return caches.keys().then(function(cacheNames) {
+            return Promise.all(cacheNames.map(function(cacheName) {
+              return caches.delete(cacheName);
+            }));
+          }).then(function() {
+            var reloadKey = 'nextr_flutter_worker_cleanup_20261209';
+            if (!sessionStorage.getItem(reloadKey)) {
+              sessionStorage.setItem(reloadKey, '1');
+              window.location.reload();
+            }
+          });
         });
       }).catch(function() {});
       window.addEventListener('load', function() {
