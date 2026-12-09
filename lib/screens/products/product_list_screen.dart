@@ -243,7 +243,16 @@ class _ProductListScreenState extends State<ProductListScreen> {
       return const NotFoundScreen();
     }
     final provider = context.watch<ProductProvider>();
-    final filteredProducts = _getFilteredSorted(provider.products);
+    // 배너에서 진입하는 검색·신상품·베스트 목록은 이미 상품 캐시에 있는
+    // 전체 활성 상품을 먼저 사용합니다. Firestore 재조회 중에도 캐시 결과를
+    // 바로 그려 로딩 스피너 때문에 목록 진입이 늦어지지 않게 합니다.
+    final sourceProducts = widget.searchQuery != null ||
+            _onlyBest ||
+            _onlyNew ||
+            _onlyReadyMade
+        ? provider.allActiveProducts
+        : provider.products;
+    final filteredProducts = _getFilteredSorted(sourceProducts);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -259,7 +268,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               color: AppColors.primary,
               backgroundColor: Colors.white,
               onRefresh: () => context.read<ProductProvider>().refresh(),
-              child: provider.isLoading
+              child: provider.isLoading && filteredProducts.isEmpty
                   ? const Center(child: CircularProgressIndicator())
                   : filteredProducts.isEmpty
                   ? _buildEmptyState()
