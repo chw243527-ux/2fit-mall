@@ -694,7 +694,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                               child: _buildEditorialLead(product, isAdmin),
                             ),
                           if (_isFixedSingletDetailProduct(product))
-                            _buildFixedSingletDetail(product, isAdmin)
+                            _buildFixedSingletDetail(product)
                           else ...[
                             RepaintBoundary(
                               child: _buildEditorialProductDetail(
@@ -778,16 +778,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
   /// 첨부 시안 순서로 고정된 싱글렛 상세페이지입니다.
   /// 관리자 섹션관리의 활성 목록·제목·이미지는 이 경로에서 읽지 않으며,
-  /// 상품별 사이즈표와 기존 배송·교환·반품 정책만 공통 렌더러로 유지합니다.
-  Widget _buildFixedSingletDetail(ProductModel product, bool isAdmin) {
+  /// 상품별 사이즈표와 기존 배송·교환·반품 정책의 실제 데이터만 유지합니다.
+  Widget _buildFixedSingletDetail(ProductModel product) {
     final imageWidgets = <Widget>[];
     for (var i = 0; i < _fixedSingletDetailAssets.length; i++) {
       imageWidgets.add(_buildFixedSingletImage(_fixedSingletDetailAssets[i]));
       if (i == 5) {
         imageWidgets.add(
-          RepaintBoundary(
+          KeyedSubtree(
             key: _keySize,
-            child: _buildEditorialSizeSection(product, isAdmin),
+            child: _buildFixedSingletSizeData(product),
           ),
         );
       }
@@ -795,7 +795,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         imageWidgets.add(
           KeyedSubtree(
             key: _keyWashing,
-            child: _buildWashingTipSection(product),
+            child: _buildFixedSingletWashingData(),
           ),
         );
       }
@@ -803,7 +803,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         imageWidgets.add(
           KeyedSubtree(
             key: _keyNotice,
-            child: _buildShippingReturnNotice(product),
+            child: _buildFixedSingletShippingNotice(product),
           ),
         );
       }
@@ -835,6 +835,226 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         fit: BoxFit.contain,
         filterQuality: FilterQuality.high,
         errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      ),
+    );
+  }
+
+  Widget _buildFixedSingletSectionShell({
+    required String eyebrow,
+    required String title,
+    required Widget child,
+  }) {
+    final r = Responsive.of(context);
+    return Container(
+      color: Colors.white,
+      padding: EdgeInsets.fromLTRB(r.w(20), r.h(32), r.w(20), r.h(34)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Divider(height: 1, color: AppColors.border),
+          SizedBox(height: r.h(24)),
+          Text(
+            eyebrow,
+            style: TextStyle(
+              color: AppColors.accent,
+              fontSize: r.sp(11),
+              fontWeight: FontWeight.w900,
+              letterSpacing: 2.2,
+            ),
+          ),
+          SizedBox(height: r.h(8)),
+          Text(
+            title,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: r.sp(24),
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.8,
+            ),
+          ),
+          SizedBox(height: r.h(22)),
+          child,
+          SizedBox(height: r.h(12)),
+          const Divider(height: 1, color: AppColors.border),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFixedSingletSizeData(ProductModel product) {
+    final r = Responsive.of(context);
+    return _buildFixedSingletSectionShell(
+      eyebrow: 'SIZE GUIDE',
+      title: '상품별 판매 사이즈',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '첨부된 사이즈 측정표는 신체 치수 기준입니다. 아래 표에서 상품별 판매 사이즈를 확인해 주세요.',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: r.sp(12),
+              height: 1.6,
+            ),
+          ),
+          SizedBox(height: r.h(18)),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: r.w(720),
+              child: _buildSection6SizeChart(product, false),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFixedSingletWashingData() {
+    final r = Responsive.of(context);
+    const rows = [
+      ('세탁', '30°C 이하 찬물 단독 세탁을 권장합니다.'),
+      ('건조', '열풍 건조는 피하고 통풍이 잘 되는 곳에서 자연 건조해 주세요.'),
+      ('주의', '표백제 사용과 강한 마찰, 고온 다림질을 피해주세요.'),
+    ];
+    return _buildFixedSingletSectionShell(
+      eyebrow: 'CARE GUIDE',
+      title: '세탁 및 관리 안내',
+      child: Column(
+        children: rows
+            .map(
+              (row) => _buildFixedSingletInfoRow(
+                label: row.$1,
+                value: row.$2,
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
+
+  Widget _buildFixedSingletInfoRow({
+    required String label,
+    required String value,
+  }) {
+    final r = Responsive.of(context);
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: r.h(10)),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: r.w(86),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: r.sp(12),
+                height: 1.5,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: r.sp(12),
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFixedSingletShippingNotice(ProductModel product) {
+    final r = Responsive.of(context);
+    final isGroup = _isGroupOrderProduct(product);
+    final preparation = isGroup
+        ? '주문 확정 후 제작·검수, 14~21일 소요'
+        : '재고에 따라 2일에서 7일 소요';
+    final shipping = product.isFreeShipping
+        ? '무료배송'
+        : '${_fmt(AppConstants.standardShippingFee)}원 (${_fmt(AppConstants.freeShippingThreshold)}원 이상 구매 시 무료)';
+    final returnPeriod = isGroup
+        ? '단체 맞춤제작은 단순 변심·사이즈 변경·개인 사유로 교환·반품 불가'
+        : '상품 수령 후 7일 이내, 상품 훼손·사용 전 신청';
+    final groups = [
+      (
+        '판매처 정보',
+        <(String, String)>[
+          ('상호', AppConstants.companyName),
+          ('대표자', AppConstants.ceoName),
+          ('사업자등록번호', AppConstants.businessRegNumber),
+          ('통신판매업 신고번호', AppConstants.ecommerceRegNumber),
+          ('사업장 주소', AppConstants.companyAddress),
+        ],
+      ),
+      (
+        '배송 안내',
+        <(String, String)>[
+          ('상품 준비', preparation),
+          ('배송비', shipping),
+          ('배송 지연', '주문량·연휴·재고 상황에 따라 출고가 지연되거나 품절될 수 있습니다.'),
+          ('도서·산간', '지역에 따라 추가 운임이 발생할 수 있습니다.'),
+        ],
+      ),
+      (
+        '교환·환불·반품 안내',
+        <(String, String)>[
+          ('신청 기간', returnPeriod),
+          ('반품 주소', '${AppConstants.companyAddress} (접수 전 고객센터 확인)'),
+          ('왕복 배송비', '${_fmt(AppConstants.standardShippingFee * 2)}원 (단순 변심 기준)'),
+          ('주의사항', '사용 흔적, 세탁, 오염, 구성품 누락 시 제한될 수 있습니다.'),
+        ],
+      ),
+    ];
+    return _buildFixedSingletSectionShell(
+      eyebrow: 'NOTICE',
+      title: '판매처 및 이용 안내',
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = constraints.maxWidth >= 680 ? 2 : 1;
+          return GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: groups.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: r.w(42),
+              mainAxisSpacing: r.h(24),
+              mainAxisExtent: columns == 2 ? r.h(250) : r.h(230),
+            ),
+            itemBuilder: (_, index) {
+              final group = groups[index];
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    group.$1,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: r.sp(17),
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  SizedBox(height: r.h(8)),
+                  ...group.$2.map(
+                    (row) => _buildFixedSingletInfoRow(
+                      label: row.$1,
+                      value: row.$2,
+                    ),
+                  ),
+                ],
+              );
+            },
+          );
+        },
       ),
     );
   }
