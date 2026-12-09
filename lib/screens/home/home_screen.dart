@@ -1518,7 +1518,7 @@ class _HomeScreenState extends State<HomeScreen>
                     )
                   else
                     const ColoredBox(color: AppColors.primary),
-                  if (b.btnAction == 4 || b.btnAction == 5)
+                  if (b.btnAction == 4 || b.btnAction == 5 || b.btnAction == 7)
                     Positioned(
                       left: 84,
                       bottom: 58,
@@ -5234,7 +5234,8 @@ class _HomeScreenState extends State<HomeScreen>
       action == 2 ||
       action == 4 ||
       action == 5 ||
-      action == 6;
+      action == 6 ||
+      action == 7;
 
   void _openBannerAction(int action, {String? bannerId}) {
     if (action == 0) {
@@ -5271,12 +5272,14 @@ class _HomeScreenState extends State<HomeScreen>
       );
       return;
     }
-    if (action == 5) {
+    if (action == 5 || action == 7) {
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => bannerId == 'singlet_collection_2026'
-              ? const ProductListScreen(searchQuery: '싱글렛')
-              : const ProductListScreen(initialOnlyNew: true),
+          builder: (_) => action == 7 || bannerId == 'tank_collection_2026'
+              ? const ProductListScreen(searchQuery: '나시')
+              : bannerId == 'singlet_collection_2026'
+                  ? const ProductListScreen(searchQuery: '싱글렛')
+                  : const ProductListScreen(initialOnlyNew: true),
         ),
       );
       return;
@@ -5364,7 +5367,7 @@ class _HomeScreenState extends State<HomeScreen>
         fit: StackFit.expand,
         children: [
           media,
-          if (banner.btnAction == 4 || banner.btnAction == 5)
+          if (banner.btnAction == 4 || banner.btnAction == 5 || banner.btnAction == 7)
             Positioned(
               left: 28,
               bottom: 28,

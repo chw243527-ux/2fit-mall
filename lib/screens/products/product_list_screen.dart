@@ -143,6 +143,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
     final query = _searchQuery.trim().toLowerCase();
     final isSingletCollectionQuery =
         query == '싱글렛' || query == 'singlet' || query == 'singlets';
+    final isTankCollectionQuery = query == '나시' ||
+        query == '민소매' ||
+        query == 'sleeveless' ||
+        query == 'tank' ||
+        query == 'tanks';
     List<ProductModel> list = query.isNotEmpty
         ? source.where((p) {
             final searchable = [
@@ -153,6 +158,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
               p.subCategory,
               p.description,
             ].join(' ').toLowerCase();
+            if (isTankCollectionQuery) {
+              // 나시 컬렉션은 싱글렛 컬렉션과 분리해 나시 계열만 노출합니다.
+              return [
+                '나시',
+                '민소매',
+                'sleeveless',
+                'tank',
+              ].any(searchable.contains);
+            }
             if (isSingletCollectionQuery) {
               // 싱글렛 컬렉션은 싱글렛 A/B 타입과 크롭만 노출합니다.
               // 나시·민소매 상품은 별도 카테고리이므로 포함하지 않습니다.
