@@ -5285,7 +5285,7 @@ class _HomeScreenState extends State<HomeScreen>
     return ElevatedButton.icon(
       onPressed: () => _openBannerAction(banner.btnAction, bannerId: banner.id),
       icon: Icon(Icons.arrow_forward_rounded, size: compact ? 15 : 20),
-      label: Text(banner.ctaKo),
+      label: Text(banner.btnAction == 4 ? '단체주문하기' : banner.ctaKo),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
