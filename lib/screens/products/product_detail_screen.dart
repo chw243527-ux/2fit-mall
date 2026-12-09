@@ -894,13 +894,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
   // ignore: unused_element
   Widget _buildFixedSingletWashingData() {
-    final r = Responsive.of(context);
     return _buildFixedSingletSectionShell(
       eyebrow: 'CARE GUIDE',
       title: '세탁 및 관리 안내',
       child: Column(
         children: _washingTips
             .asMap()
+            .entries
             .map(
               (entry) => _buildFixedSingletInfoRow(
                 label: (entry.key + 1).toString().padLeft(2, '0'),
