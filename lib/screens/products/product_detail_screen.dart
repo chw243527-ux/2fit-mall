@@ -181,9 +181,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   static const _fabricConstructionGuideAsset =
-      'assets/images/nextr_fabric_construction_guide.png';
+      'assets/images/nextr_fabric_construction_guide.webp';
   static const _fabricConstructionGuideMobileAsset =
-      'assets/images/nextr_fabric_construction_guide_mobile.png';
+      'assets/images/nextr_fabric_construction_guide_mobile.webp';
 
   /// 상품명·분류·소재·설명에 심리스 표기가 있는 상품만 유니폼 패턴
   /// 기본 이미지를 적용합니다.

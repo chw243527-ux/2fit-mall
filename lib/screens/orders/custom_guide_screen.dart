@@ -122,7 +122,7 @@ class CustomGuideScreen extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(18),
       child: Image.asset(
-        'assets/images/banner_custom_fit_no_text.png',
+        'assets/images/banner_custom_fit_no_text.webp',
         width: double.infinity,
         height: 210,
         fit: BoxFit.cover,
