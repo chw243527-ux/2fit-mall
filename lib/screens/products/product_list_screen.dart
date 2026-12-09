@@ -143,7 +143,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
     final query = _searchQuery.trim().toLowerCase();
     final isSingletCollectionQuery =
         query == '싱글렛' || query == 'singlet' || query == 'singlets';
-    final isTankCollectionQuery = query == '나시' ||
+    final isTankCollectionQuery = query == '슬리브리스' ||
+        query == '나시' ||
         query == '민소매' ||
         query == 'sleeveless' ||
         query == 'tank' ||
@@ -168,8 +169,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
               ].any(searchable.contains);
             }
             if (isSingletCollectionQuery) {
-              // 싱글렛 컬렉션은 싱글렛 A/B 타입과 크롭만 노출합니다.
-              // 나시·민소매 상품은 별도 카테고리이므로 포함하지 않습니다.
+              // 싱글렛 컬렉션에서는 나시 계열을 먼저 제외합니다.
+              final isTankProduct = [
+                '나시',
+                '민소매',
+                'sleeveless',
+                'tank',
+              ].any(searchable.contains);
+              if (isTankProduct) return false;
+              // 싱글렛 A/B 타입과 크롭 상품은 모두 노출합니다.
               return [
                 '싱글렛',
                 'singlet',

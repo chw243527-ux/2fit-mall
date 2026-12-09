@@ -5276,7 +5276,7 @@ class _HomeScreenState extends State<HomeScreen>
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => action == 7 || bannerId == 'tank_collection_2026'
-              ? const ProductListScreen(searchQuery: '나시')
+              ? const ProductListScreen(searchQuery: '슬리브리스')
               : bannerId == 'singlet_collection_2026'
                   ? const ProductListScreen(searchQuery: '싱글렛')
                   : const ProductListScreen(initialOnlyNew: true),
