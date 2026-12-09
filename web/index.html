@@ -741,13 +741,35 @@
     <div id="startup-fallback" style="display:none; text-align:center; max-width:320px; padding:0 20px; color:#1a1a2e;">
       <strong style="display:block; font-size:18px; margin-bottom:8px;">화면을 불러오지 못했습니다.</strong>
       <span style="display:block; font-size:13px; color:#666; margin-bottom:16px;">네트워크 또는 앱 초기화가 지연되고 있습니다.</span>
-      <button type="button" onclick="window.location.reload()" style="border:0; border-radius:8px; padding:10px 18px; background:#1a1a2e; color:#fff; font-size:14px; cursor:pointer;">다시 시도</button>
+      <button type="button" onclick="window.nextrResetWebSession ? window.nextrResetWebSession() : window.location.reload()" style="border:0; border-radius:8px; padding:10px 18px; background:#1a1a2e; color:#fff; font-size:14px; cursor:pointer;">다시 시도</button>
     </div>
   </div>
 
   <script>
     // 배포 버전 확인을 위한 자동 reload는 사용하지 않습니다.
     // iOS Safari는 bfcache·HEAD 응답이 달라질 수 있어 reload 루프가 발생할 수 있습니다.
+
+    // iOS Safari에서 오래된 세션·워커·캐시가 Flutter 초기화를 막을 때
+    // fallback의 다시 시도 버튼으로만 명시적인 전체 웹 세션 초기화를 수행합니다.
+    window.nextrResetWebSession = function() {
+      var unregister = ('serviceWorker' in navigator)
+        ? navigator.serviceWorker.getRegistrations().then(function(registrations) {
+            return Promise.all(registrations.map(function(registration) {
+              return registration.unregister();
+            }));
+          })
+        : Promise.resolve();
+      var clearCaches = ('caches' in window)
+        ? caches.keys().then(function(names) {
+            return Promise.all(names.map(function(name) { return caches.delete(name); }));
+          })
+        : Promise.resolve();
+      Promise.all([unregister, clearCaches]).finally(function() {
+        try { window.sessionStorage.clear(); } catch (_) {}
+        try { window.localStorage.removeItem('pwa_install_shown'); } catch (_) {}
+        window.location.replace('/?fresh=' + Date.now());
+      });
+    };
 
     // ── Flutter 엔트리포인트 중복 방지 ─────────────────────────────────
     // Flutter 3.x는 flutter_bootstrap.js가 main.dart.js를 로드합니다.
@@ -766,7 +788,8 @@
       navigator.serviceWorker.getRegistrations().then(function(registrations) {
         var removedFlutterWorker = false;
         var cleanupTasks = registrations.map(function(registration) {
-          var scriptUrl = registration.active && registration.active.scriptURL || '';
+          var worker = registration.active || registration.waiting || registration.installing;
+          var scriptUrl = worker && worker.scriptURL || '';
           if (scriptUrl.indexOf('flutter_service_worker.js') !== -1) {
             removedFlutterWorker = true;
             return registration.unregister();
