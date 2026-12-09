@@ -693,8 +693,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                               key: _keyInfo,
                               child: _buildEditorialLead(product, isAdmin),
                             ),
-                          if (_isFixedSingletDetailProduct(product))
-                            _buildFixedSingletDetail(),
+                          // 상품 목록에서 진입하는 모든 상품에 확정 상세 이미지
+                          // 9장을 동일한 순서와 레이아웃으로 표시합니다.
+                          _buildFixedSingletDetail(),
                           if (!_isFixedSingletDetailProduct(product))
                             RepaintBoundary(
                               child: _buildUniversalDetailLayout(
@@ -807,7 +808,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                 ),
                 SizedBox(height: r.h(9)),
                 Text(
-                  '싱글렛 상품 안내',
+                  '상품 상세 안내',
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: r.sp(24),
