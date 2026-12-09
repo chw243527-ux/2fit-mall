@@ -126,20 +126,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     ],
   };
 
-  // 싱글렛 상세페이지에 직접 적용하는 고정 콘텐츠입니다. 관리자 섹션
-  // 카탈로그와 상품별 sectionImages에 의존하지 않고 이 순서 그대로 노출합니다.
-  static const _fixedSingletDetailAssets = <String>[
-    'assets/images/singlet_detail/fixed/01_pattern.png',
-    'assets/images/singlet_detail/fixed/02_sewing_finish.png',
-    'assets/images/singlet_detail/fixed/03_fabric_weight.png',
-    'assets/images/singlet_detail/fixed/04_fabric_compare.png',
-    'assets/images/singlet_detail/fixed/05_color_code.png',
-    'assets/images/singlet_detail/fixed/06_size_guide.png',
-    'assets/images/singlet_detail/fixed/07_washing.png',
-    'assets/images/singlet_detail/fixed/08_seller_notice.png',
-    'assets/images/singlet_detail/fixed/09_customer_center.png',
-  ];
-
   static const _sportswearSectionDescriptions = <String, String>{
     'singlet_hero': '싱글렛·라운드티·나시의 앞면과 뒷면, 착용 목적과 주문 전 확인사항을 안내합니다.',
     'fabric_guide':
@@ -777,32 +763,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  /// 첨부 시안 순서로 고정된 싱글렛 상세페이지입니다.
-  /// 관리자 섹션관리의 활성 목록·제목·이미지는 이 경로에서 읽지 않으며,
-  /// 상품별 사이즈표와 기존 배송·교환·반품 정책의 실제 데이터만 유지합니다.
+  /// 상품별로 업로드된 디자인 이미지만 상품정보 아래 상세 본문 최상단에 표시합니다.
+  /// 첨부 이미지는 공통 분위기 참고용이며, 상품별 업로드 이미지와 섞지 않습니다.
   Widget _buildFixedSingletDetail() {
-    final imageWidgets = <Widget>[];
-    for (var i = 0; i < _fixedSingletDetailAssets.length; i++) {
-      imageWidgets.add(_buildFixedSingletImage(_fixedSingletDetailAssets[i]));
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: imageWidgets,
-    );
-  }
-
-  Widget _buildFixedSingletImage(String asset) {
-    return Container(
-      color: Colors.white,
-      child: Image.asset(
-        asset,
-        width: double.infinity,
-        fit: BoxFit.contain,
-        filterQuality: FilterQuality.high,
-        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-      ),
-    );
+    final images = _sectionImages['design'] ?? const <String>[];
+    if (images.isEmpty) return const SizedBox.shrink();
+    return _buildVerticalDesignImages(images, false, widget.product);
   }
 
   // ignore: unused_element
