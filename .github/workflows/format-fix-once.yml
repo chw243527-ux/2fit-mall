@@ -29,17 +29,15 @@ jobs:
           mapfile -d '' dart_files < <(find . -type f -name '*.dart' -not -path './.dart_tool/*' -not -path './build/*' -print0)
           dart format "${dart_files[@]}"
 
-      - name: Commit formatted files
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Save formatting patch
         run: |
           set -euo pipefail
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if git diff --quiet; then
-            echo 'No formatting changes required.'
-            exit 0
-          fi
-          git add -- '*.dart'
-          git commit -m 'chore: apply Dart formatting'
-          git push origin HEAD:main
+          git diff --binary -- '*.dart' > dart-format.patch
+          test -s dart-format.patch
+
+      - name: Upload formatting patch
+        uses: actions/upload-artifact@v5
+        with:
+          name: dart-format-patch
+          path: dart-format.patch
+          if-no-files-found: error
