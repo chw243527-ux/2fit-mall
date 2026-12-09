@@ -1,6 +1,7 @@
 // banner_service.dart — Firestore /banners 컬렉션 CRUD
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+
 import '../models/models.dart';
 
 class BannerService {
@@ -248,8 +249,7 @@ class BannerService {
         ctaKo: '주문 방법 보기',
         ctaEn: 'VIEW ORDER GUIDE',
         imageUrl: 'assets/images/banners/group_order_guide_pc.webp',
-        mobileImageUrl:
-            'assets/images/banners/group_order_guide_mobile.webp',
+        mobileImageUrl: 'assets/images/banners/group_order_guide_mobile.webp',
         accentColor: 0xFF111827,
         btnAction: 4,
       ),
