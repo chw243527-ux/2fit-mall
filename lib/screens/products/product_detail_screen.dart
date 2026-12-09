@@ -694,7 +694,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                               child: _buildEditorialLead(product, isAdmin),
                             ),
                           if (_isFixedSingletDetailProduct(product))
-                            _buildFixedSingletDetail(product)
+                            _buildFixedSingletDetail()
                           else ...[
                             RepaintBoundary(
                               child: _buildEditorialProductDetail(
@@ -779,50 +779,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 첨부 시안 순서로 고정된 싱글렛 상세페이지입니다.
   /// 관리자 섹션관리의 활성 목록·제목·이미지는 이 경로에서 읽지 않으며,
   /// 상품별 사이즈표와 기존 배송·교환·반품 정책의 실제 데이터만 유지합니다.
-  Widget _buildFixedSingletDetail(ProductModel product) {
+  Widget _buildFixedSingletDetail() {
     final imageWidgets = <Widget>[];
     for (var i = 0; i < _fixedSingletDetailAssets.length; i++) {
       imageWidgets.add(_buildFixedSingletImage(_fixedSingletDetailAssets[i]));
-      if (i == 5) {
-        imageWidgets.add(
-          KeyedSubtree(
-            key: _keySize,
-            child: _buildFixedSingletSizeData(product),
-          ),
-        );
-      }
-      if (i == 6) {
-        imageWidgets.add(
-          KeyedSubtree(
-            key: _keyWashing,
-            child: _buildFixedSingletWashingData(),
-          ),
-        );
-      }
-      if (i == 7) {
-        imageWidgets.add(
-          KeyedSubtree(
-            key: _keyNotice,
-            child: _buildFixedSingletShippingNotice(product),
-          ),
-        );
-      }
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ...imageWidgets,
-        RepaintBoundary(
-          key: _keyReview,
-          child: _buildReviewSection(product),
-        ),
-        KeyedSubtree(
-          key: _keyQna,
-          child: _buildQnaSection(product),
-        ),
-        _buildSameDesignColorRecommendations(product),
-      ],
+      children: imageWidgets,
     );
   }
 
@@ -839,6 +804,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
+  // ignore: unused_element
   Widget _buildFixedSingletSectionShell({
     required String eyebrow,
     required String title,
@@ -881,6 +847,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
+  // ignore: unused_element
   Widget _buildFixedSingletSizeData(ProductModel product) {
     final r = Responsive.of(context);
     return _buildFixedSingletSectionShell(
@@ -910,6 +877,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
+  // ignore: unused_element
   Widget _buildFixedSingletWashingData() {
     final r = Responsive.of(context);
     return _buildFixedSingletSectionShell(
@@ -929,6 +897,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
+  // ignore: unused_element
   Widget _buildFixedSingletInfoRow({
     required String label,
     required String value,
@@ -968,6 +937,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
+  // ignore: unused_element
   Widget _buildFixedSingletShippingNotice(ProductModel product) {
     final r = Responsive.of(context);
     final isGroup = _isGroupOrderProduct(product);
