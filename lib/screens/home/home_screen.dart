@@ -1482,87 +1482,87 @@ class _HomeScreenState extends State<HomeScreen>
       borderRadius: BorderRadius.circular(18),
       child: Stack(
         children: [
-        PageView.builder(
-          controller: _pcBannerCtrl,
-          onPageChanged: _handleBannerPageChanged,
-          itemCount: banners.length,
-          itemBuilder: (_, idx) {
-            final b = banners[idx];
-            // videoUrl이 설정된 배너는 순서와 관계없이 동영상 우선
-            final videoUrl = b.videoUrl?.isNotEmpty == true ? b.videoUrl : null;
-            return GestureDetector(
-              // 상품목록 연결 배너는 CTA뿐 아니라 이미지 전체를 눌러도
-              // 해당 카테고리 상품목록으로 이동합니다.
-              onTap: _isProductListBannerAction(b.btnAction)
-                  ? () => _openBannerAction(b.btnAction, bannerId: b.id)
-                  : null,
-              behavior: HitTestBehavior.opaque,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // ── 배경색 (이미지/비디오 로딩 전 placeholder) ──
-                  const ColoredBox(color: AppColors.textPrimary),
-                  // ── 배경 미디어 ──
-                  if (videoUrl != null)
-                    VideoBannerWidget(
-                      videoUrl: videoUrl,
-                      thumbnailUrl: b.imageUrl,
-                    )
-                  else if (b.imageUrl.startsWith('assets/'))
-                    Image.asset(
-                      b.imageUrl,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      height: double.infinity,
-                    )
-                  else if (b.imageUrl.isNotEmpty)
-                    NetImage(
-                      b.imageUrl,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      height: double.infinity,
-                    )
-                  else
-                    const ColoredBox(color: AppColors.primary),
-                  if (b.btnAction == 4 || b.btnAction == 5 || b.btnAction == 7)
-                    Positioned(
-                      left: 84,
-                      bottom: 58,
-                      child: _buildSingletBannerCta(b),
-                    ),
-                ],
-              ),
-            );
-          },
-        ),
-        // 우측 세로 점 인디케이터
-        Positioned(
-          right: 20,
-          top: 0,
-          bottom: 0,
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: banners.asMap().entries.map((e) {
-                final r = Responsive.of(context);
+          PageView.builder(
+            controller: _pcBannerCtrl,
+            onPageChanged: _handleBannerPageChanged,
+            itemCount: banners.length,
+            itemBuilder: (_, idx) {
+              final b = banners[idx];
+              // videoUrl이 설정된 배너는 순서와 관계없이 동영상 우선
+              final videoUrl = b.videoUrl?.isNotEmpty == true ? b.videoUrl : null;
+              return GestureDetector(
+                // 상품목록 연결 배너는 CTA뿐 아니라 이미지 전체를 눌러도
+                // 해당 카테고리 상품목록으로 이동합니다.
+                onTap: _isProductListBannerAction(b.btnAction)
+                    ? () => _openBannerAction(b.btnAction, bannerId: b.id)
+                    : null,
+                behavior: HitTestBehavior.opaque,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // ── 배경색 (이미지/비디오 로딩 전 placeholder) ──
+                    const ColoredBox(color: AppColors.textPrimary),
+                    // ── 배경 미디어 ──
+                    if (videoUrl != null)
+                      VideoBannerWidget(
+                        videoUrl: videoUrl,
+                        thumbnailUrl: b.imageUrl,
+                      )
+                    else if (b.imageUrl.startsWith('assets/'))
+                      Image.asset(
+                        b.imageUrl,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                      )
+                    else if (b.imageUrl.isNotEmpty)
+                      NetImage(
+                        b.imageUrl,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                      )
+                    else
+                      const ColoredBox(color: AppColors.primary),
+                    if (b.btnAction == 4 || b.btnAction == 5 || b.btnAction == 7)
+                      Positioned(
+                        left: 84,
+                        bottom: 58,
+                        child: _buildSingletBannerCta(b),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+          // 우측 세로 점 인디케이터
+          Positioned(
+            right: 20,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: banners.asMap().entries.map((e) {
+                  final r = Responsive.of(context);
 
-                final active = _bannerIndex == e.key;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 280),
-                  width: 4,
-                  height: active ? 26 : 6,
-                  margin: EdgeInsets.symmetric(vertical: r.h(3)),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(2),
-                    color: active
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.35),
-                  ),
-                );
-              }).toList(),
+                  final active = _bannerIndex == e.key;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 280),
+                    width: 4,
+                    height: active ? 26 : 6,
+                    margin: EdgeInsets.symmetric(vertical: r.h(3)),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(2),
+                      color: active
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.35),
+                    ),
+                  );
+                }).toList(),
+              ),
             ),
           ),
-        ),
         ],
       ),
     );
