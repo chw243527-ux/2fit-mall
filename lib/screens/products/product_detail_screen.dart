@@ -687,15 +687,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         children: [
                           _buildImageSlider(product),
                           _buildThumbnailBar(product),
+                          if (_isFixedSingletDetailProduct(product))
+                            _buildFixedSingletDetail(),
                           KeyedSubtree(child: _buildBasicInfo(product)),
-                          if (!_isGroupOrderProduct(product))
+                          if (!_isGroupOrderProduct(product) &&
+                              !_isFixedSingletDetailProduct(product))
                             KeyedSubtree(
                               key: _keyInfo,
                               child: _buildEditorialLead(product, isAdmin),
                             ),
-                          if (_isFixedSingletDetailProduct(product))
-                            _buildFixedSingletDetail()
-                          else ...[
+                          if (!_isFixedSingletDetailProduct(product)) ...[
                             RepaintBoundary(
                               child: _buildEditorialProductDetail(
                                 product,
