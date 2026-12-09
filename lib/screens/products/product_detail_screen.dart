@@ -767,8 +767,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 첨부 이미지는 공통 분위기 참고용이며, 상품별 업로드 이미지와 섞지 않습니다.
   Widget _buildFixedSingletDetail() {
     final images = _sectionImages['design'] ?? const <String>[];
-    if (images.isEmpty) return const SizedBox.shrink();
-    return _buildVerticalDesignImages(images, false, widget.product);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (images.isNotEmpty)
+          _buildVerticalDesignImages(images, false, widget.product),
+        // 기존에 싱글렛용으로 수정한 공통 안내 영역은 유지합니다.
+        _buildFixedSingletSizeData(widget.product),
+        _buildFixedSingletWashingData(),
+        _buildFixedSingletShippingNotice(widget.product),
+      ],
+    );
   }
 
   // ignore: unused_element
