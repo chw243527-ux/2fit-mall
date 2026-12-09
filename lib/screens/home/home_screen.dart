@@ -1489,7 +1489,9 @@ class _HomeScreenState extends State<HomeScreen>
             itemBuilder: (_, idx) {
               final b = banners[idx];
               // videoUrl이 설정된 배너는 순서와 관계없이 동영상 우선
-              final videoUrl = b.videoUrl?.isNotEmpty == true ? b.videoUrl : null;
+              final videoUrl = b.videoUrl?.isNotEmpty == true
+                  ? b.videoUrl
+                  : null;
               return GestureDetector(
                 // 상품목록 연결 배너는 CTA뿐 아니라 이미지 전체를 눌러도
                 // 해당 카테고리 상품목록으로 이동합니다.
@@ -1524,7 +1526,9 @@ class _HomeScreenState extends State<HomeScreen>
                       )
                     else
                       const ColoredBox(color: AppColors.primary),
-                    if (b.btnAction == 4 || b.btnAction == 5 || b.btnAction == 7)
+                    if (b.btnAction == 4 ||
+                        b.btnAction == 5 ||
+                        b.btnAction == 7)
                       Positioned(
                         left: 84,
                         bottom: 58,
