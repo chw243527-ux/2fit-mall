@@ -92,6 +92,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         label.contains('sleeveless');
   }
 
+  // ignore: unused_element
   bool _isFixedSingletDetailProduct(ProductModel product) {
     final label = [
       product.name,
@@ -200,6 +201,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   /// 싱글렛과 싱글렛세트 상세페이지에 색상코드 전달 가이드를 표시합니다.
+  // ignore: unused_element
   bool _isSingletColorGuideProduct(ProductModel product) {
     final label = [
       product.name,
@@ -282,6 +284,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   final GlobalKey _keySize = GlobalKey();
   final GlobalKey _keyReview = GlobalKey();
   final GlobalKey _keyQna = GlobalKey();
+  // ignore: unused_field
   final GlobalKey _keyNotice = GlobalKey();
   final GlobalKey _keyWashing = GlobalKey();
   final GlobalKey _keyDesign = GlobalKey(); // 디자인 이미지 섹션 스크롤 대상
@@ -775,6 +778,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
   /// 모든 상품에 동일한 화이트 상세 프레임과 텍스트 위계를 적용합니다.
   /// 상품별 섹션 내용과 이미지는 기존 데이터를 그대로 사용합니다.
+  // ignore: unused_element
   Widget _buildUniversalDetailLayout(ProductModel product, bool isAdmin) {
     final r = Responsive.of(context);
     return Container(
@@ -1072,6 +1076,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
+  // ignore: unused_element
   Widget _buildEditorialLead(ProductModel product, bool isAdmin) {
     final r = Responsive.of(context);
     final copy = _generalEditorialCopy(product);
@@ -1118,6 +1123,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
+  // ignore: unused_element
   Widget _buildEditorialSizeSection(ProductModel product, bool isAdmin) {
     if (!isAdmin) {
       return _buildSportswearSizeSection(product);
@@ -7086,6 +7092,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   }
 
   /// 싱글렛·싱글렛세트 상세페이지에 타입과 색상 변경 안내를 표시합니다.
+  // ignore: unused_element
   Widget _buildSingletTypeAndColorGuide() {
     final r = Responsive.of(context);
     final typeRows = [
@@ -10459,6 +10466,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   // 상품 필수정보(제조연월·제조사·제조국·수입자·원산지)는 노출하지 않고,
   // 구매 전 필요한 판매처 및 주문 후 안내만 표시합니다.
   // ═══════════════════════════════════════════════════════════
+  // ignore: unused_element
   Widget _buildShippingReturnNotice(ProductModel product) {
     final r = Responsive.of(context);
     final isGroup = _isGroupOrderProduct(product);
@@ -10594,6 +10602,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     );
   }
 
+  // ignore: unused_element
   Widget _buildQnaSection(ProductModel product) {
     final r = Responsive.of(context);
     return Container(
