@@ -805,13 +805,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       children: [
         if (description.isNotEmpty)
           Padding(
-            padding: EdgeInsets.fromLTRB(r.w(16), r.h(12), r.w(16), r.h(8)),
+            padding: EdgeInsets.fromLTRB(r.w(16), r.h(14), r.w(16), r.h(10)),
             child: Text(
               description,
               style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: r.sp(13),
-                height: 1.55,
+                fontSize: r.sp(15),
+                height: 1.65,
               ),
             ),
           ),
@@ -2656,7 +2656,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 Text(
                   product.category,
                   style: TextStyle(
-                    fontSize: r.sp(12),
+                    fontSize: r.sp(14),
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
@@ -2668,7 +2668,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: r.sp(22),
+                    fontSize: r.sp(24),
                     fontWeight: FontWeight.w900,
                     color: AppColors.primary,
                     height: 1.35,
@@ -2708,7 +2708,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   Text(
                     '리뷰 ${product.reviewCount > 0 ? product.reviewCount : 0}건',
                     style: TextStyle(
-                      fontSize: r.sp(13),
+                      fontSize: r.sp(15),
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
@@ -2745,7 +2745,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         Text(
                           '$discount%',
                           style: TextStyle(
-                            fontSize: r.sp(24),
+                            fontSize: r.sp(26),
                             fontWeight: FontWeight.w900,
                             color: const Color(0xFF1976D2),
                             letterSpacing: -0.3,
@@ -2756,7 +2756,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         Text(
                           '${_fmt(product.price)}${loc.wonUnit}',
                           style: TextStyle(
-                            fontSize: r.sp(24),
+                            fontSize: r.sp(26),
                             fontWeight: FontWeight.w900,
                             color: AppColors.primary,
                             letterSpacing: -0.5,
@@ -2781,7 +2781,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   Text(
                     '${_fmt(product.price)}${loc.wonUnit}',
                     style: TextStyle(
-                      fontSize: r.sp(24),
+                      fontSize: r.sp(26),
                       fontWeight: FontWeight.w900,
                       color: AppColors.primary,
                       letterSpacing: -0.5,
