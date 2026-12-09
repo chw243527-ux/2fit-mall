@@ -791,7 +791,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     final r = Responsive.of(context);
     final images = _sectionImages['design'] ?? const <String>[];
     return Container(
-      color: const Color(0xFFF8F8F6),
+      color: Colors.white,
       padding: EdgeInsets.only(top: r.h(12), bottom: r.h(8)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -835,28 +835,24 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           ),
           if (images.isNotEmpty)
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: r.w(8)),
-              child: _buildVerticalDesignImages(
-                images,
-                false,
-                widget.product,
-                displayScale: 0.55,
-                displayHeightScale: 1.25,
-                itemGap: 8,
-              ),
+            _buildVerticalDesignImages(
+              images,
+              false,
+              widget.product,
+              displayScale: 1.0,
+              displayHeightScale: 1.25,
+              itemGap: 8,
             ),
           for (var i = 0; i < _fixedSingletDetailAssets.length; i++)
             Padding(
               padding: EdgeInsets.fromLTRB(
-                r.w(8),
+                0,
                 i == 0 ? r.h(4) : r.h(8),
-                r.w(8),
+                0,
                 0,
               ),
               child: _buildFixedSingletImage(
                 _fixedSingletDetailAssets[i],
-                number: i + 1,
               ),
             ),
           // 기존에 싱글렛용으로 수정한 공통 안내 영역은 유지합니다.
@@ -868,48 +864,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  Widget _buildFixedSingletImage(String asset, {required int number}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        color: Colors.white,
-        child: Stack(
-          children: [
-            Image.asset(
-              asset,
-              width: double.infinity,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-            ),
-            Positioned(
-              top: 10,
-              left: 10,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 5,
-                  ),
-                  child: Text(
-                    '${number.toString().padLeft(2, '0')} / 09',
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+  Widget _buildFixedSingletImage(String asset) {
+    return Image.asset(
+      asset,
+      width: double.infinity,
+      fit: BoxFit.fitWidth,
+      filterQuality: FilterQuality.high,
+      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
     );
   }
 
@@ -1039,8 +1000,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           ),
           SizedBox(height: r.h(18)),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
+          FittedBox(
+            fit: BoxFit.fitWidth,
+            alignment: Alignment.centerLeft,
             child: SizedBox(
               width: r.w(720),
               child: _buildSection6SizeChart(product, false),
