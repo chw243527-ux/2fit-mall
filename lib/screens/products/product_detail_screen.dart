@@ -649,8 +649,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
-    // 레거시 상세 템플릿을 거치지 않고 확정 9장 전용 화면으로 진입합니다.
-    return _buildNineImageOnlyDetailLayout(product, isAdmin);
+    // 싱글렛·슬리브리스·라운드티 상품만 확정 9장 전용 화면을 사용합니다.
+    if (_isFixedSingletDetailProduct(product)) {
+      return _buildNineImageOnlyDetailLayout(product, isAdmin);
+    }
+    return _buildFullEditorialDetailLayout(context, product, isAdmin);
   }
 
   /// 레거시 섹션·탭·판매처 안내를 사용하지 않는 신규 상세 화면입니다.
