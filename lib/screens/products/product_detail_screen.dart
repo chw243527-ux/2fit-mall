@@ -92,6 +92,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         label.contains('sleeveless');
   }
 
+  bool _isFixedSingletDetailProduct(ProductModel product) {
+    final label = [
+      product.name,
+      product.category,
+      product.middleCategory,
+      product.subCategory,
+    ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    return label.contains('싱글렛') ||
+        label.contains('singlet') ||
+        label.contains('나시') ||
+        label.contains('민소매') ||
+        label.contains('sleeveless');
+  }
+
   static const _seamlessPatternAsset =
       'assets/images/nextr_seamless_uniform_pattern.png';
   static const _singletColorChangeGuideAsset =
@@ -111,6 +125,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       'assets/images/singlet_detail/09_reviews_questions.png',
     ],
   };
+
+  // 싱글렛 상세페이지에 직접 적용하는 고정 콘텐츠입니다. 관리자 섹션
+  // 카탈로그와 상품별 sectionImages에 의존하지 않고 이 순서 그대로 노출합니다.
+  static const _fixedSingletDetailAssets = <String>[
+    'assets/images/singlet_detail/fixed/01_pattern.png',
+    'assets/images/singlet_detail/fixed/02_sewing_finish.png',
+    'assets/images/singlet_detail/fixed/03_fabric_weight.png',
+    'assets/images/singlet_detail/fixed/04_fabric_compare.png',
+    'assets/images/singlet_detail/fixed/05_color_code.png',
+    'assets/images/singlet_detail/fixed/06_size_guide.png',
+    'assets/images/singlet_detail/fixed/07_washing.png',
+    'assets/images/singlet_detail/fixed/08_seller_notice.png',
+    'assets/images/singlet_detail/fixed/09_customer_center.png',
+  ];
 
   static const _sportswearSectionDescriptions = <String, String>{
     'singlet_hero': '싱글렛·라운드티·나시의 앞면과 뒷면, 착용 목적과 주문 전 확인사항을 안내합니다.',
@@ -665,36 +693,40 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                               key: _keyInfo,
                               child: _buildEditorialLead(product, isAdmin),
                             ),
-                          RepaintBoundary(
-                            child: _buildEditorialProductDetail(
-                              product,
-                              isAdmin,
+                          if (_isFixedSingletDetailProduct(product))
+                            _buildFixedSingletDetail(product, isAdmin)
+                          else ...[
+                            RepaintBoundary(
+                              child: _buildEditorialProductDetail(
+                                product,
+                                isAdmin,
+                              ),
                             ),
-                          ),
-                          if (_isSingletColorGuideProduct(product))
-                            _buildSingletTypeAndColorGuide(),
-                          _buildAiImageNoticeBanner(),
-                          RepaintBoundary(
-                            key: _keySize,
-                            child: _buildEditorialSizeSection(product, isAdmin),
-                          ),
-                          KeyedSubtree(
-                            key: _keyWashing,
-                            child: _buildWashingTipSection(product),
-                          ),
-                          KeyedSubtree(
-                            key: _keyNotice,
-                            child: _buildShippingReturnNotice(product),
-                          ),
-                          RepaintBoundary(
-                            key: _keyReview,
-                            child: _buildReviewSection(product),
-                          ),
-                          KeyedSubtree(
-                            key: _keyQna,
-                            child: _buildQnaSection(product),
-                          ),
-                          _buildSameDesignColorRecommendations(product),
+                            if (_isSingletColorGuideProduct(product))
+                              _buildSingletTypeAndColorGuide(),
+                            _buildAiImageNoticeBanner(),
+                            RepaintBoundary(
+                              key: _keySize,
+                              child: _buildEditorialSizeSection(product, isAdmin),
+                            ),
+                            KeyedSubtree(
+                              key: _keyWashing,
+                              child: _buildWashingTipSection(product),
+                            ),
+                            KeyedSubtree(
+                              key: _keyNotice,
+                              child: _buildShippingReturnNotice(product),
+                            ),
+                            RepaintBoundary(
+                              key: _keyReview,
+                              child: _buildReviewSection(product),
+                            ),
+                            KeyedSubtree(
+                              key: _keyQna,
+                              child: _buildQnaSection(product),
+                            ),
+                            _buildSameDesignColorRecommendations(product),
+                          ],
                           SizedBox(height: r.h(112)),
                         ],
                       ),
@@ -741,6 +773,69 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           ),
       ],
+    );
+  }
+
+  /// 첨부 시안 순서로 고정된 싱글렛 상세페이지입니다.
+  /// 관리자 섹션관리의 활성 목록·제목·이미지는 이 경로에서 읽지 않으며,
+  /// 상품별 사이즈표와 기존 배송·교환·반품 정책만 공통 렌더러로 유지합니다.
+  Widget _buildFixedSingletDetail(ProductModel product, bool isAdmin) {
+    final imageWidgets = <Widget>[];
+    for (var i = 0; i < _fixedSingletDetailAssets.length; i++) {
+      imageWidgets.add(_buildFixedSingletImage(_fixedSingletDetailAssets[i]));
+      if (i == 5) {
+        imageWidgets.add(
+          RepaintBoundary(
+            key: _keySize,
+            child: _buildEditorialSizeSection(product, isAdmin),
+          ),
+        );
+      }
+      if (i == 6) {
+        imageWidgets.add(
+          KeyedSubtree(
+            key: _keyWashing,
+            child: _buildWashingTipSection(product),
+          ),
+        );
+      }
+      if (i == 7) {
+        imageWidgets.add(
+          KeyedSubtree(
+            key: _keyNotice,
+            child: _buildShippingReturnNotice(product),
+          ),
+        );
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ...imageWidgets,
+        RepaintBoundary(
+          key: _keyReview,
+          child: _buildReviewSection(product),
+        ),
+        KeyedSubtree(
+          key: _keyQna,
+          child: _buildQnaSection(product),
+        ),
+        _buildSameDesignColorRecommendations(product),
+      ],
+    );
+  }
+
+  Widget _buildFixedSingletImage(String asset) {
+    return Container(
+      color: Colors.white,
+      child: Image.asset(
+        asset,
+        width: double.infinity,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      ),
     );
   }
 
@@ -10265,7 +10360,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   Widget _buildQnaSection(ProductModel product) {
     final r = Responsive.of(context);
-    final isSportswear = _isGroupOrderGuideProduct(product);
     return Container(
       color: Colors.white,
       padding: EdgeInsets.fromLTRB(r.w(20), r.h(28), r.w(20), r.h(34)),
@@ -10303,11 +10397,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => isSportswear
-                  ? _openKakaoChannelInquiry(product)
-                  : _openInternalProductChat(product),
+              onPressed: () => _openInternalProductChat(product),
               icon: const Icon(Icons.chat_bubble_outline_rounded),
-              label: Text(isSportswear ? '카카오채널 상담' : '쇼핑몰 채팅상담'),
+              label: const Text('쇼핑몰 채팅상담'),
             ),
           ),
         ],
