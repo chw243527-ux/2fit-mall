@@ -785,73 +785,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  /// 상품별 업로드 디자인 이미지와 첨부한 9장의 고정 상세 이미지를
-  /// 상품정보 아래 상세 본문 최상단부터 순서대로 표시합니다.
+  /// 상품정보 아래에는 확정된 9장의 상세 이미지만 원본 순서로 표시합니다.
   Widget _buildFixedSingletDetail() {
     final r = Responsive.of(context);
-    final images = _sectionImages['design'] ?? const <String>[];
     return Container(
       color: Colors.white,
-      padding: EdgeInsets.only(top: r.h(12), bottom: r.h(8)),
+      padding: EdgeInsets.only(top: r.h(4), bottom: r.h(8)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(r.w(18), r.h(22), r.w(18), r.h(18)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'PRODUCT DETAIL  /  01—09',
-                  style: TextStyle(
-                    color: AppColors.accent,
-                    fontSize: r.sp(10),
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.55,
-                  ),
-                ),
-                SizedBox(height: r.h(9)),
-                Text(
-                  '상품 상세 안내',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: r.sp(24),
-                    fontWeight: FontWeight.w900,
-                    height: 1.15,
-                    letterSpacing: -0.75,
-                  ),
-                ),
-                SizedBox(height: r.h(8)),
-                Text(
-                  '디자인과 제작 방식부터 원단, 색상, 사이즈, 세탁 및 고객센터 안내까지 순서대로 확인해 보세요.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: r.sp(13),
-                    height: 1.6,
-                    letterSpacing: -0.1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (images.isNotEmpty)
-            _buildVerticalDesignImages(
-              images,
-              false,
-              widget.product,
-              displayScale: 1.0,
-              displayHeightScale: 1.25,
-              itemGap: 8,
-            ),
           for (var i = 0; i < _fixedSingletDetailAssets.length; i++)
             Padding(
               padding: EdgeInsets.fromLTRB(0, i == 0 ? r.h(4) : r.h(8), 0, 0),
               child: _buildFixedSingletImage(_fixedSingletDetailAssets[i]),
             ),
-          // 기존에 싱글렛용으로 수정한 공통 안내 영역은 유지합니다.
-          _buildFixedSingletSizeData(widget.product),
-          _buildFixedSingletWashingData(),
-          _buildFixedSingletShippingNotice(widget.product),
         ],
       ),
     );
