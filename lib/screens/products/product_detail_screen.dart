@@ -100,7 +100,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       product.middleCategory,
       product.subCategory,
     ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
-    return label.contains('싱글렛') ||
+    // 운영 상품 중 일부는 상위 카테고리가 '육상', 중위 카테고리가
+    // '싱글렛'으로 저장됩니다. 두 필드를 함께 명시해 동일하게 처리합니다.
+    final athleticsSinglet =
+        product.category.replaceAll(RegExp(r'\s+'), '') == '육상' &&
+        product.middleCategory.replaceAll(RegExp(r'\s+'), '') == '싱글렛';
+    return athleticsSinglet ||
+        label.contains('싱글렛') ||
         label.contains('singlet') ||
         label.contains('라운드티') ||
         label.contains('roundtee') ||
@@ -866,7 +872,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                           KeyedSubtree(child: _buildBasicInfo(product)),
                           // 상품 목록에서 진입하는 모든 상품은 상품 기본정보
                           // 아래에 확정 상세 이미지 9장만 표시합니다.
-                          _buildFixedSingletDetail(),
+                          _buildStructuredNineSectionDetail(),
                           SizedBox(height: r.h(112)),
                         ],
                       ),
