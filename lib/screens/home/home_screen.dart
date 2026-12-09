@@ -1488,7 +1488,7 @@ class _HomeScreenState extends State<HomeScreen>
               // 상품목록 연결 배너는 CTA뿐 아니라 이미지 전체를 눌러도
               // 해당 카테고리 상품목록으로 이동합니다.
               onTap: _isProductListBannerAction(b.btnAction)
-                  ? () => _openBannerAction(b.btnAction)
+                  ? () => _openBannerAction(b.btnAction, bannerId: b.id)
                   : null,
               behavior: HitTestBehavior.opaque,
               child: Stack(
@@ -1518,7 +1518,7 @@ class _HomeScreenState extends State<HomeScreen>
                     )
                   else
                     const ColoredBox(color: AppColors.primary),
-                  if (b.btnAction == 5)
+                  if (b.btnAction == 4 || b.btnAction == 5)
                     Positioned(
                       left: 84,
                       bottom: 58,
@@ -5229,21 +5229,30 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   bool _isProductListBannerAction(int action) =>
-      action == 0 || action == 1 || action == 2 || action == 5;
+      action == 0 ||
+      action == 1 ||
+      action == 2 ||
+      action == 4 ||
+      action == 5 ||
+      action == 6;
 
-  void _openBannerAction(int action) {
+  void _openBannerAction(int action, {String? bannerId}) {
     if (action == 0) {
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => const ProductListScreen(initialOnlyNew: true),
+          builder: (_) => const ProductListScreen(),
         ),
       );
       return;
     }
-    if (action == 1) {
+    if (action == 1 || action == 6) {
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => const ProductListScreen(initialOnlyBest: true),
+          builder: (_) => (action == 6 ||
+                  bannerId == 'banner_2' ||
+                  bannerId?.contains('best') == true)
+              ? const ProductListScreen(initialOnlyBest: true)
+              : const ProductListScreen(initialOnlyNew: true),
         ),
       );
       return;
@@ -5256,20 +5265,29 @@ class _HomeScreenState extends State<HomeScreen>
       );
       return;
     }
+    if (action == 4) {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const OrderGuideScreen()),
+      );
+      return;
+    }
     if (action == 5) {
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => const ProductListScreen(searchQuery: '싱글렛'),
+          builder: (_) => bannerId == 'singlet_collection_2026'
+              ? const ProductListScreen(searchQuery: '싱글렛')
+              : const ProductListScreen(initialOnlyNew: true),
         ),
       );
       return;
     }
-    widget.onNavigate?.call(1);
+    // 쿠폰 액션(3)은 메인 화면의 쿠폰 팝업 동선을 유지합니다.
+    widget.onNavigate?.call(0);
   }
 
   Widget _buildSingletBannerCta(BannerModel banner, {bool compact = false}) {
     return ElevatedButton.icon(
-      onPressed: () => _openBannerAction(banner.btnAction),
+      onPressed: () => _openBannerAction(banner.btnAction, bannerId: banner.id),
       icon: Icon(Icons.arrow_forward_rounded, size: compact ? 15 : 20),
       label: Text(banner.ctaKo),
       style: ElevatedButton.styleFrom(
@@ -5339,14 +5357,14 @@ class _HomeScreenState extends State<HomeScreen>
     return GestureDetector(
       // 모바일도 싱글렛 배너 어느 위치를 눌러도 상품 목록으로 이동합니다.
       onTap: _isProductListBannerAction(banner.btnAction)
-          ? () => _openBannerAction(banner.btnAction)
+          ? () => _openBannerAction(banner.btnAction, bannerId: banner.id)
           : null,
       behavior: HitTestBehavior.opaque,
       child: Stack(
         fit: StackFit.expand,
         children: [
           media,
-          if (banner.btnAction == 5)
+          if (banner.btnAction == 4 || banner.btnAction == 5)
             Positioned(
               left: 28,
               bottom: 28,

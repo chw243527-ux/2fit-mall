@@ -11795,6 +11795,7 @@ class _AdminScreenState extends State<AdminScreen>
                         DropdownMenuItem(value: 3, child: Text('쿠폰 다운로드')),
                         DropdownMenuItem(value: 4, child: Text('단체주문 안내')),
                         DropdownMenuItem(value: 5, child: Text('겨울 신상품 기획전')),
+                        DropdownMenuItem(value: 6, child: Text('베스트 상품 보기')),
                       ],
                       onChanged: (value) {
                         if (value != null) setDlg(() => ctaAction = value);
@@ -12335,6 +12336,7 @@ class _AdminScreenState extends State<AdminScreen>
                       DropdownMenuItem(value: 3, child: Text('쿠폰 다운로드')),
                       DropdownMenuItem(value: 4, child: Text('단체주문 안내')),
                       DropdownMenuItem(value: 5, child: Text('겨울 신상품 기획전')),
+                      DropdownMenuItem(value: 6, child: Text('베스트 상품 보기')),
                     ],
                     onChanged: (value) {
                       if (value != null) setDlg(() => ctaAction = value);
