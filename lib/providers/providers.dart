@@ -2257,8 +2257,8 @@ class BannerProvider extends ChangeNotifier {
     titleEn: 'MOVE LIGHT\nPERFORM BRIGHT',
     ctaKo: '슬리브리스 제품 보기',
     ctaEn: 'VIEW SLEEVELESS COLLECTION',
-    imageUrl: 'assets/images/banners/tank_collection_pc.png',
-    mobileImageUrl: 'assets/images/banners/tank_collection_mobile.png',
+    imageUrl: 'assets/images/banners/tank_collection_pc.webp',
+    mobileImageUrl: 'assets/images/banners/tank_collection_mobile.webp',
     accentColor: 0xFF173B46,
     btnAction: 7,
   );
