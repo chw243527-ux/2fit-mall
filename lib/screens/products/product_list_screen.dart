@@ -151,6 +151,12 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     p.category.toLowerCase().contains(
                       _searchQuery.toLowerCase(),
                     ) ||
+                    p.middleCategory.toLowerCase().contains(
+                      _searchQuery.toLowerCase(),
+                    ) ||
+                    p.subCategory.toLowerCase().contains(
+                      _searchQuery.toLowerCase(),
+                    ) ||
                     p.description.toLowerCase().contains(
                       _searchQuery.toLowerCase(),
                     ),

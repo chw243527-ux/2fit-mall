@@ -1485,9 +1485,9 @@ class _HomeScreenState extends State<HomeScreen>
             // videoUrl이 설정된 배너는 순서와 관계없이 동영상 우선
             final videoUrl = b.videoUrl?.isNotEmpty == true ? b.videoUrl : null;
             return GestureDetector(
-              // 싱글렛 배너는 CTA 버튼뿐 아니라 이미지 전체를 눌러도
-              // 싱글렛 상품 목록으로 이동합니다.
-              onTap: b.btnAction == 5
+              // 상품목록 연결 배너는 CTA뿐 아니라 이미지 전체를 눌러도
+              // 해당 카테고리 상품목록으로 이동합니다.
+              onTap: _isProductListBannerAction(b.btnAction)
                   ? () => _openBannerAction(b.btnAction)
                   : null,
               behavior: HitTestBehavior.opaque,
@@ -5228,7 +5228,34 @@ class _HomeScreenState extends State<HomeScreen>
     ];
   }
 
+  bool _isProductListBannerAction(int action) =>
+      action == 0 || action == 1 || action == 2 || action == 5;
+
   void _openBannerAction(int action) {
+    if (action == 0) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const ProductListScreen(initialOnlyNew: true),
+        ),
+      );
+      return;
+    }
+    if (action == 1) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const ProductListScreen(initialOnlyBest: true),
+        ),
+      );
+      return;
+    }
+    if (action == 2) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const ProductListScreen(initialCategory: '단체주문'),
+        ),
+      );
+      return;
+    }
     if (action == 5) {
       Navigator.of(context).push(
         MaterialPageRoute(
@@ -5311,7 +5338,7 @@ class _HomeScreenState extends State<HomeScreen>
         : const ColoredBox(color: AppColors.accent);
     return GestureDetector(
       // 모바일도 싱글렛 배너 어느 위치를 눌러도 상품 목록으로 이동합니다.
-      onTap: banner.btnAction == 5
+      onTap: _isProductListBannerAction(banner.btnAction)
           ? () => _openBannerAction(banner.btnAction)
           : null,
       behavior: HitTestBehavior.opaque,

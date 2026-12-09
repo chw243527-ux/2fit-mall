@@ -474,11 +474,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                 ),
               ),
             ),
-
-            // ── 하단 제출 바 ──
-            _buildSubmitBar(),
           ],
         ),
+        // 가격과 제출 버튼은 본문 스크롤과 분리해 항상 하단에 고정합니다.
+        // Scaffold의 bottomNavigationBar 영역이 높이를 예약하므로 본문을 가리지 않습니다.
+        bottomNavigationBar: _buildSubmitBar(),
       ),
     );
   }
