@@ -851,9 +851,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                 0,
                 0,
               ),
-              child: _buildFixedSingletImage(
-                _fixedSingletDetailAssets[i],
-              ),
+              child: _buildFixedSingletImage(_fixedSingletDetailAssets[i]),
             ),
           // 기존에 싱글렛용으로 수정한 공통 안내 영역은 유지합니다.
           _buildFixedSingletSizeData(widget.product),
