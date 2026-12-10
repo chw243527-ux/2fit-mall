@@ -318,7 +318,7 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
                     (r) => false,
                   ),
                   child: const Text(
-                    '다시 결제하기',
+                    '주문 다시하기',
                     style: TextStyle(color: Colors.white),
                   ),
                 ),

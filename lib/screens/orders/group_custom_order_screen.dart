@@ -100,6 +100,17 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     return label.contains('타이즈') || label.contains('tights');
   }
 
+  bool get _showsMemberIdentityFields {
+    final label =
+        '${widget.product.name} ${widget.product.category} '
+                '${widget.product.middleCategory} ${widget.product.subCategory}'
+            .toLowerCase()
+            .replaceAll(RegExp(r'\s+'), '');
+    return label.contains('싱글렛') ||
+        label.contains('라운드티') ||
+        label.contains('슬리브리스');
+  }
+
   bool get _isBottomProduct {
     final p = widget.product;
     return p.category == context.loc.t('하의', '하의') ||
@@ -277,6 +288,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           .map(
             (p) => {
               'name': p.nameCtrl.text,
+              'number': p.numberCtrl.text,
               'gender': p.gender,
               'topSize': p.topSizeCtrl.text,
               'bottomSize': p.bottomSizeCtrl.text,
@@ -321,6 +333,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         if (i >= savedPersons.length) continue;
         final data = savedPersons[i] as Map<String, dynamic>;
         person.nameCtrl.text = data['name'] as String? ?? '';
+        person.numberCtrl.text = data['number'] as String? ?? '';
         person.gender = data['gender'] as String? ?? person.gender;
         person.topSizeCtrl.text = data['topSize'] as String? ?? '';
         person.bottomSizeCtrl.text = data['bottomSize'] as String? ?? '';
@@ -422,7 +435,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       return false;
     }
     // 10명 이상이면 이름 필수
-    if (_persons.length >= 10) {
+    if (_showsMemberIdentityFields && _persons.length >= 10) {
       final unnamed = _persons
           .where((p) => p.nameCtrl.text.trim().isEmpty)
           .toList();
@@ -449,6 +462,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
             (p) => {
               'index': p.index,
               'name': p.nameCtrl.text.trim(),
+              'number': p.numberCtrl.text.trim(),
               'gender': p.gender,
               'topSize': p.topSizeCtrl.text.trim(),
               'bottomSize': p.bottomSizeCtrl.text.trim(),
@@ -968,6 +982,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           (p) => {
             'index': p.index,
             'name': p.nameCtrl.text.trim(),
+            'number': p.numberCtrl.text.trim(),
             'gender': p.gender,
             'topSize': p.topSizeCtrl.text.trim(),
             'bottomSize': p.bottomSizeCtrl.text.trim(),
@@ -1679,7 +1694,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         const SizedBox(height: 8),
 
         // 10명 이상 이름 필수 안내
-        if (_persons.length >= 10) ...[
+        if (_showsMemberIdentityFields && _persons.length >= 10) ...[
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
@@ -1699,7 +1714,10 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    loc.customTenPersonNameRequired,
+                    loc.t(
+                      'k_10명이상_이름번호안내',
+                      '10명 이상 주문 시 팀원 각각의 이름과 번호를 입력할 수 있습니다.',
+                    ),
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.accent,
@@ -1729,7 +1747,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                 ? () => _removePerson(i)
                 : null,
             isBottomProduct: _isBottomProduct,
-            nameRequired: _persons.length >= 10,
+            nameRequired: _showsMemberIdentityFields && _persons.length >= 10,
             totalCount: _persons.length,
           ),
         ),
@@ -2320,6 +2338,7 @@ class _PersonEntry {
   String gender; //// '남' | '여'
   bool useBodyMeasure;
   final TextEditingController nameCtrl = TextEditingController();
+  final TextEditingController numberCtrl = TextEditingController();
   final TextEditingController topSizeCtrl =
       TextEditingController(); // 상의 사이즈 직접입력
   final TextEditingController bottomSizeCtrl =
@@ -2331,6 +2350,7 @@ class _PersonEntry {
 
   List<TextEditingController> get controllers => [
     nameCtrl,
+    numberCtrl,
     topSizeCtrl,
     bottomSizeCtrl,
     heightCtrl,
@@ -2343,6 +2363,7 @@ class _PersonEntry {
 
   void dispose() {
     nameCtrl.dispose();
+    numberCtrl.dispose();
     topSizeCtrl.dispose();
     bottomSizeCtrl.dispose();
     heightCtrl.dispose();
@@ -2509,6 +2530,42 @@ class _PersonRowWidgetState extends State<_PersonRowWidget> {
                           ),
                         ),
                     ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 72,
+                  child: TextField(
+                    controller: e.numberCtrl,
+                    enabled: widget.nameRequired,
+                    keyboardType: TextInputType.number,
+                    style: TextStyle(
+                      color: widget.nameRequired
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.4),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: '번호',
+                      hintStyle: TextStyle(
+                        color: Colors.white.withValues(
+                          alpha: widget.nameRequired ? 0.6 : 0.35,
+                        ),
+                        fontSize: 11,
+                      ),
+                      isDense: true,
+                      filled: true,
+                      fillColor: widget.nameRequired
+                          ? Colors.white.withValues(alpha: 0.15)
+                          : Colors.white.withValues(alpha: 0.06),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.3),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),

@@ -35,6 +35,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final String _selectedPayment = '토스페이먼츠';
   final _ordererNameController = TextEditingController();
   final _ordererPhoneController = TextEditingController();
+  final _ordererEmailController = TextEditingController();
   final _addressController = TextEditingController();
   final _detailAddressController = TextEditingController();
   final _memoController = TextEditingController();
@@ -115,6 +116,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     _ordererNameController.text = user.name;
     _ordererPhoneController.text = user.phone;
+    _ordererEmailController.text = user.email;
 
     // 주문 저장 실패 감지 → 사용자 알림
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -126,12 +128,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     // 단체주문 주소 자동 채우기 (customOptions.address 우선)
     String? groupAddress;
+    String? groupOrdererName;
+    String? groupOrdererPhone;
+    String? groupOrdererEmail;
     for (final item in widget.cart.items) {
       final opts = item.customOptions;
       if (opts == null) continue;
       final t = opts['orderType'] as String? ?? '';
       if (t == 'group' || t == 'additional') {
         groupAddress = opts['address'] as String?;
+        groupOrdererName = (opts['managerName'] ?? opts['manager']) as String?;
+        groupOrdererPhone = opts['phone'] as String?;
+        groupOrdererEmail = opts['email'] as String?;
         // 상세주소도 함께 가져오기
         final groupDetail = opts['addressDetail'] as String?;
         if (groupDetail != null && groupDetail.isNotEmpty) {
@@ -162,6 +170,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         _addressController.text = user.address;
       }
     }
+    if (groupOrdererName?.trim().isNotEmpty == true) {
+      _ordererNameController.text = groupOrdererName!.trim();
+    }
+    if (groupOrdererPhone?.trim().isNotEmpty == true) {
+      _ordererPhoneController.text = groupOrdererPhone!.trim();
+    }
+    if (groupOrdererEmail?.trim().isNotEmpty == true) {
+      _ordererEmailController.text = groupOrdererEmail!.trim();
+    }
   }
 
   @override
@@ -172,6 +189,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     ).removeListener(_onOrderSaveError);
     _ordererNameController.dispose();
     _ordererPhoneController.dispose();
+    _ordererEmailController.dispose();
     _addressController.dispose();
     _detailAddressController.dispose();
     _memoController.dispose();
@@ -531,41 +549,51 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Widget _buildOrdererInfo() {
-    final user = Provider.of<UserProvider>(context, listen: false).user;
     return _buildSection(
       loc.checkoutOrdererInfo,
-      _isReadyMadeOrder
-          ? Column(
-              children: [
-                TextFormField(
-                  controller: _ordererNameController,
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: loc.checkoutNameLabel,
-                    prefixIcon: const Icon(Icons.person_outline_rounded),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextFormField(
-                  controller: _ordererPhoneController,
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: loc.checkoutPhoneLabel,
-                    prefixIcon: const Icon(Icons.phone_outlined),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _buildInfoRow(loc.checkoutEmailLabel, user?.email ?? ''),
-              ],
-            )
-          : Column(
-              children: [
-                _buildInfoRow(loc.checkoutNameLabel, user?.name ?? ''),
-                _buildInfoRow(loc.checkoutPhoneLabel, user?.phone ?? ''),
-                _buildInfoRow(loc.checkoutEmailLabel, user?.email ?? ''),
-              ],
+      Column(
+        children: [
+          TextFormField(
+            controller: _ordererNameController,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: loc.checkoutNameLabel,
+              prefixIcon: const Icon(Icons.person_outline_rounded),
             ),
+          ),
+          const SizedBox(height: 10),
+          TextFormField(
+            controller: _ordererPhoneController,
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: loc.checkoutPhoneLabel,
+              prefixIcon: const Icon(Icons.phone_outlined),
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextFormField(
+            controller: _ordererEmailController,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: loc.checkoutEmailLabel,
+              prefixIcon: const Icon(Icons.email_outlined),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '주문서에 입력한 정보가 자동으로 입력됩니다. 필요하면 직접 수정하거나 저장된 주소록을 선택하세요.',
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -3186,13 +3214,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return;
     }
 
-    final customerName = _isReadyMadeOrder
-        ? _ordererNameController.text.trim()
-        : user.name;
-    final customerPhone = _isReadyMadeOrder
-        ? _ordererPhoneController.text.trim()
-        : user.phone;
-    if (_isReadyMadeOrder && (customerName.isEmpty || customerPhone.isEmpty)) {
+    final customerName = _ordererNameController.text.trim();
+    final customerPhone = _ordererPhoneController.text.trim();
+    final customerEmail = _ordererEmailController.text.trim().isNotEmpty
+        ? _ordererEmailController.text.trim()
+        : user.email;
+    if (customerName.isEmpty || customerPhone.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -3289,7 +3316,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         orderName: secureOrder.orderName ?? 'NEXTR 주문',
         amount: secureOrder.amount!,
         customerName: customerName,
-        customerEmail: user.email,
+        customerEmail: customerEmail,
         customerPhone: customerPhone,
         deliveryAddress: _finalAddress,
         selectedPayment: _selectedPayment,
