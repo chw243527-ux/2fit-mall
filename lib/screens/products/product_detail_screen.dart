@@ -756,20 +756,33 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       });
     }
     // 관리자 카탈로그의 저장 순서와 관계없이 상품 상세의 고정 순서는
-    // 봉제 마감이 원단 무게보다 먼저 오도록 유지합니다.
-    final sewingIndex = sections.indexWhere(
-      (section) => section['key'] == 'custom_process',
+    // 싱글렛 패턴 → 봉제 마감 → 원단 무게로 유지합니다.
+    const fixedIntroOrder = <String>[
+      'pattern_guide',
+      'custom_process',
+      'fabric_guide',
+    ];
+    final fixedIntroSections = <Map<String, dynamic>>[];
+    sections.removeWhere((section) {
+      final key = section['key'] as String;
+      if (!fixedIntroOrder.contains(key)) return false;
+      fixedIntroSections.add(section);
+      return true;
+    });
+    fixedIntroSections.sort(
+      (a, b) => fixedIntroOrder
+          .indexOf(a['key'] as String)
+          .compareTo(fixedIntroOrder.indexOf(b['key'] as String)),
     );
-    final fabricIndex = sections.indexWhere(
-      (section) => section['key'] == 'fabric_guide',
+    final insertAt = sections.isEmpty
+        ? 0
+        : sections.indexWhere(
+            (section) => section['key'] == 'quick_spec_guide',
+          );
+    sections.insertAll(
+      insertAt < 0 ? sections.length : insertAt,
+      fixedIntroSections,
     );
-    if (sewingIndex >= 0 && fabricIndex >= 0 && sewingIndex > fabricIndex) {
-      final sewingSection = sections.removeAt(sewingIndex);
-      final updatedFabricIndex = sections.indexWhere(
-        (section) => section['key'] == 'fabric_guide',
-      );
-      sections.insert(updatedFabricIndex, sewingSection);
-    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final contentWidth = constraints.maxWidth >= 980
