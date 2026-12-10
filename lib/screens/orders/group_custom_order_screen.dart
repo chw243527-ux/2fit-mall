@@ -54,6 +54,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   String?
   _selectedColor; //// 색상 이름 (예: context.loc.t('k_블랙', 'K (블랙)') 또는 context.loc.t('커스텀_ff3366', '커스텀 (#FF3366)'))
   Color? _selectedColorValue; // 실제 Color 값
+  String? _selectedWaistbandColor;
+  Color? _selectedWaistbandColorValue;
 
   // ── 하의 길이 ──
   String? _selectedBottomLength;
@@ -106,7 +108,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   }
 
   /// 단체주문서에서 색상 선택을 노출하는 상품은 타이즈의 2.5부·5부·
-  /// 숏쇼츠(숏사각)로 제한합니다. 싱글렛·라운드티를 포함한 그 외
+  /// 쇼츠(숏사각 포함)로 제한합니다. 싱글렛·라운드티를 포함한 그 외
   /// 상품에는 색상 입력을 표시하거나 주문 데이터에 저장하지 않습니다.
   bool get _showsColorSelection {
     final label =
@@ -117,9 +119,12 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     final isTights = label.contains('타이즈') || label.contains('tights');
     final isTwoPointFiveBu = label.contains('2.5부') || label.contains('2_5부');
     final isFiveBu = label.contains('5부');
-    final isShorts = label.contains('숏쇼츠') || label.contains('숏사각');
+    final isShorts = label.contains('쇼츠') || label.contains('숏사각');
     return isTights && (isTwoPointFiveBu || isFiveBu || isShorts);
   }
+
+  bool get _showsWaistbandColorSelection =>
+      _showsColorSelection && widget.product.name.contains('골지');
 
   bool get _isSeamless => _fabricType == '심리스 (무봉제)';
 
@@ -147,6 +152,10 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       final first = AppColorPalette.registeredColors.first;
       _selectedColor = first['name'] as String;
       _selectedColorValue = Color(first['hex'] as int);
+      if (_showsWaistbandColorSelection) {
+        _selectedWaistbandColor = first['name'] as String;
+        _selectedWaistbandColorValue = Color(first['hex'] as int);
+      }
     }
     if (_needsBottomLength) {
       _selectedBottomLength = AppConstants.bottomLengths.first['label'];
@@ -261,6 +270,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       'fabricWeight': _fabricWeight,
       'selectedColor': _selectedColor,
       'selectedColorValue': _selectedColorValue?.toARGB32(),
+      'selectedWaistbandColor': _selectedWaistbandColor,
+      'selectedWaistbandColorValue': _selectedWaistbandColorValue?.toARGB32(),
       'selectedBottomLength': _selectedBottomLength,
       'persons': _persons
           .map(
@@ -334,6 +345,12 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       _selectedColor = draft['selectedColor'] as String? ?? _selectedColor;
       final colorValue = draft['selectedColorValue'] as int?;
       if (colorValue != null) _selectedColorValue = Color(colorValue);
+      _selectedWaistbandColor =
+          draft['selectedWaistbandColor'] as String? ?? _selectedWaistbandColor;
+      final waistbandColorValue = draft['selectedWaistbandColorValue'] as int?;
+      if (waistbandColorValue != null) {
+        _selectedWaistbandColorValue = Color(waistbandColorValue);
+      }
       _selectedBottomLength =
           draft['selectedBottomLength'] as String? ?? _selectedBottomLength;
       if (mounted) setState(() {});
@@ -445,6 +462,10 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       final colorHex = !_showsColorSelection || _selectedColorValue == null
           ? null
           : _colorToHex(_selectedColorValue!);
+      final waistbandColorHex =
+          !_showsWaistbandColorSelection || _selectedWaistbandColorValue == null
+          ? null
+          : _colorToHex(_selectedWaistbandColorValue!);
       // 단체주문은 어떤 색상을 선택해도 색상 변경 추가금이 없습니다.
       const colorExtra = 0.0;
       final fabricExtra = _fabricExtra;
@@ -452,6 +473,10 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       final options = {
         'colorName': _showsColorSelection ? _selectedColor : null,
         'colorHex': colorHex,
+        'waistbandColorName': _showsWaistbandColorSelection
+            ? _selectedWaistbandColor
+            : null,
+        'waistbandColorHex': waistbandColorHex,
         'bottomLength': _selectedBottomLength,
         'fabricType': _fabricType,
         'fabricWeight': _fabricWeight,
@@ -481,6 +506,10 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           'seamless': _isSeamless,
           'mainColor': _showsColorSelection ? _selectedColor : null,
           'colorHex': colorHex,
+          'waistbandColorName': _showsWaistbandColorSelection
+              ? _selectedWaistbandColor
+              : null,
+          'waistbandColorHex': waistbandColorHex,
           'options': options,
           'bottomLength': _selectedBottomLength,
           'memo': _memoCtrl.text.trim(),
@@ -624,6 +653,14 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                           _buildSectionCard(
                             title: loc.colorSelect2,
                             child: _buildColorSection(),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                        if (_showsWaistbandColorSelection) ...[
+                          _buildSectionCard(
+                            title: loc.t('허리밴드색상', '허리밴드 색상'),
+                            subtitle: '타이즈 색상과 별도로 선택할 수 있습니다.',
+                            child: _buildWaistbandColorSection(),
                           ),
                           const SizedBox(height: 16),
                         ],
@@ -994,6 +1031,75 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           });
           // ColorPickerWidget 내부에서 Navigator.pop을 이미 호출하므로 여기서 중복 호출 금지
         },
+      ),
+    );
+  }
+
+  void _openWaistbandColorPicker() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => ColorPickerWidget(
+        selectedColorName: _selectedWaistbandColor,
+        selectedColor: _selectedWaistbandColorValue,
+        onColorSelected: (name, color) {
+          setState(() {
+            _selectedWaistbandColor = name;
+            _selectedWaistbandColorValue = color;
+          });
+        },
+      ),
+    );
+  }
+
+  Widget _buildWaistbandColorSection() {
+    final hasColor =
+        _selectedWaistbandColor != null && _selectedWaistbandColorValue != null;
+    return GestureDetector(
+      onTap: _openWaistbandColorPicker,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: hasColor
+              ? _selectedWaistbandColorValue!.withValues(alpha: 0.08)
+              : AppColors.surfaceGray,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: hasColor
+                ? _selectedWaistbandColorValue!.withValues(alpha: 0.5)
+                : AppColors.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: hasColor
+                    ? _selectedWaistbandColorValue
+                    : AppColors.border,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                hasColor
+                    ? _selectedWaistbandColor!
+                    : loc.t('색상을_선택하세요', '색상을 선택하세요'),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+            const Icon(Icons.palette_outlined, color: AppColors.primary),
+          ],
+        ),
       ),
     );
   }
