@@ -2355,7 +2355,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   /// 모든 단체주문은 5장 이상부터 가능합니다.
   /// 주문서 또는 판매자 상담으로 이동하기 전에 수량을 먼저 확정합니다.
   Future<int?> _selectGroupOrderQuantity() async {
-    var quantity = AppConstants.groupMinimumQuantity;
+    int? quantity = AppConstants.groupMinimumQuantity;
     final controller = TextEditingController(text: '$quantity');
     final result = await showDialog<int>(
       context: context,
@@ -2374,21 +2374,24 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           }
 
           return AlertDialog(
-            title: const Text('단체주문 수량 선택'),
+            title: Text(context.loc.t('단체주문수량선택', '단체주문 수량 선택')),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Align(
+                Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('단체주문은 최소 5장부터 가능합니다.'),
+                  child: Text(
+                    context.loc.t('단체주문최소수량안내', '단체주문은 최소 5장부터 가능합니다.'),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton(
-                      onPressed: quantity > AppConstants.groupMinimumQuantity
-                          ? () => setQuantity(quantity - 1)
+                      onPressed: quantity != null &&
+                              quantity! > AppConstants.groupMinimumQuantity
+                          ? () => setQuantity(quantity! - 1)
                           : null,
                       icon: const Icon(Icons.remove_circle_outline),
                     ),
@@ -2401,22 +2404,24 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                         ],
-                        decoration: const InputDecoration(
-                          suffixText: '장',
+                        decoration: InputDecoration(
+                          suffixText: context.loc.t('장', '장'),
                           border: OutlineInputBorder(),
                         ),
                         onChanged: (value) {
                           final parsed = int.tryParse(value);
-                          if (parsed != null &&
-                              parsed >= AppConstants.groupMinimumQuantity) {
-                            quantity = parsed;
-                            setDialogState(() {});
-                          }
+                          quantity = parsed != null &&
+                                  parsed >= AppConstants.groupMinimumQuantity
+                              ? parsed
+                              : null;
+                          setDialogState(() {});
                         },
                       ),
                     ),
                     IconButton(
-                      onPressed: () => setQuantity(quantity + 1),
+                      onPressed: () => setQuantity((quantity ??
+                              AppConstants.groupMinimumQuantity) +
+                          1),
                       icon: const Icon(Icons.add_circle_outline),
                     ),
                   ],
@@ -2426,13 +2431,14 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('취소'),
+                child: Text(context.loc.t('취소', '취소')),
               ),
               ElevatedButton(
-                onPressed: quantity >= AppConstants.groupMinimumQuantity
-                    ? () => Navigator.pop(dialogContext, quantity)
+                onPressed: quantity != null &&
+                        quantity! >= AppConstants.groupMinimumQuantity
+                    ? () => Navigator.pop(dialogContext, quantity!)
                     : null,
-                child: const Text('다음'),
+                child: Text(context.loc.t('다음', '다음')),
               ),
             ],
           );
@@ -2464,18 +2470,33 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
     await Clipboard.setData(ClipboardData(text: message));
     final uri = Uri.parse(channelUrl);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final opened = await canLaunchUrl(uri) &&
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (opened) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('카카오채널이 열렸습니다. 상담 안내문구가 복사되었습니다.')),
+          SnackBar(
+            content: Text(
+              context.loc.t(
+                '카카오채널연결완료',
+                '카카오채널이 열렸습니다. 상담 안내문구가 복사되었습니다.',
+              ),
+            ),
+          ),
         );
       }
       return;
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('카카오채널을 열 수 없어 안내문구를 복사했습니다.')),
+        SnackBar(
+          content: Text(
+            context.loc.t(
+              '카카오채널연결실패복사완료',
+              '카카오채널을 열 수 없어 안내문구를 복사했습니다.',
+            ),
+          ),
+        ),
       );
     }
   }
@@ -5454,8 +5475,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     SizedBox(height: r.h(4)),
                     Text(
                       _usesSellerInquiryForGroupOrder(product)
-                          ? '판매자에게 문의하기'
-                          : '단체주문하기',
+                          ? context.loc.t('판매자에게문의하기', '판매자에게 문의하기')
+                          : context.loc.t('단체주문하기', '단체주문하기'),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: r.sp(13),
@@ -5464,8 +5485,14 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     ),
                     Text(
                       _usesSellerInquiryForGroupOrder(product)
-                          ? '카카오채널에서 수량·디자인 상담'
-                          : '주문서 작성 후 쇼핑몰에서 결제',
+                          ? context.loc.t(
+                              '카카오채널수량디자인상담',
+                              '카카오채널에서 수량·디자인 상담',
+                            )
+                          : context.loc.t(
+                              '주문서작성후쇼핑몰결제',
+                              '주문서 작성 후 쇼핑몰에서 결제',
+                            ),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.7),
                         fontSize: r.sp(10),

@@ -3,10 +3,13 @@ import '../../widgets/net_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:async';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../../utils/app_localizations.dart';
@@ -73,6 +76,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   // 스크롤
   final _scrollCtrl = ScrollController();
   bool _isSubmitting = false;
+  bool _showPriceDetails = true;
+  Timer? _draftSaveTimer;
 
   // 하의 길이 필요 여부
   bool get _needsBottomLength {
@@ -129,6 +134,15 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     if (_needsBottomLength) {
       _selectedBottomLength = AppConstants.bottomLengths.first['label'];
     }
+    for (final controller in [
+      _teamNameCtrl,
+      _managerNameCtrl,
+      _phoneCtrl,
+      _emailCtrl,
+      _memoCtrl,
+    ]) {
+      controller.addListener(_scheduleDraftSave);
+    }
     final initialQuantity =
         widget.initialQuantity < AppConstants.groupMinimumQuantity
         ? AppConstants.groupMinimumQuantity
@@ -136,6 +150,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     for (var i = 0; i < initialQuantity; i++) {
       _addPerson();
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _restoreDraft());
   }
 
   String _createOrderNumber() {
@@ -153,7 +168,20 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
 
   @override
   void dispose() {
+    _draftSaveTimer?.cancel();
+    for (final controller in [
+      _teamNameCtrl,
+      _managerNameCtrl,
+      _phoneCtrl,
+      _emailCtrl,
+      _memoCtrl,
+    ]) {
+      controller.removeListener(_scheduleDraftSave);
+    }
     for (final p in _persons) {
+      for (final controller in p.controllers) {
+        controller.removeListener(_scheduleDraftSave);
+      }
       p.dispose();
     }
     _teamNameCtrl.dispose();
@@ -167,19 +195,173 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
 
   void _addPerson() {
     setState(() {
-      _persons.add(_PersonEntry(index: _persons.length + 1));
+      final person = _PersonEntry(index: _persons.length + 1);
+      _persons.add(person);
+      _attachPersonDraftListeners(person);
     });
+    _scheduleDraftSave();
   }
 
   void _removePerson(int idx) {
     if (_persons.length <= AppConstants.groupMinimumQuantity) return;
     setState(() {
+      for (final controller in _persons[idx].controllers) {
+        controller.removeListener(_scheduleDraftSave);
+      }
       _persons[idx].dispose();
       _persons.removeAt(idx);
       for (int i = 0; i < _persons.length; i++) {
         _persons[i].index = i + 1;
       }
     });
+    _scheduleDraftSave();
+  }
+
+  String get _draftKey =>
+      'nextr_group_order_draft_v1_${widget.product.id}_${widget.sellerInquiry}';
+
+  void _attachPersonDraftListeners(_PersonEntry person) {
+    for (final controller in person.controllers) {
+      controller.addListener(_scheduleDraftSave);
+    }
+  }
+
+  void _scheduleDraftSave() {
+    _draftSaveTimer?.cancel();
+    _draftSaveTimer = Timer(const Duration(milliseconds: 450), _saveDraft);
+  }
+
+  Future<void> _saveDraft() async {
+    if (!mounted) return;
+    final prefs = await SharedPreferences.getInstance();
+    final draft = <String, dynamic>{
+      'teamName': _teamNameCtrl.text,
+      'managerName': _managerNameCtrl.text,
+      'phone': _phoneCtrl.text,
+      'email': _emailCtrl.text,
+      'memo': _memoCtrl.text,
+      'fabricType': _fabricType,
+      'fabricWeight': _fabricWeight,
+      'selectedColor': _selectedColor,
+      'selectedColorValue': _selectedColorValue?.value,
+      'selectedBottomLength': _selectedBottomLength,
+      'persons': _persons
+          .map((p) => {
+                'name': p.nameCtrl.text,
+                'gender': p.gender,
+                'topSize': p.topSizeCtrl.text,
+                'bottomSize': p.bottomSizeCtrl.text,
+                'height': p.heightCtrl.text,
+                'weight': p.weightCtrl.text,
+                'waist': p.waistCtrl.text,
+                'thigh': p.thighCtrl.text,
+                'useBodyMeasure': p.useBodyMeasure,
+              })
+          .toList(),
+    };
+    await prefs.setString(_draftKey, jsonEncode(draft));
+  }
+
+  Future<void> _restoreDraft() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_draftKey);
+    if (raw == null || !mounted) return;
+    try {
+      final draft = jsonDecode(raw) as Map<String, dynamic>;
+      final savedPersons = (draft['persons'] as List<dynamic>?) ?? const [];
+      if (savedPersons.isEmpty &&
+          (draft['teamName'] as String? ?? '').trim().isEmpty) {
+        return;
+      }
+      for (final person in _persons) {
+        for (final controller in person.controllers) {
+          controller.removeListener(_scheduleDraftSave);
+        }
+        person.dispose();
+      }
+      _persons.clear();
+      final personCount = max(
+        AppConstants.groupMinimumQuantity,
+        min(savedPersons.length, 999),
+      );
+      for (var i = 0; i < personCount; i++) {
+        final person = _PersonEntry(index: i + 1);
+        _persons.add(person);
+        _attachPersonDraftListeners(person);
+        if (i >= savedPersons.length) continue;
+        final data = savedPersons[i] as Map<String, dynamic>;
+        person.nameCtrl.text = data['name'] as String? ?? '';
+        person.gender = data['gender'] as String? ?? person.gender;
+        person.topSizeCtrl.text = data['topSize'] as String? ?? '';
+        person.bottomSizeCtrl.text = data['bottomSize'] as String? ?? '';
+        person.heightCtrl.text = data['height'] as String? ?? '';
+        person.weightCtrl.text = data['weight'] as String? ?? '';
+        person.waistCtrl.text = data['waist'] as String? ?? '';
+        person.thighCtrl.text = data['thigh'] as String? ?? '';
+        person.useBodyMeasure = data['useBodyMeasure'] as bool? ?? false;
+      }
+      _teamNameCtrl.text = draft['teamName'] as String? ?? '';
+      _managerNameCtrl.text = draft['managerName'] as String? ?? '';
+      _phoneCtrl.text = draft['phone'] as String? ?? '';
+      _emailCtrl.text = draft['email'] as String? ?? '';
+      _memoCtrl.text = draft['memo'] as String? ?? '';
+      final savedFabric = draft['fabricType'] as String?;
+      if (savedFabric != null && AppConstants.fabricTypes.contains(savedFabric)) {
+        _fabricType = savedFabric;
+      }
+      final savedWeight = draft['fabricWeight'] as String?;
+      if (savedWeight != null) _fabricWeight = savedWeight;
+      _selectedColor = draft['selectedColor'] as String? ?? _selectedColor;
+      final colorValue = draft['selectedColorValue'] as int?;
+      if (colorValue != null) _selectedColorValue = Color(colorValue);
+      _selectedBottomLength =
+          draft['selectedBottomLength'] as String? ?? _selectedBottomLength;
+      if (mounted) setState(() {});
+    } catch (_) {
+      await prefs.remove(_draftKey);
+    }
+  }
+
+  Future<void> _clearDraft() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_draftKey);
+  }
+
+  bool get _hasUnsavedInput =>
+      _teamNameCtrl.text.trim().isNotEmpty ||
+      _managerNameCtrl.text.trim().isNotEmpty ||
+      _phoneCtrl.text.trim().isNotEmpty ||
+      _emailCtrl.text.trim().isNotEmpty ||
+      _memoCtrl.text.trim().isNotEmpty ||
+      _persons.any((p) => p.controllers.any((c) => c.text.trim().isNotEmpty));
+
+  Future<void> _handleBack() async {
+    if (!_hasUnsavedInput) {
+      goBackOrHome(context);
+      return;
+    }
+    await _saveDraft();
+    if (!mounted) return;
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(loc.t('주문서_작성중', '주문서 작성 중')),
+        content: Text(
+          loc.t('주문서_임시저장_안내', '작성 중인 내용이 임시 저장되었습니다. 나가시겠습니까?'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(loc.t('계속작성', '계속 작성')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(loc.t('나가기', '나가기')),
+          ),
+        ],
+      ),
+    );
+    if (leave == true && mounted) goBackOrHome(context);
   }
 
   // ── 유효성 검사 ──
@@ -296,6 +478,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         );
         if (!mounted) return;
         setState(() => _isSubmitting = false);
+        await _clearDraft();
         Navigator.pushNamed(context, '/checkout');
         return;
       }
@@ -329,6 +512,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       );
       if (!mounted) return;
       setState(() => _isSubmitting = false);
+      await _clearDraft();
       final orderNumber = result['orderNumber'] as String? ?? _orderNumber;
       final fileName = await _exportInquiryOrderPdf(
         orderNumber: orderNumber,
@@ -377,7 +561,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-            onPressed: () => goBackOrHome(context),
+            onPressed: _handleBack,
           ),
           title: Text(
             loc.groupOrderFormTitle2,
@@ -1747,8 +1931,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                   color: AppColors.accentSoft,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
-                  '변경을 원하는 디자인 참고이미지는 주문서 제출 후 카카오채널로 보내 주세요. 앞면·뒷면 이미지와 원하는 색상코드(#RRGGBB)를 함께 전달해 주세요.',
+                child: Text(
+                  loc.t(
+                    '디자인참고이미지안내',
+                    '변경을 원하는 디자인 참고이미지는 주문서 제출 후 카카오채널로 보내 주세요. 앞면·뒷면 이미지와 원하는 색상코드(#RRGGBB)를 함께 전달해 주세요.',
+                  ),
                   style: TextStyle(
                     fontSize: 11,
                     color: AppColors.primary,
@@ -1758,20 +1945,54 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                 ),
               ),
             if (!widget.sellerInquiry) const SizedBox(height: 10),
-            _priceSummaryRow('기본 단가', '${_fmt(unitPrice)}${loc.wonUnit}'),
-            const SizedBox(height: 4),
-            _priceSummaryRow(
-              '추가요금',
-              '${_fmt(optionExtra.round())}${loc.wonUnit} × $total명 = ${_fmt((optionExtra * total).round())}${loc.wonUnit}',
-              valueColor: optionExtra > 0
-                  ? AppColors.accent
-                  : AppColors.textSecondary,
+            InkWell(
+              onTap: () => setState(() => _showPriceDetails = !_showPriceDetails),
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      loc.t('주문금액상세', '주문 금액 상세'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    Icon(
+                      _showPriceDetails
+                          ? Icons.keyboard_arrow_down_rounded
+                          : Icons.keyboard_arrow_up_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: 4),
-            _priceSummaryRow('주문 인원', '$total명'),
+            if (_showPriceDetails) ...[
+              _priceSummaryRow(
+                loc.t('기본단가', '기본 단가'),
+                '${_fmt(unitPrice)}${loc.wonUnit}',
+              ),
+              const SizedBox(height: 4),
+              _priceSummaryRow(
+                loc.t('추가요금', '추가요금'),
+                '${_fmt(optionExtra.round())}${loc.wonUnit} × $total${loc.t('명', '명')} = ${_fmt((optionExtra * total).round())}${loc.wonUnit}',
+                valueColor: optionExtra > 0
+                    ? AppColors.accent
+                    : AppColors.textSecondary,
+              ),
+              const SizedBox(height: 4),
+              _priceSummaryRow(
+                loc.t('주문인원', '주문 인원'),
+                '$total${loc.t('명', '명')}',
+              ),
+            ],
             const Divider(height: 18),
             _priceSummaryRow(
-              '전체 금액',
+              loc.t('전체금액', '전체 금액'),
               '${_fmt(subtotal.round())}${loc.wonUnit}',
               emphasize: true,
             ),
@@ -1779,7 +2000,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
             OutlinedButton.icon(
               onPressed: _openFilePreview,
               icon: const Icon(Icons.preview_outlined, size: 18),
-              label: const Text('파일 미리보기'),
+              label: Text(loc.t('파일미리보기', '파일 미리보기')),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 minimumSize: const Size(double.infinity, 44),
@@ -1803,10 +2024,10 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
               ),
               child: Text(
                 _isSubmitting
-                    ? '주문서 제출 중...'
+                    ? loc.t('주문서제출중', '주문서 제출 중...')
                     : widget.sellerInquiry
-                    ? '주문서 다운로드하기'
-                    : '주문서 작성 후 결제하기',
+                    ? loc.t('주문서다운로드', '주문서 다운로드하기')
+                    : loc.t('주문서작성후결제', '주문서 작성 후 결제하기'),
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
@@ -1972,6 +2193,16 @@ class _PersonEntry {
   final TextEditingController weightCtrl = TextEditingController();
   final TextEditingController waistCtrl = TextEditingController();
   final TextEditingController thighCtrl = TextEditingController();
+
+  List<TextEditingController> get controllers => [
+        nameCtrl,
+        topSizeCtrl,
+        bottomSizeCtrl,
+        heightCtrl,
+        weightCtrl,
+        waistCtrl,
+        thighCtrl,
+      ];
 
   _PersonEntry({required this.index}) : gender = '남', useBodyMeasure = false;
 
