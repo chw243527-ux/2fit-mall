@@ -819,7 +819,12 @@
         });
       }).catch(function() {});
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('firebase-messaging-sw.js', {scope: '/'})
+        navigator.serviceWorker.register('firebase-messaging-sw.js', {
+          scope: '/',
+          // Safari·Chrome이 업데이트 확인 시 오래된 SW 스크립트를
+          // HTTP 캐시에서 재사용하지 않고 항상 최신 파일을 확인합니다.
+          updateViaCache: 'none'
+        })
           .then(function(reg) {
             // ── 페이지 로드 시 즉시 업데이트 체크 (캐시 우회) ──
             reg.update();
