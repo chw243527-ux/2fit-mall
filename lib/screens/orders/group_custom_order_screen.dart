@@ -243,7 +243,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       'fabricType': _fabricType,
       'fabricWeight': _fabricWeight,
       'selectedColor': _selectedColor,
-      'selectedColorValue': _selectedColorValue?.value,
+      'selectedColorValue': _selectedColorValue?.toARGB32(),
       'selectedBottomLength': _selectedBottomLength,
       'persons': _persons
           .map(
@@ -480,6 +480,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         if (!mounted) return;
         setState(() => _isSubmitting = false);
         await _clearDraft();
+        if (!mounted) return;
         Navigator.pushNamed(context, '/checkout');
         return;
       }
