@@ -89,15 +89,6 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         p.name.contains(context.loc.t('타이즈', '타이즈'));
   }
 
-  bool get _isSingletProduct {
-    final label =
-        '${widget.product.name} ${widget.product.category} '
-                '${widget.product.middleCategory} ${widget.product.subCategory}'
-            .toLowerCase()
-            .replaceAll(' ', '');
-    return label.contains('싱글렛') || label.contains('singlet');
-  }
-
   /// 단체주문서에서 색상 선택을 노출하는 상품은 타이즈 2.5부·5부로
   /// 제한합니다. 싱글렛·라운드티를 포함한 그 외 상품에는 색상 입력을
   /// 표시하거나 주문 데이터에 저장하지 않습니다.
