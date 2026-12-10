@@ -81,10 +81,12 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
     );
 
     // Toss 결제위젯은 모바일 환경에서 iframe 결제를 지원하지 않습니다.
-    // 모바일 브라우저에서는 위젯 페이지를 최상위 문서로 열어 카드사/인증
-    // 앱의 복귀와 Toss redirect 세션이 끊기지 않도록 합니다.
+    // 단체주문은 카드 인증 완료 후 iframe 내부 로딩이 멈추는 환경이 있어
+    // 모바일과 동일하게 최상위 문서에서 실행해 인증 앱 복귀와 redirect
+    // 세션이 끊기지 않도록 합니다.
     final isMobile = html.window.matchMedia('(max-width: 768px)').matches;
-    if (isMobile) {
+    final isGroupOrder = args.orderId.startsWith('GRP-');
+    if (isMobile || isGroupOrder) {
       _mobileRedirecting = true;
       Future<void>.microtask(() {
         html.window.location.assign(uri.toString());
