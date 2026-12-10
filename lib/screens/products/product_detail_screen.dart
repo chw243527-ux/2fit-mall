@@ -754,16 +754,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         final bi = _sectionOrder.indexOf(b['key'] as String);
         return (ai < 0 ? 999 : ai).compareTo(bi < 0 ? 999 : bi);
       });
-      final sewingIndex = sections.indexWhere(
-        (section) => section['key'] == 'custom_process',
-      );
-      final fabricIndex = sections.indexWhere(
+    }
+    // 관리자 카탈로그의 저장 순서와 관계없이 상품 상세의 고정 순서는
+    // 봉제 마감이 원단 무게보다 먼저 오도록 유지합니다.
+    final sewingIndex = sections.indexWhere(
+      (section) => section['key'] == 'custom_process',
+    );
+    final fabricIndex = sections.indexWhere(
+      (section) => section['key'] == 'fabric_guide',
+    );
+    if (sewingIndex >= 0 && fabricIndex >= 0 && sewingIndex > fabricIndex) {
+      final sewingSection = sections.removeAt(sewingIndex);
+      final updatedFabricIndex = sections.indexWhere(
         (section) => section['key'] == 'fabric_guide',
       );
-      if (sewingIndex >= 0 && fabricIndex >= 0 && sewingIndex > fabricIndex) {
-        final sewingSection = sections.removeAt(sewingIndex);
-        sections.insert(fabricIndex, sewingSection);
-      }
+      sections.insert(updatedFabricIndex, sewingSection);
     }
     return LayoutBuilder(
       builder: (context, constraints) {
