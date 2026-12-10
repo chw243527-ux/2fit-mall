@@ -1736,24 +1736,6 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _priceSummaryRow('기본 단가', '${_fmt(unitPrice)}${loc.wonUnit}'),
-            const SizedBox(height: 4),
-            _priceSummaryRow(
-              '추가요금',
-              '${_fmt(optionExtra.round())}${loc.wonUnit} × $total명 = ${_fmt((optionExtra * total).round())}${loc.wonUnit}',
-              valueColor: optionExtra > 0
-                  ? AppColors.accent
-                  : AppColors.textSecondary,
-            ),
-            const SizedBox(height: 4),
-            _priceSummaryRow('주문 인원', '$total명'),
-            const Divider(height: 18),
-            _priceSummaryRow(
-              '전체 금액',
-              '${_fmt(subtotal.round())}${loc.wonUnit}',
-              emphasize: true,
-            ),
-            const SizedBox(height: 10),
             if (!widget.sellerInquiry)
               Container(
                 width: double.infinity,
@@ -1775,7 +1757,25 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                   ),
                 ),
               ),
-            if (!widget.sellerInquiry) const SizedBox(height: 8),
+            if (!widget.sellerInquiry) const SizedBox(height: 10),
+            _priceSummaryRow('기본 단가', '${_fmt(unitPrice)}${loc.wonUnit}'),
+            const SizedBox(height: 4),
+            _priceSummaryRow(
+              '추가요금',
+              '${_fmt(optionExtra.round())}${loc.wonUnit} × $total명 = ${_fmt((optionExtra * total).round())}${loc.wonUnit}',
+              valueColor: optionExtra > 0
+                  ? AppColors.accent
+                  : AppColors.textSecondary,
+            ),
+            const SizedBox(height: 4),
+            _priceSummaryRow('주문 인원', '$total명'),
+            const Divider(height: 18),
+            _priceSummaryRow(
+              '전체 금액',
+              '${_fmt(subtotal.round())}${loc.wonUnit}',
+              emphasize: true,
+            ),
+            const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: _openFilePreview,
               icon: const Icon(Icons.preview_outlined, size: 18),
