@@ -78,8 +78,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   // 스크롤
   final _scrollCtrl = ScrollController();
   bool _isSubmitting = false;
-  // 가격바는 주문서 입력란을 가리지 않도록 기본적으로 요약 상태로 표시합니다.
-  bool _showPriceDetails = false;
+  // 가격바는 주문서 하단에 고정하고, 기본적으로 상세 내역까지 표시합니다.
+  // 본문 하단 여백은 펼쳐진 가격바 높이만큼 확보해 입력 내용을 가리지 않습니다.
+  bool _showPriceDetails = true;
   Timer? _draftSaveTimer;
 
   // 하의 길이 필요 여부
