@@ -31,12 +31,14 @@ class GroupCustomOrderScreen extends StatefulWidget {
   final ProductModel product;
   final bool sellerInquiry;
   final bool includeDesignImages;
+  final int initialQuantity;
 
   const GroupCustomOrderScreen({
     super.key,
     required this.product,
     this.sellerInquiry = true,
     this.includeDesignImages = true,
+    this.initialQuantity = AppConstants.groupMinimumQuantity,
   });
 
   @override
@@ -127,7 +129,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     if (_needsBottomLength) {
       _selectedBottomLength = AppConstants.bottomLengths.first['label'];
     }
-    for (var i = 0; i < AppConstants.groupMinimumQuantity; i++) {
+    final initialQuantity =
+        widget.initialQuantity < AppConstants.groupMinimumQuantity
+        ? AppConstants.groupMinimumQuantity
+        : widget.initialQuantity;
+    for (var i = 0; i < initialQuantity; i++) {
       _addPerson();
     }
   }

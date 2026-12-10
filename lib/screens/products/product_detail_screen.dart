@@ -2329,8 +2329,10 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   /// 상품 상세에서 쇼핑몰 내부 단체주문서를 엽니다.
   Future<void> _openGroupOrderForm(ProductModel product) async {
+    final quantity = await _selectGroupOrderQuantity();
+    if (quantity == null || !mounted) return;
     if (_usesSellerInquiryForGroupOrder(product)) {
-      await _openKakaoChannelInquiry(product);
+      await _openKakaoChannelInquiry(product, quantity: quantity);
       return;
     }
     if (!context.read<UserProvider>().isLoggedIn) {
@@ -2344,20 +2346,116 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           product: product,
           sellerInquiry: false,
           includeDesignImages: !widget.fromGroupOrderCatalog,
+          initialQuantity: quantity,
         ),
       ),
     );
   }
 
+  /// 모든 단체주문은 5장 이상부터 가능합니다.
+  /// 주문서 또는 판매자 상담으로 이동하기 전에 수량을 먼저 확정합니다.
+  Future<int?> _selectGroupOrderQuantity() async {
+    var quantity = AppConstants.groupMinimumQuantity;
+    final controller = TextEditingController(text: '$quantity');
+    final result = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          void setQuantity(int value) {
+            final next = value < AppConstants.groupMinimumQuantity
+                ? AppConstants.groupMinimumQuantity
+                : value;
+            quantity = next;
+            controller.text = '$next';
+            controller.selection = TextSelection.collapsed(
+              offset: controller.text.length,
+            );
+            setDialogState(() {});
+          }
+
+          return AlertDialog(
+            title: const Text('단체주문 수량 선택'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('단체주문은 최소 5장부터 가능합니다.'),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      onPressed: quantity > AppConstants.groupMinimumQuantity
+                          ? () => setQuantity(quantity - 1)
+                          : null,
+                      icon: const Icon(Icons.remove_circle_outline),
+                    ),
+                    SizedBox(
+                      width: 88,
+                      child: TextField(
+                        controller: controller,
+                        textAlign: TextAlign.center,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        decoration: const InputDecoration(
+                          suffixText: '장',
+                          border: OutlineInputBorder(),
+                        ),
+                        onChanged: (value) {
+                          final parsed = int.tryParse(value);
+                          if (parsed != null &&
+                              parsed >= AppConstants.groupMinimumQuantity) {
+                            quantity = parsed;
+                            setDialogState(() {});
+                          }
+                        },
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => setQuantity(quantity + 1),
+                      icon: const Icon(Icons.add_circle_outline),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('취소'),
+              ),
+              ElevatedButton(
+                onPressed: quantity >= AppConstants.groupMinimumQuantity
+                    ? () => Navigator.pop(dialogContext, quantity)
+                    : null,
+                child: const Text('다음'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    controller.dispose();
+    return result;
+  }
+
   /// 싱글렛·라운드티 단체주문은 쇼핑몰 내부 주문서 대신 카카오채널에서
   /// 수량·디자인·제작 가능 여부를 상담합니다.
-  Future<void> _openKakaoChannelInquiry(ProductModel product) async {
+  Future<void> _openKakaoChannelInquiry(
+    ProductModel product, {
+    required int quantity,
+  }) async {
     const channelUrl = 'https://pf.kakao.com/_MQxjXX/chat';
     final productCode = product.productCode.isEmpty ? '-' : product.productCode;
     final message = [
       'NEXTR 단체주문 문의',
       '상품명: ${product.name}',
       '상품번호: $productCode',
+      '주문 수량: $quantity장',
       '',
       '주문 수량, 팀명, 로고 파일, 디자인 참고이미지 앞면·뒷면을 함께 보내 주세요.',
       '원하는 색상이 있으면 참고이미지에 HEX 색상코드(#RRGGBB)를 표시해 주세요.',
@@ -5357,7 +5455,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     Text(
                       _usesSellerInquiryForGroupOrder(product)
                           ? '판매자에게 문의하기'
-                          : '단체주문서 작성하기',
+                          : '단체주문하기',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: r.sp(13),
@@ -11610,7 +11708,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           : '📝',
                       title: _usesSellerInquiryForGroupOrder(product)
                           ? '판매자에게 문의하기'
-                          : '단체주문서 작성하기',
+                          : '단체주문하기',
                       description: _usesSellerInquiryForGroupOrder(product)
                           ? '카카오채널로 주문 수량과 디자인을 상담합니다.'
                           : '주문서를 작성하고 쇼핑몰에서 결제합니다.',
