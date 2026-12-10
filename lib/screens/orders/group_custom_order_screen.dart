@@ -76,7 +76,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   // 스크롤
   final _scrollCtrl = ScrollController();
   bool _isSubmitting = false;
-  bool _showPriceDetails = true;
+  // 가격바는 주문서 입력란을 가리지 않도록 기본적으로 요약 상태로 표시합니다.
+  bool _showPriceDetails = false;
   Timer? _draftSaveTimer;
 
   // 하의 길이 필요 여부
@@ -646,7 +647,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                             title: loc.memoSection,
                             child: _buildMemoSection(),
                           ),
-                          const SizedBox(height: 80),
+                          // 하단 고정 가격바가 펼쳐져도 메모·팀 정보 입력란이
+                          // 가격바 뒤에 숨지 않도록 충분한 스크롤 끝 여백을 둡니다.
+                          const SizedBox(height: 360),
                         ],
                       ),
                     ),
