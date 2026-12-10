@@ -2268,19 +2268,18 @@ class _PcOrderCard extends StatelessWidget {
         !isGroup &&
         (order.status == OrderStatus.pending ||
             order.status == OrderStatus.confirmed);
-    // 단체주문: 디자인 발송 전(designRevisionDeadline == null)이고 pending/confirmed 상태일 때만 취소 가능
+    // 단체주문은 결제완료·주문확인·디자인 수정 단계까지 취소할 수 있습니다.
+    // 상담완료가 되면 제작이 시작된 것으로 보고 취소를 차단합니다.
     final canCancelGroup =
         isGroup &&
         (order.status == OrderStatus.pending ||
-            order.status == OrderStatus.confirmed) &&
-        order.designRevisionDeadline == null &&
+            order.status == OrderStatus.confirmed ||
+            order.status == OrderStatus.designReview) &&
         !order.isPaymentPending &&
-        order.paymentStatus != 'paid' &&
-        !order.isDesignReview &&
         !order.isConsultationCompleted &&
-        !order.isGroupPaymentComplete;
+        !(isConsultationProduct && order.paymentStatus == 'paid');
     final canCancel = canCancelReadyMade || canCancelGroup;
-    // 단체주문 취소불가: 디자인이 이미 발송됐거나(designRevisionDeadline != null) processing 이상
+    // 단체주문 취소불가: 상담완료 또는 제작/배송 단계
     final cancelBlockedByDesign =
         isGroup &&
         !canCancelGroup &&
@@ -2579,7 +2578,7 @@ class _PcOrderCard extends StatelessWidget {
                         isGroup
                             ? context.loc.t(
                                 '단체주문을 취소하시겠습니까 디자인 수정 전에만 취소 가능합니다 결제 취소는 _6ab23e',
-                                '단체주문을 취소하시겠습니까?\n디자인 수정 전에만 취소 가능합니다.\n결제 취소는 1~3 영업일 내 처리됩니다.',
+                                '단체주문을 취소하시겠습니까?\n제작 시작 전까지 취소할 수 있습니다.\n결제 취소는 1~3 영업일 내 처리됩니다.',
                               )
                             : context.loc.t(
                                 '주문을 취소하시겠습니까 발송 전에만 취소 가능합니다 결제 취소는 13 영업일_b22850',
@@ -3008,9 +3007,7 @@ class _PcOrderCard extends StatelessWidget {
                   btns.add(
                     _ActionBtn(
                       icon: Icons.cancel_outlined,
-                      label: isGroup
-                          ? context.loc.t('취소디자인전', '취소(디자인전)')
-                          : '주문취소',
+                      label: isGroup ? '주문취소(제작 전)' : '주문취소',
                       color: AppColors.error,
                       onTap: doCancel,
                     ),
@@ -3026,14 +3023,12 @@ class _PcOrderCard extends StatelessWidget {
                         SnackBar(
                           content: Text(
                             context.loc.t(
-                              '디자인 수정이 시작된 이후에는 취소가 불가합니다 고객센터로 문의해 주세요',
-                              order.isGroupPaymentComplete
-                                  ? '결제완료 후에는 주문취소가 불가합니다.'
+                              '제작이 시작된 이후에는 취소가 불가합니다 고객센터로 문의해 주세요',
+                              isConsultationProduct && order.paymentStatus == 'paid'
+                                  ? '싱글렛·라운드티는 결제완료 후 주문취소가 불가합니다.'
                                   : order.isConsultationCompleted
                                   ? '상담완료 후 디자인 제작이 시작되어 주문취소가 불가합니다.'
-                                  : order.isDesignReview
-                                  ? '결제 확인 후 디자인 수정중으로 전환되어 주문취소가 불가합니다.'
-                                  : '디자인 수정이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
+                                  : '제작이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
                             ),
                           ),
                         ),
@@ -5570,19 +5565,18 @@ class _MobileOrderCard extends StatelessWidget {
         !isGroup &&
         (order.status == OrderStatus.pending ||
             order.status == OrderStatus.confirmed);
-    // 단체주문: 디자인 발송 전(designRevisionDeadline == null)이고 pending/confirmed 상태일 때만 취소 가능
+    // 단체주문은 결제완료·주문확인·디자인 수정 단계까지 취소할 수 있습니다.
+    // 상담완료가 되면 제작이 시작된 것으로 보고 취소를 차단합니다.
     final canCancelGroup =
         isGroup &&
         (order.status == OrderStatus.pending ||
-            order.status == OrderStatus.confirmed) &&
-        order.designRevisionDeadline == null &&
+            order.status == OrderStatus.confirmed ||
+            order.status == OrderStatus.designReview) &&
         !order.isPaymentPending &&
-        order.paymentStatus != 'paid' &&
-        !order.isDesignReview &&
         !order.isConsultationCompleted &&
-        !order.isGroupPaymentComplete;
+        !(isConsultationProduct && order.paymentStatus == 'paid');
     final canCancel = (canCancelReadyMade || canCancelGroup) && !hasTracking;
-    // 단체주문 취소불가: 디자인이 이미 발송됐거나(designRevisionDeadline != null) processing 이상
+    // 단체주문 취소불가: 상담완료 또는 제작/배송 단계
     final cancelBlockedByDesign =
         isGroup &&
         !canCancelGroup &&
@@ -5890,7 +5884,7 @@ class _MobileOrderCard extends StatelessWidget {
                         isGroup
                             ? context.loc.t(
                                 '단체주문을 취소하시겠습니까 디자인 수정 전에만 취소 가능합니다 결제 취소는 _6ab23e',
-                                '단체주문을 취소하시겠습니까?\n디자인 수정 전에만 취소 가능합니다.\n결제 취소는 1~3 영업일 내 처리됩니다.',
+                                '단체주문을 취소하시겠습니까?\n제작 시작 전까지 취소할 수 있습니다.\n결제 취소는 1~3 영업일 내 처리됩니다.',
                               )
                             : context.loc.t(
                                 '주문을 취소하시겠습니까 발송 전에만 취소 가능합니다 결제 취소는 13 영업일_b22850',
@@ -6304,15 +6298,13 @@ class _MobileOrderCard extends StatelessWidget {
                     row1.add(
                       _ActionBtn(
                         icon: Icons.cancel_outlined,
-                        label: isGroup
-                            ? context.loc.t('취소디자인전', '취소(디자인전)')
-                            : '주문취소',
+                        label: isGroup ? '주문취소(제작 전)' : '주문취소',
                         color: AppColors.error,
                         onTap: doCancel,
                       ),
                     );
                   }
-                  // 취소불가 (디자인 진행중)
+                  // 취소불가 (상담완료 또는 제작/배송 단계)
                   if (cancelBlockedByDesign) {
                     row1.add(
                       _ActionBtn(
@@ -6323,10 +6315,12 @@ class _MobileOrderCard extends StatelessWidget {
                           SnackBar(
                             content: Text(
                               context.loc.t(
-                                '디자인 수정이 시작된 이후에는 취소가 불가합니다 고객센터로 문의해 주세요',
-                                order.isDesignReview
-                                    ? '결제 확인 후 디자인 수정중으로 전환되어 주문취소가 불가합니다.'
-                                    : '디자인 수정이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
+                                '제작이 시작된 이후에는 취소가 불가합니다 고객센터로 문의해 주세요',
+                                isConsultationProduct && order.paymentStatus == 'paid'
+                                    ? '싱글렛·라운드티는 결제완료 후 주문취소가 불가합니다.'
+                                    : order.isConsultationCompleted
+                                    ? '상담완료 후 디자인 제작이 시작되어 주문취소가 불가합니다.'
+                                    : '제작이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
                               ),
                             ),
                           ),

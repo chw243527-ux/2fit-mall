@@ -1934,7 +1934,19 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
         res.status(200).json({ success: true, alreadyCancelled: true });
         return;
       }
-      if (order.status !== 'pending' && order.status !== 'confirmed') {
+      // 결제완료 후 디자인 수정 단계까지는 제작 전이므로 고객 취소를 허용합니다.
+      // 상담완료는 제작 시작 상태이므로 별도로 차단합니다.
+      const consultationStatus = order.customOptions?.consultationStatus;
+      const cancellableStatuses = ['pending', 'confirmed', 'design_review'];
+      const isConsultationProductOrder = Array.isArray(order.items) && order.items.some((item) => {
+        const category = String(item?.customOptions?.productCategory || item?.category || '').toLowerCase();
+        const name = String(item?.productName || item?.name || '').toLowerCase();
+        return category.includes('싱글렛') || category.includes('라운드티') ||
+          name.includes('싱글렛') || name.includes('라운드티');
+      });
+      if (!cancellableStatuses.includes(order.status) ||
+          consultationStatus === 'completed' ||
+          (isConsultationProductOrder && order.paymentStatus === 'paid')) {
         res.status(409).json({ error: 'This order can no longer be cancelled' });
         return;
       }
