@@ -572,12 +572,14 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           ),
           centerTitle: true,
         ),
-        body: Column(
+        body: Stack(
           children: [
-            Expanded(
-              child: SingleChildScrollView(
-                controller: _scrollCtrl,
-                child: Center(
+            SingleChildScrollView(
+              controller: _scrollCtrl,
+              padding: EdgeInsets.only(
+                bottom: _showPriceDetails ? 420 : 300,
+              ),
+              child: Center(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       maxWidth: isMobile ? double.infinity : 760,
@@ -647,21 +649,20 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                             title: loc.memoSection,
                             child: _buildMemoSection(),
                           ),
-                          // 하단 고정 가격바가 펼쳐져도 메모·팀 정보 입력란이
-                          // 가격바 뒤에 숨지 않도록 충분한 스크롤 끝 여백을 둡니다.
-                          const SizedBox(height: 360),
                         ],
                       ),
                     ),
                   ),
                 ),
               ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: _buildSubmitBar(),
             ),
           ],
         ),
-        // 가격과 제출 버튼은 본문 스크롤과 분리해 항상 하단에 고정합니다.
-        // Scaffold의 bottomNavigationBar 영역이 높이를 예약하므로 본문을 가리지 않습니다.
-        bottomNavigationBar: _buildSubmitBar(),
       ),
     );
   }
