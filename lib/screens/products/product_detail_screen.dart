@@ -2407,7 +2407,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         ],
                         decoration: InputDecoration(
                           suffixText: context.loc.t('장', '장'),
-                          border: OutlineInputBorder(),
+                          border: const OutlineInputBorder(),
                         ),
                         onChanged: (value) {
                           final parsed = int.tryParse(value);

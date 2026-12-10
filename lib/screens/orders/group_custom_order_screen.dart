@@ -1937,7 +1937,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
                     '디자인참고이미지안내',
                     '변경을 원하는 디자인 참고이미지는 주문서 제출 후 카카오채널로 보내 주세요. 앞면·뒷면 이미지와 원하는 색상코드(#RRGGBB)를 함께 전달해 주세요.',
                   ),
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.primary,
                     height: 1.45,
