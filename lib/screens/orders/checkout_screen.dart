@@ -582,7 +582,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Align(
+          const Align(
             alignment: Alignment.centerLeft,
             child: const Text(
               '주문서에 입력한 정보가 자동으로 입력됩니다. 필요하면 직접 수정하거나 저장된 주소록을 선택하세요.',
