@@ -3024,7 +3024,8 @@ class _PcOrderCard extends StatelessWidget {
                           content: Text(
                             context.loc.t(
                               '제작이 시작된 이후에는 취소가 불가합니다 고객센터로 문의해 주세요',
-                              isConsultationProduct && order.paymentStatus == 'paid'
+                              isConsultationProduct &&
+                                      order.paymentStatus == 'paid'
                                   ? '싱글렛·라운드티는 결제완료 후 주문취소가 불가합니다.'
                                   : order.isConsultationCompleted
                                   ? '상담완료 후 디자인 제작이 시작되어 주문취소가 불가합니다.'
@@ -6316,7 +6317,8 @@ class _MobileOrderCard extends StatelessWidget {
                             content: Text(
                               context.loc.t(
                                 '제작이 시작된 이후에는 취소가 불가합니다 고객센터로 문의해 주세요',
-                                isConsultationProduct && order.paymentStatus == 'paid'
+                                isConsultationProduct &&
+                                        order.paymentStatus == 'paid'
                                     ? '싱글렛·라운드티는 결제완료 후 주문취소가 불가합니다.'
                                     : order.isConsultationCompleted
                                     ? '상담완료 후 디자인 제작이 시작되어 주문취소가 불가합니다.'
