@@ -518,7 +518,7 @@ class UserProvider extends ChangeNotifier {
       } else {
         token = await messaging.getToken();
       }
-      if (token == null || token.isEmpty) return;
+      if (token.isEmpty) return;
 
       // admin_fcm_tokens 컬렉션에 저장 → Cloud Functions가 자동 처리
       await FirebaseFirestore.instance.collection('admin_fcm_tokens').add({
