@@ -323,7 +323,7 @@ class AppConstants {
   // ── 재봉방법별 추가 비용 ──
   static const Map<String, int> fabricTypePrices = {
     '일반 봉제': 0,
-    '심리스 (무봉제)': 10000,
+    '심리스 (무봉제)': 8000,
   };
 
   // ── 메인 카테고리 목록 ──

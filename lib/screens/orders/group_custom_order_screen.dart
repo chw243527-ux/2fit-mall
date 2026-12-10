@@ -116,10 +116,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   bool get _isSeamless => _fabricType == '심리스 (무봉제)';
 
   double get _fabricExtra => _isSeamless
-      ? (_isSingletProduct
-                ? 6000
-                : (AppConstants.fabricTypePrices[_fabricType] ?? 0))
-            .toDouble()
+      ? (AppConstants.fabricTypePrices[_fabricType] ?? 0).toDouble()
       : 0.0;
 
   @override
@@ -1105,9 +1102,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           children: AppConstants.fabricTypes.map((f) {
             final sel = _fabricType == f;
             final extra = f == '심리스 (무봉제)'
-                ? (_isSingletProduct
-                      ? 6000
-                      : (AppConstants.fabricTypePrices[f] ?? 0))
+                ? (AppConstants.fabricTypePrices[f] ?? 0)
                 : 0;
             return Expanded(
               child: GestureDetector(
