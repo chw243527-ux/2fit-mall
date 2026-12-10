@@ -2389,7 +2389,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton(
-                      onPressed: quantity != null &&
+                      onPressed:
+                          quantity != null &&
                               quantity! > AppConstants.groupMinimumQuantity
                           ? () => setQuantity(quantity! - 1)
                           : null,
@@ -2410,7 +2411,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         ),
                         onChanged: (value) {
                           final parsed = int.tryParse(value);
-                          quantity = parsed != null &&
+                          quantity =
+                              parsed != null &&
                                   parsed >= AppConstants.groupMinimumQuantity
                               ? parsed
                               : null;
@@ -2419,9 +2421,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       ),
                     ),
                     IconButton(
-                      onPressed: () => setQuantity((quantity ??
-                              AppConstants.groupMinimumQuantity) +
-                          1),
+                      onPressed: () => setQuantity(
+                        (quantity ?? AppConstants.groupMinimumQuantity) + 1,
+                      ),
                       icon: const Icon(Icons.add_circle_outline),
                     ),
                   ],
@@ -2434,7 +2436,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 child: Text(context.loc.t('취소', '취소')),
               ),
               ElevatedButton(
-                onPressed: quantity != null &&
+                onPressed:
+                    quantity != null &&
                         quantity! >= AppConstants.groupMinimumQuantity
                     ? () => Navigator.pop(dialogContext, quantity!)
                     : null,
@@ -2470,17 +2473,15 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
     await Clipboard.setData(ClipboardData(text: message));
     final uri = Uri.parse(channelUrl);
-    final opened = await canLaunchUrl(uri) &&
+    final opened =
+        await canLaunchUrl(uri) &&
         await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (opened) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              context.loc.t(
-                '카카오채널연결완료',
-                '카카오채널이 열렸습니다. 상담 안내문구가 복사되었습니다.',
-              ),
+              context.loc.t('카카오채널연결완료', '카카오채널이 열렸습니다. 상담 안내문구가 복사되었습니다.'),
             ),
           ),
         );
@@ -2491,10 +2492,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            context.loc.t(
-              '카카오채널연결실패복사완료',
-              '카카오채널을 열 수 없어 안내문구를 복사했습니다.',
-            ),
+            context.loc.t('카카오채널연결실패복사완료', '카카오채널을 열 수 없어 안내문구를 복사했습니다.'),
           ),
         ),
       );
@@ -5485,14 +5483,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     ),
                     Text(
                       _usesSellerInquiryForGroupOrder(product)
-                          ? context.loc.t(
-                              '카카오채널수량디자인상담',
-                              '카카오채널에서 수량·디자인 상담',
-                            )
-                          : context.loc.t(
-                              '주문서작성후쇼핑몰결제',
-                              '주문서 작성 후 쇼핑몰에서 결제',
-                            ),
+                          ? context.loc.t('카카오채널수량디자인상담', '카카오채널에서 수량·디자인 상담')
+                          : context.loc.t('주문서작성후쇼핑몰결제', '주문서 작성 후 쇼핑몰에서 결제'),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.7),
                         fontSize: r.sp(10),

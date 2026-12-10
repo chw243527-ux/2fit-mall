@@ -246,17 +246,19 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       'selectedColorValue': _selectedColorValue?.value,
       'selectedBottomLength': _selectedBottomLength,
       'persons': _persons
-          .map((p) => {
-                'name': p.nameCtrl.text,
-                'gender': p.gender,
-                'topSize': p.topSizeCtrl.text,
-                'bottomSize': p.bottomSizeCtrl.text,
-                'height': p.heightCtrl.text,
-                'weight': p.weightCtrl.text,
-                'waist': p.waistCtrl.text,
-                'thigh': p.thighCtrl.text,
-                'useBodyMeasure': p.useBodyMeasure,
-              })
+          .map(
+            (p) => {
+              'name': p.nameCtrl.text,
+              'gender': p.gender,
+              'topSize': p.topSizeCtrl.text,
+              'bottomSize': p.bottomSizeCtrl.text,
+              'height': p.heightCtrl.text,
+              'weight': p.weightCtrl.text,
+              'waist': p.waistCtrl.text,
+              'thigh': p.thighCtrl.text,
+              'useBodyMeasure': p.useBodyMeasure,
+            },
+          )
           .toList(),
     };
     await prefs.setString(_draftKey, jsonEncode(draft));
@@ -306,7 +308,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       _emailCtrl.text = draft['email'] as String? ?? '';
       _memoCtrl.text = draft['memo'] as String? ?? '';
       final savedFabric = draft['fabricType'] as String?;
-      if (savedFabric != null && AppConstants.fabricTypes.contains(savedFabric)) {
+      if (savedFabric != null &&
+          AppConstants.fabricTypes.contains(savedFabric)) {
         _fabricType = savedFabric;
       }
       final savedWeight = draft['fabricWeight'] as String?;
@@ -346,9 +349,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(loc.t('주문서_작성중', '주문서 작성 중')),
-        content: Text(
-          loc.t('주문서_임시저장_안내', '작성 중인 내용이 임시 저장되었습니다. 나가시겠습니까?'),
-        ),
+        content: Text(loc.t('주문서_임시저장_안내', '작성 중인 내용이 임시 저장되었습니다. 나가시겠습니까?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -1946,7 +1947,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
               ),
             if (!widget.sellerInquiry) const SizedBox(height: 10),
             InkWell(
-              onTap: () => setState(() => _showPriceDetails = !_showPriceDetails),
+              onTap: () =>
+                  setState(() => _showPriceDetails = !_showPriceDetails),
               borderRadius: BorderRadius.circular(8),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
@@ -2195,14 +2197,14 @@ class _PersonEntry {
   final TextEditingController thighCtrl = TextEditingController();
 
   List<TextEditingController> get controllers => [
-        nameCtrl,
-        topSizeCtrl,
-        bottomSizeCtrl,
-        heightCtrl,
-        weightCtrl,
-        waistCtrl,
-        thighCtrl,
-      ];
+    nameCtrl,
+    topSizeCtrl,
+    bottomSizeCtrl,
+    heightCtrl,
+    weightCtrl,
+    waistCtrl,
+    thighCtrl,
+  ];
 
   _PersonEntry({required this.index}) : gender = '남', useBodyMeasure = false;
 
