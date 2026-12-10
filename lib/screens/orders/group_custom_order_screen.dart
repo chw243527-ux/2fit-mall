@@ -576,91 +576,84 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           children: [
             SingleChildScrollView(
               controller: _scrollCtrl,
-              padding: EdgeInsets.only(
-                bottom: _showPriceDetails ? 420 : 300,
-              ),
+              padding: EdgeInsets.only(bottom: _showPriceDetails ? 420 : 300),
               child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: isMobile ? double.infinity : 760,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: isMobile ? double.infinity : 760,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 20,
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 20,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // ── 선택된 상품 카드 ──
-                          _buildSelectedProductCard(),
-                          const SizedBox(height: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // ── 선택된 상품 카드 ──
+                        _buildSelectedProductCard(),
+                        const SizedBox(height: 16),
 
-                          // ── 디자인 이미지 ──
-                          if (widget.includeDesignImages)
-                            _buildDesignImageSection(),
+                        // ── 디자인 이미지 ──
+                        if (widget.includeDesignImages)
+                          _buildDesignImageSection(),
 
-                          // ── 색상 선택: 타이즈 2.5부·5부만 표시 ──
-                          if (_showsColorSelection) ...[
-                            _buildSectionCard(
-                              title: loc.colorSelect2,
-                              child: _buildColorSection(),
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-
-                          // ── 원단 / 무게 ──
+                        // ── 색상 선택: 타이즈 2.5부·5부만 표시 ──
+                        if (_showsColorSelection) ...[
                           _buildSectionCard(
-                            title: loc.fabricWeight,
-                            child: _buildFabricSection(),
+                            title: loc.colorSelect2,
+                            child: _buildColorSection(),
                           ),
                           const SizedBox(height: 16),
-
-                          // ── 하의 길이 선택 ──
-                          if (_needsBottomLength) ...[
-                            _buildSectionCard(
-                              title: loc.bottomLengthSelect,
-                              subtitle: loc.bottomLengthNote,
-                              child: _buildBottomLengthSection(),
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-
-                          // ── 인원별 사이즈 입력 ──
-                          _buildSectionCard(
-                            title: loc.personSizeInput,
-                            subtitle: loc.personSizeInputNote,
-                            child: _buildPersonListSection(),
-                          ),
-                          const SizedBox(height: 16),
-
-                          // ── 팀 기본 정보 ──
-                          _buildSectionCard(
-                            title: loc.teamInfoSection,
-                            subtitle: widget.sellerInquiry
-                                ? null
-                                : '배송지는 결제 단계에서 입력합니다.',
-                            child: _buildTeamInfoSection(),
-                          ),
-                          const SizedBox(height: 16),
-
-                          // ── 메모 ──
-                          _buildSectionCard(
-                            title: loc.memoSection,
-                            child: _buildMemoSection(),
-                          ),
                         ],
-                      ),
+
+                        // ── 원단 / 무게 ──
+                        _buildSectionCard(
+                          title: loc.fabricWeight,
+                          child: _buildFabricSection(),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // ── 하의 길이 선택 ──
+                        if (_needsBottomLength) ...[
+                          _buildSectionCard(
+                            title: loc.bottomLengthSelect,
+                            subtitle: loc.bottomLengthNote,
+                            child: _buildBottomLengthSection(),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+
+                        // ── 인원별 사이즈 입력 ──
+                        _buildSectionCard(
+                          title: loc.personSizeInput,
+                          subtitle: loc.personSizeInputNote,
+                          child: _buildPersonListSection(),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // ── 팀 기본 정보 ──
+                        _buildSectionCard(
+                          title: loc.teamInfoSection,
+                          subtitle: widget.sellerInquiry
+                              ? null
+                              : '배송지는 결제 단계에서 입력합니다.',
+                          child: _buildTeamInfoSection(),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // ── 메모 ──
+                        _buildSectionCard(
+                          title: loc.memoSection,
+                          child: _buildMemoSection(),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: _buildSubmitBar(),
             ),
+            Positioned(left: 0, right: 0, bottom: 0, child: _buildSubmitBar()),
           ],
         ),
       ),
