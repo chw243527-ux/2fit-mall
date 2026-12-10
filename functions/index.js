@@ -2908,9 +2908,22 @@ async function _prepareOrderFromServerData(uid, payload) {
       ? product.colorPrices
       : {};
     const configuredExtra = Number(colorPrices[color] ?? colorPrices[requestedColor] ?? 0);
-    const extraPrice = Number.isFinite(configuredExtra) && configuredExtra > 0
+    const colorExtra = Number.isFinite(configuredExtra) && configuredExtra > 0
       ? Math.round(configuredExtra)
       : 0;
+    // 단체주문 심리스 선택은 클라이언트 장바구니와 동일하게 장당 8,000원을
+    // 서버에서도 재계산합니다. 임의의 customOptions 금액은 신뢰하지 않고,
+    // 허용된 원단명과 seamless 플래그가 함께 일치할 때만 적용합니다.
+    const requestedFabricType = String(
+      requestedOptions?.fabricType ?? requestedOptions?.options?.fabricType ?? '',
+    ).trim();
+    const requestedSeamless = requestedOptions?.seamless === true ||
+      requestedOptions?.options?.seamless === true;
+    const fabricExtra = isGroupItem && requestedSeamless &&
+        requestedFabricType === '심리스 (무봉제)'
+      ? 8000
+      : 0;
+    const extraPrice = colorExtra + fabricExtra;
     const unitPrice = Math.round(Number(product.price)) + extraPrice;
     subtotal += unitPrice * quantity;
     if (isGroupItem) isGroup = true;
