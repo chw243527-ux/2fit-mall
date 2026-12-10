@@ -287,6 +287,10 @@
               orderName,
               successUrl: wrappedSuccessUrl,
               failUrl:    wrappedFailUrl,
+              // 최상위 문서에서는 모바일 결제, iframe에서는 데스크톱 결제입니다.
+              // Toss는 모바일 iframe 결제를 지원하지 않으므로 모바일에서는
+              // 반드시 self로 요청합니다.
+              windowTarget: window.self === window.top ? 'self' : 'iframe',
               customerName,
               customerEmail,
               ...(customerMobilePhone ? { customerMobilePhone } : {}),

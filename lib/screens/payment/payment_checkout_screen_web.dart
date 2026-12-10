@@ -33,6 +33,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
   static int _viewSequence = 0;
   PaymentCheckoutArgs? _args;
   bool _registered = false;
+  bool _mobileRedirecting = false;
   late final String _viewType = 'toss-payment-iframe-${_viewSequence++}';
 
   @override
@@ -78,6 +79,18 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
         'failUrl': failUrl,
       },
     );
+
+    // Toss 결제위젯은 모바일 환경에서 iframe 결제를 지원하지 않습니다.
+    // 모바일 브라우저에서는 위젯 페이지를 최상위 문서로 열어 카드사/인증
+    // 앱의 복귀와 Toss redirect 세션이 끊기지 않도록 합니다.
+    final isMobile = html.window.matchMedia('(max-width: 768px)').matches;
+    if (isMobile) {
+      _mobileRedirecting = true;
+      Future<void>.microtask(() {
+        html.window.location.assign(uri.toString());
+      });
+      return;
+    }
 
     // ignore: undefined_prefixed_name
     ui.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
@@ -242,7 +255,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
     }
 
     // 카드/간편결제 등 → iframe fullscreen
-    if (!_registered) {
+    if (!_registered || _mobileRedirecting) {
       return const Center(child: CircularProgressIndicator());
     }
 
