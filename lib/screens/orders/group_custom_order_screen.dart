@@ -1738,6 +1738,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       ),
       child: SafeArea(
         top: false,
+        // Android 3버튼/제스처 내비게이션 영역과 겹치지 않도록
+        // 시스템 safe-area 외에도 최소 8px의 터치 여백을 확보합니다.
+        minimum: const EdgeInsets.only(bottom: 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
