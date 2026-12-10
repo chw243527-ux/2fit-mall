@@ -288,6 +288,15 @@ class AppConstants {
     {'label': '숏쇼츠', 'desc': '', 'eng': 'Short Shorts'},
   ];
 
+  // ── 타이즈 전용 길이 옵션 ──
+  static const List<Map<String, String>> tightsBottomLengths = [
+    {'label': '9부', 'desc': '', 'eng': '9/10 length'},
+    {'label': '5부', 'desc': '', 'eng': '5/10 length'},
+    {'label': '3부', 'desc': '', 'eng': '3/10 length'},
+    {'label': '2.5부', 'desc': '', 'eng': '2.5/10 length'},
+    {'label': '숏사각', 'desc': '', 'eng': 'Square short'},
+  ];
+
   // ── 단체 맞춤 할인 정책 ──
   static const Map<int, int> groupDiscounts = {30: 5, 50: 10};
   static const int groupMinimumQuantity = 5;
@@ -301,9 +310,9 @@ class AppConstants {
   static const int waistbandBothPrice = 70000; // 단체명 + 색상 변경
 
   // ── 하의 길이별 추가 비용 ──
-  // 9부(기본)는 추가 비용 없음, 그 외 길이는 추가 비용 발생
+  // 타이즈 9부 선택 시 장당 20,000원 추가
   static const Map<String, int> bottomLengthPrices = {
-    '9부': 0,
+    '9부': 20000,
     '5부': 0,
     '4부': 0,
     '3부': 0,

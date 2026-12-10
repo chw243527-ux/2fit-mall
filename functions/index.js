@@ -2923,7 +2923,14 @@ async function _prepareOrderFromServerData(uid, payload) {
         requestedFabricType === '심리스 (무봉제)'
       ? 8000
       : 0;
-    const extraPrice = colorExtra + fabricExtra;
+    const requestedBottomLength = String(
+      requestedOptions?.bottomLength ?? requestedOptions?.options?.bottomLength ?? '',
+    ).trim();
+    // 단체 타이즈 9부 선택은 장당 20,000원을 서버에서도 재계산합니다.
+    const bottomLengthExtra = isGroupItem && requestedBottomLength === '9부'
+      ? 20000
+      : 0;
+    const extraPrice = colorExtra + fabricExtra + bottomLengthExtra;
     const unitPrice = Math.round(Number(product.price)) + extraPrice;
     subtotal += unitPrice * quantity;
     if (isGroupItem) isGroup = true;

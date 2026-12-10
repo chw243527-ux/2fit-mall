@@ -90,6 +90,14 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         p.category == context.loc.t('세트', '세트');
   }
 
+  bool get _isTightsCategory {
+    final p = widget.product;
+    final label = '${p.name} ${p.category} ${p.middleCategory} ${p.subCategory}'
+        .toLowerCase()
+        .replaceAll(RegExp(r'\s+'), '');
+    return label.contains('타이즈') || label.contains('tights');
+  }
+
   bool get _isBottomProduct {
     final p = widget.product;
     return p.category == context.loc.t('하의', '하의') ||
@@ -97,9 +105,9 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         p.name.contains(context.loc.t('타이즈', '타이즈'));
   }
 
-  /// 단체주문서에서 색상 선택을 노출하는 상품은 타이즈 2.5부·5부로
-  /// 제한합니다. 싱글렛·라운드티를 포함한 그 외 상품에는 색상 입력을
-  /// 표시하거나 주문 데이터에 저장하지 않습니다.
+  /// 단체주문서에서 색상 선택을 노출하는 상품은 타이즈의 2.5부·5부·
+  /// 숏쇼츠(숏사각)로 제한합니다. 싱글렛·라운드티를 포함한 그 외
+  /// 상품에는 색상 입력을 표시하거나 주문 데이터에 저장하지 않습니다.
   bool get _showsColorSelection {
     final label =
         '${widget.product.name} ${widget.product.category} '
@@ -109,7 +117,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     final isTights = label.contains('타이즈') || label.contains('tights');
     final isTwoPointFiveBu = label.contains('2.5부') || label.contains('2_5부');
     final isFiveBu = label.contains('5부');
-    return isTights && (isTwoPointFiveBu || isFiveBu);
+    final isShorts = label.contains('숏쇼츠') || label.contains('숏사각');
+    return isTights && (isTwoPointFiveBu || isFiveBu || isShorts);
   }
 
   bool get _isSeamless => _fabricType == '심리스 (무봉제)';
@@ -117,6 +126,13 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
   double get _fabricExtra => _isSeamless
       ? (AppConstants.fabricTypePrices[_fabricType] ?? 0).toDouble()
       : 0.0;
+
+  double get _bottomLengthExtra =>
+      _isTightsCategory && _selectedBottomLength != null
+      ? (AppConstants.bottomLengthPrices[_selectedBottomLength] ?? 0).toDouble()
+      : 0.0;
+
+  double get _optionExtra => _fabricExtra + _bottomLengthExtra;
 
   @override
   void initState() {
@@ -432,6 +448,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
       // 단체주문은 어떤 색상을 선택해도 색상 변경 추가금이 없습니다.
       const colorExtra = 0.0;
       final fabricExtra = _fabricExtra;
+      final bottomLengthExtra = _bottomLengthExtra;
       final options = {
         'colorName': _showsColorSelection ? _selectedColor : null,
         'colorHex': colorHex,
@@ -439,6 +456,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         'fabricType': _fabricType,
         'fabricWeight': _fabricWeight,
         'fabricExtra': fabricExtra,
+        'bottomLengthExtra': bottomLengthExtra,
+        'optionExtra': _optionExtra,
         'seamless': _isSeamless,
       };
 
@@ -457,6 +476,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           'fabric': _fabricType,
           'fabricWeight': _fabricWeight,
           'fabricExtra': fabricExtra,
+          'bottomLengthExtra': bottomLengthExtra,
+          'optionExtra': _optionExtra,
           'seamless': _isSeamless,
           'mainColor': _showsColorSelection ? _selectedColor : null,
           'colorHex': colorHex,
@@ -475,7 +496,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           '단체주문',
           _showsColorSelection ? (_selectedColor ?? '') : '',
           quantity: _persons.length,
-          extraPrice: colorExtra + fabricExtra,
+          extraPrice: colorExtra + _optionExtra,
           customOptions: customOptions,
         );
         if (!mounted) return;
@@ -609,7 +630,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
 
                         // ── 원단 / 무게 ──
                         _buildSectionCard(
-                          title: loc.fabricWeight,
+                          title: loc.t('원단타입및무게', '원단 타입 · 원단 무게'),
                           child: _buildFabricSection(),
                         ),
                         const SizedBox(height: 16),
@@ -867,7 +888,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         memo: _memoCtrl.text.trim(),
         members: members,
         unitPrice: widget.product.price.toInt(),
-        optionExtra: _fabricExtra.round(),
+        optionExtra: _optionExtra.round(),
         shippingFee: 0,
         discountAmount: 0,
         designUrls: designUrls,
@@ -951,7 +972,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           members: _membersForPreview(),
           designUrls: designUrls,
           unitPrice: widget.product.price.toInt(),
-          optionExtra: _fabricExtra.round(),
+          optionExtra: _optionExtra.round(),
         ),
       ),
     );
@@ -1385,49 +1406,57 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: AppConstants.bottomLengths.map((bl) {
-            final label = bl['label']!;
-            final desc = bl['desc']!;
-            final sel = _selectedBottomLength == label;
-            return GestureDetector(
-              onTap: () => setState(() => _selectedBottomLength = label),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: sel ? AppColors.primary : Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: sel ? AppColors.primary : AppColors.border,
-                    width: sel ? 2 : 1,
-                  ),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: sel ? Colors.white : AppColors.primary,
+          children:
+              (_isTightsCategory
+                      ? AppConstants.tightsBottomLengths
+                      : AppConstants.bottomLengths)
+                  .map((bl) {
+                    final label = bl['label']!;
+                    final desc = bl['desc']!;
+                    final sel = _selectedBottomLength == label;
+                    return GestureDetector(
+                      onTap: () =>
+                          setState(() => _selectedBottomLength = label),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: sel ? AppColors.primary : Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: sel ? AppColors.primary : AppColors.border,
+                            width: sel ? 2 : 1,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              label,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: sel ? Colors.white : AppColors.primary,
+                              ),
+                            ),
+                            Text(
+                              desc,
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: sel
+                                    ? Colors.white70
+                                    : AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    Text(
-                      desc,
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: sel ? Colors.white70 : AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }).toList(),
+                    );
+                  })
+                  .toList(),
         ),
         const SizedBox(height: 12),
         Container(
@@ -1897,7 +1926,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     final total = _persons.length;
     final unitPrice = widget.product.price.toInt();
     // 색상 변경은 무료이며 원단·심리스 등 유료 옵션만 추가합니다.
-    final optionExtra = _fabricExtra;
+    final optionExtra = _optionExtra;
     final subtotal = (unitPrice + optionExtra) * total;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
