@@ -2344,7 +2344,9 @@ async function _restoreCommittedBenefits(tx, uid, orderId, order) {
 // 결제 승인 시 차감한 기성품 재고를 주문 취소 시 한 번만 복원합니다.
 // 단체주문은 재고를 예약하지 않으므로 대상에서 제외합니다.
 async function _restoreOrderStock(tx, orderRef, order) {
-  if (!order?.stockReserved || order.stockRestoredAt) return;
+  // 단체주문은 기성품 재고를 예약하지 않으므로, 취소 동기화에서
+  // 불필요한 상품 조회·트랜잭션 쓰기를 수행하지 않습니다.
+  if (order?.orderType === 'group' || !order?.stockReserved || order.stockRestoredAt) return;
   const demand = new Map();
   for (const row of Array.isArray(order.items) ? order.items : []) {
     const options = row?.customOptions || {};

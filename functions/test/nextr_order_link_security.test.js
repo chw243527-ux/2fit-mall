@@ -181,4 +181,5 @@ test('does not send bank-transfer orders to the Toss cancellation reconciler', (
   assert.match(functions, /const existingToss = await _fetchTossPayment\(order\.paymentKey\)/);
   assert.match(functions, /alreadyCancelled: true/);
   assert.match(functions, /if \(!String\(uid \|\| ''\)\.trim\(\)\) return/);
+  assert.match(functions, /if \(order\?\.orderType === 'group' \|\| !order\?\.stockReserved \|\| order\.stockRestoredAt\) return/);
 });
