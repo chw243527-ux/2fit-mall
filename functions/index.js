@@ -4248,22 +4248,25 @@ async function _reconcileNextrGroupIntent(intentSnap, secret) {
   });
 }
 
-exports.reconcileNextrGroupPaymentIntents = onSchedule('every 10 minutes', async () => {
-  const secret = TOSS_SECRET_KEY.value();
-  if (!secret) return;
-  const snapshot = await db.collection('nextr_group_payment_intents')
-    .where('status', '==', 'recovery_required').limit(50).get();
-  for (const doc of snapshot.docs) {
-    try {
-      await _reconcileNextrGroupIntent(doc, secret);
-    } catch (error) {
-      await _recordRecoveryFailure(doc.ref, 'group-payment-recovery', error);
-      console.error('reconcileNextrGroupPaymentIntents failed', {
-        orderId: doc.id, code: _errorCode(error, 'group-payment-recovery-failed'),
-      });
+exports.reconcileNextrGroupPaymentIntents = onSchedule(
+  { schedule: 'every 10 minutes', secrets: [TOSS_SECRET_KEY] },
+  async () => {
+    const secret = TOSS_SECRET_KEY.value();
+    if (!secret) return;
+    const snapshot = await db.collection('nextr_group_payment_intents')
+      .where('status', '==', 'recovery_required').limit(50).get();
+    for (const doc of snapshot.docs) {
+      try {
+        await _reconcileNextrGroupIntent(doc, secret);
+      } catch (error) {
+        await _recordRecoveryFailure(doc.ref, 'group-payment-recovery', error);
+        console.error('reconcileNextrGroupPaymentIntents failed', {
+          orderId: doc.id, code: _errorCode(error, 'group-payment-recovery-failed'),
+        });
+      }
     }
-  }
-});
+  },
+);
 
 exports.confirmBankTransferOrder = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });

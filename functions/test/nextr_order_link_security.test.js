@@ -146,3 +146,19 @@ test('keeps payment recovery and webhook idempotency contracts wired', () => {
   assert.match(functions, /reconcileTossCanceledOrders/);
   assert.match(functions, /_fetchTossPaymentByOrderId/);
 });
+
+test('wires the Toss secret into every scheduled payment reconciliation function', () => {
+  const functions = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
+  assert.match(
+    functions,
+    /exports\.reconcilePaymentIntents = onSchedule\(\{ schedule: 'every 10 minutes', secrets: \[TOSS_SECRET_KEY\] \}/,
+  );
+  assert.match(
+    functions,
+    /exports\.reconcileTossCanceledOrders = onSchedule\(\s*\{ schedule: 'every 15 minutes', secrets: \[TOSS_SECRET_KEY\] \}/,
+  );
+  assert.match(
+    functions,
+    /exports\.reconcileNextrGroupPaymentIntents = onSchedule\(\s*\{ schedule: 'every 10 minutes', secrets: \[TOSS_SECRET_KEY\] \}/,
+  );
+});
