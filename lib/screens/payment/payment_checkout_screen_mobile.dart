@@ -4,6 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../providers/providers.dart';
 import '../../services/payment_service.dart';
+import '../../services/secure_checkout_service.dart';
+import '../../services/payment_recovery_policy.dart';
 import '../mypage/mypage_screen.dart';
 import '../../utils/theme.dart';
 
@@ -185,10 +187,29 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
           params['code'] != null;
 
       if (isFailure || paymentKey.isEmpty) {
+        late final PaymentFailureRecoveryResult recovery;
+        try {
+          recovery = await SecureCheckoutService.releaseFailedPaymentIntent(
+            orderId,
+          );
+        } catch (_) {
+          recovery = const PaymentFailureRecoveryResult(
+            success: false,
+            recoveryRequired: true,
+            error: '결제 상태를 확인할 수 없습니다.',
+          );
+        }
         if (mounted) {
+          final action = resolvePaymentRecoveryAction(
+            success: recovery.success,
+            recoveryRequired: recovery.recoveryRequired,
+          );
           setState(() {
             _loading = false;
-            _error = params['message'] ?? '결제가 취소되었거나 승인되지 않았습니다.';
+            _recoveryRequired = action == PaymentRecoveryAction.reviewOrder;
+            _error = _recoveryRequired
+                ? (recovery.error ?? '결제 상태를 확인할 수 없습니다. 마이페이지에서 주문을 확인해 주세요.')
+                : (params['message'] ?? '결제가 취소되었거나 승인되지 않았습니다.');
           });
         }
         return;
@@ -280,8 +301,20 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                     Text(_error!, textAlign: TextAlign.center),
                     const SizedBox(height: 20),
                     ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('돌아가기'),
+                      onPressed: () {
+                        if (_recoveryRequired) {
+                          Navigator.pushNamedAndRemoveUntil(
+                            context,
+                            '/mypage',
+                            (route) => false,
+                          );
+                        } else {
+                          Navigator.pop(context);
+                        }
+                      },
+                      child: Text(
+                        _recoveryRequired ? '마이페이지에서 주문 확인' : '결제 다시 시도',
+                      ),
                     ),
                   ],
                 ),

@@ -36,6 +36,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _ordererNameController = TextEditingController();
   final _ordererPhoneController = TextEditingController();
   final _ordererEmailController = TextEditingController();
+  String? _ordererNameError;
+  String? _ordererPhoneError;
+  String? _ordererEmailError;
+  bool _ordererValidationSubmitted = false;
   final _addressController = TextEditingController();
   final _detailAddressController = TextEditingController();
   final _memoController = TextEditingController();
@@ -46,8 +50,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _intlStateCtrl = TextEditingController(); // State/Province
   final _intlZipCtrl = TextEditingController(); // ZIP/Postal code
   final _intlCountryCtrl = TextEditingController(); // Country
+  final _ordererNameFocusNode = FocusNode();
+  final _ordererPhoneFocusNode = FocusNode();
+  final _ordererEmailFocusNode = FocusNode();
   final _detailAddressFocusNode = FocusNode(); // 상세주소 자동 포커스용
   bool _isProcessing = false;
+  String _paymentStage = 'idle';
   bool _cartRestored = false;
   bool _isOverseas = false; // false=국내, true=해외
   String _zonecode = '';
@@ -201,6 +209,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     _intlStateCtrl.dispose();
     _intlZipCtrl.dispose();
     _intlCountryCtrl.dispose();
+    _ordererNameFocusNode.dispose();
+    _ordererPhoneFocusNode.dispose();
+    _ordererEmailFocusNode.dispose();
     _detailAddressFocusNode.dispose();
     super.dispose();
   }
@@ -265,6 +276,45 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         0,
         double.infinity,
       );
+
+  String get _paymentStageLabel {
+    switch (_paymentStage) {
+      case 'restoringCart':
+        return '장바구니 확인 중';
+      case 'creatingOrder':
+        return '주문 정보 생성 중';
+      case 'openingPayment':
+        return '결제창으로 이동 중';
+      case 'finalizingOrder':
+        return '주문 확정 중';
+      case 'validating':
+      default:
+        return '결제 정보 확인 중';
+    }
+  }
+
+  Widget _buildPaymentProgress() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          _paymentStageLabel,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -469,25 +519,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                             ),
                                           ),
                                         ),
-                                        child: _isProcessing
-                                            ? const SizedBox(
-                                                width: 24,
-                                                height: 24,
-                                                child:
-                                                    CircularProgressIndicator(
-                                                      strokeWidth: 2,
-                                                      color: Colors.white,
-                                                    ),
-                                              )
-                                            : Text(
-                                                '토스페이먼츠\n${_formatPrice(_finalTotal)}원 결제',
-                                                style: const TextStyle(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w800,
-                                                  color: Colors.white,
+                                        child: AnimatedSwitcher(
+                                          duration: const Duration(
+                                            milliseconds: 180,
+                                          ),
+                                          child: _isProcessing
+                                              ? KeyedSubtree(
+                                                  key: ValueKey(_paymentStage),
+                                                  child:
+                                                      _buildPaymentProgress(),
+                                                )
+                                              : Text(
+                                                  '토스페이먼츠\n${_formatPrice(_finalTotal)}원 결제',
+                                                  key: const ValueKey('idle'),
+                                                  style: const TextStyle(
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: Colors.white,
+                                                  ),
+                                                  textAlign: TextAlign.center,
                                                 ),
-                                                textAlign: TextAlign.center,
-                                              ),
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 12),
@@ -555,31 +607,55 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         children: [
           TextFormField(
             controller: _ordererNameController,
+            focusNode: _ordererNameFocusNode,
             textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.name],
             decoration: InputDecoration(
-              labelText: loc.checkoutNameLabel,
+              labelText: '${loc.checkoutNameLabel} *',
               prefixIcon: const Icon(Icons.person_outline_rounded),
+              errorText: _ordererNameError,
             ),
+            onChanged: (_) => _onOrdererChanged('name'),
+            onEditingComplete: () {
+              _validateOrdererField('name');
+              FocusScope.of(context).nextFocus();
+            },
           ),
           const SizedBox(height: 10),
           TextFormField(
             controller: _ordererPhoneController,
+            focusNode: _ordererPhoneFocusNode,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.telephoneNumber],
             decoration: InputDecoration(
-              labelText: loc.checkoutPhoneLabel,
+              labelText: '${loc.checkoutPhoneLabel} *',
               prefixIcon: const Icon(Icons.phone_outlined),
+              errorText: _ordererPhoneError,
             ),
+            onChanged: (_) => _onOrdererChanged('phone'),
+            onEditingComplete: () {
+              _validateOrdererField('phone');
+              FocusScope.of(context).nextFocus();
+            },
           ),
           const SizedBox(height: 10),
           TextFormField(
             controller: _ordererEmailController,
+            focusNode: _ordererEmailFocusNode,
             keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.email],
             decoration: InputDecoration(
               labelText: loc.checkoutEmailLabel,
               prefixIcon: const Icon(Icons.email_outlined),
+              errorText: _ordererEmailError,
             ),
+            onChanged: (_) => _onOrdererChanged('email'),
+            onEditingComplete: () {
+              _validateOrdererField('email');
+              FocusScope.of(context).unfocus();
+            },
           ),
           const SizedBox(height: 6),
           const Align(
@@ -592,6 +668,65 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ],
       ),
     );
+  }
+
+  void _onOrdererChanged(String field) {
+    if (_ordererValidationSubmitted) {
+      _validateOrdererField(field);
+      return;
+    }
+    setState(() {
+      if (field == 'name') _ordererNameError = null;
+      if (field == 'phone') _ordererPhoneError = null;
+      if (field == 'email') _ordererEmailError = null;
+    });
+  }
+
+  void _validateOrdererField(String field) {
+    final name = _ordererNameController.text.trim();
+    final phone = _ordererPhoneController.text.trim();
+    final email = _ordererEmailController.text.trim();
+    final phoneDigits = phone.replaceAll(RegExp(r'\D'), '');
+    final emailValid =
+        email.isEmpty || RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email);
+    setState(() {
+      if (field == 'name') {
+        _ordererNameError = name.isEmpty ? '주문자명을 입력해 주세요.' : null;
+      } else if (field == 'phone') {
+        _ordererPhoneError = phone.isEmpty
+            ? '전화번호를 입력해 주세요.'
+            : (phoneDigits.length < 7 ? '전화번호를 다시 확인해 주세요.' : null);
+      } else if (field == 'email') {
+        _ordererEmailError = emailValid ? null : '올바른 이메일 주소를 입력해 주세요.';
+      }
+    });
+  }
+
+  bool _validateOrdererInfo() {
+    _ordererValidationSubmitted = true;
+    _validateOrdererField('name');
+    _validateOrdererField('phone');
+    _validateOrdererField('email');
+    final email = _ordererEmailController.text.trim();
+    final nameValid = _ordererNameController.text.trim().isNotEmpty;
+    final phoneValid =
+        _ordererPhoneController.text
+            .trim()
+            .replaceAll(RegExp(r'\D'), '')
+            .length >=
+        7;
+    final emailValid =
+        email.isEmpty || RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email);
+    if (!nameValid || !phoneValid || !emailValid) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final focusNode = !nameValid
+            ? _ordererNameFocusNode
+            : (!phoneValid ? _ordererPhoneFocusNode : _ordererEmailFocusNode);
+        FocusScope.of(context).requestFocus(focusNode);
+      });
+    }
+    return nameValid && phoneValid && emailValid;
   }
 
   Future<void> _searchAddress() async {
@@ -931,6 +1066,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
           const SizedBox(height: 8),
         ],
+        if (savedList.isEmpty) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 8, left: 2),
+              child: Text(
+                context.loc.t(
+                  '주소록_안내',
+                  '저장된 배송지가 없습니다. 주소를 검색한 뒤 이 주소 저장하기를 눌러 주소록에 추가할 수 있습니다.',
+                ),
+                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+              ),
+            ),
+          ),
+        ],
 
         // ── 카카오 주소 검색 버튼 ──
         GestureDetector(
@@ -1095,8 +1245,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             if (addr.phone.trim().isNotEmpty) {
               _ordererPhoneController.text = addr.phone;
             }
+            _ordererNameError = null;
+            _ordererPhoneError = null;
+            _ordererEmailError = null;
           });
           Navigator.pop(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                context.loc.t('배송지가_적용되었습니다', '배송지와 주문자 정보가 적용되었습니다.'),
+              ),
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 2),
+            ),
+          );
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted && addr.address2.isEmpty) {
               FocusScope.of(context).requestFocus(_detailAddressFocusNode);
@@ -2930,22 +3092,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 minimumSize: const Size(double.infinity, 56),
                 backgroundColor: AppColors.primary,
               ),
-              child: _isProcessing
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                child: _isProcessing
+                    ? KeyedSubtree(
+                        key: ValueKey(_paymentStage),
+                        child: _buildPaymentProgress(),
+                      )
+                    : Text(
+                        '토스페이먼츠로 ${_formatPrice(_finalTotal)}원 결제하기',
+                        key: const ValueKey('idle'),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    )
-                  : Text(
-                      '토스페이먼츠로 ${_formatPrice(_finalTotal)}원 결제하기',
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+              ),
             ),
           ],
         ),
@@ -3135,8 +3297,31 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   // ─── 결제하기 버튼 클릭 ─────────────────────────────────────
-  void _processPayment() async {
-    setState(() => _isProcessing = true);
+  Future<void> _processPayment() async {
+    if (_isProcessing) return;
+    try {
+      await _runPaymentFlow();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _paymentStage = 'idle';
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('결제를 준비하는 중 문제가 발생했습니다. 다시 시도해 주세요.'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  Future<void> _runPaymentFlow() async {
+    if (_isProcessing) return;
+    setState(() {
+      _isProcessing = true;
+      _paymentStage = 'validating';
+    });
     if (_hasCustomOrder && !_agreedToCheckoutConditions) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -3187,6 +3372,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return;
     }
 
+    if (!_validateOrdererInfo()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('주문자 정보를 확인해 주세요.'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      setState(() => _isProcessing = false);
+      return;
+    }
+
     final customerName = _ordererNameController.text.trim();
     final customerPhone = _ordererPhoneController.text.trim();
     final customerEmail = _ordererEmailController.text.trim().isNotEmpty
@@ -3206,6 +3402,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
 
     // 새로고침 직후에는 로컬 장바구니 복원이 끝난 뒤 결제를 준비합니다.
+    setState(() => _paymentStage = 'restoringCart');
     await widget.cart.ensureRestored();
     if (!mounted || widget.cart.items.isEmpty) {
       if (mounted) {
@@ -3222,6 +3419,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
 
     // 서버가 상품 가격·배송비·쿠폰·포인트를 다시 계산하고 결제 의도를 생성합니다.
+    setState(() => _paymentStage = 'creatingOrder');
     final secureOrder = await SecureCheckoutService.createOrder(
       items: widget.cart.items
           .map(
@@ -3273,6 +3471,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     // 무통장입금은 서버에서 검증된 대기 주문을 생성한 뒤 주문 내역으로 이동합니다.
     if (secureOrder.bankTransfer) {
+      setState(() => _paymentStage = 'finalizingOrder');
       widget.cart.clearCart();
       Navigator.of(
         context,
@@ -3281,6 +3480,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
 
     // 카드·간편결제는 서버가 발급한 주문 ID·금액으로만 토스 결제 화면을 엽니다.
+    setState(() => _paymentStage = 'openingPayment');
     await Navigator.pushNamed(
       context,
       '/payment/checkout',
@@ -3300,7 +3500,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ),
     );
     // 결제 취소·뒤로가기 후 Checkout으로 돌아오면 재결제할 수 있어야 합니다.
-    if (mounted) setState(() => _isProcessing = false);
+    if (mounted) {
+      setState(() {
+        _isProcessing = false;
+        _paymentStage = 'idle';
+      });
+    }
   }
 
   // ─── 주문완료 전체화면 ────────────────────────────────────────

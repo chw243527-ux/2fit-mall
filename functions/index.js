@@ -114,6 +114,18 @@ function _errorCode(error, fallback = 'unknown-error') {
     : fallback;
 }
 
+// Toss 동기화에서는 원시 오류 메시지를 로그에 남기지 않고,
+// 알려진 검증 실패만 안전한 코드로 분류합니다.
+function _tossReconciliationErrorCode(error) {
+  const existing = _errorCode(error, '');
+  if (existing && existing !== 'Error') return existing;
+  const message = String(error?.message || '');
+  if (message.includes('order ID does not match')) return 'toss-order-id-mismatch';
+  if (message.includes('amount does not match')) return 'toss-amount-mismatch';
+  if (message.includes('Shop order not found')) return 'shop-order-not-found';
+  return 'toss-cancellation-reconciliation-failed';
+}
+
 async function _recordRecoveryFailure(ref, kind, error) {
   const code = _errorCode(error, `${kind}-failed`);
   const snap = await ref.get().catch(() => null);
@@ -2009,6 +2021,21 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
         return;
       }
 
+      // Toss에서 이미 전액·부분 취소된 결제는 취소 API를 다시 호출하지 않습니다.
+      // 먼저 현재 결제 상태를 조회하고, 이미 취소된 경우 주문만 멱등적으로 동기화합니다.
+      const existingToss = await _fetchTossPayment(order.paymentKey);
+      const existingCancellation = summarizeTossCancellation(existingToss);
+      if (existingCancellation) {
+        await _reconcileTossCancellation(orderRef, order, existingToss);
+        res.status(200).json({
+          success: true,
+          orderId,
+          alreadyCancelled: true,
+          paymentStatus: existingCancellation.fullyCanceled ? 'refunded' : 'partially_refunded',
+        });
+        return;
+      }
+
       const shippingFee = Math.max(0, Math.floor(Number(order.shippingFee || 0)));
       const totalAmount = Math.max(0, Math.floor(Number(order.totalAmount || 0)));
       const refundShippingFee = cancelType === 'company_fault' ? shippingFee : 0;
@@ -2263,6 +2290,9 @@ function _isEventCoupon(coupon) {
 }
 
 async function _restoreCommittedBenefits(tx, uid, orderId, order) {
+  // 일부 레거시 단체주문은 userId가 비어 있을 수 있습니다.
+  // 결제 취소·환불 상태 반영을 사용자 혜택 복원 실패로 막지 않습니다.
+  if (!String(uid || '').trim()) return { restoredCouponIds: [], eventCouponIds: [] };
   const refundRef = db.collection('users').doc(uid).collection('point_history').doc(nextrOperationId('refund', orderId));
   const refundSnap = await tx.get(refundRef);
   if (refundSnap.exists) return { restoredCouponIds: [], eventCouponIds: [] };
@@ -2314,7 +2344,9 @@ async function _restoreCommittedBenefits(tx, uid, orderId, order) {
 // 결제 승인 시 차감한 기성품 재고를 주문 취소 시 한 번만 복원합니다.
 // 단체주문은 재고를 예약하지 않으므로 대상에서 제외합니다.
 async function _restoreOrderStock(tx, orderRef, order) {
-  if (!order?.stockReserved || order.stockRestoredAt) return;
+  // 단체주문은 기성품 재고를 예약하지 않으므로, 취소 동기화에서
+  // 불필요한 상품 조회·트랜잭션 쓰기를 수행하지 않습니다.
+  if (order?.orderType === 'group' || !order?.stockReserved || order.stockRestoredAt) return;
   const demand = new Map();
   for (const row of Array.isArray(order.items) ? order.items : []) {
     const options = row?.customOptions || {};
@@ -2365,7 +2397,11 @@ async function _fetchTossPayment(paymentKey) {
     headers: { Authorization: `Basic ${Buffer.from(`${secret}:`).toString('base64')}` },
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(`Toss payment lookup failed: ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(`Toss payment lookup failed: ${response.status}`);
+    error.code = `toss-payment-lookup-http-${response.status}`;
+    throw error;
+  }
   return data;
 }
 
@@ -2377,7 +2413,11 @@ async function _fetchTossPaymentByOrderId(orderId) {
     { headers: { Authorization: `Basic ${Buffer.from(`${secret}:`).toString('base64')}` } },
   );
   const data = await response.json();
-  if (!response.ok) throw new Error(`Toss order lookup failed: ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(`Toss order lookup failed: ${response.status}`);
+    error.code = `toss-order-lookup-http-${response.status}`;
+    throw error;
+  }
   return data;
 }
 
@@ -2517,7 +2557,7 @@ exports.reconcileTossCanceledOrders = onSchedule(
   { schedule: 'every 15 minutes', secrets: [TOSS_SECRET_KEY] },
   async () => {
     const snapshot = await db.collection('orders')
-      .where('paymentStatus', 'in', ['paid', 'partially_refunded', 'refund_pending', 'awaiting_deposit'])
+      .where('paymentStatus', 'in', ['paid', 'partially_refunded', 'refund_pending'])
       .limit(100)
       .get();
     let checked = 0;
@@ -2542,11 +2582,11 @@ exports.reconcileTossCanceledOrders = onSchedule(
       } catch (error) {
         await doc.ref.update({
           tossLastReconciledAt: FieldValue.serverTimestamp(),
-          tossReconciliationError: _errorCode(error, 'toss-cancellation-reconciliation-failed'),
+          tossReconciliationError: _tossReconciliationErrorCode(error),
         }).catch(() => {});
         console.error('reconcileTossCanceledOrders failed', {
           orderId: doc.id,
-          code: _errorCode(error, 'toss-cancellation-reconciliation-failed'),
+          code: _tossReconciliationErrorCode(error),
         });
       }
     }
@@ -4248,22 +4288,25 @@ async function _reconcileNextrGroupIntent(intentSnap, secret) {
   });
 }
 
-exports.reconcileNextrGroupPaymentIntents = onSchedule('every 10 minutes', async () => {
-  const secret = TOSS_SECRET_KEY.value();
-  if (!secret) return;
-  const snapshot = await db.collection('nextr_group_payment_intents')
-    .where('status', '==', 'recovery_required').limit(50).get();
-  for (const doc of snapshot.docs) {
-    try {
-      await _reconcileNextrGroupIntent(doc, secret);
-    } catch (error) {
-      await _recordRecoveryFailure(doc.ref, 'group-payment-recovery', error);
-      console.error('reconcileNextrGroupPaymentIntents failed', {
-        orderId: doc.id, code: _errorCode(error, 'group-payment-recovery-failed'),
-      });
+exports.reconcileNextrGroupPaymentIntents = onSchedule(
+  { schedule: 'every 10 minutes', secrets: [TOSS_SECRET_KEY] },
+  async () => {
+    const secret = TOSS_SECRET_KEY.value();
+    if (!secret) return;
+    const snapshot = await db.collection('nextr_group_payment_intents')
+      .where('status', '==', 'recovery_required').limit(50).get();
+    for (const doc of snapshot.docs) {
+      try {
+        await _reconcileNextrGroupIntent(doc, secret);
+      } catch (error) {
+        await _recordRecoveryFailure(doc.ref, 'group-payment-recovery', error);
+        console.error('reconcileNextrGroupPaymentIntents failed', {
+          orderId: doc.id, code: _errorCode(error, 'group-payment-recovery-failed'),
+        });
+      }
     }
-  }
-});
+  },
+);
 
 exports.confirmBankTransferOrder = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });

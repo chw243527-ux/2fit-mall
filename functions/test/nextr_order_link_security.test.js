@@ -146,3 +146,40 @@ test('keeps payment recovery and webhook idempotency contracts wired', () => {
   assert.match(functions, /reconcileTossCanceledOrders/);
   assert.match(functions, /_fetchTossPaymentByOrderId/);
 });
+
+test('wires the Toss secret into every scheduled payment reconciliation function', () => {
+  const functions = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
+  assert.match(
+    functions,
+    /exports\.reconcilePaymentIntents = onSchedule\(\{ schedule: 'every 10 minutes', secrets: \[TOSS_SECRET_KEY\] \}/,
+  );
+  assert.match(
+    functions,
+    /exports\.reconcileTossCanceledOrders = onSchedule\(\s*\{ schedule: 'every 15 minutes', secrets: \[TOSS_SECRET_KEY\] \}/,
+  );
+  assert.match(
+    functions,
+    /exports\.reconcileNextrGroupPaymentIntents = onSchedule\(\s*\{ schedule: 'every 10 minutes', secrets: \[TOSS_SECRET_KEY\] \}/,
+  );
+});
+
+test('does not send bank-transfer orders to the Toss cancellation reconciler', () => {
+  const functions = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
+  const reconciler = functions.match(
+    /exports\.reconcileTossCanceledOrders[\s\S]*?\.where\('paymentStatus', 'in', \[([^\]]+)\]\)/,
+  )?.[1] || '';
+  assert.match(reconciler, /'paid'/);
+  assert.match(reconciler, /'partially_refunded'/);
+  assert.match(reconciler, /'refund_pending'/);
+  assert.doesNotMatch(reconciler, /'awaiting_deposit'/);
+  assert.match(functions, /toss-payment-lookup-http-\$\{response\.status\}/);
+  assert.match(functions, /toss-order-lookup-http-\$\{response\.status\}/);
+  assert.match(functions, /toss-order-id-mismatch/);
+  assert.match(functions, /toss-amount-mismatch/);
+  assert.match(functions, /shop-order-not-found/);
+  assert.match(functions, /tossReconciliationError: _tossReconciliationErrorCode\(error\)/);
+  assert.match(functions, /const existingToss = await _fetchTossPayment\(order\.paymentKey\)/);
+  assert.match(functions, /alreadyCancelled: true/);
+  assert.match(functions, /if \(!String\(uid \|\| ''\)\.trim\(\)\) return/);
+  assert.match(functions, /if \(order\?\.orderType === 'group' \|\| !order\?\.stockReserved \|\| order\.stockRestoredAt\) return/);
+});

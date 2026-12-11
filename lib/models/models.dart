@@ -925,6 +925,12 @@ class OrderModel {
 
   /// 고객·관리자 화면에 표시할 상담 상태 라벨.
   String get displayStatusLabel {
+    // Toss 수동 취소 동기화 또는 관리자 취소 처리 후에도
+    // customOptions.consultationStatus가 이전 값으로 남을 수 있습니다.
+    // 최종 주문 상태인 취소·환불은 상담 상태보다 항상 우선 표시합니다.
+    if (status == OrderStatus.cancelled || status == OrderStatus.refunded) {
+      return status.label;
+    }
     switch (consultationStatus) {
       case 'payment_complete':
         return '결제완료';

@@ -971,8 +971,8 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         await file.writeAsBytes(bytes, flush: true);
       }
       return fileName;
-    } catch (error) {
-      debugPrint('단체주문 PDF 다운로드 실패: $error');
+    } catch (_) {
+      debugPrint('단체주문 PDF 다운로드 실패');
       return null;
     }
   }

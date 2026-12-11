@@ -19,6 +19,7 @@ import '../services/size_profile_service.dart';
 import '../services/banner_service.dart';
 import '../services/point_service.dart';
 import '../services/personal_storage_scope.dart';
+import '../services/cart_persistence_codec.dart';
 
 // ── 언어 Provider ──────────────────────────────────────
 class LanguageProvider extends ChangeNotifier
@@ -221,23 +222,7 @@ class CartProvider extends ChangeNotifier {
           prefs.getStringList(_cartStorageKey(_storageScope!)) ??
           const <String>[];
       for (final encoded in raw) {
-        final data = Map<String, dynamic>.from(jsonDecode(encoded) as Map);
-        final productData = Map<String, dynamic>.from(data['product'] as Map);
-        _items.add(
-          CartItem(
-            id:
-                data['id']?.toString() ??
-                '${productData['id']}_${DateTime.now().microsecondsSinceEpoch}',
-            product: ProductModel.fromJson(productData),
-            selectedSize: data['size']?.toString() ?? '',
-            selectedColor: data['color']?.toString() ?? '',
-            quantity: (data['quantity'] as num?)?.toInt() ?? 1,
-            extraPrice: (data['extraPrice'] as num?)?.toDouble() ?? 0,
-            customOptions: data['customOptions'] is Map
-                ? Map<String, dynamic>.from(data['customOptions'] as Map)
-                : null,
-          ),
-        );
+        _items.add(cartItemFromJson(encoded));
       }
       if (_items.isNotEmpty) notifyListeners();
     } catch (_) {}
@@ -258,23 +243,7 @@ class CartProvider extends ChangeNotifier {
       final raw =
           prefs.getStringList(_cartStorageKey(nextScope)) ?? const <String>[];
       for (final encoded in raw) {
-        final data = Map<String, dynamic>.from(jsonDecode(encoded) as Map);
-        final productData = Map<String, dynamic>.from(data['product'] as Map);
-        _items.add(
-          CartItem(
-            id:
-                data['id']?.toString() ??
-                '${productData['id']}_${DateTime.now().microsecondsSinceEpoch}',
-            product: ProductModel.fromJson(productData),
-            selectedSize: data['size']?.toString() ?? '',
-            selectedColor: data['color']?.toString() ?? '',
-            quantity: (data['quantity'] as num?)?.toInt() ?? 1,
-            extraPrice: (data['extraPrice'] as num?)?.toDouble() ?? 0,
-            customOptions: data['customOptions'] is Map
-                ? Map<String, dynamic>.from(data['customOptions'] as Map)
-                : null,
-          ),
-        );
+        _items.add(cartItemFromJson(encoded));
       }
     } catch (_) {}
     notifyListeners();
@@ -285,19 +254,7 @@ class CartProvider extends ChangeNotifier {
     _storageScope = scope;
     _persistQueue = _persistQueue.then((_) async {
       final prefs = await SharedPreferences.getInstance();
-      final snapshot = _items
-          .map(
-            (item) => jsonEncode({
-              'id': item.id,
-              'product': item.product.toJson(),
-              'size': item.selectedSize,
-              'color': item.selectedColor,
-              'quantity': item.quantity,
-              'extraPrice': item.extraPrice,
-              'customOptions': item.customOptions,
-            }),
-          )
-          .toList();
+      final snapshot = _items.map(encodeCartItem).toList();
       await prefs.setStringList(_cartStorageKey(scope), snapshot);
     });
     await _persistQueue;
