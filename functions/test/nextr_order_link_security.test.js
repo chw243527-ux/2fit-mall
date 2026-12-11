@@ -162,3 +162,16 @@ test('wires the Toss secret into every scheduled payment reconciliation function
     /exports\.reconcileNextrGroupPaymentIntents = onSchedule\(\s*\{ schedule: 'every 10 minutes', secrets: \[TOSS_SECRET_KEY\] \}/,
   );
 });
+
+test('does not send bank-transfer orders to the Toss cancellation reconciler', () => {
+  const functions = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
+  const reconciler = functions.match(
+    /exports\.reconcileTossCanceledOrders[\s\S]*?\.where\('paymentStatus', 'in', \[([^\]]+)\]\)/,
+  )?.[1] || '';
+  assert.match(reconciler, /'paid'/);
+  assert.match(reconciler, /'partially_refunded'/);
+  assert.match(reconciler, /'refund_pending'/);
+  assert.doesNotMatch(reconciler, /'awaiting_deposit'/);
+  assert.match(functions, /toss-payment-lookup-http-\$\{response\.status\}/);
+  assert.match(functions, /toss-order-lookup-http-\$\{response\.status\}/);
+});

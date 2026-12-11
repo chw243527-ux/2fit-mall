@@ -2365,7 +2365,11 @@ async function _fetchTossPayment(paymentKey) {
     headers: { Authorization: `Basic ${Buffer.from(`${secret}:`).toString('base64')}` },
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(`Toss payment lookup failed: ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(`Toss payment lookup failed: ${response.status}`);
+    error.code = `toss-payment-lookup-http-${response.status}`;
+    throw error;
+  }
   return data;
 }
 
@@ -2377,7 +2381,11 @@ async function _fetchTossPaymentByOrderId(orderId) {
     { headers: { Authorization: `Basic ${Buffer.from(`${secret}:`).toString('base64')}` } },
   );
   const data = await response.json();
-  if (!response.ok) throw new Error(`Toss order lookup failed: ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(`Toss order lookup failed: ${response.status}`);
+    error.code = `toss-order-lookup-http-${response.status}`;
+    throw error;
+  }
   return data;
 }
 
@@ -2517,7 +2525,7 @@ exports.reconcileTossCanceledOrders = onSchedule(
   { schedule: 'every 15 minutes', secrets: [TOSS_SECRET_KEY] },
   async () => {
     const snapshot = await db.collection('orders')
-      .where('paymentStatus', 'in', ['paid', 'partially_refunded', 'refund_pending', 'awaiting_deposit'])
+      .where('paymentStatus', 'in', ['paid', 'partially_refunded', 'refund_pending'])
       .limit(100)
       .get();
     let checked = 0;
