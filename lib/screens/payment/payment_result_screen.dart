@@ -308,20 +308,36 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
                   child: const Text('홈으로'),
                 ),
                 const SizedBox(width: 12),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                if (_recoveryRequired)
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                    ),
+                    onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                      context,
+                      '/mypage',
+                      (r) => false,
+                    ),
+                    child: const Text(
+                      '마이페이지에서 주문 확인',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  )
+                else
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                    ),
+                    onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                      context,
+                      '/checkout',
+                      (r) => false,
+                    ),
+                    child: const Text(
+                      '주문 다시하기',
+                      style: TextStyle(color: Colors.white),
+                    ),
                   ),
-                  onPressed: () => Navigator.pushNamedAndRemoveUntil(
-                    context,
-                    '/checkout',
-                    (r) => false,
-                  ),
-                  child: const Text(
-                    '주문 다시하기',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ),
               ],
             ),
           ],
