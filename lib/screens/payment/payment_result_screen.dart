@@ -296,10 +296,16 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
-        child: _isRecovering
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: _isRecovering
             ? const Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   CircularProgressIndicator(color: AppColors.primary),
                   SizedBox(height: 18),
@@ -322,6 +328,7 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
               )
             : Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
               width: 72,
@@ -348,6 +355,8 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
             const SizedBox(height: 10),
             Text(
               displayMessage,
+              textAlign: TextAlign.center,
+              softWrap: true,
               style: const TextStyle(
                 fontSize: 14,
                 color: AppColors.textSecondary,
@@ -365,19 +374,22 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
             ],
             const SizedBox(height: 32),
             Row(
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                OutlinedButton(
+                Expanded(
+                  child: OutlinedButton(
                   onPressed: () => Navigator.pushNamedAndRemoveUntil(
                     context,
                     '/',
                     (r) => false,
                   ),
-                  child: const Text('홈으로'),
+                    child: const Text('홈으로'),
+                  ),
                 ),
                 const SizedBox(width: 12),
-                if (_recoveryRequired)
-                  ElevatedButton(
+                Expanded(
+                  child: _recoveryRequired
+                      ? ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                     ),
@@ -387,8 +399,7 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
                       style: TextStyle(color: Colors.white),
                     ),
                   )
-                else
-                  ElevatedButton(
+                      : ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                     ),
@@ -407,9 +418,13 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
                             style: TextStyle(color: Colors.white),
                           ),
                   ),
+                ),
               ],
             ),
           ],
+        ),
+            ),
+          ),
         ),
       ),
     );

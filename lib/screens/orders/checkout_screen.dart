@@ -50,6 +50,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _intlStateCtrl = TextEditingController(); // State/Province
   final _intlZipCtrl = TextEditingController(); // ZIP/Postal code
   final _intlCountryCtrl = TextEditingController(); // Country
+  final _ordererNameFocusNode = FocusNode();
+  final _ordererPhoneFocusNode = FocusNode();
+  final _ordererEmailFocusNode = FocusNode();
   final _detailAddressFocusNode = FocusNode(); // 상세주소 자동 포커스용
   bool _isProcessing = false;
   String _paymentStage = 'idle';
@@ -206,6 +209,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     _intlStateCtrl.dispose();
     _intlZipCtrl.dispose();
     _intlCountryCtrl.dispose();
+    _ordererNameFocusNode.dispose();
+    _ordererPhoneFocusNode.dispose();
+    _ordererEmailFocusNode.dispose();
     _detailAddressFocusNode.dispose();
     super.dispose();
   }
@@ -603,6 +609,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         children: [
           TextFormField(
             controller: _ordererNameController,
+            focusNode: _ordererNameFocusNode,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.name],
             decoration: InputDecoration(
@@ -619,6 +626,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           const SizedBox(height: 10),
           TextFormField(
             controller: _ordererPhoneController,
+            focusNode: _ordererPhoneFocusNode,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.telephoneNumber],
@@ -636,6 +644,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           const SizedBox(height: 10),
           TextFormField(
             controller: _ordererEmailController,
+            focusNode: _ordererEmailFocusNode,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.email],
@@ -701,11 +710,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     _validateOrdererField('phone');
     _validateOrdererField('email');
     final email = _ordererEmailController.text.trim();
-    return _ordererNameController.text.trim().isNotEmpty &&
+    final nameValid = _ordererNameController.text.trim().isNotEmpty;
+    final phoneValid =
         _ordererPhoneController.text.trim().replaceAll(RegExp(r'\D'), '').length >=
-            7 &&
-        (email.isEmpty ||
-            RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email));
+        7;
+    final emailValid = email.isEmpty ||
+        RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email);
+    if (!nameValid || !phoneValid || !emailValid) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final focusNode = !nameValid
+            ? _ordererNameFocusNode
+            : (!phoneValid ? _ordererPhoneFocusNode : _ordererEmailFocusNode);
+        FocusScope.of(context).requestFocus(focusNode);
+      });
+    }
+    return nameValid && phoneValid && emailValid;
   }
 
   Future<void> _searchAddress() async {
