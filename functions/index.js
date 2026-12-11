@@ -114,6 +114,18 @@ function _errorCode(error, fallback = 'unknown-error') {
     : fallback;
 }
 
+// Toss 동기화에서는 원시 오류 메시지를 로그에 남기지 않고,
+// 알려진 검증 실패만 안전한 코드로 분류합니다.
+function _tossReconciliationErrorCode(error) {
+  const existing = _errorCode(error, '');
+  if (existing && existing !== 'Error') return existing;
+  const message = String(error?.message || '');
+  if (message.includes('order ID does not match')) return 'toss-order-id-mismatch';
+  if (message.includes('amount does not match')) return 'toss-amount-mismatch';
+  if (message.includes('Shop order not found')) return 'shop-order-not-found';
+  return 'toss-cancellation-reconciliation-failed';
+}
+
 async function _recordRecoveryFailure(ref, kind, error) {
   const code = _errorCode(error, `${kind}-failed`);
   const snap = await ref.get().catch(() => null);
@@ -2550,11 +2562,11 @@ exports.reconcileTossCanceledOrders = onSchedule(
       } catch (error) {
         await doc.ref.update({
           tossLastReconciledAt: FieldValue.serverTimestamp(),
-          tossReconciliationError: _errorCode(error, 'toss-cancellation-reconciliation-failed'),
+          tossReconciliationError: _tossReconciliationErrorCode(error),
         }).catch(() => {});
         console.error('reconcileTossCanceledOrders failed', {
           orderId: doc.id,
-          code: _errorCode(error, 'toss-cancellation-reconciliation-failed'),
+          code: _tossReconciliationErrorCode(error),
         });
       }
     }

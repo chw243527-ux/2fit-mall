@@ -174,4 +174,8 @@ test('does not send bank-transfer orders to the Toss cancellation reconciler', (
   assert.doesNotMatch(reconciler, /'awaiting_deposit'/);
   assert.match(functions, /toss-payment-lookup-http-\$\{response\.status\}/);
   assert.match(functions, /toss-order-lookup-http-\$\{response\.status\}/);
+  assert.match(functions, /toss-order-id-mismatch/);
+  assert.match(functions, /toss-amount-mismatch/);
+  assert.match(functions, /shop-order-not-found/);
+  assert.match(functions, /tossReconciliationError: _tossReconciliationErrorCode\(error\)/);
 });
