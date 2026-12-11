@@ -2021,6 +2021,21 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
         return;
       }
 
+      // Toss에서 이미 전액·부분 취소된 결제는 취소 API를 다시 호출하지 않습니다.
+      // 먼저 현재 결제 상태를 조회하고, 이미 취소된 경우 주문만 멱등적으로 동기화합니다.
+      const existingToss = await _fetchTossPayment(order.paymentKey);
+      const existingCancellation = summarizeTossCancellation(existingToss);
+      if (existingCancellation) {
+        await _reconcileTossCancellation(orderRef, order, existingToss);
+        res.status(200).json({
+          success: true,
+          orderId,
+          alreadyCancelled: true,
+          paymentStatus: existingCancellation.fullyCanceled ? 'refunded' : 'partially_refunded',
+        });
+        return;
+      }
+
       const shippingFee = Math.max(0, Math.floor(Number(order.shippingFee || 0)));
       const totalAmount = Math.max(0, Math.floor(Number(order.totalAmount || 0)));
       const refundShippingFee = cancelType === 'company_fault' ? shippingFee : 0;
@@ -2275,6 +2290,9 @@ function _isEventCoupon(coupon) {
 }
 
 async function _restoreCommittedBenefits(tx, uid, orderId, order) {
+  // 일부 레거시 단체주문은 userId가 비어 있을 수 있습니다.
+  // 결제 취소·환불 상태 반영을 사용자 혜택 복원 실패로 막지 않습니다.
+  if (!String(uid || '').trim()) return { restoredCouponIds: [], eventCouponIds: [] };
   const refundRef = db.collection('users').doc(uid).collection('point_history').doc(nextrOperationId('refund', orderId));
   const refundSnap = await tx.get(refundRef);
   if (refundSnap.exists) return { restoredCouponIds: [], eventCouponIds: [] };

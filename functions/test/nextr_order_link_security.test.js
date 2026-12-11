@@ -178,4 +178,7 @@ test('does not send bank-transfer orders to the Toss cancellation reconciler', (
   assert.match(functions, /toss-amount-mismatch/);
   assert.match(functions, /shop-order-not-found/);
   assert.match(functions, /tossReconciliationError: _tossReconciliationErrorCode\(error\)/);
+  assert.match(functions, /const existingToss = await _fetchTossPayment\(order\.paymentKey\)/);
+  assert.match(functions, /alreadyCancelled: true/);
+  assert.match(functions, /if \(!String\(uid \|\| ''\)\.trim\(\)\) return/);
 });
