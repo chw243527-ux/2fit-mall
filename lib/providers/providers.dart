@@ -254,9 +254,7 @@ class CartProvider extends ChangeNotifier {
     _storageScope = scope;
     _persistQueue = _persistQueue.then((_) async {
       final prefs = await SharedPreferences.getInstance();
-      final snapshot = _items
-          .map(encodeCartItem)
-          .toList();
+      final snapshot = _items.map(encodeCartItem).toList();
       await prefs.setStringList(_cartStorageKey(scope), snapshot);
     });
     await _persistQueue;

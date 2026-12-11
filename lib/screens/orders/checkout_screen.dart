@@ -301,10 +301,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         const SizedBox(
           width: 20,
           height: 20,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: Colors.white,
-          ),
+          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
         ),
         const SizedBox(width: 10),
         Text(
@@ -529,7 +526,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                           child: _isProcessing
                                               ? KeyedSubtree(
                                                   key: ValueKey(_paymentStage),
-                                                  child: _buildPaymentProgress(),
+                                                  child:
+                                                      _buildPaymentProgress(),
                                                 )
                                               : Text(
                                                   '토스페이먼츠\n${_formatPrice(_finalTotal)}원 결제',
@@ -689,8 +687,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final phone = _ordererPhoneController.text.trim();
     final email = _ordererEmailController.text.trim();
     final phoneDigits = phone.replaceAll(RegExp(r'\D'), '');
-    final emailValid = email.isEmpty ||
-        RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email);
+    final emailValid =
+        email.isEmpty || RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email);
     setState(() {
       if (field == 'name') {
         _ordererNameError = name.isEmpty ? '주문자명을 입력해 주세요.' : null;
@@ -712,10 +710,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final email = _ordererEmailController.text.trim();
     final nameValid = _ordererNameController.text.trim().isNotEmpty;
     final phoneValid =
-        _ordererPhoneController.text.trim().replaceAll(RegExp(r'\D'), '').length >=
+        _ordererPhoneController.text
+            .trim()
+            .replaceAll(RegExp(r'\D'), '')
+            .length >=
         7;
-    final emailValid = email.isEmpty ||
-        RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email);
+    final emailValid =
+        email.isEmpty || RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email);
     if (!nameValid || !phoneValid || !emailValid) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;

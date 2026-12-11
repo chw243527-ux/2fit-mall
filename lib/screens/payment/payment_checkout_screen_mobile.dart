@@ -187,13 +187,13 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
           params['code'] != null;
 
       if (isFailure || paymentKey.isEmpty) {
-        PaymentFailureRecoveryResult? recovery;
+        late final PaymentFailureRecoveryResult recovery;
         try {
           recovery = await SecureCheckoutService.releaseFailedPaymentIntent(
             orderId,
           );
         } catch (_) {
-          recovery = PaymentFailureRecoveryResult(
+          recovery = const PaymentFailureRecoveryResult(
             success: false,
             recoveryRequired: true,
             error: '결제 상태를 확인할 수 없습니다.',
@@ -201,15 +201,14 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
         }
         if (mounted) {
           final action = resolvePaymentRecoveryAction(
-            success: recovery?.success == true,
-            recoveryRequired: recovery?.recoveryRequired == true,
+            success: recovery.success,
+            recoveryRequired: recovery.recoveryRequired,
           );
           setState(() {
             _loading = false;
             _recoveryRequired = action == PaymentRecoveryAction.reviewOrder;
             _error = _recoveryRequired
-                ? (recovery?.error ??
-                    '결제 상태를 확인할 수 없습니다. 마이페이지에서 주문을 확인해 주세요.')
+                ? (recovery.error ?? '결제 상태를 확인할 수 없습니다. 마이페이지에서 주문을 확인해 주세요.')
                 : (params['message'] ?? '결제가 취소되었거나 승인되지 않았습니다.');
           });
         }

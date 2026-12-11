@@ -201,10 +201,13 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
 // ══════════════════════════════════════════════════════════════
 class PaymentFailScreen extends StatefulWidget {
   final Map<String, String>? callbackParams;
-  final Future<PaymentFailureRecoveryResult> Function(String)?
-  recoveryResolver;
+  final Future<PaymentFailureRecoveryResult> Function(String)? recoveryResolver;
 
-  const PaymentFailScreen({super.key, this.callbackParams, this.recoveryResolver});
+  const PaymentFailScreen({
+    super.key,
+    this.callbackParams,
+    this.recoveryResolver,
+  });
 
   @override
   State<PaymentFailScreen> createState() => _PaymentFailScreenState();
@@ -258,7 +261,7 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
         _recoveryRequired = action == PaymentRecoveryAction.reviewOrder;
         _errorMsg = _recoveryRequired
             ? (result.error ??
-                '결제 상태를 확인할 수 없습니다. 중복 결제하지 말고 마이페이지에서 주문을 확인해 주세요.')
+                  '결제 상태를 확인할 수 없습니다. 중복 결제하지 말고 마이페이지에서 주문을 확인해 주세요.')
             : null;
       });
     } catch (_) {
@@ -303,126 +306,131 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: _isRecovering
-            ? const Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(color: AppColors.primary),
-                  SizedBox(height: 18),
-                  Text(
-                    '결제 상태를 확인하고 있습니다',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    '잠시만 기다려 주세요. 중복 결제를 방지하고 있습니다.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              )
-            : Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: const BoxDecoration(
-                color: Color(0xFFFFEBEE),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.close_rounded,
-                color: AppColors.error,
-                size: 44,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              _recoveryRequired ? '주문 확인 중' : '결제 실패',
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              displayMessage,
-              textAlign: TextAlign.center,
-              softWrap: true,
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            if (!_recoveryRequired && code.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                '오류 코드: $code',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-            const SizedBox(height: 32),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                  onPressed: () => Navigator.pushNamedAndRemoveUntil(
-                    context,
-                    '/',
-                    (r) => false,
-                  ),
-                    child: const Text('홈으로'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _recoveryRequired
-                      ? ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                    ),
-                    onPressed: _retryPayment,
-                    child: const Text(
-                      '마이페이지에서 주문 확인',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  )
-                      : ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                    ),
-                    onPressed: _isRetrying ? null : _retryPayment,
-                    child: _isRetrying
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text(
-                            '결제 다시 시도',
-                            style: TextStyle(color: Colors.white),
+                  ? const Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        CircularProgressIndicator(color: AppColors.primary),
+                        SizedBox(height: 18),
+                        Text(
+                          '결제 상태를 확인하고 있습니다',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: AppColors.textSecondary,
                           ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+                        ),
+                        SizedBox(height: 8),
+                        Text(
+                          '잠시만 기다려 주세요. 중복 결제를 방지하고 있습니다.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Container(
+                          width: 72,
+                          height: 72,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFFFEBEE),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.close_rounded,
+                            color: AppColors.error,
+                            size: 44,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          _recoveryRequired ? '주문 확인 중' : '결제 실패',
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          displayMessage,
+                          textAlign: TextAlign.center,
+                          softWrap: true,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        if (!_recoveryRequired && code.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            '오류 코드: $code',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 32),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () =>
+                                    Navigator.pushNamedAndRemoveUntil(
+                                      context,
+                                      '/',
+                                      (r) => false,
+                                    ),
+                                child: const Text('홈으로'),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _recoveryRequired
+                                  ? ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                      ),
+                                      onPressed: _retryPayment,
+                                      child: const Text(
+                                        '마이페이지에서 주문 확인',
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                    )
+                                  : ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                      ),
+                                      onPressed: _isRetrying
+                                          ? null
+                                          : _retryPayment,
+                                      child: _isRetrying
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Colors.white,
+                                              ),
+                                            )
+                                          : const Text(
+                                              '결제 다시 시도',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                    ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
             ),
           ),
         ),

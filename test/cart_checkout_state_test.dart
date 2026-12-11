@@ -58,10 +58,7 @@ void main() {
     expect(restored.customOptions?['managerName'], '홍길동');
     expect(restored.customOptions?['addressDetail'], '101호');
     expect(restored.customOptions?['members'], isA<List<dynamic>>());
-    expect(
-      (restored.customOptions?['members'] as List<dynamic>).length,
-      2,
-    );
+    expect((restored.customOptions?['members'] as List<dynamic>).length, 2);
   });
 
   test('일반 결제 실패 재시도 시 장바구니를 비우지 않을 수 있는 상태를 확인한다', () {

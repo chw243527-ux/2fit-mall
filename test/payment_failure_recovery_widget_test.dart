@@ -45,17 +45,13 @@ void main() {
     expect(find.text('결제 다시 시도'), findsNothing);
     expect(find.text('마이페이지에서 주문 확인'), findsNothing);
 
-    pending.complete(
-      PaymentFailureRecoveryResult(success: true),
-    );
+    pending.complete(const PaymentFailureRecoveryResult(success: true));
     await tester.pumpAndSettle();
   });
 
   testWidgets('일반 실패는 결제 다시 시도로 체크아웃에 복귀한다', (tester) async {
     await tester.pumpWidget(
-      harness(
-        resolver: (_) => result(success: true, recoveryRequired: false),
-      ),
+      harness(resolver: (_) => result(success: true, recoveryRequired: false)),
     );
     await tester.pumpAndSettle();
 
@@ -68,9 +64,7 @@ void main() {
 
   testWidgets('복구 필요 상태에서는 재결제 대신 마이페이지로 이동한다', (tester) async {
     await tester.pumpWidget(
-      harness(
-        resolver: (_) => result(success: true, recoveryRequired: true),
-      ),
+      harness(resolver: (_) => result(success: true, recoveryRequired: true)),
     );
     await tester.pumpAndSettle();
 
