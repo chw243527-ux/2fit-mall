@@ -1513,14 +1513,16 @@ class _HomeScreenState extends State<HomeScreen>
                     else if (b.imageUrl.startsWith('assets/'))
                       Image.asset(
                         b.imageUrl,
-                        fit: BoxFit.cover,
+                        // 배너별 원본 비율이 다르므로 cover로 확대해
+                        // 가장자리 문구와 제품 이미지를 자르지 않습니다.
+                        fit: BoxFit.contain,
                         width: double.infinity,
                         height: double.infinity,
                       )
                     else if (b.imageUrl.isNotEmpty)
                       NetImage(
                         b.imageUrl,
-                        fit: BoxFit.cover,
+                        fit: BoxFit.contain,
                         width: double.infinity,
                         height: double.infinity,
                       )
@@ -5292,7 +5294,11 @@ class _HomeScreenState extends State<HomeScreen>
     return ElevatedButton.icon(
       onPressed: () => _openBannerAction(banner.btnAction, bannerId: banner.id),
       icon: Icon(Icons.arrow_forward_rounded, size: compact ? 15 : 20),
-      label: Text(banner.btnAction == 4 ? '단체주문하기' : banner.ctaKo),
+      label: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(banner.btnAction == 4 ? '단체주문하기' : banner.ctaKo),
+      ),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
@@ -5320,11 +5326,6 @@ class _HomeScreenState extends State<HomeScreen>
     final mobileImageUrl = banner.mobileImageUrl?.isNotEmpty == true
         ? banner.mobileImageUrl!
         : imageUrl;
-    // 겨울 배너는 제목과 CTA가 이미지 안에 포함된 완성형 디자인입니다.
-    // 앱에서 별도 오버레이를 추가하면 모바일에서 문구가 겹치므로 제외합니다.
-    final imageContainsCopy =
-        imageUrl == 'assets/images/winter/winter_new_arrivals_banner.jpg';
-
     // ── 배너 아이템: 별도 제목·CTA·페이지 연결 없이 미디어만 표시 ──
     Widget buildVideoBanner() {
       return VideoBannerWidget(videoUrl: videoUrl!, thumbnailUrl: imageUrl);
@@ -5336,15 +5337,16 @@ class _HomeScreenState extends State<HomeScreen>
         child: mobileImageUrl.startsWith('assets/')
             ? Image.asset(
                 mobileImageUrl,
-                // 16:9 배너 영역을 가득 채웁니다.
-                fit: imageContainsCopy ? BoxFit.contain : BoxFit.cover,
+                // PC·모바일 원본 비율이 서로 다르므로 전체 이미지를
+                // 보존합니다. cover는 모바일에서 문구와 의류 가장자리를 자릅니다.
+                fit: BoxFit.contain,
                 alignment: Alignment.center,
                 width: double.infinity,
                 height: double.infinity,
               )
             : NetImage(
                 mobileImageUrl,
-                fit: imageContainsCopy ? BoxFit.contain : BoxFit.cover,
+                fit: BoxFit.contain,
                 alignment: Alignment.center,
                 width: double.infinity,
                 height: double.infinity,
@@ -5371,8 +5373,8 @@ class _HomeScreenState extends State<HomeScreen>
               banner.btnAction == 5 ||
               banner.btnAction == 7)
             Positioned(
-              left: 28,
-              bottom: 28,
+              left: 16,
+              bottom: 16,
               child: _buildSingletBannerCta(banner, compact: true),
             ),
         ],
