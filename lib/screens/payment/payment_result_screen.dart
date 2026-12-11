@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../../providers/providers.dart';
 import '../../services/auth_service.dart';
 import '../../services/secure_checkout_service.dart';
+import '../../services/payment_recovery_policy.dart';
 import '../mypage/mypage_screen.dart';
 
 // ══════════════════════════════════════════════════════════════
@@ -199,7 +200,11 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
 // 결제 실패 화면
 // ══════════════════════════════════════════════════════════════
 class PaymentFailScreen extends StatefulWidget {
-  const PaymentFailScreen({super.key});
+  final Map<String, String>? callbackParams;
+  final Future<PaymentFailureRecoveryResult> Function(String)?
+  recoveryResolver;
+
+  const PaymentFailScreen({super.key, this.callbackParams, this.recoveryResolver});
 
   @override
   State<PaymentFailScreen> createState() => _PaymentFailScreenState();
@@ -212,6 +217,7 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
   String? _errorMsg;
 
   Map<String, String> _callbackParams() {
+    if (widget.callbackParams != null) return widget.callbackParams!;
     final uri = Uri.parse(Uri.base.toString());
     final fragment = uri.fragment.trim();
     final fragmentUri = fragment.isEmpty
@@ -238,13 +244,18 @@ class _PaymentFailScreenState extends State<PaymentFailScreen> {
     // 실패 리디렉션만으로는 토스 승인이 완료됐을 수 있으므로
     // 일반 주문 취소 API를 호출하지 않습니다.
     try {
-      final result = await SecureCheckoutService.releaseFailedPaymentIntent(
-        orderId,
-      );
+      final resolver =
+          widget.recoveryResolver ??
+          SecureCheckoutService.releaseFailedPaymentIntent;
+      final result = await resolver(orderId);
       if (!mounted) return;
+      final action = resolvePaymentRecoveryAction(
+        success: result.success,
+        recoveryRequired: result.recoveryRequired,
+      );
       setState(() {
         _isRecovering = false;
-        _recoveryRequired = result.recoveryRequired || !result.success;
+        _recoveryRequired = action == PaymentRecoveryAction.reviewOrder;
         _errorMsg = _recoveryRequired
             ? (result.error ??
                 '결제 상태를 확인할 수 없습니다. 중복 결제하지 말고 마이페이지에서 주문을 확인해 주세요.')

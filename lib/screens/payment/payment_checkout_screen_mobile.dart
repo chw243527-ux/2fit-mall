@@ -5,6 +5,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../../providers/providers.dart';
 import '../../services/payment_service.dart';
 import '../../services/secure_checkout_service.dart';
+import '../../services/payment_recovery_policy.dart';
 import '../mypage/mypage_screen.dart';
 import '../../utils/theme.dart';
 
@@ -199,10 +200,13 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
           );
         }
         if (mounted) {
+          final action = resolvePaymentRecoveryAction(
+            success: recovery?.success == true,
+            recoveryRequired: recovery?.recoveryRequired == true,
+          );
           setState(() {
             _loading = false;
-            _recoveryRequired = recovery?.recoveryRequired == true ||
-                recovery?.success == false;
+            _recoveryRequired = action == PaymentRecoveryAction.reviewOrder;
             _error = _recoveryRequired
                 ? (recovery?.error ??
                     '결제 상태를 확인할 수 없습니다. 마이페이지에서 주문을 확인해 주세요.')
