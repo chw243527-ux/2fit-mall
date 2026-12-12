@@ -29,7 +29,6 @@ import '../main_screen.dart';
 import '../chat/chat_screen.dart';
 import '../orders/group_custom_order_screen.dart';
 import '../../utils/responsive.dart';
-import '../../widgets/pc_layout.dart';
 import '../not_found_screen.dart';
 
 /// 주니어 사이즈 판별 (J- 접두어 또는 2~3자리 숫자)
