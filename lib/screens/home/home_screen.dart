@@ -5337,12 +5337,7 @@ class _HomeScreenState extends State<HomeScreen>
           ? () => _openBannerAction(banner.btnAction, bannerId: banner.id)
           : null,
       behavior: HitTestBehavior.opaque,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          media,
-        ],
-      ),
+      child: Stack(fit: StackFit.expand, children: [media]),
     );
   }
 
