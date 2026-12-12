@@ -2921,9 +2921,14 @@ class _HomeScreenState extends State<HomeScreen>
                     // ── 배너 ──
                     // 데이터가 추가·교체되어도 싱글렛 배너와 같은 외곽 형태 유지
                     SliverToBoxAdapter(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(18),
-                        child: _buildCompactBanner(loc),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isMobile ? 16 : 0,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: _buildCompactBanner(loc),
+                        ),
                       ),
                     ),
 
@@ -3413,7 +3418,8 @@ class _HomeScreenState extends State<HomeScreen>
     // 이미지 위·아래에 어두운 letterbox가 생기거나 배너가 과도하게
     // 길어지는 현상을 방지합니다.
     final isMobile = screenW < kMobileBreakpoint;
-    final bannerH = isMobile ? screenW * 4 / 3 : screenW * 9 / 16;
+    final contentW = isMobile ? screenW - 32 : screenW;
+    final bannerH = isMobile ? contentW * 4 / 3 : screenW * 9 / 16;
 
     // Firestore 배너가 없을 때는 제작 사양 안내용 로컬 마케팅 배너를 표시합니다.
     if (activeBanners.isEmpty) {
