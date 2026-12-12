@@ -2913,7 +2913,8 @@ class _PcOrderCard extends StatelessWidget {
                   ),
                 );
 
-                if (order.isPaymentPending &&
+                if (order.isConsultationCompleted &&
+                    order.isPaymentPending &&
                     (order.paymentLinkUrl?.isNotEmpty ?? false)) {
                   btns.add(
                     _ActionBtn(
@@ -2989,20 +2990,6 @@ class _PcOrderCard extends StatelessWidget {
                   ),
                 );
 
-                if (order.isPaymentPending &&
-                    order.paymentLinkUrl?.isNotEmpty == true) {
-                  btns.add(
-                    _ActionBtn(
-                      icon: Icons.payment_rounded,
-                      label: '카드 결제하기',
-                      color: AppColors.primary,
-                      onTap: () => launchUrl(
-                        Uri.parse(order.paymentLinkUrl!),
-                        mode: LaunchMode.platformDefault,
-                      ),
-                    ),
-                  );
-                }
                 if (canCancel) {
                   btns.add(
                     _ActionBtn(
@@ -6215,7 +6202,8 @@ class _MobileOrderCard extends StatelessWidget {
                   );
                 }
 
-                if (order.isPaymentPending &&
+                if (order.isConsultationCompleted &&
+                    order.isPaymentPending &&
                     (order.paymentLinkUrl?.isNotEmpty ?? false)) {
                   row1.add(
                     _ActionBtn(
@@ -6281,20 +6269,6 @@ class _MobileOrderCard extends StatelessWidget {
                     ),
                   );
                   // 주문취소
-                  if (order.isPaymentPending &&
-                      order.paymentLinkUrl?.isNotEmpty == true) {
-                    row1.add(
-                      _ActionBtn(
-                        icon: Icons.payment_rounded,
-                        label: '카드 결제하기',
-                        color: AppColors.primary,
-                        onTap: () => launchUrl(
-                          Uri.parse(order.paymentLinkUrl!),
-                          mode: LaunchMode.platformDefault,
-                        ),
-                      ),
-                    );
-                  }
                   if (canCancel) {
                     row1.add(
                       _ActionBtn(
