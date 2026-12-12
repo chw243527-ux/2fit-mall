@@ -1933,8 +1933,7 @@ Future<void> _openConsultationPayment(
       arguments: PaymentCheckoutArgs(
         orderId: data['orderId']?.toString() ?? order.id,
         orderName: data['orderName']?.toString() ?? '상담 주문',
-        amount:
-            (data['amount'] as num?)?.toInt() ?? order.totalAmount.round(),
+        amount: (data['amount'] as num?)?.toInt() ?? order.totalAmount.round(),
         customerName: order.userName,
         customerEmail: order.userEmail,
         customerPhone: order.userPhone,
@@ -1945,11 +1944,7 @@ Future<void> _openConsultationPayment(
   } catch (error) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          error.toString().replaceFirst('Exception: ', ''),
-        ),
-      ),
+      SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
     );
   }
 }
