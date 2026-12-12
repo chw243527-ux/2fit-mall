@@ -252,14 +252,18 @@ class _HomeScreenState extends State<HomeScreen>
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          // ① 배너: 화면 너비 기준 16:9 비율 (영상 잘림 방지)
+          // ① 배너: 좌우 16px inset 안에서 외곽 프레임 16:9 유지
           SliverToBoxAdapter(
-            child: SizedBox(
-              height: MediaQuery.of(context).size.width * (9 / 16),
-              child: ClipRRect(
-                // 싱글렛·슬리브리스 및 향후 추가되는 모든 배너의 외곽 형태 통일
-                borderRadius: BorderRadius.circular(18),
-                child: ColoredBox(color: Colors.black, child: bannerWidget),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SizedBox(
+                width: double.infinity,
+                height: (MediaQuery.of(context).size.width - 32) * (9 / 16),
+                child: ClipRRect(
+                  // PC도 모바일과 같은 좌우 여백·둥근 외곽 형태를 사용
+                  borderRadius: BorderRadius.circular(18),
+                  child: ColoredBox(color: Colors.black, child: bannerWidget),
+                ),
               ),
             ),
           ),
