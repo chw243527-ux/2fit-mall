@@ -5332,10 +5332,8 @@ class _HomeScreenState extends State<HomeScreen>
         ? buildImageBanner()
         : const ColoredBox(color: AppColors.accent);
     return GestureDetector(
-      // 모바일도 싱글렛 배너 어느 위치를 눌러도 상품 목록으로 이동합니다.
-      onTap: _isProductListBannerAction(banner.btnAction)
-          ? () => _openBannerAction(banner.btnAction, bannerId: banner.id)
-          : null,
+      // 별도 CTA 버튼 없이 배너 어느 위치를 눌러도 해당 액션으로 이동합니다.
+      onTap: () => _openBannerAction(banner.btnAction, bannerId: banner.id),
       behavior: HitTestBehavior.opaque,
       child: Stack(fit: StackFit.expand, children: [media]),
     );
