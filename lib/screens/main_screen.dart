@@ -1204,6 +1204,7 @@ class _PcTopBarState extends State<_PcTopBar> {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
+          constraints: const BoxConstraints(minWidth: 92, minHeight: 56),
           padding: EdgeInsets.symmetric(
             horizontal: compact ? r.w(7) : r.w(10),
             vertical: r.h(7),
@@ -1248,6 +1249,7 @@ class _PcTopBarState extends State<_PcTopBar> {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
+          constraints: const BoxConstraints(minWidth: 92, minHeight: 56),
           padding: EdgeInsets.symmetric(
             horizontal: compact ? r.w(7) : r.w(10),
             vertical: r.h(7),
@@ -1346,7 +1348,7 @@ class _SearchBarState extends State<_SearchBar> {
     // ignore: unused_local_variable
     final loc = context.watch<LanguageProvider>().loc;
     return SizedBox(
-      height: 44,
+      height: 48,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: const Color(0xFFF7F8FA),
@@ -1388,7 +1390,8 @@ class _SearchBarState extends State<_SearchBar> {
                 onTap: _search,
                 child: Container(
                   margin: const EdgeInsets.all(5),
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  constraints: const BoxConstraints(minWidth: 76),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(6),
