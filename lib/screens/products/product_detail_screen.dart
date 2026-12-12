@@ -93,29 +93,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         label.contains('sleeveless');
   }
 
-  // ignore: unused_element
-  bool _isFixedSingletDetailProduct(ProductModel product) {
+  bool _isSleevelessNativeDetailProduct(ProductModel product) {
     final label = [
       product.name,
       product.category,
       product.middleCategory,
       product.subCategory,
     ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
-    // 운영 상품 중 일부는 상위 카테고리가 '육상', 중위 카테고리가
-    // '싱글렛'으로 저장됩니다. 두 필드를 함께 명시해 동일하게 처리합니다.
-    final athleticsSinglet =
-        product.category.replaceAll(RegExp(r'\s+'), '') == '육상' &&
-        product.middleCategory.replaceAll(RegExp(r'\s+'), '') == '싱글렛';
-    return athleticsSinglet ||
-        label.contains('싱글렛') ||
-        label.contains('singlet') ||
-        label.contains('라운드티') ||
-        label.contains('roundtee') ||
-        label.contains('roundt-shirt') ||
-        label.contains('roundtshirt') ||
-        label.contains('나시') ||
-        label.contains('민소매') ||
-        label.contains('sleeveless');
+    // 싱글렛 상품만 기존 상세페이지를 유지하고, 그 외 상품에는
+    // 요청한 네이티브 슬리브리스 상세 콘텐츠를 적용합니다.
+    final isSinglet = label.contains('싱글렛') || label.contains('singlet');
+    return !isSinglet;
   }
 
   static const _seamlessPatternAsset =
@@ -668,8 +656,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
-    // 싱글렛·슬리브리스·라운드티 상품만 확정 9장 전용 화면을 사용합니다.
-    if (_isFixedSingletDetailProduct(product)) {
+    // 싱글렛 표기가 없는 상품은 요청한 네이티브 슬리브리스 상세 화면을 사용합니다.
+    if (_isSleevelessNativeDetailProduct(product)) {
       return _buildNineImageOnlyDetailLayout(product, isAdmin);
     }
     return _buildFullEditorialDetailLayout(context, product, isAdmin);
@@ -1590,9 +1578,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                           _buildImageSlider(product),
                           _buildThumbnailBar(product),
                           KeyedSubtree(child: _buildBasicInfo(product)),
-                          // 상품 목록에서 진입하는 모든 상품은 상품 기본정보
-                          // 아래에 확정 상세 이미지 9장만 표시합니다.
-                          _buildNativeSleevelessDetail(product),
+                          // 싱글렛을 포함한 기존 상품은 기존 상세 이미지·섹션
+                          // 렌더러를 유지합니다. 네이티브 섹션은 슬리브리스·나시
+                          // 전용 레이아웃에서만 사용합니다.
+                          _buildStructuredNineSectionDetail(),
                           SizedBox(height: r.h(112)),
                         ],
                       ),

@@ -1222,9 +1222,12 @@ class _PcTopBarState extends State<_PcTopBar> {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minWidth: 92, minHeight: 56),
+          constraints: BoxConstraints(
+            minWidth: compact ? 92 : 116,
+            minHeight: compact ? 56 : 46,
+          ),
           padding: EdgeInsets.symmetric(
-            horizontal: compact ? r.w(7) : r.w(10),
+            horizontal: compact ? r.w(7) : r.w(14),
             vertical: r.h(7),
           ),
           decoration: BoxDecoration(
@@ -1232,22 +1235,30 @@ class _PcTopBarState extends State<_PcTopBar> {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AppColors.border, width: 0.8),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 22, color: AppColors.primary),
-              SizedBox(height: r.h(2)),
-              if (!compact)
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: r.sp(10),
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w400,
-                  ),
+          child: compact
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, size: 22, color: AppColors.primary),
+                    SizedBox(height: r.h(2)),
+                  ],
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 20, color: AppColors.primary),
+                    SizedBox(width: r.w(7)),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: r.sp(12),
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
-            ],
-          ),
         ),
       ),
     );
@@ -1267,9 +1278,12 @@ class _PcTopBarState extends State<_PcTopBar> {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minWidth: 92, minHeight: 56),
+          constraints: BoxConstraints(
+            minWidth: compact ? 92 : 116,
+            minHeight: compact ? 56 : 46,
+          ),
           padding: EdgeInsets.symmetric(
-            horizontal: compact ? r.w(7) : r.w(10),
+            horizontal: compact ? r.w(7) : r.w(14),
             vertical: r.h(7),
           ),
           decoration: BoxDecoration(
@@ -1277,55 +1291,64 @@ class _PcTopBarState extends State<_PcTopBar> {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AppColors.border, width: 0.8),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(icon, size: 24, color: AppColors.primary),
-                  if (badge > 0)
-                    Positioned(
-                      top: -6,
-                      right: -8,
-                      child: Container(
-                        constraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
-                        ),
-                        padding: EdgeInsets.all(r.w(2)),
-                        decoration: const BoxDecoration(
-                          color: AppColors.accent,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Text(
-                            badge > 9 ? '9+' : '$badge',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: r.sp(9),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
+          child: compact
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _cartIcon(icon, badge, r, 24),
+                    SizedBox(height: r.h(2)),
+                  ],
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _cartIcon(icon, badge, r, 20),
+                    SizedBox(width: r.w(7)),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: r.sp(12),
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                ],
-              ),
-              SizedBox(height: r.h(2)),
-              if (!compact)
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: r.sp(10),
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w400,
-                  ),
+                  ],
                 ),
-            ],
-          ),
         ),
       ),
+    );
+  }
+
+  Widget _cartIcon(IconData icon, int badge, Responsive r, double size) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Icon(icon, size: size, color: AppColors.primary),
+        if (badge > 0)
+          Positioned(
+            top: -6,
+            right: -8,
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+              padding: EdgeInsets.all(r.w(2)),
+              decoration: const BoxDecoration(
+                color: AppColors.accent,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Text(
+                  badge > 9 ? '9+' : '$badge',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: r.sp(9),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
