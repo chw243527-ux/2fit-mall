@@ -100,12 +100,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       product.middleCategory,
       product.subCategory,
     ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
-    // 싱글렛·라운드티는 기존 상세페이지를 유지합니다.
-    // 이번 네이티브 상세페이지는 슬리브리스·나시 상품에만 적용합니다.
-    return label.contains('슬리브리스') ||
-        label.contains('sleeveless') ||
-        label.contains('나시') ||
-        label.contains('민소매');
+    // 상품명·카테고리·중분류·소분류에 슬리브리스가 명시된 상품만 적용합니다.
+    // 싱글렛·나시·민소매·라운드티는 기존 상세페이지를 유지합니다.
+    return label.contains('슬리브리스') || label.contains('sleeveless');
   }
 
   static const _seamlessPatternAsset =
@@ -658,7 +655,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
-    // 슬리브리스·나시 상품만 네이티브 상세 화면을 사용합니다.
+    // 상품명·카테고리 등에 슬리브리스가 명시된 상품만 네이티브 상세 화면을 사용합니다.
     if (_isSleevelessNativeDetailProduct(product)) {
       return _buildNineImageOnlyDetailLayout(product, isAdmin);
     }
