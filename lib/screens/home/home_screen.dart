@@ -3408,12 +3408,12 @@ class _HomeScreenState extends State<HomeScreen>
         : _withEliteOrderBanner(bannerProv.activeBanners);
     final mq = MediaQuery.of(context);
     final screenW = mq.size.width;
-    // ── 배너 높이: 모바일은 싱글렛 배너와 동일한 4:5, 태블릿/PC는 16:9 ──
+    // ── 배너 높이: 모바일은 콘텐츠 3:4, 태블릿/PC는 16:9 ──
     // 관리자에서 추가되는 모바일 배너도 같은 외곽 비율을 사용해
     // 이미지 위·아래에 어두운 letterbox가 생기거나 배너가 과도하게
     // 길어지는 현상을 방지합니다.
     final isMobile = screenW < kMobileBreakpoint;
-    final bannerH = isMobile ? screenW * 5 / 4 : screenW * 9 / 16;
+    final bannerH = isMobile ? screenW * 4 / 3 : screenW * 9 / 16;
 
     // Firestore 배너가 없을 때는 제작 사양 안내용 로컬 마케팅 배너를 표시합니다.
     if (activeBanners.isEmpty) {
@@ -5066,11 +5066,11 @@ class _HomeScreenState extends State<HomeScreen>
         ? <BannerModel>[]
         : _withEliteOrderBanner(bannerProv.activeBanners);
 
-    // 배너: 모바일 → 싱글렛과 동일한 4:5, 태블릿/PC → 16:9 비율
+    // 배너: 모바일 콘텐츠 → 3:4, 태블릿/PC → 16:9 비율
     final mq = MediaQuery.of(context);
     final screenW = mq.size.width;
     final isMobile = screenW < 600;
-    final bannerHeight = isMobile ? screenW * 5 / 4 : screenW * (9 / 16);
+    final bannerHeight = isMobile ? screenW * 4 / 3 : screenW * (9 / 16);
 
     // Firestore 로딩 중이거나 배너가 없을 때 → 로컬 asset 동영상 + 텍스트 즉시 표시
     if (activeBanners.isEmpty) {
