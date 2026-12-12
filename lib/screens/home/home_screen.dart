@@ -241,60 +241,63 @@ class _HomeScreenState extends State<HomeScreen>
 
     // PC: 배너(뷰포트 전체) + 스크롤 섹션 (단체주문·베스트·신상품)
     // Scaffold/NavBar는 main_screen._PcLayout 담당 — 여기서는 반환하지 않음
-    return RefreshIndicator(
-      color: AppColors.primary,
-      backgroundColor: Colors.white,
-      onRefresh: () async {
-        restartAllVideoBanners(); // 배너 영상 첫 프레임부터 재시작
-        await context.read<ProductProvider>().refresh();
-        if (mounted) setState(() {});
-      },
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          // ① 배너: 좌우 16px inset 안에서 외곽 프레임 16:9 유지
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SizedBox(
-                width: double.infinity,
-                height: (MediaQuery.of(context).size.width - 32) * (9 / 16),
-                child: ClipRRect(
-                  // PC도 모바일과 같은 좌우 여백·둥근 외곽 형태를 사용
-                  borderRadius: BorderRadius.circular(18),
-                  child: ColoredBox(color: Colors.black, child: bannerWidget),
+    return ColoredBox(
+      color: Colors.white,
+      child: RefreshIndicator(
+        color: AppColors.primary,
+        backgroundColor: Colors.white,
+        onRefresh: () async {
+          restartAllVideoBanners(); // 배너 영상 첫 프레임부터 재시작
+          await context.read<ProductProvider>().refresh();
+          if (mounted) setState(() {});
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            // ① 배너: 좌우 16px inset 안에서 외곽 프레임 16:9 유지
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: (MediaQuery.of(context).size.width - 32) * (9 / 16),
+                  child: ClipRRect(
+                    // PC도 모바일과 같은 좌우 여백·둥근 외곽 형태를 사용
+                    borderRadius: BorderRadius.circular(18),
+                    child: ColoredBox(color: Colors.black, child: bannerWidget),
+                  ),
                 ),
               ),
             ),
-          ),
 
-          // ② 이미지 자료의 재방문 동선: 최근 본 상품
-          SliverToBoxAdapter(child: _buildRecentProductsSection()),
+            // ② 이미지 자료의 재방문 동선: 최근 본 상품
+            SliverToBoxAdapter(child: _buildRecentProductsSection()),
 
-          // ③ 기성품 베스트 섹션
-          SliverToBoxAdapter(
-            child: _buildPcSectionMaxWidthWrapper(
-              child: _buildBestSection(loc),
+            // ③ 기성품 베스트 섹션
+            SliverToBoxAdapter(
+              child: _buildPcSectionMaxWidthWrapper(
+                child: _buildBestSection(loc),
+              ),
             ),
-          ),
 
-          // ④ 단체주문 섹션 (기성품 베스트 아래)
-          SliverToBoxAdapter(
-            child: _buildPcSectionMaxWidthWrapper(
-              child: _buildPcGroupOrderSectionV2(loc),
+            // ④ 단체주문 섹션 (기성품 베스트 아래)
+            SliverToBoxAdapter(
+              child: _buildPcSectionMaxWidthWrapper(
+                child: _buildPcGroupOrderSectionV2(loc),
+              ),
             ),
-          ),
 
-          // ⑤ 신상품 섹션
-          SliverToBoxAdapter(
-            child: _buildPcSectionMaxWidthWrapper(
-              child: _buildNewArrivalsSection(loc),
+            // ⑤ 신상품 섹션
+            SliverToBoxAdapter(
+              child: _buildPcSectionMaxWidthWrapper(
+                child: _buildNewArrivalsSection(loc),
+              ),
             ),
-          ),
 
-          // ⑥ PC 푸터
-          SliverToBoxAdapter(child: _buildPcFooter(loc)),
-        ],
+            // ⑥ PC 푸터
+            SliverToBoxAdapter(child: _buildPcFooter(loc)),
+          ],
+        ),
       ),
     );
   }
