@@ -57,4 +57,18 @@ void main() {
     expect(ProductProvider.matchesCatalogCategory(running, '타이즈'), isFalse);
     expect(ProductProvider.matchesCatalogCategory(tights, '타이즈'), isTrue);
   });
+
+  test('싱글렛 A 이외 카테고리도 중분류 기준으로 대분류를 넘겨 찾는다', () {
+    final runningTights = _product(
+      id: 'running-tights',
+      name: '레이스 타이즈',
+      category: '육상',
+      middleCategory: '타이즈',
+    );
+
+    expect(
+      ProductProvider.matchesCatalogCategory(runningTights, '타이즈'),
+      isTrue,
+    );
+  });
 }

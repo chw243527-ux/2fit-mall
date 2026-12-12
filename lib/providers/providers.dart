@@ -1647,20 +1647,30 @@ class ProductProvider extends ChangeNotifier {
   /// 판매 수 집계 로드 완료 여부 (홈화면 베스트 섹션 로딩 표시용)
   bool get salesCountsLoaded => _salesCountsLoaded;
 
-  /// 상품목록·카테고리 화면에서 공통으로 사용하는 대분류 일치 규칙입니다.
-  /// 싱글렛 A는 서로 다른 대분류 아래에 등록될 수 있으므로 이름과
-  /// 중·소분류까지 함께 검사하고, 그 외 카테고리는 대분류를 정확히 비교합니다.
+  /// 상품목록·카테고리 화면에서 공통으로 사용하는 카테고리 일치 규칙입니다.
+  /// 모든 카테고리는 관리자 등록 대분류가 달라도 중분류·소분류·상품명에
+  /// 동일한 카테고리 토큰이 있으면 포함합니다. 따라서 단체주문·육상 등
+  /// 대분류가 다른 싱글렛 A, 타이즈, 라운드티 등도 누락되지 않습니다.
+  static String catalogSearchLabel(ProductModel product) => [
+    product.name,
+    product.category,
+    product.middleCategory,
+    product.subCategory,
+  ].join(' ').toLowerCase().replaceAll(' ', '');
+
+  static bool matchesCatalogToken(ProductModel product, String token) {
+    final requested = token.trim().toLowerCase().replaceAll(' ', '');
+    return requested.isNotEmpty &&
+        catalogSearchLabel(product).contains(requested);
+  }
+
   static bool matchesCatalogCategory(ProductModel product, String category) {
     final requested = category.trim().toLowerCase().replaceAll(' ', '');
+    final label = catalogSearchLabel(product);
+    if (requested.isEmpty) return false;
     if (requested.contains('싱글렛a') ||
         requested.contains('singleta') ||
         requested.contains('a타입')) {
-      final label = [
-        product.name,
-        product.category,
-        product.middleCategory,
-        product.subCategory,
-      ].join(' ').toLowerCase().replaceAll(' ', '');
       final isSinglet = label.contains('싱글렛') || label.contains('singlet');
       final isAType =
           label.contains('a타입') ||
@@ -1668,7 +1678,7 @@ class ProductProvider extends ChangeNotifier {
           label.contains('singleta');
       return isSinglet && isAType;
     }
-    return product.category == category;
+    return label.contains(requested);
   }
 
   int salesCountFor(ProductModel product) =>
