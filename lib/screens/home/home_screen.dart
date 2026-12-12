@@ -1485,101 +1485,96 @@ class _HomeScreenState extends State<HomeScreen>
 
   // ── PC 배너 슬라이더 본체 (BannerModel 리스트 사용) ──
   Widget _buildPcBannerBody(AppLocalizations loc, List<BannerModel> banners) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: Stack(
-        children: [
-          PageView.builder(
-            controller: _pcBannerCtrl,
-            onPageChanged: _handleBannerPageChanged,
-            itemCount: banners.length,
-            itemBuilder: (_, idx) {
-              final b = banners[idx];
-              // videoUrl이 설정된 배너는 순서와 관계없이 동영상 우선
-              final videoUrl = b.videoUrl?.isNotEmpty == true
-                  ? b.videoUrl
-                  : null;
-              return GestureDetector(
-                // 상품목록 연결 배너는 CTA뿐 아니라 이미지 전체를 눌러도
-                // 해당 카테고리 상품목록으로 이동합니다.
-                onTap: _isProductListBannerAction(b.btnAction)
-                    ? () => _openBannerAction(b.btnAction, bannerId: b.id)
-                    : null,
-                behavior: HitTestBehavior.opaque,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // ── 배경색 (원본 비율 차이로 생기는 여백도 흰색 유지) ──
-                    const ColoredBox(color: Colors.white),
-                    // ── 배경 미디어 ──
-                    if (videoUrl != null)
-                      VideoBannerWidget(
-                        videoUrl: videoUrl,
-                        thumbnailUrl: b.imageUrl,
-                      )
-                    else if (b.imageUrl.startsWith('assets/'))
-                      Image.asset(
-                        b.imageUrl,
-                        // PC 배너는 원본 비율이 서로 달라도 동일한 16:9
-                        // 외곽 프레임을 사용합니다. contain을 사용하면
-                        // 1번처럼 가로로 긴 원본만 작아 보이므로 전체
-                        // 콘텐츠를 보존하며 프레임을 균일하게 채웁니다.
-                        fit: BoxFit.fill,
-                        width: double.infinity,
-                        height: double.infinity,
-                      )
-                    else if (b.imageUrl.isNotEmpty)
-                      NetImage(
-                        b.imageUrl,
-                        fit: BoxFit.fill,
-                        width: double.infinity,
-                        height: double.infinity,
-                      )
-                    else
-                      const ColoredBox(color: AppColors.primary),
-                    if (b.btnAction == 4 ||
-                        b.btnAction == 5 ||
-                        b.btnAction == 7)
-                      Positioned(
-                        left: 84,
-                        bottom: 58,
-                        child: _buildSingletBannerCta(b),
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
-          // 우측 세로 점 인디케이터
-          Positioned(
-            right: 20,
-            top: 0,
-            bottom: 0,
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: banners.asMap().entries.map((e) {
-                  final r = Responsive.of(context);
-
-                  final active = _bannerIndex == e.key;
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 280),
-                    width: 4,
-                    height: active ? 26 : 6,
-                    margin: EdgeInsets.symmetric(vertical: r.h(3)),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(2),
-                      color: active
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: 0.35),
+    // PC 홈의 외곽 프레임에서만 모서리를 클리핑합니다.
+    // 내부에서 다시 ClipRRect를 적용하면 배경색 틈과 계단형 곡선이 보일 수 있습니다.
+    return Stack(
+      children: [
+        PageView.builder(
+          controller: _pcBannerCtrl,
+          onPageChanged: _handleBannerPageChanged,
+          itemCount: banners.length,
+          itemBuilder: (_, idx) {
+            final b = banners[idx];
+            // videoUrl이 설정된 배너는 순서와 관계없이 동영상 우선
+            final videoUrl = b.videoUrl?.isNotEmpty == true ? b.videoUrl : null;
+            return GestureDetector(
+              // 상품목록 연결 배너는 CTA뿐 아니라 이미지 전체를 눌러도
+              // 해당 카테고리 상품목록으로 이동합니다.
+              onTap: _isProductListBannerAction(b.btnAction)
+                  ? () => _openBannerAction(b.btnAction, bannerId: b.id)
+                  : null,
+              behavior: HitTestBehavior.opaque,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // ── 배경색 (원본 비율 차이로 생기는 여백도 흰색 유지) ──
+                  const ColoredBox(color: Colors.white),
+                  // ── 배경 미디어 ──
+                  if (videoUrl != null)
+                    VideoBannerWidget(
+                      videoUrl: videoUrl,
+                      thumbnailUrl: b.imageUrl,
+                    )
+                  else if (b.imageUrl.startsWith('assets/'))
+                    Image.asset(
+                      b.imageUrl,
+                      // PC 배너는 원본 비율이 서로 달라도 동일한 16:9
+                      // 외곽 프레임을 사용합니다. contain을 사용하면
+                      // 1번처럼 가로로 긴 원본만 작아 보이므로 전체
+                      // 콘텐츠를 보존하며 프레임을 균일하게 채웁니다.
+                      fit: BoxFit.fill,
+                      width: double.infinity,
+                      height: double.infinity,
+                    )
+                  else if (b.imageUrl.isNotEmpty)
+                    NetImage(
+                      b.imageUrl,
+                      fit: BoxFit.fill,
+                      width: double.infinity,
+                      height: double.infinity,
+                    )
+                  else
+                    const ColoredBox(color: AppColors.primary),
+                  if (b.btnAction == 4 || b.btnAction == 5 || b.btnAction == 7)
+                    Positioned(
+                      left: 84,
+                      bottom: 58,
+                      child: _buildSingletBannerCta(b),
                     ),
-                  );
-                }).toList(),
+                ],
               ),
+            );
+          },
+        ),
+        // 우측 세로 점 인디케이터
+        Positioned(
+          right: 20,
+          top: 0,
+          bottom: 0,
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: banners.asMap().entries.map((e) {
+                final r = Responsive.of(context);
+
+                final active = _bannerIndex == e.key;
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 280),
+                  width: 4,
+                  height: active ? 26 : 6,
+                  margin: EdgeInsets.symmetric(vertical: r.h(3)),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(2),
+                    color: active
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.35),
+                  ),
+                );
+              }).toList(),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
   // end _buildPcBannerBody
