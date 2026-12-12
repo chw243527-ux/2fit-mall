@@ -100,9 +100,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       product.middleCategory,
       product.subCategory,
     ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
-    // 상품명·카테고리·중분류·소분류에 슬리브리스가 명시된 상품만 적용합니다.
-    // 싱글렛·나시·민소매·라운드티는 기존 상세페이지를 유지합니다.
-    return label.contains('슬리브리스') || label.contains('sleeveless');
+    // 싱글렛 상품만 기존 상세페이지를 유지하고, 그 외 상품에는
+    // 요청한 네이티브 슬리브리스 상세 콘텐츠를 적용합니다.
+    final isSinglet = label.contains('싱글렛') || label.contains('singlet');
+    return !isSinglet;
   }
 
   static const _seamlessPatternAsset =
