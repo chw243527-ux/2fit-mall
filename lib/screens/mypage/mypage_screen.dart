@@ -4496,36 +4496,69 @@ class _PcSettingItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = color ?? Colors.grey[800]!;
-    return ListTile(
-      leading: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: (color ?? AppColors.textSecondary).withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8),
+    final action =
+        trailing ??
+        (onTap != null
+            ? Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: Colors.grey[400],
+              )
+            : null);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        mouseCursor: onTap == null
+            ? SystemMouseCursors.basic
+            : SystemMouseCursors.click,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: (color ?? AppColors.textSecondary).withValues(
+                    alpha: 0.1,
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 18, color: c),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: c,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (action != null) ...[const SizedBox(width: 12), action],
+            ],
+          ),
         ),
-        child: Icon(icon, size: 18, color: c),
       ),
-      title: Text(
-        title,
-        style: TextStyle(fontSize: 14, color: c, fontWeight: FontWeight.w500),
-      ),
-      subtitle: subtitle != null
-          ? Text(
-              subtitle!,
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-            )
-          : null,
-      trailing:
-          trailing ??
-          (onTap != null
-              ? Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: Colors.grey[400],
-                )
-              : null),
-      onTap: onTap,
     );
   }
 }

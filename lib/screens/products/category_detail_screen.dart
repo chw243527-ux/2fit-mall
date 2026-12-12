@@ -103,7 +103,9 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
     } else if (filter == context.loc.t('전체', '전체')) {
       all = List.from(allCached);
     } else {
-      all = allCached.where((p) => p.category == filter).toList();
+      all = allCached
+          .where((p) => ProductProvider.matchesCatalogCategory(p, filter))
+          .toList();
       if (middleName != null && middleName.isNotEmpty && middleName != '일반') {
         all = all.where((p) => p.middleCategory == middleName).toList();
       }
