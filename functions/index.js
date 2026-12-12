@@ -1599,6 +1599,56 @@ exports.createSecureOrder = onRequest({ cors: PAYMENT_CORS }, async (req, res) =
   }
 });
 
+// 상담완료된 기존 주문을 새 주문으로 만들지 않고, 주문번호 그대로 Toss 결제창에 연결합니다.
+exports.prepareNextrConsultationPayment = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
+  if (req.method !== 'POST') { res.status(405).json({ error: 'Method Not Allowed' }); return; }
+  const decoded = await requireSignedIn(req, res);
+  if (!decoded) return;
+  const orderId = String(req.body?.orderId || '').trim().slice(0, 120);
+  if (!orderId) { res.status(400).json({ error: '주문번호가 필요합니다.' }); return; }
+  if (!(await enforceRateLimit(req, res, `prepare-consultation:${decoded.uid}:${orderId}`, { limit: 8, windowMs: 15 * 60 * 1000 }))) return;
+  try {
+    const orderRef = db.collection('orders').doc(orderId);
+    const orderSnap = await orderRef.get();
+    const order = orderSnap.data() || {};
+    if (!orderSnap.exists || order.userId !== decoded.uid) {
+      res.status(403).json({ error: '이 주문의 결제 권한이 없습니다.' }); return;
+    }
+    if (order.customOptions?.consultationStatus !== 'completed' || order.paymentStatus === 'paid'
+        || ['cancelled', 'refunded'].includes(String(order.status || ''))) {
+      res.status(409).json({ error: '현재 결제할 수 없는 주문입니다.' }); return;
+    }
+    const amount = Math.floor(Number(order.totalAmount || 0));
+    if (!Number.isSafeInteger(amount) || amount < 100) {
+      res.status(400).json({ error: '주문 결제금액이 올바르지 않습니다.' }); return;
+    }
+    const intentRef = db.collection('payment_intents').doc(orderId);
+    const existingIntent = await intentRef.get();
+    const existing = existingIntent.data() || {};
+    if (existing.status === 'confirmed') {
+      res.status(409).json({ error: '이미 결제가 완료된 주문입니다.' }); return;
+    }
+    if (existing.status === 'approving' || existing.status === 'recovery_required') {
+      res.status(409).json({ error: '결제 상태를 확인하는 중입니다. 잠시 후 주문내역을 확인해 주세요.' }); return;
+    }
+    const orderName = String(order.items?.[0]?.productName || '상담 주문').slice(0, 100);
+    await intentRef.set({
+      userId: decoded.uid,
+      status: 'pending',
+      amount,
+      order,
+      consultationOrder: true,
+      expiresAt: new Date(Date.now() + PAYMENT_INTENT_TTL_MS),
+      createdAt: existing.createdAt || FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    res.json({ success: true, orderId, orderName, amount });
+  } catch (error) {
+    console.error('prepareNextrConsultationPayment failed:', { code: _errorCode(error, 'consultation-payment-preparation-failed') });
+    res.status(400).json({ error: '결제를 준비하지 못했습니다.' });
+  }
+});
+
 exports.confirmSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYMENT_CORS }, async (req, res) => {
   if (req.method !== 'POST') { res.status(405).json({ error: 'Method Not Allowed' }); return; }
   // 결제 승인도 기본 ID 토큰 검증만 사용해 런타임 OAuth 의존성을 피합니다.
@@ -1684,7 +1734,22 @@ exports.confirmSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAY
       }
       const orderRef = db.collection('orders').doc(orderId);
       const existingOrder = await tx.get(orderRef);
-      if (!existingOrder.exists) {
+      if (existingOrder.exists && latestData.consultationOrder === true) {
+        const currentOrder = existingOrder.data() || {};
+        tx.update(orderRef, {
+          status: 'confirmed',
+          paymentStatus: 'paid',
+          paymentKey,
+          paymentMethod: toss.method || '카드 결제',
+          paidAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
+          customOptions: {
+            ...(currentOrder.customOptions || {}),
+            consultationStatus: 'payment_complete',
+            consultationPaymentPending: false,
+          },
+        });
+      } else if (!existingOrder.exists) {
         await _reserveOrderStock(tx, latestData.order);
         tx.set(orderRef, {
           ..._withInitialGroupConsultationStatus(latestData.order),

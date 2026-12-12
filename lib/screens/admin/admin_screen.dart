@@ -5803,31 +5803,6 @@ class _AdminScreenState extends State<AdminScreen>
     String consultationStatus,
   ) async {
     try {
-      if (consultationStatus == 'completed' &&
-          order.paymentStatus != 'paid' &&
-          order.paymentLinkUrl?.isNotEmpty != true) {
-        final firstItem = order.items.isEmpty ? null : order.items.first;
-        if (firstItem == null || firstItem.productId.isEmpty) {
-          throw Exception('주문 상품 정보가 없어 결제 대상을 만들 수 없습니다.');
-        }
-        final quantity = order.items.fold<int>(
-          0,
-          (sum, item) => sum + item.quantity,
-        );
-        if (quantity < 1 || order.totalAmount <= 0) {
-          throw Exception('결제 금액 또는 주문 수량이 올바르지 않습니다.');
-        }
-        await NextrPaymentLinkService.create(
-          orderId: order.id,
-          productId: firstItem.productId,
-          quantity: quantity,
-          customerName: order.userName,
-          customerPhone: order.userPhone,
-          deliveryAddress: order.userAddress,
-          finalAmount: order.totalAmount.round(),
-          groupOrderNumber: order.id,
-        );
-      }
       await OrderService.updateGroupConsultationStatus(
         order.id,
         consultationStatus,

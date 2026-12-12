@@ -313,6 +313,8 @@ class OrderService {
     await ref.update({
       'customOptions': options,
       'updatedAt': FieldValue.serverTimestamp(),
+      if (consultationStatus == 'completed' && data['paymentStatus'] != 'paid')
+        'paymentStatus': 'pending',
       if (storedOrderStatus != null) 'status': storedOrderStatus,
     });
     try {
