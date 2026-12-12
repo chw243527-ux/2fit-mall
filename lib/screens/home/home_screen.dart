@@ -183,11 +183,9 @@ class _HomeScreenState extends State<HomeScreen>
         }
         if (_mobileBannerCtrl.hasClients) {
           moved = true;
-          _mobileBannerCtrl.animateToPage(
-            nextIndex,
-            duration: const Duration(milliseconds: 600),
-            curve: Curves.easeInOut,
-          );
+          // 모바일은 배너별 이미지·문구의 상단 기준이 다를 수 있으므로
+          // 슬라이드 중 두 배너가 겹쳐 보이지 않게 즉시 교체한다.
+          _mobileBannerCtrl.jumpToPage(nextIndex);
         }
         if (!moved) _scheduleBannerAdvance();
       },
