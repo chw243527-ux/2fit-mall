@@ -787,14 +787,14 @@ class OrderModel {
     this.paymentLinkUrl,
   });
 
-  /// 자동 구매확정 여부 (배송완료 후 3일 경과)
+  /// 자동 구매확정 여부 (배송완료 후 7일 경과)
   bool get isAutoConfirmDue {
     if (status != OrderStatus.delivered) return false;
     if (deliveredAt == null) {
       // deliveredAt 없으면 updatedAt 기준으로 폴백
       return false;
     }
-    return DateTime.now().isAfter(deliveredAt!.add(const Duration(days: 3)));
+    return DateTime.now().isAfter(deliveredAt!.add(const Duration(days: 7)));
   }
 
   /// 구매확정 여부 (수동 or 자동)

@@ -500,6 +500,11 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         'optionExtra': _optionExtra,
         'seamless': _isSeamless,
       };
+      final groupOrderKey = [
+        widget.product.id,
+        _teamNameCtrl.text.trim().toLowerCase(),
+        _phoneCtrl.text.trim().replaceAll(RegExp(r'[^0-9+]'), ''),
+      ].join('|');
 
       if (!widget.sellerInquiry) {
         final customOptions = <String, dynamic>{
@@ -528,6 +533,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
           'options': options,
           'bottomLength': _selectedBottomLength,
           'memo': _memoCtrl.text.trim(),
+          'groupOrderKey': groupOrderKey,
           'productCategory': widget.product.category,
           'middleCategory': widget.product.middleCategory,
           'subCategory': widget.product.subCategory,

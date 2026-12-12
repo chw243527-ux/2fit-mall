@@ -2285,6 +2285,30 @@ class _GroupDesignSubmissionNotice extends StatelessWidget {
   }
 }
 
+bool _restoreCancelledGroupOrderToCart(BuildContext context, OrderModel order) {
+  final isGroup =
+      order.orderType == 'group' ||
+      order.orderType == 'additional' ||
+      order.id.startsWith('GRP_') ||
+      order.id.startsWith('GROUP-');
+  if (!isGroup || order.items.isEmpty) return false;
+  final productId = order.items.first.productId;
+  final products = context.read<ProductProvider>().allActiveProducts;
+  ProductModel? product;
+  for (final candidate in products) {
+    if (candidate.id == productId) {
+      product = candidate;
+      break;
+    }
+  }
+  if (product == null) return false;
+  context.read<CartProvider>().restoreCancelledGroupOrder(
+    order: order,
+    product: product,
+  );
+  return true;
+}
+
 class _PcOrderCard extends StatelessWidget {
   final OrderModel order;
   final AppLocalizations loc;
@@ -2350,7 +2374,7 @@ class _PcOrderCard extends StatelessWidget {
             order.status == OrderStatus.designReview) &&
         !(order.status == OrderStatus.cancelled ||
             order.status == OrderStatus.refunded);
-    // 구매확정 여부 (수동 or 3일 자동)
+    // 구매확정 여부 (수동 or 배송완료 후 7일 자동)
     final isPurchaseConfirmed = order.isPurchaseConfirmed;
     // 배송완료 → 구매확정 버튼 표시 (운송장 유무 무관)
     final canConfirmPurchase =
@@ -2709,6 +2733,10 @@ class _PcOrderCard extends StatelessWidget {
                       order.id,
                       OrderStatus.cancelled,
                     );
+                    final restoredToCart = _restoreCancelledGroupOrderToCart(
+                      btnCtx,
+                      order,
+                    );
                     if (btnCtx.mounted) {
                       ScaffoldMessenger.of(btnCtx).showSnackBar(
                         SnackBar(
@@ -2721,6 +2749,8 @@ class _PcOrderCard extends StatelessWidget {
                                       '주문이 취소되었습니다',
                                       '주문이 취소되었습니다.',
                                     ),
+                              if (restoredToCart)
+                                '작성했던 단체주문서를 장바구니에 복구했습니다. 장바구니에서 수정 후 구매할 수 있습니다.',
                               if (cancellation.noRefundNotice != null)
                                 cancellation.noRefundNotice!,
                               if (cancellation.couponNotice != null)
@@ -3775,15 +3805,6 @@ class _PcSettingsTab extends StatelessWidget {
                         ),
                       ),
                     ),
-                    _PcSettingItem(
-                      icon: Icons.receipt_long_rounded,
-                      title: context.loc.t('현금영수증_번호', '현금영수증 번호'),
-                      subtitle: user?.cashReceiptNum?.isNotEmpty == true
-                          ? user!.cashReceiptNum!
-                          : context.loc.t('미등록_결제_시_자동_발행', '미등록 — 결제 시 자동 발행'),
-                      onTap: () =>
-                          _showCashReceiptDialog(context, userProvider),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -3905,18 +3926,6 @@ void _showReceiptDialog(BuildContext context, OrderModel o) {
 
   final supplyAmt = (o.totalAmount / 1.1).roundToDouble();
   final vatAmt = (o.totalAmount - supplyAmt).roundToDouble();
-
-  // 현금영수증 용도 판별 (10자리=사업자→지출증빙, 그 외→소득공제)
-  String cashReceiptType = context.loc.t('소득공제', '소득공제');
-  if ((o.cashReceiptNum ?? '').isNotEmpty) {
-    final digits = o.cashReceiptNum!.replaceAll(RegExp(r'\D'), '');
-    if (digits.length == 10) cashReceiptType = context.loc.t('지출증빙', '지출증빙');
-  }
-
-  // 주문 ID 뒤 8자리를 승인번호로 표시
-  final approvalNum = o.id.length >= 8
-      ? o.id.substring(o.id.length - 8).toUpperCase()
-      : o.id.toUpperCase();
 
   Widget row(
     String label,
@@ -4351,18 +4360,6 @@ void _showReceiptDialog(BuildContext context, OrderModel o) {
                             ),
                             textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            context.loc.t(
-                              '현금영수증_문의_126_1_1',
-                              '현금영수증 문의: 126-1-1',
-                            ),
-                            style: const TextStyle(
-                              fontSize: 10,
-                              color: AppColors.textSecondary,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
                         ],
                       ),
                     ),
@@ -4378,42 +4375,6 @@ void _showReceiptDialog(BuildContext context, OrderModel o) {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // 현금영수증 보기 버튼 (항상 표시)
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        _showCashReceiptDetailDialog(
-                          context,
-                          o,
-                          fmtDateTime: fmtDateTime,
-                          approvalNum: approvalNum,
-                          cashReceiptType: cashReceiptType,
-                        );
-                      },
-                      icon: const Icon(Icons.receipt_outlined, size: 16),
-                      label: Text(
-                        context.loc.t('현금영수증_보기', '현금영수증 보기'),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        side: const BorderSide(
-                          color: AppColors.primary,
-                          width: 1.2,
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
                   // 닫기 버튼
                   SizedBox(
                     width: double.infinity,
@@ -4442,395 +4403,6 @@ void _showReceiptDialog(BuildContext context, OrderModel o) {
             ),
           ],
         ),
-      ),
-    ),
-  );
-}
-
-// ── 현금영수증 상세 보기 다이얼로그 (오늘의집페이 스타일) ──
-void _showCashReceiptDetailDialog(
-  BuildContext context,
-  OrderModel o, {
-  required String Function(DateTime) fmtDateTime,
-  required String approvalNum,
-  required String cashReceiptType,
-}) {
-  final hasCashReceipt = (o.cashReceiptNum ?? '').isNotEmpty;
-
-  Widget row(
-    String label,
-    String value, {
-    bool bold = false,
-    Color? valueColor,
-  }) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 10),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: 90,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
-              color: valueColor ?? AppColors.primary,
-            ),
-            textAlign: TextAlign.right,
-          ),
-        ),
-      ],
-    ),
-  );
-
-  Widget divider() =>
-      const Divider(height: 1, thickness: 1, color: AppColors.surfaceGray);
-
-  showDialog(
-    context: context,
-    builder: (ctx) => Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // ── 헤더 ──────────────────────────────────────────
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.receipt_outlined,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      context.loc.t('현금영수증_정보', '현금영수증 정보'),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => Navigator.pop(ctx),
-                    child: const Icon(
-                      Icons.close,
-                      color: Colors.white70,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // ── 콘텐츠 ────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: hasCashReceipt
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // 현금영수증 발행 정보 카드
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE8F5E9),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFFA5D6A7)),
-                          ),
-                          child: Column(
-                            children: [
-                              row(
-                                context.loc.t('발행일시', '발행일시'),
-                                fmtDateTime(o.createdAt),
-                              ),
-                              divider(),
-                              row(
-                                context.loc.t('승인번호', '승인번호'),
-                                approvalNum,
-                                bold: true,
-                                valueColor: const Color(0xFF1B5E20),
-                              ),
-                              divider(),
-                              row(context.loc.t('용도', '용도'), cashReceiptType),
-                              divider(),
-                              row(
-                                context.loc.t('발행정보', '발행정보'),
-                                o.cashReceiptNum!,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        // 국세청 안내
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceGray,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                context.loc.t(
-                                  '현금영수증_승인번호는_국세청에서_n익일_13시_이후_확인됩니다',
-                                  '현금영수증 승인번호는 국세청에서\n익일 13시 이후 확인됩니다.',
-                                ),
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.textSecondary,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                context.loc.t(
-                                  '현금영수증_문의_126_1_1',
-                                  '현금영수증 문의: 126-1-1',
-                                ),
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.textSecondary,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                      ],
-                    )
-                  // 현금영수증 번호 미등록 안내
-                  : Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 20),
-                      child: Column(
-                        children: [
-                          const Icon(
-                            Icons.info_outline_rounded,
-                            color: AppColors.textHint,
-                            size: 40,
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            context.loc.t(
-                              '현금영수증_번호가_등록되지_않았습니다',
-                              '현금영수증 번호가 등록되지 않았습니다.',
-                            ),
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            context.loc.t(
-                              '마이페이지_현금영수증_번호_등록_후_n결제하시면_자동으로_발급됩니다',
-                              '마이페이지 → 현금영수증 번호 등록 후\n결제하시면 자동으로 발급됩니다.',
-                            ),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-                      ),
-                    ),
-            ),
-
-            // ── 닫기 버튼 ─────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: Text(
-                    context.loc.t('확인', '확인'),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-// ── 현금영수증 번호 등록/수정 다이얼로그 ──
-void _showCashReceiptDialog(BuildContext context, UserProvider userProvider) {
-  final ctrl = TextEditingController(
-    text: userProvider.user?.cashReceiptNum ?? '',
-  );
-  bool saving = false;
-  showDialog(
-    context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setSt) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            const Icon(
-              Icons.receipt_long_rounded,
-              color: AppColors.primary,
-              size: 20,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              context.loc.t('현금영수증_번호', '현금영수증 번호'),
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.loc.t(
-                '결제_시_자동으로_현금영수증_1854d3',
-                '결제 시 자동으로 현금영수증이 발행됩니다.\n전화번호 또는 사업자번호를 입력하세요.',
-              ),
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.grey,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: ctrl,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                hintText: context.loc.t(
-                  '010_0000_0000_또_36bbd1',
-                  '010-0000-0000 또는 사업자번호',
-                ),
-                prefixIcon: const Icon(Icons.phone_android_rounded, size: 18),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              context.loc.t(
-                '소득공제용__전화번호_n___f4833f',
-                '· 소득공제용: 전화번호\n· 지출증빙용: 사업자번호',
-              ),
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppColors.textSecondary,
-                height: 1.6,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(context.loc.t('취소', '취소')),
-          ),
-          if (userProvider.user?.cashReceiptNum?.isNotEmpty == true)
-            TextButton(
-              onPressed: saving
-                  ? null
-                  : () async {
-                      setSt(() => saving = true);
-                      await userProvider.updateUserProfile(cashReceiptNum: '');
-                      if (ctx.mounted) Navigator.pop(ctx);
-                    },
-              child: Text(
-                context.loc.t('삭제', '삭제'),
-                style: const TextStyle(color: AppColors.error),
-              ),
-            ),
-          ElevatedButton(
-            onPressed: saving
-                ? null
-                : () async {
-                    final num = ctrl.text.trim();
-                    if (num.isEmpty) {
-                      Navigator.pop(ctx);
-                      return;
-                    }
-                    setSt(() => saving = true);
-                    await userProvider.updateUserProfile(cashReceiptNum: num);
-                    if (ctx.mounted) {
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            context.loc.t(
-                              '현금영수증 번호가 저장되었습니다',
-                              '현금영수증 번호가 저장되었습니다',
-                            ),
-                          ),
-                          backgroundColor: AppColors.primary,
-                        ),
-                      );
-                    }
-                  },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-            ),
-            child: saving
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text(context.loc.t('저장', '저장')),
-          ),
-        ],
       ),
     ),
   );
@@ -5987,6 +5559,10 @@ class _MobileOrderCard extends StatelessWidget {
                       order.id,
                       OrderStatus.cancelled,
                     );
+                    final restoredToCart = _restoreCancelledGroupOrderToCart(
+                      btnCtx,
+                      order,
+                    );
                     if (btnCtx.mounted) {
                       ScaffoldMessenger.of(btnCtx).showSnackBar(
                         SnackBar(
@@ -5999,6 +5575,8 @@ class _MobileOrderCard extends StatelessWidget {
                                       '주문이 취소되었습니다',
                                       '주문이 취소되었습니다.',
                                     ),
+                              if (restoredToCart)
+                                '작성했던 단체주문서를 장바구니에 복구했습니다. 장바구니에서 수정 후 구매할 수 있습니다.',
                               if (cancellation.noRefundNotice != null)
                                 cancellation.noRefundNotice!,
                               if (cancellation.couponNotice != null)
@@ -7037,14 +6615,6 @@ class _MobileSettingsTab extends StatelessWidget {
                 context,
                 MaterialPageRoute(builder: (_) => const SizeProfileScreen()),
               ),
-            ),
-            _MobileSettingItem(
-              icon: Icons.receipt_long_rounded,
-              title: context.loc.t('현금영수증_번호', '현금영수증 번호'),
-              subtitle: user?.cashReceiptNum?.isNotEmpty == true
-                  ? user!.cashReceiptNum!
-                  : context.loc.t('미등록_결제_시_자동_발행', '미등록 — 결제 시 자동 발행'),
-              onTap: () => _showCashReceiptDialog(context, userProvider),
             ),
           ],
         ),
@@ -9893,12 +9463,6 @@ Future<void> _showUserOrderDetail(
                         '합계',
                         '${fmtPrice(o.totalAmount)}원',
                       ),
-                      if ((o.cashReceiptNum ?? '').isNotEmpty)
-                        detailRow(
-                          Icons.receipt_long_rounded,
-                          context.loc.t('현금영수증', '현금영수증'),
-                          o.cashReceiptNum!,
-                        ),
                       if ((o.memo ?? '').isNotEmpty)
                         detailRow(
                           Icons.notes_outlined,
