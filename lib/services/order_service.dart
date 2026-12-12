@@ -795,6 +795,7 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
     final normalizedStatus = switch (statusStr) {
       'pending_payment' => 'pendingPayment',
       'design_review' => 'designReview',
+      'production' => 'processing',
       _ => statusStr,
     };
     final status = OrderStatus.values.firstWhere(
@@ -1049,6 +1050,7 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
     final normalizedStatus = switch (statusStr) {
       'pending_payment' => 'pendingPayment',
       'design_review' => 'designReview',
+      'production' => 'processing',
       _ => statusStr,
     };
     final status = OrderStatus.values.firstWhere(
