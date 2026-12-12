@@ -3,7 +3,7 @@
 # Flutter SDK 설치 후 웹 빌드 실행
 set -e
 
-FLUTTER_VERSION="${FLUTTER_VERSION:-3.32.2}"
+FLUTTER_VERSION="${FLUTTER_VERSION:-3.38.0}"
 FLUTTER_DIR="$HOME/flutter"
 
 echo "=== Flutter $FLUTTER_VERSION 설치 시작 ==="
