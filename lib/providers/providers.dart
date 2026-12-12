@@ -1661,9 +1661,12 @@ class ProductProvider extends ChangeNotifier {
         product.middleCategory,
         product.subCategory,
       ].join(' ').toLowerCase().replaceAll(' ', '');
-      return label.contains('싱글렛a') ||
-          label.contains('singleta') ||
-          label.contains('a타입');
+      final isSinglet = label.contains('싱글렛') || label.contains('singlet');
+      final isAType =
+          label.contains('a타입') ||
+          label.contains('싱글렛a') ||
+          label.contains('singleta');
+      return isSinglet && isAType;
     }
     return product.category == category;
   }
