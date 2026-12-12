@@ -48,6 +48,8 @@ class _LoginScreenState extends State<LoginScreen>
           : const LoginScreen(adminOnly: true);
     }
     switch (widget.redirectPath) {
+      case '/products':
+        return const MainScreen(initialIndex: 1);
       case '/cart':
         return const MainScreen(initialIndex: 2);
       case '/mypage':
