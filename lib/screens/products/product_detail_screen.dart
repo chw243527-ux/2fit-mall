@@ -667,6 +667,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 대표 이미지·디자인 이미지·상품 기본정보와 구매바를 유지하고,
   /// 본문에는 확정 9개 섹션을 표시합니다.
   Widget _buildNineImageOnlyDetailLayout(ProductModel product, bool isAdmin) {
+    if (Responsive.of(context).isPc) {
+      return _buildPcNineImageDetailLayout(product, isAdmin);
+    }
     final r = Responsive.of(context);
     final designImages = _sectionImages['design'] ?? const <String>[];
     return wrapWithPopScope(
@@ -714,6 +717,112 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             Align(
               alignment: Alignment.bottomCenter,
               child: _buildBottomBar(product),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// PC에서는 대표 이미지·상품 정보를 2열로 배치하고, 확정 9개 섹션은
+  /// 읽기 좋은 단일 콘텐츠 폭으로 배치합니다. 모바일과 동일한 상품,
+  /// 옵션, 구매 위젯을 사용하므로 주문 기능과 정책은 공유됩니다.
+  Widget _buildPcNineImageDetailLayout(ProductModel product, bool isAdmin) {
+    final r = Responsive.of(context);
+    final designImages = _sectionImages['design'] ?? const <String>[];
+    return wrapWithPopScope(
+      context,
+      Scaffold(
+        backgroundColor: AppColors.surfaceGray,
+        body: CustomScrollView(
+          controller: _scrollCtrl,
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              backgroundColor: Colors.white,
+              foregroundColor: AppColors.primary,
+              elevation: 1,
+              title: const Text(
+                '상품 상세',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+              ),
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+                onPressed: () => goBackOrHome(context),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: kPcMaxWidth),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(32, 28, 32, 20),
+                    child: Card(
+                      margin: EdgeInsets.zero,
+                      elevation: 0,
+                      color: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: const BorderSide(color: AppColors.border),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 11,
+                              child: Column(
+                                children: [
+                                  _buildImageSlider(product),
+                                  const SizedBox(height: 14),
+                                  _buildThumbnailBar(product),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 40),
+                            Expanded(
+                              flex: 9,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _buildBasicInfo(product),
+                                  const SizedBox(height: 18),
+                                  _buildBottomBar(product),
+                                  if (designImages.isNotEmpty) ...[
+                                    const SizedBox(height: 18),
+                                    _buildVerticalDesignImages(
+                                      designImages,
+                                      isAdmin,
+                                      product,
+                                      displayScale: 0.9,
+                                      displayHeightScale: 1,
+                                      itemGap: 8,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 980),
+                  child: Container(
+                    color: Colors.white,
+                    margin: const EdgeInsets.only(bottom: 48),
+                    padding: EdgeInsets.symmetric(vertical: r.h(8)),
+                    child: _buildStructuredNineSectionDetail(),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
