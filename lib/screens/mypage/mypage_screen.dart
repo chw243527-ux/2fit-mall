@@ -6467,22 +6467,28 @@ class _MobileOrderCard extends StatelessWidget {
                 }
 
                 Widget buildRow(List<Widget> items) {
-                  final List<Widget> cells = [];
-                  for (int i = 0; i < items.length; i++) {
-                    if (i > 0) {
-                      cells.add(
-                        Container(
-                          width: 1,
-                          height: 58,
-                          color: Colors.grey[200],
-                        ),
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      const columns = 3;
+                      const gap = 1.0;
+                      final itemWidth =
+                          (constraints.maxWidth - gap * (columns - 1)) /
+                          columns;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: items
+                            .map(
+                              (item) => SizedBox(
+                                width: itemWidth,
+                                height: 60,
+                                child: item,
+                              ),
+                            )
+                            .toList(),
                       );
-                    }
-                    cells.add(
-                      Expanded(child: SizedBox(height: 58, child: items[i])),
-                    );
-                  }
-                  return Row(children: cells);
+                    },
+                  );
                 }
 
                 return Column(
