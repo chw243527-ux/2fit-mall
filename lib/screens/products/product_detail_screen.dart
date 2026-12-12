@@ -656,7 +656,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
-    // 상품명·카테고리 등에 슬리브리스가 명시된 상품만 네이티브 상세 화면을 사용합니다.
+    // 싱글렛 표기가 없는 상품은 요청한 네이티브 슬리브리스 상세 화면을 사용합니다.
     if (_isSleevelessNativeDetailProduct(product)) {
       return _buildNineImageOnlyDetailLayout(product, isAdmin);
     }
