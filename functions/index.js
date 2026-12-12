@@ -2729,6 +2729,45 @@ async function _claimExclusiveRenewalNotice(orderId, noticeKey) {
   });
   return claimed ? markerRef : null;
 }
+
+// 배송완료 후 7일이 지난 주문을 하루 한 번 자동 구매확정합니다.
+// 트랜잭션으로 재실행·중복 실행에도 한 번만 상태를 전환합니다.
+exports.autoConfirmDeliveredOrdersDaily = onSchedule({
+  schedule: 'every day 03:20',
+  timeZone: 'Asia/Seoul',
+}, async () => {
+  const snapshot = await db.collection('orders')
+    .where('status', '==', 'delivered')
+    .get();
+  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  let checked = 0;
+  let confirmed = 0;
+
+  for (const orderSnap of snapshot.docs) {
+    const data = orderSnap.data() || {};
+    const deliveredAt = _asDate(data.deliveredAt);
+    if (!deliveredAt || deliveredAt.getTime() > cutoff) continue;
+    checked++;
+
+    const changed = await db.runTransaction(async (tx) => {
+      const currentSnap = await tx.get(orderSnap.ref);
+      const current = currentSnap.data() || {};
+      if (current.status !== 'delivered') return false;
+      const currentDeliveredAt = _asDate(current.deliveredAt);
+      if (!currentDeliveredAt || currentDeliveredAt.getTime() > cutoff) return false;
+      tx.update(orderSnap.ref, {
+        status: 'purchaseConfirmed',
+        autoPurchaseConfirmedAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      return true;
+    });
+    if (changed) confirmed++;
+  }
+
+  console.log('autoConfirmDeliveredOrdersDaily completed', { checked, confirmed });
+});
+
 exports.sendExclusiveRenewalNoticesDaily = onSchedule({
   schedule: 'every day 09:00',
   timeZone: 'Asia/Seoul',

@@ -322,27 +322,37 @@ class CartProvider extends ChangeNotifier {
       quantity = quantity.clamp(0, optionStock - existingQty);
       if (quantity <= 0) return;
     }
-    // 단체주문/추가제작 아이템은 항상 새로 추가 (customOptions 다를 수 있음)
+    // 단체주문/추가제작도 동일한 주문서라면 기존 항목을 재사용합니다.
+    // 취소 주문 복구나 주문서 재진입 때 같은 주문서가 중복으로 쌓이지 않게 합니다.
     final isGroupOrder =
         customOptions != null &&
         (customOptions['orderType'] == 'group' ||
             customOptions['orderType'] == 'additional');
-    if (!isGroupOrder) {
-      final existingIndex = _items.indexWhere(
-        (item) =>
-            item.product.id == product.id &&
-            item.selectedSize == size &&
-            item.selectedColor == color &&
-            item.extraPrice == extraPrice &&
-            _canonicalOptions(item.customOptions) ==
-                _canonicalOptions(customOptions),
-      );
-      if (existingIndex >= 0) {
-        _items[existingIndex].quantity += quantity;
-        _persistCart();
-        notifyListeners();
-        return;
+    final groupOrderKey = customOptions?['groupOrderKey']?.toString();
+    final existingIndex = _items.indexWhere((item) {
+      if (item.product.id != product.id ||
+          item.selectedSize != size ||
+          item.selectedColor != color) {
+        return false;
       }
+      if (isGroupOrder && groupOrderKey != null && groupOrderKey.isNotEmpty) {
+        return item.customOptions?['groupOrderKey']?.toString() ==
+            groupOrderKey;
+      }
+      return item.extraPrice == extraPrice &&
+          _canonicalOptions(item.customOptions) ==
+              _canonicalOptions(customOptions);
+    });
+    if (existingIndex >= 0) {
+      if (isGroupOrder) {
+        // 명단이 포함된 주문서는 수량을 더하지 않고 원래 주문서 그대로 유지합니다.
+        _items[existingIndex].quantity = quantity;
+      } else {
+        _items[existingIndex].quantity += quantity;
+      }
+      _persistCart();
+      notifyListeners();
+      return;
     }
     _items.add(
       CartItem(
@@ -363,6 +373,36 @@ class CartProvider extends ChangeNotifier {
     if (options == null || options.isEmpty) return '';
     final keys = options.keys.map((key) => key.toString()).toList()..sort();
     return jsonEncode({for (final key in keys) key: options[key]});
+  }
+
+  /// 취소된 단체주문을 주문 당시 주문서와 동일하게 장바구니에 복구합니다.
+  /// 이미 같은 주문서가 있으면 addItem의 canonical 옵션 비교로 중복을 막습니다.
+  void restoreCancelledGroupOrder({
+    required OrderModel order,
+    required ProductModel product,
+  }) {
+    if (order.items.isEmpty) return;
+    final source = order.items.first;
+    final options = <String, dynamic>{
+      if (order.customOptions != null) ...order.customOptions!,
+      if (source.customOptions != null) ...source.customOptions!,
+      'orderType': 'group',
+    };
+    options.putIfAbsent('groupOrderKey', () {
+      final team = options['teamName']?.toString().trim().toLowerCase() ?? '';
+      final phone =
+          options['phone']?.toString().replaceAll(RegExp(r'[^0-9+]'), '') ?? '';
+      return '${product.id}|$team|$phone';
+    });
+    final extraPrice = (source.price - product.price).clamp(0, double.infinity);
+    addItem(
+      product,
+      source.size,
+      source.color,
+      quantity: source.quantity,
+      extraPrice: extraPrice.toDouble(),
+      customOptions: options,
+    );
   }
 
   void removeItem(String itemId) {
