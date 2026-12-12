@@ -3449,7 +3449,8 @@ class _HomeScreenState extends State<HomeScreen>
                   isMobile
                       ? 'assets/images/nextr_sportswear_marketing_banner_mobile_tight.webp'
                       : 'assets/images/nextr_sportswear_marketing_banner.png',
-                  fit: BoxFit.contain,
+                  // 첫 번째 배너와 동일한 모바일 외곽 프레임을 채웁니다.
+                  fit: BoxFit.fill,
                   width: double.infinity,
                   height: double.infinity,
                 ),
@@ -5337,16 +5338,16 @@ class _HomeScreenState extends State<HomeScreen>
         child: mobileImageUrl.startsWith('assets/')
             ? Image.asset(
                 mobileImageUrl,
-                // PC·모바일 원본 비율이 서로 다르므로 전체 이미지를
-                // 보존합니다. cover는 모바일에서 문구와 의류 가장자리를 자릅니다.
-                fit: BoxFit.contain,
+                // 모바일 배너는 공통 외곽 프레임을 사용하므로 원본 비율과
+                // 관계없이 모든 배너가 같은 높이·폭으로 표시되도록 채웁니다.
+                fit: BoxFit.fill,
                 alignment: Alignment.center,
                 width: double.infinity,
                 height: double.infinity,
               )
             : NetImage(
                 mobileImageUrl,
-                fit: BoxFit.contain,
+                fit: BoxFit.fill,
                 alignment: Alignment.center,
                 width: double.infinity,
                 height: double.infinity,
