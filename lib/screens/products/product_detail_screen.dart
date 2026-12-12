@@ -723,7 +723,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                     displayHeightScale: 1.08,
                     itemGap: 6,
                   ),
-                _buildStructuredNineSectionDetail(),
+                _buildNativeSleevelessDetail(product),
               ],
             ),
             Align(
@@ -925,7 +925,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                     color: Colors.white,
                     margin: const EdgeInsets.only(bottom: 48),
                     padding: EdgeInsets.symmetric(vertical: r.h(8)),
-                    child: _buildStructuredNineSectionDetail(),
+                    child: _buildNativeSleevelessDetail(product),
                   ),
                 ),
               ),
@@ -936,8 +936,469 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  /// 확정 9장 콘텐츠를 상품 상세 본문 안의 독립 섹션으로 렌더링합니다.
+  /// 첨부 시안의 내용을 이미지 한 장으로 붙이지 않고, 텍스트·도식·표·
+  /// 사진을 각각 쇼핑몰 위젯으로 조합한 슬리브리스 상세페이지입니다.
+  /// 각 도식 이미지는 원본의 작은 구성 요소만 사용하며, 제목·설명·순서와
+  /// 사이즈/관리 안내는 실제 HTML/Flutter 텍스트로 렌더링됩니다.
+  Widget _buildNativeSleevelessDetail(ProductModel product) {
+    final r = Responsive.of(context);
+    const patternImages = <String>[
+      'assets/images/nextr_sportswear_pattern_a_male_front.png',
+      'assets/images/nextr_sportswear_pattern_a_male_back.png',
+      'assets/images/nextr_sportswear_pattern_a_female_front.png',
+      'assets/images/nextr_sportswear_pattern_a_female_back.png',
+      'assets/images/nextr_sportswear_pattern_b_male_front.png',
+      'assets/images/nextr_sportswear_pattern_b_male_back.png',
+      'assets/images/nextr_sportswear_pattern_b_female_front.png',
+      'assets/images/nextr_sportswear_pattern_b_female_back.png',
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildSleevelessNativeIntro(r),
+        _buildSleevelessNativeSection(
+          title: '싱글렛 패턴',
+          englishTitle: 'SLEEVELESS PATTERN',
+          description: '앞면·뒷면과 남성·여성 공용 패턴을 비교해 원하는 핏을 선택하세요.',
+          child: _buildSleevelessPatternGrid(patternImages),
+        ),
+        _buildSleevelessNativeSection(
+          title: '봉제 마감',
+          englishTitle: 'SEWING FINISH',
+          description: '피부에 닿는 마감과 활동성을 확인하고 제작 방식을 선택하세요.',
+          child: _buildSleevelessFinishCards(),
+        ),
+        _buildSleevelessNativeSection(
+          title: '원단 무게',
+          englishTitle: 'FABRIC WEIGHT',
+          description: '원단 중량에 따라 비침, 질감, 통기성과 착용감이 달라집니다.',
+          child: _buildSleevelessFabricCards(),
+        ),
+        _buildSleevelessNativeSection(
+          title: '정확한 색상 변경을 위한 안내',
+          englishTitle: 'COLOR GUIDE',
+          description: '상담 시 원하는 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
+          child: _buildSleevelessColorGuide(product),
+        ),
+        _buildSleevelessNativeSection(
+          title: '사이즈 측정표',
+          englishTitle: 'SIZE CHART',
+          description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
+          child: _buildSection6SizeChart(product),
+        ),
+        _buildSleevelessNativeSection(
+          title: '제품을 오래 입기 위한 세탁 안내',
+          englishTitle: 'WASHING & CARE',
+          description: '케어라벨을 우선 확인하고 아래 방법으로 관리해 주세요.',
+          child: _buildSleevelessCareGuide(),
+        ),
+        _buildSleevelessNativeSection(
+          title: '판매처 및 이용 안내',
+          englishTitle: 'NOTICE',
+          description: '배송, 교환·반품 및 제작 상품 이용 전 안내입니다.',
+          child: _buildSleevelessSellerNotice(),
+        ),
+        _buildSleevelessNativeSection(
+          title: '고객센터',
+          englishTitle: 'CUSTOMER CARE',
+          description: '상품 문의와 주문 상담이 필요하면 고객센터로 연락해 주세요.',
+          child: _buildSleevelessCustomerCenter(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSleevelessNativeIntro(Responsive r) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(r.w(20), r.h(22), r.w(20), r.h(20)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'FABRIC & CONSTRUCTION · 05',
+            style: TextStyle(
+              color: AppColors.accent,
+              fontSize: r.sp(10),
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.7,
+            ),
+          ),
+          SizedBox(height: r.h(8)),
+          Text(
+            '슬리브리스 제작사양안내',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: r.sp(25),
+              fontWeight: FontWeight.w900,
+              height: 1.15,
+              letterSpacing: -1,
+            ),
+          ),
+          SizedBox(height: r.h(10)),
+          Text(
+            '슬리브리스 패턴과 원단·봉제 마감을 확인하고\n원하는 제작 사양을 선택해 보세요.',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: r.sp(13),
+              height: 1.65,
+            ),
+          ),
+          SizedBox(height: r.h(18)),
+          const Divider(height: 1, color: AppColors.border),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSleevelessNativeSection({
+    required String title,
+    required String englishTitle,
+    required String description,
+    required Widget child,
+  }) {
+    final r = Responsive.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(r.w(20), r.h(24), r.w(20), r.h(30)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildSportswearSectionHeader(
+            title,
+            englishTitle,
+            description: description,
+          ),
+          SizedBox(height: r.h(18)),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSleevelessPatternGrid(List<String> assets) {
+    final r = Responsive.of(context);
+    return Column(
+      children: [
+        _buildSleevelessPatternGroup('A TYPE', assets.take(4).toList()),
+        SizedBox(height: r.h(18)),
+        _buildSleevelessPatternGroup('B TYPE', assets.skip(4).toList()),
+      ],
+    );
+  }
+
+  Widget _buildSleevelessPatternGroup(String label, List<String> assets) {
+    final r = Responsive.of(context);
+    return Column(
+      children: [
+        Row(
+          children: [
+            const Expanded(child: Divider(color: AppColors.border)),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: r.w(10)),
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: r.w(16),
+                  vertical: r.h(6),
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.accent,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: r.sp(11),
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ),
+            const Expanded(child: Divider(color: AppColors.border)),
+          ],
+        ),
+        SizedBox(height: r.h(10)),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: assets.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: r.w(8),
+            mainAxisSpacing: r.h(8),
+            childAspectRatio: 1.18,
+          ),
+          itemBuilder: (_, index) => _buildSportswearImage(assets[index]),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSleevelessFinishCards() {
+    return _buildSleevelessImageTextCards([
+      (
+        '심리스 봉제',
+        '봉제선 자극을 줄이고 안쪽 본딩으로 깔끔하게 마감합니다.',
+        'assets/images/nextr_sportswear_seamless_finish.png',
+      ),
+      (
+        '일반 봉제',
+        '안정적인 봉제선으로 형태를 잡고 내구성을 높입니다.',
+        'assets/images/nextr_sportswear_standard_finish.png',
+      ),
+    ]);
+  }
+
+  Widget _buildSleevelessFabricCards() {
+    return _buildSleevelessImageTextCards([
+      (
+        '80g · 경량 원단',
+        '가볍고 산뜻한 착용감으로 빠른 움직임에 적합합니다.',
+        'assets/images/nextr_sportswear_fabric_80g.png',
+      ),
+      (
+        '90g · 밸런스 원단',
+        '가벼움과 형태 안정성을 균형 있게 갖췄습니다.',
+        'assets/images/nextr_sportswear_fabric_90g.png',
+      ),
+    ]);
+  }
+
+  Widget _buildSleevelessImageTextCards(List<(String, String, String)> items) {
+    final r = Responsive.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gap = r.w(10);
+        final width = (constraints.maxWidth - gap) / 2;
+        return Wrap(
+          spacing: gap,
+          runSpacing: r.h(12),
+          children: items.map((item) {
+            return SizedBox(
+              width: width,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF8FBFB),
+                  border: Border(
+                    left: BorderSide(color: AppColors.accent, width: 3),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSportswearImage(item.$3, height: width * .72),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        r.w(10),
+                        r.h(10),
+                        r.w(10),
+                        r.h(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.$1,
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: r.sp(14),
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          SizedBox(height: r.h(6)),
+                          Text(
+                            item.$2,
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: r.sp(11),
+                              height: 1.55,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+
+  Widget _buildSleevelessColorGuide(ProductModel product) {
+    final r = Responsive.of(context);
+    final colors = product.colors.isEmpty
+        ? const ['블랙', '화이트', '네이비', '원하는 색상 상담']
+        : product.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(r.w(14)),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF7F8),
+            border: Border.all(color: AppColors.accent.withValues(alpha: .35)),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            '색상 변경 요청 시 색상명, 참고 이미지 또는 HEX 코드를 함께 보내 주세요. 모니터와 원단에 따라 색상 차이가 발생할 수 있습니다.',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: r.sp(12),
+              height: 1.6,
+            ),
+          ),
+        ),
+        SizedBox(height: r.h(14)),
+        Wrap(
+          spacing: r.w(8),
+          runSpacing: r.h(8),
+          children: colors
+              .map(
+                (color) => Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: r.w(12),
+                    vertical: r.h(9),
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF4F8F8),
+                    border: Border.all(
+                      color: AppColors.accent.withValues(alpha: .35),
+                    ),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    color,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: r.sp(12),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSleevelessCareGuide() {
+    return _buildSleevelessBulletRows([
+      '찬물에 뒤집어 단독 세탁해 주세요.',
+      '표백제와 강한 마찰, 고온 건조를 피해주세요.',
+      '그늘에 자연 건조하고 케어라벨을 우선 확인해 주세요.',
+      '프린트·전사 부위는 다림질을 피해 주세요.',
+    ]);
+  }
+
+  Widget _buildSleevelessSellerNotice() {
+    return _buildSleevelessBulletRows([
+      '제작 상품은 상담 및 제작 진행 후 단순 변심에 의한 취소가 제한될 수 있습니다.',
+      '배송 일정은 주문 수량과 제작 사양 확인 후 안내합니다.',
+      '교환·반품은 상품 상태와 주문 유형에 따라 상담 후 진행됩니다.',
+      '색상은 화면 설정과 원단 생산 시기에 따라 차이가 있을 수 있습니다.',
+    ]);
+  }
+
+  Widget _buildSleevelessCustomerCenter() {
+    final r = Responsive.of(context);
+    return Container(
+      padding: EdgeInsets.all(r.w(16)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFA),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'NEXTR 고객센터',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: r.sp(16),
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          SizedBox(height: r.h(10)),
+          Text(
+            '상품·단체주문·색상 변경 상담',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: r.sp(12),
+            ),
+          ),
+          SizedBox(height: r.h(6)),
+          Text(
+            '평일 10:00–17:00 · 점심 12:00–13:00',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: r.sp(12),
+            ),
+          ),
+          SizedBox(height: r.h(6)),
+          Text(
+            '채널톡 또는 상품 상세의 상담 버튼을 이용해 주세요.',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: r.sp(12),
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSleevelessBulletRows(List<String> rows) {
+    final r = Responsive.of(context);
+    return Column(
+      children: rows
+          .asMap()
+          .entries
+          .map(
+            (entry) => Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(vertical: r.h(11)),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: AppColors.border)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    (entry.key + 1).toString().padLeft(2, '0'),
+                    style: TextStyle(
+                      color: AppColors.accent,
+                      fontSize: r.sp(10),
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  SizedBox(width: r.w(10)),
+                  Expanded(
+                    child: Text(
+                      entry.value,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: r.sp(12),
+                        height: 1.6,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  // ignore: unused_element
+  /// 기존 관리자 고정 이미지 미리보기와의 호환을 위해 남겨둔 레거시 렌더러입니다.
   /// 원본 이미지의 문구·사진·도식은 변경하지 않고 반응형 폭만 조정합니다.
+  // ignore: unused_element
   Widget _buildStructuredNineSectionDetail() {
     final r = Responsive.of(context);
     const sectionKeys = <String>[
@@ -1131,7 +1592,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                           KeyedSubtree(child: _buildBasicInfo(product)),
                           // 상품 목록에서 진입하는 모든 상품은 상품 기본정보
                           // 아래에 확정 상세 이미지 9장만 표시합니다.
-                          _buildStructuredNineSectionDetail(),
+                          _buildNativeSleevelessDetail(product),
                           SizedBox(height: r.h(112)),
                         ],
                       ),
