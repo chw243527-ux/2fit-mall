@@ -44,6 +44,7 @@ class NextrPaymentLinkService {
     required String customerName,
     required String customerPhone,
     required String deliveryAddress,
+    String? orderId,
     String memo = '',
     int? finalAmount,
     String? inquiryId,
@@ -58,6 +59,7 @@ class NextrPaymentLinkService {
     if (finalAmount != null) 'finalAmount': finalAmount,
     if (inquiryId != null) 'inquiryId': inquiryId,
     if (groupOrderNumber != null) 'groupOrderNumber': groupOrderNumber,
+    if (orderId != null && orderId.isNotEmpty) 'orderId': orderId,
   }, admin: true);
   static Future<List<Map<String, dynamic>>> list() async =>
       ((await _post('listNextrGroupPaymentLinks', {}, admin: true))['links']
@@ -73,6 +75,12 @@ class NextrPaymentLinkService {
   static Future<void> confirmBankTransfer(String orderId) async {
     await _post('confirmBankTransferOrder', {'orderId': orderId}, admin: true);
   }
+
+  static Future<Map<String, dynamic>> prepareConsultationPayment(
+    String orderId,
+  ) => _post('prepareNextrConsultationPayment', {
+    'orderId': orderId,
+  }, signedIn: true);
 
   static Future<List<Map<String, dynamic>>> searchMembers(String query) async =>
       ((await _post('searchNextrOrderMembers', {

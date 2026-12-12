@@ -32,6 +32,8 @@ import '../../services/in_app_update_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../services/fcm_service.dart';
 import '../../services/secure_checkout_service.dart';
+import '../../services/nextr_payment_link_service.dart';
+import '../../services/payment_service.dart';
 import '../../widgets/address_search_widget.dart';
 import 'size_profile_screen.dart';
 import '../../utils/navigation_helper.dart';
@@ -1916,6 +1918,54 @@ class _PcOrderHistoryTabState extends State<_PcOrderHistoryTab> {
 const double _singletConsultationUnitPrice = 49000;
 const double _roundTeeConsultationUnitPrice = 30000;
 const int _consultationMinimumQuantity = 5;
+final Set<String> _consultationPaymentInFlight = <String>{};
+
+String _formatConsultationPaymentAmount(double amount) {
+  return amount.round().toString().replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => ',',
+  );
+}
+
+Future<void> _openConsultationPayment(
+  BuildContext context,
+  OrderModel order,
+) async {
+  if (!_consultationPaymentInFlight.add(order.id)) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('결제창을 준비 중입니다. 잠시만 기다려 주세요.')),
+      );
+    }
+    return;
+  }
+  try {
+    final data = await NextrPaymentLinkService.prepareConsultationPayment(
+      order.id,
+    );
+    if (!context.mounted) return;
+    Navigator.of(context).pushNamed(
+      '/payment/checkout',
+      arguments: PaymentCheckoutArgs(
+        orderId: data['orderId']?.toString() ?? order.id,
+        orderName: data['orderName']?.toString() ?? '상담 주문',
+        amount: (data['amount'] as num?)?.toInt() ?? order.totalAmount.round(),
+        customerName: order.userName,
+        customerEmail: order.userEmail,
+        customerPhone: order.userPhone,
+        deliveryAddress: order.userAddress,
+        selectedPayment: '카드 결제',
+      ),
+    );
+  } catch (error) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+    );
+  } finally {
+    _consultationPaymentInFlight.remove(order.id);
+  }
+}
 
 String _consultationProductLabel(OrderModel order) {
   final values = <String>[
@@ -2913,30 +2963,15 @@ class _PcOrderCard extends StatelessWidget {
                   ),
                 );
 
-                if (order.isPaymentPending &&
-                    (order.paymentLinkUrl?.isNotEmpty ?? false)) {
+                if (order.isConsultationCompleted && order.isPaymentPending) {
                   btns.add(
                     _ActionBtn(
                       icon: Icons.credit_card_rounded,
-                      label: '카드 결제하기',
+                      label:
+                          '결제하기\n${_formatConsultationPaymentAmount(order.totalAmount)}원',
                       color: AppColors.primary,
                       prominent: true,
-                      onTap: () async {
-                        final url = Uri.tryParse(order.paymentLinkUrl!);
-                        if (url == null ||
-                            !await launchUrl(
-                              url,
-                              mode: LaunchMode.externalApplication,
-                            )) {
-                          if (btnCtx.mounted) {
-                            ScaffoldMessenger.of(btnCtx).showSnackBar(
-                              const SnackBar(
-                                content: Text('결제링크를 열 수 없습니다. 판매자에게 문의해 주세요.'),
-                              ),
-                            );
-                          }
-                        }
-                      },
+                      onTap: () => _openConsultationPayment(btnCtx, order),
                     ),
                   );
                 }
@@ -2989,20 +3024,6 @@ class _PcOrderCard extends StatelessWidget {
                   ),
                 );
 
-                if (order.isPaymentPending &&
-                    order.paymentLinkUrl?.isNotEmpty == true) {
-                  btns.add(
-                    _ActionBtn(
-                      icon: Icons.payment_rounded,
-                      label: '카드 결제하기',
-                      color: AppColors.primary,
-                      onTap: () => launchUrl(
-                        Uri.parse(order.paymentLinkUrl!),
-                        mode: LaunchMode.platformDefault,
-                      ),
-                    ),
-                  );
-                }
                 if (canCancel) {
                   btns.add(
                     _ActionBtn(
@@ -6215,30 +6236,15 @@ class _MobileOrderCard extends StatelessWidget {
                   );
                 }
 
-                if (order.isPaymentPending &&
-                    (order.paymentLinkUrl?.isNotEmpty ?? false)) {
+                if (order.isConsultationCompleted && order.isPaymentPending) {
                   row1.add(
                     _ActionBtn(
                       icon: Icons.credit_card_rounded,
-                      label: '카드 결제하기',
+                      label:
+                          '결제하기\n${_formatConsultationPaymentAmount(order.totalAmount)}원',
                       color: AppColors.primary,
                       prominent: true,
-                      onTap: () async {
-                        final url = Uri.tryParse(order.paymentLinkUrl!);
-                        if (url == null ||
-                            !await launchUrl(
-                              url,
-                              mode: LaunchMode.externalApplication,
-                            )) {
-                          if (btnCtx.mounted) {
-                            ScaffoldMessenger.of(btnCtx).showSnackBar(
-                              const SnackBar(
-                                content: Text('결제링크를 열 수 없습니다. 판매자에게 문의해 주세요.'),
-                              ),
-                            );
-                          }
-                        }
-                      },
+                      onTap: () => _openConsultationPayment(btnCtx, order),
                     ),
                   );
                 }
@@ -6281,20 +6287,6 @@ class _MobileOrderCard extends StatelessWidget {
                     ),
                   );
                   // 주문취소
-                  if (order.isPaymentPending &&
-                      order.paymentLinkUrl?.isNotEmpty == true) {
-                    row1.add(
-                      _ActionBtn(
-                        icon: Icons.payment_rounded,
-                        label: '카드 결제하기',
-                        color: AppColors.primary,
-                        onTap: () => launchUrl(
-                          Uri.parse(order.paymentLinkUrl!),
-                          mode: LaunchMode.platformDefault,
-                        ),
-                      ),
-                    );
-                  }
                   if (canCancel) {
                     row1.add(
                       _ActionBtn(

@@ -3,6 +3,7 @@ import '../../widgets/net_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:convert';
+import 'dart:math';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -2454,16 +2455,29 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   /// 싱글렛·라운드티 단체주문은 쇼핑몰 내부 주문서 대신 카카오채널에서
   /// 수량·디자인·제작 가능 여부를 상담합니다.
+  String _createGroupInquiryOrderNumber() {
+    final now = DateTime.now();
+    final date =
+        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final random = Random.secure();
+    final suffix = List.generate(
+      6,
+      (_) => alphabet[random.nextInt(alphabet.length)],
+    ).join();
+    return 'GO-$date-$suffix';
+  }
+
   Future<void> _openKakaoChannelInquiry(
     ProductModel product, {
     required int quantity,
   }) async {
     const channelUrl = 'https://pf.kakao.com/_MQxjXX/chat';
-    final productCode = product.productCode.isEmpty ? '-' : product.productCode;
+    final orderNumber = _createGroupInquiryOrderNumber();
     final message = [
       'NEXTR 단체주문 문의',
       '상품명: ${product.name}',
-      '상품번호: $productCode',
+      '주문번호: $orderNumber',
       '주문 수량: $quantity장',
       '',
       '주문 수량, 팀명, 로고 파일, 디자인 참고이미지 앞면·뒷면을 함께 보내 주세요.',
