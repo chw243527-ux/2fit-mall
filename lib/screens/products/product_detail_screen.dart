@@ -295,6 +295,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   final GlobalKey _keyNotice = GlobalKey();
   final GlobalKey _keyWashing = GlobalKey();
   final GlobalKey _keyDesign = GlobalKey(); // 디자인 이미지 섹션 스크롤 대상
+  final Map<String, GlobalKey> _pcDetailSectionKeys = {};
+
+  Future<void> _scrollToPcSection(String key) async {
+    final target = _pcDetailSectionKeys[key]?.currentContext;
+    if (target == null) return;
+    await Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutCubic,
+      alignment: 0.08,
+    );
+  }
 
   // ── 로컬 섹션 이미지 캐시 (관리자 업로드 시 즉시 반영) ──
   late Map<String, List<String>> _sectionImages;
@@ -727,6 +739,90 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// PC에서는 대표 이미지·상품 정보를 2열로 배치하고, 확정 9개 섹션은
   /// 읽기 좋은 단일 콘텐츠 폭으로 배치합니다. 모바일과 동일한 상품,
   /// 옵션, 구매 위젯을 사용하므로 주문 기능과 정책은 공유됩니다.
+  Widget _buildPcBreadcrumb(ProductModel product) {
+    final labels = [
+      if (product.category.trim().isNotEmpty) product.category,
+      if (product.middleCategory.trim().isNotEmpty) product.middleCategory,
+      if (product.subCategory.trim().isNotEmpty) product.subCategory,
+    ];
+    return Row(
+      children: [
+        const Icon(
+          Icons.home_outlined,
+          size: 16,
+          color: AppColors.textSecondary,
+        ),
+        const SizedBox(width: 6),
+        const Text(
+          '홈',
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        ),
+        for (final label in labels) ...[
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 7),
+            child: Icon(Icons.chevron_right, size: 16, color: AppColors.border),
+          ),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildPcSectionToc() {
+    const keys = <String>[
+      'pattern_guide',
+      'custom_process',
+      'fabric_guide',
+      'quick_spec_guide',
+      'color_guide',
+      'size_guide',
+      'washing_guide',
+      'seller_notice',
+      'customer_center',
+    ];
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: const Color(0xfffafafa),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text(
+              '상품 상세 목차',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            ),
+            for (var i = 0; i < keys.length; i++)
+              ActionChip(
+                label: Text(
+                  '${i + 1}. ${_sportswearSectionTitles[keys[i]] ?? keys[i]}',
+                  style: const TextStyle(fontSize: 12),
+                ),
+                onPressed: () => _scrollToPcSection(keys[i]),
+                backgroundColor: Colors.white,
+                side: const BorderSide(color: AppColors.border),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildPcNineImageDetailLayout(ProductModel product, bool isAdmin) {
     final r = Responsive.of(context);
     final designImages = _sectionImages['design'] ?? const <String>[];
@@ -757,55 +853,65 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                   constraints: const BoxConstraints(maxWidth: kPcMaxWidth),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(32, 28, 32, 20),
-                    child: Card(
-                      margin: EdgeInsets.zero,
-                      elevation: 0,
-                      color: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: const BorderSide(color: AppColors.border),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(28),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              flex: 11,
-                              child: Column(
-                                children: [
-                                  _buildImageSlider(product),
-                                  const SizedBox(height: 14),
-                                  _buildThumbnailBar(product),
-                                ],
-                              ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildPcBreadcrumb(product),
+                        const SizedBox(height: 14),
+                        _buildPcSectionToc(),
+                        const SizedBox(height: 18),
+                        Card(
+                          margin: EdgeInsets.zero,
+                          elevation: 0,
+                          color: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            side: const BorderSide(color: AppColors.border),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(28),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  flex: 11,
+                                  child: Column(
+                                    children: [
+                                      _buildImageSlider(product),
+                                      const SizedBox(height: 14),
+                                      _buildThumbnailBar(product),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 40),
+                                Expanded(
+                                  flex: 9,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      _buildBasicInfo(product),
+                                      const SizedBox(height: 18),
+                                      _buildBottomBar(product),
+                                      if (designImages.isNotEmpty) ...[
+                                        const SizedBox(height: 18),
+                                        _buildVerticalDesignImages(
+                                          designImages,
+                                          isAdmin,
+                                          product,
+                                          displayScale: 0.9,
+                                          displayHeightScale: 1,
+                                          itemGap: 8,
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 40),
-                            Expanded(
-                              flex: 9,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  _buildBasicInfo(product),
-                                  const SizedBox(height: 18),
-                                  _buildBottomBar(product),
-                                  if (designImages.isNotEmpty) ...[
-                                    const SizedBox(height: 18),
-                                    _buildVerticalDesignImages(
-                                      designImages,
-                                      isAdmin,
-                                      product,
-                                      displayScale: 0.9,
-                                      displayHeightScale: 1,
-                                      itemGap: 8,
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
                 ),
@@ -907,17 +1013,32 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < sections.length; i++)
-                    RepaintBoundary(
-                      key: ValueKey('fixed-detail-section-$i'),
-                      child: Semantics(
-                        container: true,
-                        label: '상품 상세 섹션 ${i + 1}',
-                        child: Container(
-                          color: Colors.white,
-                          margin: EdgeInsets.only(bottom: r.h(8)),
-                          child: _buildManagedDetailSection(sections[i], r),
-                        ),
-                      ),
+                    Builder(
+                      builder: (context) {
+                        final sectionKey = sections[i]['key'] as String;
+                        final anchor = _pcDetailSectionKeys.putIfAbsent(
+                          sectionKey,
+                          GlobalKey.new,
+                        );
+                        return KeyedSubtree(
+                          key: anchor,
+                          child: RepaintBoundary(
+                            key: ValueKey('fixed-detail-section-$i'),
+                            child: Semantics(
+                              container: true,
+                              label: '상품 상세 섹션 ${i + 1}',
+                              child: Container(
+                                color: Colors.white,
+                                margin: EdgeInsets.only(bottom: r.h(8)),
+                                child: _buildManagedDetailSection(
+                                  sections[i],
+                                  r,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                 ],
               ),
