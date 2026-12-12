@@ -9083,13 +9083,20 @@ Future<void> _showUserOrderDetail(
       'printTypeLabel': '인쇄 옵션',
       'printMethod': '인쇄 방법',
       'teamName': '단체명',
+      'productCategory': '운동 종목',
+      'middleCategory': '상품 종류',
+      'subCategory': '세부 옵션',
+      'orderType': '주문 방식',
+      'consultationQuantity': '주문 수량',
+      'consultationUnitPrice': '장당 금액',
+      'totalCount': '주문 수량',
       'mainColor': '색상',
       'mainColorName': '색상',
       'selectedColor': '색상',
       'selectedColorValue': '색상',
-      'fabric': '원단 종류',
-      'fabricName': '원단 종류',
-      'fabricType': '원단 종류',
+      'fabric': '원단',
+      'fabricName': '원단',
+      'fabricType': '원단',
       'weight': '원단 무게',
       'fabricWeight': '원단 무게',
       'maleLength': '남성 하의 기장',
@@ -9125,11 +9132,6 @@ Future<void> _showUserOrderDetail(
       'managerName',
       'phone',
       'phoneNumber',
-      'totalCount',
-      'orderType',
-      'productCategory',
-      'middleCategory',
-      'subCategory',
       'mainColorCode',
       'mainColorHex',
       'waistbandColorHex',
@@ -9139,6 +9141,24 @@ Future<void> _showUserOrderDetail(
     };
     final labels = <String>[];
     final displayedLabels = <String>{};
+    String buyerValue(String key, String raw) {
+      final normalized = raw.trim().toLowerCase();
+      if (key == 'orderType') {
+        if (normalized == 'group') return '단체 주문';
+        if (normalized == 'additional') return '추가 제작';
+        if (normalized == 'individual') return '개인 주문';
+      }
+      if (key == 'seamless') {
+        if (normalized == 'selected' || normalized == 'true') return '선택';
+        if (normalized == 'unselected' || normalized == 'false') return '미선택';
+      }
+      if (key == 'gender') {
+        if (normalized == 'female' || raw == '여') return '여성';
+        if (normalized == 'male' || raw == '남') return '남성';
+      }
+      return raw;
+    }
+
     for (final entry in options.entries) {
       if (hidden.contains(entry.key)) continue;
       final value = entry.value;
@@ -9154,7 +9174,8 @@ Future<void> _showUserOrderDetail(
         final raw = value.toString();
         final isExtra =
             entry.key == 'fabricExtra' || entry.key == 'waistbandExtra';
-        final displayValue = isExtra ? '${raw}원' : raw;
+        final readable = buyerValue(entry.key, raw);
+        final displayValue = isExtra ? '${readable}원' : readable;
         final formatted = '$label: $displayValue';
         if (displayedLabels.add(formatted)) labels.add(formatted);
       }
