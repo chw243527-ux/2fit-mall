@@ -1647,13 +1647,37 @@ class ProductProvider extends ChangeNotifier {
   /// 판매 수 집계 로드 완료 여부 (홈화면 베스트 섹션 로딩 표시용)
   bool get salesCountsLoaded => _salesCountsLoaded;
 
+  /// 상품목록·카테고리 화면에서 공통으로 사용하는 대분류 일치 규칙입니다.
+  /// 싱글렛 A는 서로 다른 대분류 아래에 등록될 수 있으므로 이름과
+  /// 중·소분류까지 함께 검사하고, 그 외 카테고리는 대분류를 정확히 비교합니다.
+  static bool matchesCatalogCategory(ProductModel product, String category) {
+    final requested = category.trim().toLowerCase().replaceAll(' ', '');
+    if (requested.contains('싱글렛a') ||
+        requested.contains('singleta') ||
+        requested.contains('a타입')) {
+      final label = [
+        product.name,
+        product.category,
+        product.middleCategory,
+        product.subCategory,
+      ].join(' ').toLowerCase().replaceAll(' ', '');
+      return label.contains('싱글렛a') ||
+          label.contains('singleta') ||
+          label.contains('a타입');
+    }
+    return product.category == category;
+  }
+
+  int salesCountFor(ProductModel product) =>
+      _salesCountMap[product.id] ?? product.salesCount;
+
   /// 취소·환불 제외 실구매 기준 판매량 상위 상품 (salesCount > 0 인 것만)
   /// - 집계 로드 전(_salesCountsLoaded=false)이면 빈 리스트 반환 → 섹션 숨김
   /// - 로드 후 실구매 이력 없으면 빈 리스트 → 섹션 숨김
   List<ProductModel> get bestProducts {
     if (!_salesCountsLoaded) return [];
     final withSales =
-        _products
+        allActiveProducts
             .where(
               (p) =>
                   p.isActive &&
@@ -1666,8 +1690,8 @@ class ProductProvider extends ChangeNotifier {
             )
             .toList()
           ..sort((a, b) {
-            final sa = _salesCountMap[a.id] ?? a.salesCount;
-            final sb = _salesCountMap[b.id] ?? b.salesCount;
+            final sa = salesCountFor(a);
+            final sb = salesCountFor(b);
             return sb.compareTo(sa);
           });
     return withSales.take(10).toList();
@@ -1723,7 +1747,7 @@ class ProductProvider extends ChangeNotifier {
     if (category == '단체주문') {
       return products.where((p) => p.isGroupOnly).toList();
     }
-    return products.where((p) => p.category == category).toList();
+    return products.where((p) => matchesCatalogCategory(p, category)).toList();
   }
 
   /// 단체주문 전용 상품을 Firestore에서 직접 로드

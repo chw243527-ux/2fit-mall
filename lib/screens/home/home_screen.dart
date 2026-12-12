@@ -1520,16 +1520,18 @@ class _HomeScreenState extends State<HomeScreen>
                     else if (b.imageUrl.startsWith('assets/'))
                       Image.asset(
                         b.imageUrl,
-                        // 배너별 원본 비율이 다르므로 cover로 확대해
-                        // 가장자리 문구와 제품 이미지를 자르지 않습니다.
-                        fit: BoxFit.contain,
+                        // PC 배너는 원본 비율이 서로 달라도 동일한 16:9
+                        // 외곽 프레임을 사용합니다. contain을 사용하면
+                        // 1번처럼 가로로 긴 원본만 작아 보이므로 전체
+                        // 콘텐츠를 보존하며 프레임을 균일하게 채웁니다.
+                        fit: BoxFit.fill,
                         width: double.infinity,
                         height: double.infinity,
                       )
                     else if (b.imageUrl.isNotEmpty)
                       NetImage(
                         b.imageUrl,
-                        fit: BoxFit.contain,
+                        fit: BoxFit.fill,
                         width: double.infinity,
                         height: double.infinity,
                       )
@@ -1593,7 +1595,8 @@ class _HomeScreenState extends State<HomeScreen>
             color: Colors.white,
             child: Image.asset(
               'assets/images/nextr_sportswear_marketing_banner.png',
-              fit: BoxFit.contain,
+              // 로컬 PC 배너도 Firestore 배너와 동일한 외곽 크기로 채웁니다.
+              fit: BoxFit.fill,
               width: double.infinity,
               height: double.infinity,
             ),
@@ -5228,6 +5231,16 @@ class _HomeScreenState extends State<HomeScreen>
       action == 7;
 
   void _openBannerAction(int action, {String? bannerId}) {
+    // 관리자에서 배너 순서를 변경해도 두 번째 기본 배너는
+    // 항상 슬리브리스 상품목록으로 연결합니다.
+    if (bannerId == 'tank_collection_2026' || bannerId == 'banner_2') {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const ProductListScreen(searchQuery: '슬리브리스'),
+        ),
+      );
+      return;
+    }
     if (action == 0) {
       Navigator.of(
         context,

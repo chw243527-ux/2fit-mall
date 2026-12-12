@@ -223,12 +223,18 @@ class _ProductListScreenState extends State<ProductListScreen> {
     if (_onlyNew) {
       list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     } else if (_onlyBest) {
-      final totalSales = list.fold(0, (s, p) => s + p.salesCount);
+      final productProvider = context.read<ProductProvider>();
+      final totalSales = list.fold(
+        0,
+        (s, p) => s + productProvider.salesCountFor(p),
+      );
       if (totalSales == 0) {
         list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       } else {
         list.sort((a, b) {
-          final cmp = b.salesCount.compareTo(a.salesCount);
+          final cmp = productProvider
+              .salesCountFor(b)
+              .compareTo(productProvider.salesCountFor(a));
           if (cmp != 0) return cmp;
           return b.createdAt.compareTo(a.createdAt); // 동점이면 최신순
         });
