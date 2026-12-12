@@ -2012,7 +2012,7 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
         return;
       }
       // 결제완료 후 디자인 수정 단계까지는 제작 전이므로 고객 취소를 허용합니다.
-      // 상담완료는 제작 시작 상태이므로 별도로 차단합니다.
+      // 기타 단체주문은 상담완료부터, 싱글렛·라운드티는 제작 진행중부터 차단합니다.
       const consultationStatus = order.customOptions?.consultationStatus;
       const cancellableStatuses = ['pending', 'confirmed', 'design_review'];
       const isConsultationProductOrder = Array.isArray(order.items) && order.items.some((item) => {
@@ -2021,9 +2021,13 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
         return category.includes('싱글렛') || category.includes('라운드티') ||
           name.includes('싱글렛') || name.includes('라운드티');
       });
+      const consultationCompletedForOtherProduct =
+        !isConsultationProductOrder && consultationStatus === 'completed';
+      const consultationProductInProduction =
+        isConsultationProductOrder && ['processing', 'production'].includes(String(order.status));
       if (!cancellableStatuses.includes(order.status) ||
-          consultationStatus === 'completed' ||
-          (isConsultationProductOrder && order.paymentStatus === 'paid')) {
+          consultationCompletedForOtherProduct ||
+          consultationProductInProduction) {
         res.status(409).json({ error: 'This order can no longer be cancelled' });
         return;
       }
