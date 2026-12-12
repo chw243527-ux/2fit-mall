@@ -4,6 +4,7 @@ import '../../widgets/color_picker_widget.dart';
 import '../../utils/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../../utils/constants.dart';
+import '../../utils/responsive.dart';
 import '../../services/category_service.dart';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
@@ -12,6 +13,7 @@ import '../not_found_screen.dart';
 import '../orders/group_order_only_screen.dart';
 
 import '../../utils/theme.dart';
+import '../../widgets/pc_layout.dart';
 
 class ProductListScreen extends StatefulWidget {
   final String? initialCategory;
@@ -284,6 +286,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
         : provider.products;
     final filteredProducts = _getFilteredSorted(sourceProducts);
 
+    if (isPcWeb(context)) {
+      return _buildDesktopProductList(provider, filteredProducts);
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: _buildAppBar(),
@@ -308,6 +314,119 @@ class _ProductListScreenState extends State<ProductListScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// PC에서는 모바일의 2열 목록을 확대하지 않고 쇼핑몰형 데스크톱
+  /// 프레임과 4~5열 상품 그리드를 사용합니다. 필터·정렬·상품 데이터는
+  /// 모바일과 동일한 상태를 공유하므로 기능 조건은 달라지지 않습니다.
+  Widget _buildDesktopProductList(
+    ProductProvider provider,
+    List<ProductModel> products,
+  ) {
+    final visibleProducts = products.take(_visibleProductCount).toList();
+    return Scaffold(
+      backgroundColor: AppColors.surfaceGray,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        foregroundColor: AppColors.primary,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+          onPressed: () {
+            if (widget.onBack != null) {
+              widget.onBack!();
+            } else if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            }
+          },
+        ),
+        title: widget.searchQuery != null
+            ? SizedBox(
+                width: 420,
+                child: TextField(
+                  controller: _searchController,
+                  autofocus: true,
+                  style: const TextStyle(fontSize: 15),
+                  decoration: InputDecoration(
+                    hintText: loc.productSearchHint,
+                    border: InputBorder.none,
+                  ),
+                  onChanged: (v) => setState(() => _searchQuery = v),
+                ),
+              )
+            : Text(
+                loc.homeAllProducts,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+        actions: [
+          IconButton(
+            tooltip: context.loc.t('검색', '검색'),
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const ProductListScreen(searchQuery: ''),
+              ),
+            ),
+          ),
+          const SizedBox(width: 20),
+        ],
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: kPcMaxWidth),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(32, 24, 32, 40),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildCategoryBar(provider),
+                _buildSubCategoryBar(),
+                const SizedBox(height: 12),
+                _buildSortFilterBar(products.length),
+                if (_showPriceFilter) _buildPriceFilterPanel(),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () => provider.refresh(),
+                    child: provider.isLoading && products.isEmpty
+                        ? const Center(child: CircularProgressIndicator())
+                        : products.isEmpty
+                        ? _buildEmptyState()
+                        : NotificationListener<ScrollNotification>(
+                            onNotification: (notification) =>
+                                _handleProductScroll(
+                                  notification,
+                                  products.length,
+                                ),
+                            child: GridView.builder(
+                              padding: const EdgeInsets.only(bottom: 24),
+                              gridDelegate:
+                                  const SliverGridDelegateWithMaxCrossAxisExtent(
+                                    maxCrossAxisExtent: 245,
+                                    mainAxisExtent: 430,
+                                    crossAxisSpacing: 18,
+                                    mainAxisSpacing: 24,
+                                  ),
+                              itemCount: visibleProducts.length + 1,
+                              itemBuilder: (_, index) =>
+                                  index < visibleProducts.length
+                                  ? _buildProductCard(visibleProducts[index])
+                                  : _buildLoadMoreFooter(products.length),
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
