@@ -1194,7 +1194,7 @@ class _PcMyPage extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: 12),
-                      // 로그아웃 (항상 표시)
+                      // 인증 상태에 따라 로그인 또는 로그아웃을 표시합니다.
                       Material(
                         color: Colors.transparent,
                         child: InkWell(
@@ -1207,7 +1207,11 @@ class _PcMyPage extends StatelessWidget {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: AppColors.warning.withValues(alpha: 0.4),
+                                color:
+                                    (userProvider.isLoggedIn
+                                            ? AppColors.warning
+                                            : AppColors.primary)
+                                        .withValues(alpha: 0.4),
                               ),
                               boxShadow: [
                                 BoxShadow(
@@ -1219,17 +1223,25 @@ class _PcMyPage extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
-                                  Icons.logout_rounded,
+                                Icon(
+                                  userProvider.isLoggedIn
+                                      ? Icons.logout_rounded
+                                      : Icons.login_rounded,
                                   size: 18,
-                                  color: AppColors.warning,
+                                  color: userProvider.isLoggedIn
+                                      ? AppColors.warning
+                                      : AppColors.primary,
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  loc.mypageLogout,
-                                  style: const TextStyle(
+                                  userProvider.isLoggedIn
+                                      ? loc.mypageLogout
+                                      : loc.login,
+                                  style: TextStyle(
                                     fontSize: 13,
-                                    color: AppColors.warning,
+                                    color: userProvider.isLoggedIn
+                                        ? AppColors.warning
+                                        : AppColors.primary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
