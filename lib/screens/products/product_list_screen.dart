@@ -67,6 +67,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   bool _onlyFreeShip = false;
   // 서브카테고리 필터
   String _selectedSubCategory = ''; // '' = 전체
+  String? _hoveredProductId;
   static const int _pageSize = 12;
   int _visibleProductCount = _pageSize;
   bool _isLoadingMore = false;
@@ -388,7 +389,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 _buildCategoryBar(provider),
                 _buildSubCategoryBar(),
                 const SizedBox(height: 12),
-                _buildSortFilterBar(products.length),
+                _buildDesktopSortFilterBar(products.length),
                 if (_showPriceFilter) _buildPriceFilterPanel(),
                 const SizedBox(height: 16),
                 Expanded(
@@ -427,6 +428,68 @@ class _ProductListScreenState extends State<ProductListScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopSortFilterBar(int count) {
+    final hasFilters = _activeFilterCount > 0 || _showPriceFilter;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Text(
+            '${_selectedCategory.isEmpty ? loc.homeAllProducts : _selectedCategory}  ·  $count${loc.productCount}',
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const Spacer(),
+          if (hasFilters)
+            TextButton(
+              onPressed: () => setState(() {
+                _minPrice = 0;
+                _maxPrice = 500000;
+                _onlyNew = false;
+                _onlySale = false;
+                _onlyFreeShip = false;
+                _showPriceFilter = false;
+              }),
+              child: Text(context.loc.t('필터 초기화', '필터 초기화')),
+            ),
+          OutlinedButton.icon(
+            onPressed: _showSortBottomSheet,
+            icon: const Icon(Icons.sort_rounded, size: 16),
+            label: Text(
+              _sortBy.isEmpty ? context.loc.t('추천순', '추천순') : _sortBy,
+            ),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton.icon(
+            onPressed: () =>
+                setState(() => _showPriceFilter = !_showPriceFilter),
+            icon: Icon(
+              hasFilters ? Icons.tune_rounded : Icons.filter_alt_outlined,
+              size: 16,
+            ),
+            label: Text(context.loc.t('필터', '필터')),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            tooltip: context.loc.t('보기 방식 전환', '보기 방식 전환'),
+            onPressed: () => setState(() => _isGridView = !_isGridView),
+            icon: Icon(
+              _isGridView ? Icons.grid_view_rounded : Icons.view_list_rounded,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1366,226 +1429,285 @@ class _ProductListScreenState extends State<ProductListScreen> {
     final discount = p.originalPrice != null && p.originalPrice! > p.price
         ? ((1 - p.price / p.originalPrice!) * 100).round()
         : 0;
-    return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => ProductDetailScreen(product: p)),
-      ),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(4),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 이미지 영역 — 4:5 고정 비율
-                AspectRatio(
-                  aspectRatio: 4 / 5,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: p.images.isNotEmpty
-                            ? NetImage(p.images.first, fit: BoxFit.cover)
-                            : Container(
-                                color: AppColors.surfaceGray,
-                                child: const Icon(
-                                  Icons.checkroom_rounded,
-                                  color: AppColors.border,
-                                  size: 48,
-                                ),
-                              ),
-                      ),
-                      // 배지들
-                      if (p.isGroupOnly)
-                        Positioned(
-                          top: 8,
-                          left: 8,
-                          child: _badge(
-                            context.loc.t('단체전용', '단체전용'),
-                            AppColors.textSecondary,
-                          ),
-                        ),
-                      if (p.isNewActive)
-                        Positioned(
-                          top: p.isGroupOnly ? 32 : 8,
-                          left: 8,
-                          child: _badge('NEW', AppColors.primary),
-                        ),
-                      if (discount > 0)
-                        Positioned(
-                          top: p.isGroupOnly
-                              ? (p.isNewActive ? 56 : 32)
-                              : (p.isNewActive ? 32 : 8),
-                          left: 8,
-                          child: _badge('-$discount%', AppColors.error),
-                        ),
-                      if (p.isFreeShipping)
-                        Positioned(
-                          bottom: 8,
-                          left: 8,
-                          child: _badge(loc.filterFreeShip, AppColors.success),
-                        ),
-                      // 찜 버튼
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.1),
-                                blurRadius: 4,
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.favorite_border_rounded,
-                            size: 16,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // 정보 영역
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(2, 12, 2, 14),
-                  child: Column(
+    final isHovered = _hoveredProductId == p.id;
+    return Semantics(
+      button: true,
+      label: '${p.localizedName(_lang)}, ${_fmt(p.price)}${loc.wonUnit}',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) {
+          if (isPcWeb(context)) {
+            setState(() => _hoveredProductId = p.id);
+          }
+        },
+        onExit: (_) {
+          if (isPcWeb(context)) {
+            setState(() {
+              if (_hoveredProductId == p.id) _hoveredProductId = null;
+            });
+          }
+        },
+        child: GestureDetector(
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => ProductDetailScreen(product: p)),
+          ),
+          child: AnimatedScale(
+            scale: isHovered && isPcWeb(context) ? 1.015 : 1,
+            duration: const Duration(milliseconds: 140),
+            child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              clipBehavior: Clip.antiAlias,
+              elevation: isHovered && isPcWeb(context) ? 5 : 0,
+              shadowColor: Colors.black.withValues(alpha: 0.12),
+              child: Stack(
+                children: [
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (p.isGroupOnly) ...[
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 4),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                          child: Text(
-                            context.loc.t('단체주문_상품', '단체주문 상품'),
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 8,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                        ),
-                      ],
-                      SizedBox(
-                        height: 11 * 1.3 * 2 + 4,
-                        child: Text(
-                          p.localizedName(_lang),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
-                            height: 1.3,
-                          ),
-                        ),
-                      ),
-                      if (!p.isGroupOnly) ...[
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 5),
-                          child: const Text(
-                            '기성품',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                      if (p.subCategory.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          p.subCategory,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                            height: 1.3,
-                          ),
-                        ),
-                      ],
-                      if (p.colors.isNotEmpty) ...[
-                        const SizedBox(height: 7),
-                        _buildColorDots(p),
-                      ],
-                      const SizedBox(height: 10),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (p.originalPrice != null)
-                                Text(
-                                  '${_fmt(p.originalPrice!)}${loc.wonUnit}',
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    color: AppColors.textSecondary,
-                                    decoration: TextDecoration.lineThrough,
-                                  ),
-                                ),
-                              Row(
-                                children: [
-                                  if (discount > 0) ...[
-                                    Text(
-                                      '$discount%',
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w900,
-                                        color: AppColors.error,
+                      // 이미지 영역 — 4:5 고정 비율
+                      AspectRatio(
+                        aspectRatio: 4 / 5,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: p.images.isNotEmpty
+                                  ? NetImage(p.images.first, fit: BoxFit.cover)
+                                  : Container(
+                                      color: AppColors.surfaceGray,
+                                      child: const Icon(
+                                        Icons.checkroom_rounded,
+                                        color: AppColors.border,
+                                        size: 48,
                                       ),
                                     ),
-                                    const SizedBox(width: 4),
+                            ),
+                            // 배지들
+                            if (p.isGroupOnly)
+                              Positioned(
+                                top: 8,
+                                left: 8,
+                                child: _badge(
+                                  context.loc.t('단체전용', '단체전용'),
+                                  AppColors.textSecondary,
+                                ),
+                              ),
+                            if (p.isNewActive)
+                              Positioned(
+                                top: p.isGroupOnly ? 32 : 8,
+                                left: 8,
+                                child: _badge('NEW', AppColors.primary),
+                              ),
+                            if (discount > 0)
+                              Positioned(
+                                top: p.isGroupOnly
+                                    ? (p.isNewActive ? 56 : 32)
+                                    : (p.isNewActive ? 32 : 8),
+                                left: 8,
+                                child: _badge('-$discount%', AppColors.error),
+                              ),
+                            if (p.isFreeShipping)
+                              Positioned(
+                                bottom: 8,
+                                left: 8,
+                                child: _badge(
+                                  loc.filterFreeShip,
+                                  AppColors.success,
+                                ),
+                              ),
+                            // 찜 버튼
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: Container(
+                                width: 32,
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.1,
+                                      ),
+                                      blurRadius: 4,
+                                    ),
                                   ],
-                                  Text(
-                                    '${_fmt(p.price)}${loc.wonUnit}',
+                                ),
+                                child: const Icon(
+                                  Icons.favorite_border_rounded,
+                                  size: 16,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // 정보 영역
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(2, 12, 2, 14),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 154),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (p.isGroupOnly) ...[
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.1,
+                                    ),
+                                    borderRadius: BorderRadius.circular(3),
+                                  ),
+                                  child: Text(
+                                    context.loc.t('단체주문_상품', '단체주문 상품'),
                                     style: const TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.primary,
+                                      fontSize: 8,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.2,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              SizedBox(
+                                height: 11 * 1.3 * 2 + 4,
+                                child: Text(
+                                  p.localizedName(_lang),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                    height: 1.3,
+                                  ),
+                                ),
+                              ),
+                              if (!p.isGroupOnly) ...[
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 5),
+                                  child: const Text(
+                                    '기성품',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
                                       color: AppColors.primary,
                                     ),
+                                  ),
+                                ),
+                              ],
+                              if (p.subCategory.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  p.subCategory,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                    height: 1.3,
+                                  ),
+                                ),
+                              ],
+                              if (p.colors.isNotEmpty) ...[
+                                const SizedBox(height: 7),
+                                _buildColorDots(p),
+                              ],
+                              const SizedBox(height: 10),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (p.originalPrice != null)
+                                        Text(
+                                          '${_fmt(p.originalPrice!)}${loc.wonUnit}',
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            color: AppColors.textSecondary,
+                                            decoration:
+                                                TextDecoration.lineThrough,
+                                          ),
+                                        ),
+                                      Row(
+                                        children: [
+                                          if (discount > 0) ...[
+                                            Text(
+                                              '$discount%',
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w900,
+                                                color: AppColors.error,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 4),
+                                          ],
+                                          Text(
+                                            '${_fmt(p.price)}${loc.wonUnit}',
+                                            style: const TextStyle(
+                                              fontSize: 17,
+                                              fontWeight: FontWeight.w900,
+                                              color: AppColors.primary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
                             ],
                           ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
-            // border overlay
-            Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0xFFEAEAEA)),
+                  if (isHovered && isPcWeb(context))
+                    Positioned(
+                      left: 10,
+                      right: 10,
+                      bottom: 10,
+                      child: IgnorePointer(
+                        child: Container(
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          color: AppColors.primary.withValues(alpha: 0.94),
+                          child: Text(
+                            context.loc.t('상세보기', '상세보기'),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  // border overlay
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: const Color(0xFFEAEAEA)),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
