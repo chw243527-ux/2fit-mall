@@ -1918,11 +1918,27 @@ class _PcOrderHistoryTabState extends State<_PcOrderHistoryTab> {
 const double _singletConsultationUnitPrice = 49000;
 const double _roundTeeConsultationUnitPrice = 30000;
 const int _consultationMinimumQuantity = 5;
+final Set<String> _consultationPaymentInFlight = <String>{};
+
+String _formatConsultationPaymentAmount(double amount) {
+  return amount.round().toString().replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => ',',
+  );
+}
 
 Future<void> _openConsultationPayment(
   BuildContext context,
   OrderModel order,
 ) async {
+  if (!_consultationPaymentInFlight.add(order.id)) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('결제창을 준비 중입니다. 잠시만 기다려 주세요.')),
+      );
+    }
+    return;
+  }
   try {
     final data = await NextrPaymentLinkService.prepareConsultationPayment(
       order.id,
@@ -1946,6 +1962,8 @@ Future<void> _openConsultationPayment(
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
     );
+  } finally {
+    _consultationPaymentInFlight.remove(order.id);
   }
 }
 
@@ -2949,7 +2967,8 @@ class _PcOrderCard extends StatelessWidget {
                   btns.add(
                     _ActionBtn(
                       icon: Icons.credit_card_rounded,
-                      label: '카드 결제하기',
+                      label:
+                          '결제하기\n${_formatConsultationPaymentAmount(order.totalAmount)}원',
                       color: AppColors.primary,
                       prominent: true,
                       onTap: () => _openConsultationPayment(btnCtx, order),
@@ -6221,7 +6240,8 @@ class _MobileOrderCard extends StatelessWidget {
                   row1.add(
                     _ActionBtn(
                       icon: Icons.credit_card_rounded,
-                      label: '카드 결제하기',
+                      label:
+                          '결제하기\n${_formatConsultationPaymentAmount(order.totalAmount)}원',
                       color: AppColors.primary,
                       prominent: true,
                       onTap: () => _openConsultationPayment(btnCtx, order),
