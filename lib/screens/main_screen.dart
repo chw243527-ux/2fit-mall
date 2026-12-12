@@ -16,6 +16,7 @@ import 'products/product_list_screen.dart';
 import 'products/category_detail_screen.dart';
 import 'cart/cart_screen.dart';
 import 'mypage/mypage_screen.dart';
+import 'auth/login_screen.dart';
 import '../widgets/app_drawer.dart';
 import 'orders/order_guide_screen.dart';
 import 'chat/chat_screen.dart';
@@ -1139,7 +1140,19 @@ class _PcTopBarState extends State<_PcTopBar> {
                         label: isLoggedIn ? loc.pcMyPage : loc.login,
                         onTap: isLoggedIn
                             ? () => widget.onTabChanged(3)
-                            : () => Navigator.pushNamed(context, '/login'),
+                            : () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => LoginScreen(
+                                    redirectPath: switch (widget.currentIndex) {
+                                      1 => '/products',
+                                      2 => '/cart',
+                                      3 => '/mypage',
+                                      _ => null,
+                                    },
+                                  ),
+                                ),
+                              ),
                       ),
                       SizedBox(width: r.w(8)),
 
