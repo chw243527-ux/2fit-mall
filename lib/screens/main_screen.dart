@@ -987,6 +987,7 @@ class _PcTopBarState extends State<_PcTopBar> {
     final r = Responsive.of(context);
     // ignore: unused_local_variable
     final loc = context.watch<LanguageProvider>().loc;
+    final isLoggedIn = context.watch<UserProvider>().isLoggedIn;
     final isTablet = MediaQuery.of(context).size.width < kPcBreakpoint;
     return Container(
       decoration: const BoxDecoration(
@@ -1130,11 +1131,15 @@ class _PcTopBarState extends State<_PcTopBar> {
                       Expanded(child: _SearchBar(loc: loc)),
                       SizedBox(width: isTablet ? r.w(8) : r.w(20)),
 
-                      // ── 마이페이지 아이콘 ──
+                      // ── 로그인 또는 마이페이지 ──
                       _topIcon(
-                        icon: Icons.person_outline_rounded,
-                        label: loc.pcMyPage,
-                        onTap: () => widget.onTabChanged(3),
+                        icon: isLoggedIn
+                            ? Icons.person_outline_rounded
+                            : Icons.login_rounded,
+                        label: isLoggedIn ? loc.pcMyPage : loc.login,
+                        onTap: isLoggedIn
+                            ? () => widget.onTabChanged(3)
+                            : () => Navigator.pushNamed(context, '/login'),
                       ),
                       SizedBox(width: r.w(8)),
 
