@@ -6367,25 +6367,6 @@ class _MobileOrderCard extends StatelessWidget {
                       ),
                     );
                   }
-                  // 교환신청 + 반품신청 (운송장 등록 후, 구매확정 전)
-                  if (canExchangeReturn) {
-                    row1.add(
-                      _ActionBtn(
-                        icon: Icons.swap_horiz_rounded,
-                        label: context.loc.t('교환신청', '교환신청'),
-                        color: AppColors.primary,
-                        onTap: () => _showExchangeRequestDialog(btnCtx, order),
-                      ),
-                    );
-                    row1.add(
-                      _ActionBtn(
-                        icon: Icons.assignment_return_outlined,
-                        label: context.loc.t('반품신청', '반품신청'),
-                        color: AppColors.warning,
-                        onTap: () => _showReturnRequestDialog(btnCtx, order),
-                      ),
-                    );
-                  }
                   // 리뷰쓰기 (구매확정 후, 개인주문만)
                   if (canWriteReview) {
                     row1.add(
@@ -6397,6 +6378,27 @@ class _MobileOrderCard extends StatelessWidget {
                       ),
                     );
                   }
+                }
+
+                // 교환신청 + 반품신청 (배송완료 후 7일 이내, 구매확정 전)
+                // 배송완료 주문은 운송장 등록 여부와 관계없이 신청할 수 있다.
+                if (canExchangeReturn) {
+                  row1.add(
+                    _ActionBtn(
+                      icon: Icons.swap_horiz_rounded,
+                      label: context.loc.t('교환신청', '교환신청'),
+                      color: AppColors.primary,
+                      onTap: () => _showExchangeRequestDialog(btnCtx, order),
+                    ),
+                  );
+                  row1.add(
+                    _ActionBtn(
+                      icon: Icons.assignment_return_outlined,
+                      label: context.loc.t('반품신청', '반품신청'),
+                      color: AppColors.warning,
+                      onTap: () => _showReturnRequestDialog(btnCtx, order),
+                    ),
+                  );
                 }
 
                 // 행2: 단체주문 전용
