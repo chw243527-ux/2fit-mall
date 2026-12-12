@@ -9077,24 +9077,43 @@ Future<void> _showUserOrderDetail(
     const names = <String, String>{
       'length': '기장',
       'gender': '성별',
-      'removePocket': '주머니 제거',
+      'removePocket': '주머니 제거 여부',
       'pocket': '주머니',
       'printType': '인쇄 옵션',
+      'printTypeLabel': '인쇄 옵션',
       'printMethod': '인쇄 방법',
       'teamName': '단체명',
-      'mainColorCode': '색상 코드',
-      'mainColorHex': '색상값',
+      'productCategory': '운동 종목',
+      'middleCategory': '상품 종류',
+      'subCategory': '세부 옵션',
+      'orderType': '주문 방식',
+      'consultationQuantity': '주문 수량',
+      'consultationUnitPrice': '장당 금액',
+      'totalCount': '주문 수량',
+      'mainColor': '색상',
+      'mainColorName': '색상',
+      'selectedColor': '색상',
+      'selectedColorValue': '색상',
       'fabric': '원단',
-      'weight': '원단 중량',
+      'fabricName': '원단',
+      'fabricType': '원단',
+      'weight': '원단 무게',
+      'fabricWeight': '원단 무게',
       'maleLength': '남성 하의 기장',
       'femaleLength': '여성 하의 기장',
       'waistbandOption': '허리밴드 옵션',
       'waistbandColorName': '허리밴드 색상',
-      'exclusive': '독점 디자인',
-      'orderType': '주문 유형',
+      'selectedWaistbandColor': '허리밴드 색상',
+      'selectedWaistbandColorValue': '허리밴드 색상',
+      'waistbandColor': '허리밴드 색상',
+      'seamless': '심리스 추가',
+      'fabricExtra': '원단 추가금',
+      'waistbandExtra': '허리밴드 추가금',
+      'exclusive': '독점 디자인 여부',
     };
     const hidden = <String>{
       'productId',
+      'productCode',
       'productImageUrl',
       'designFileUrl',
       'refImageUrl',
@@ -9103,20 +9122,62 @@ Future<void> _showUserOrderDetail(
       'waistbandLogoBase64',
       'waistbandRefImages',
       'waistbandRefImageUrls',
+      'designImages',
+      'imageUrl',
+      'imageUrls',
+      'images',
       'persons',
+      'members',
+      'manager',
+      'managerName',
+      'phone',
+      'phoneNumber',
+      'mainColorCode',
+      'mainColorHex',
+      'waistbandColorHex',
+      'consultationStatus',
+      'consultationStatusUpdatedAt',
+      'consultationPaymentPending',
     };
     final labels = <String>[];
+    final displayedLabels = <String>{};
+    String buyerValue(String key, String raw) {
+      final normalized = raw.trim().toLowerCase();
+      if (key == 'orderType') {
+        if (normalized == 'group') return '단체 주문';
+        if (normalized == 'additional') return '추가 제작';
+        if (normalized == 'individual') return '개인 주문';
+      }
+      if (key == 'seamless') {
+        if (normalized == 'selected' || normalized == 'true') return '선택';
+        if (normalized == 'unselected' || normalized == 'false') return '미선택';
+      }
+      if (key == 'gender') {
+        if (normalized == 'female' || raw == '여') return '여성';
+        if (normalized == 'male' || raw == '남') return '남성';
+      }
+      return raw;
+    }
+
     for (final entry in options.entries) {
       if (hidden.contains(entry.key)) continue;
       final value = entry.value;
       if (value == null || value.toString().trim().isEmpty) continue;
-      final label = names[entry.key] ?? entry.key;
+      final label = names[entry.key];
+      // 고객에게 의미가 없는 내부 필드는 표시하지 않는다.
+      if (label == null) continue;
       if (value is bool) {
         labels.add('$label: ${value ? '선택' : '미선택'}');
       } else if (value is List) {
         if (value.isNotEmpty) labels.add('$label: ${value.join(', ')}');
       } else {
-        labels.add('$label: $value');
+        final raw = value.toString();
+        final isExtra =
+            entry.key == 'fabricExtra' || entry.key == 'waistbandExtra';
+        final readable = buyerValue(entry.key, raw);
+        final displayValue = isExtra ? '$readable원' : readable;
+        final formatted = '$label: $displayValue';
+        if (displayedLabels.add(formatted)) labels.add(formatted);
       }
     }
     final persons = options['persons'];
@@ -9125,14 +9186,21 @@ Future<void> _showUserOrderDetail(
           .whereType<Map>()
           .map(
             (person) => [
-              person['gender']?.toString() ?? '',
-              person['topSize']?.toString() ?? '',
-              person['bottomSize']?.toString() ?? '',
+              if ((person['name']?.toString() ?? '').isNotEmpty)
+                '이름 ${person['name']}',
+              if ((person['number']?.toString() ?? '').isNotEmpty)
+                '번호 ${person['number']}',
+              if ((person['gender']?.toString() ?? '').isNotEmpty)
+                person['gender'].toString(),
+              if ((person['topSize']?.toString() ?? '').isNotEmpty)
+                '상의 ${person['topSize']}',
+              if ((person['bottomSize']?.toString() ?? '').isNotEmpty)
+                '하의 ${person['bottomSize']}',
             ].where((value) => value.isNotEmpty).join(' / '),
           )
           .where((value) => value.isNotEmpty)
           .toList();
-      if (summary.isNotEmpty) labels.add('인원별 사이즈: ${summary.join(', ')}');
+      if (summary.isNotEmpty) labels.add('팀원별 정보: ${summary.join(', ')}');
     }
     return labels;
   }
