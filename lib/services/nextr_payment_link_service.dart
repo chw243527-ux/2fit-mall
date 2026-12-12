@@ -78,11 +78,12 @@ class NextrPaymentLinkService {
 
   static Future<Map<String, dynamic>> prepareConsultationPayment(
     String orderId,
-  ) => _post(
-    'prepareNextrConsultationPayment',
-    {'orderId': orderId},
-    signedIn: true,
-  );
+  ) =>
+      _post(
+        'prepareNextrConsultationPayment',
+        {'orderId': orderId},
+        signedIn: true,
+      );
 
   static Future<List<Map<String, dynamic>>> searchMembers(String query) async =>
       ((await _post('searchNextrOrderMembers', {

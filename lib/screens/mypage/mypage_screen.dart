@@ -1919,9 +1919,14 @@ const double _singletConsultationUnitPrice = 49000;
 const double _roundTeeConsultationUnitPrice = 30000;
 const int _consultationMinimumQuantity = 5;
 
-Future<void> _openConsultationPayment(BuildContext context, OrderModel order) async {
+Future<void> _openConsultationPayment(
+  BuildContext context,
+  OrderModel order,
+) async {
   try {
-    final data = await NextrPaymentLinkService.prepareConsultationPayment(order.id);
+    final data = await NextrPaymentLinkService.prepareConsultationPayment(
+      order.id,
+    );
     if (!context.mounted) return;
     Navigator.of(context).pushNamed(
       '/payment/checkout',
