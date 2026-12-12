@@ -1502,8 +1502,8 @@ class _HomeScreenState extends State<HomeScreen>
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // ── 배경색 (이미지/비디오 로딩 전 placeholder) ──
-                    const ColoredBox(color: AppColors.textPrimary),
+                    // ── 배경색 (원본 비율 차이로 생기는 여백도 흰색 유지) ──
+                    const ColoredBox(color: Colors.white),
                     // ── 배경 미디어 ──
                     if (videoUrl != null)
                       VideoBannerWidget(
