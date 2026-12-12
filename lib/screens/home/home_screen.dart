@@ -40,6 +40,11 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin {
+  // 첫 번째 모바일 배너(1080×1435)의 실제 콘텐츠 비율을 공통 기준으로
+  // 사용합니다. 등록 순서와 관계없이 기존·신규 배너가 같은 외곽 비율을
+  // 공유하도록 하며, 3:4로 임의 고정하지 않습니다.
+  static const double _referenceMobileBannerAspectRatio = 1080 / 1435;
+
   AppLocalizations get loc => context.watch<LanguageProvider>().loc;
   AppLanguage get _lang => context.watch<LanguageProvider>().language;
 
@@ -3411,13 +3416,15 @@ class _HomeScreenState extends State<HomeScreen>
         : _withEliteOrderBanner(bannerProv.activeBanners);
     final mq = MediaQuery.of(context);
     final screenW = mq.size.width;
-    // ── 배너 높이: 모바일은 콘텐츠 3:4, 태블릿/PC는 16:9 ──
+    // ── 배너 높이: 모바일은 첫 번째 배너 기준, 태블릿/PC는 16:9 ──
     // 관리자에서 추가되는 모바일 배너도 같은 외곽 비율을 사용해
     // 이미지 위·아래에 어두운 letterbox가 생기거나 배너가 과도하게
     // 길어지는 현상을 방지합니다.
     final isMobile = screenW < kMobileBreakpoint;
     final contentW = isMobile ? screenW - 32 : screenW;
-    final bannerH = isMobile ? contentW * 4 / 3 : screenW * 9 / 16;
+    final bannerH = isMobile
+        ? contentW / _referenceMobileBannerAspectRatio
+        : screenW * 9 / 16;
 
     // Firestore 배너가 없을 때는 제작 사양 안내용 로컬 마케팅 배너를 표시합니다.
     if (activeBanners.isEmpty) {
