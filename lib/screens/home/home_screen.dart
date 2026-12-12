@@ -3436,35 +3436,6 @@ class _HomeScreenState extends State<HomeScreen>
                   height: double.infinity,
                 ),
               ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 14,
-                child: Center(
-                  child: ElevatedButton.icon(
-                    onPressed: () => widget.onNavigate?.call(1),
-                    icon: const Icon(Icons.arrow_forward_rounded, size: 15),
-                    label: const Text('제작 사양 확인하기'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      elevation: 3,
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 17,
-                        vertical: 9,
-                      ),
-                      shape: const StadiumBorder(),
-                      textStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -5366,20 +5337,7 @@ class _HomeScreenState extends State<HomeScreen>
           ? () => _openBannerAction(banner.btnAction, bannerId: banner.id)
           : null,
       behavior: HitTestBehavior.opaque,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          media,
-          if (banner.btnAction == 4 ||
-              banner.btnAction == 5 ||
-              banner.btnAction == 7)
-            Positioned(
-              left: 16,
-              bottom: 16,
-              child: _buildSingletBannerCta(banner, compact: true),
-            ),
-        ],
-      ),
+      child: Stack(fit: StackFit.expand, children: [media]),
     );
   }
 
