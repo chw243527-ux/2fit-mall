@@ -9175,7 +9175,7 @@ Future<void> _showUserOrderDetail(
         final isExtra =
             entry.key == 'fabricExtra' || entry.key == 'waistbandExtra';
         final readable = buyerValue(entry.key, raw);
-        final displayValue = isExtra ? '${readable}원' : readable;
+        final displayValue = isExtra ? '$readable원' : readable;
         final formatted = '$label: $displayValue';
         if (displayedLabels.add(formatted)) labels.add(formatted);
       }
