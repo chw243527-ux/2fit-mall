@@ -12732,7 +12732,8 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
 
   bool get _isJejuOrRemoteArea {
     final address = _shippingAddressForFee.toLowerCase();
-    final zip = RegExp(r'\b(63[0-9]{3}|40[0-9]{3})\b').hasMatch(address);
+    // 40xxx는 부산을 포함하므로 제주 우편번호 63xxx만 사용합니다.
+    final zip = RegExp(r'\b63[0-9]{3}\b').hasMatch(address);
     return address.contains('제주') ||
         address.contains('도서산간') ||
         address.contains('울릉') ||
@@ -14104,7 +14105,9 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
     // 이미지 업로드 중 표시
     setState(() => _isUploading = true);
     try {
-      // 임시 doc ID 생성 후 이미지 업로드
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) throw Exception('로그인이 필요합니다.');
+      // 서버 생성 문서 ID와 충돌하지 않도록 업로드 경로용 ID만 미리 생성합니다.
       final docRef = FirebaseFirestore.instance
           .collection('exchange_requests')
           .doc();
@@ -14112,7 +14115,17 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
       if (_images.isNotEmpty) {
         imageUrls = await _uploadImages(docRef.id);
       }
-      await docRef.set({
+      final token = await user.getIdToken(true);
+      if (token == null || token.isEmpty) throw Exception('인증 토큰을 확인할 수 없습니다.');
+      final response = await http.post(
+        Uri.parse(
+          'https://us-central1-fit-mall.cloudfunctions.net/submitExchangeReturnRequest',
+        ),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
         'orderId': widget.order.id,
         'type': widget.isReturn ? 'return' : 'exchange',
         'reason': _selectedReason ?? '',
@@ -14121,11 +14134,6 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
         'pickupMethod': _pickupMethod == 1 ? 'pickup' : 'already_sent',
         'returnTrackingNumber': _trackingCtrl.text.trim(),
         'returnTrackingCompany': _trackingCompany ?? '',
-        'shippingBySelf': _shippingBySelf,
-        'shippingFee': _shippingFee,
-        'shippingFeePayer': _shippingBySelf ? 'customer' : 'seller',
-        'isSellerFault': !_isSelfFault,
-        'isReturn': widget.isReturn,
         'exchangeSize': widget.isReturn ? null : _exchangeSize,
         'exchangeColor': widget.isReturn
             ? null
@@ -14133,16 +14141,13 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
                   ? (_exchangeColor ?? _orderedItem.color)
                   : _orderedItem.color),
         'exchangeProductId': widget.isReturn ? null : _orderedItem.productId,
-        'exchangeProductName': widget.isReturn
-            ? null
-            : _orderedItem.productName,
-        'shippingRegion': _isJejuOrRemoteArea ? 'jeju_remote' : 'standard',
         'payMethod': _payMethod ?? '',
-        'status': 'pending',
-        'createdAt': FieldValue.serverTimestamp(),
-        'userId': widget.order.userId,
-        'userName': widget.order.userName,
-      });
+        }),
+      );
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        final body = jsonDecode(response.body);
+        throw Exception(body is Map ? body['error'] ?? '신청에 실패했습니다.' : '신청에 실패했습니다.');
+      }
     } catch (e) {
       setState(() => _isUploading = false);
       if (context.mounted) {
@@ -14165,9 +14170,12 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
     final label = widget.isReturn
         ? context.loc.t('반품', '반품')
         : context.loc.t('교환', '교환');
+    final paymentNotice = _shippingBySelf
+        ? ' 왕복 배송비 결제 확인 후 최종 접수됩니다.'
+        : '';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('✅ $label 요청이 접수됐어요. 담당자가 확인 후 처리해드립니다.'),
+        content: Text('✅ $label 요청이 접수됐어요.$paymentNotice 담당자가 확인 후 처리해드립니다.'),
         backgroundColor: AppColors.primary,
         duration: const Duration(seconds: 4),
       ),
