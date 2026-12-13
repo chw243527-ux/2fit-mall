@@ -2353,7 +2353,8 @@ class _PcOrderCard extends StatelessWidget {
     final canCancelReadyMade =
         !isGroup &&
         (order.status == OrderStatus.pending ||
-            order.status == OrderStatus.confirmed);
+            order.status == OrderStatus.confirmed ||
+            (order.status == OrderStatus.processing && !isConsultationProduct));
     // 모든 단체주문은 상담완료부터 취소를 차단합니다.
     final canCancelGroup =
         isGroup &&
@@ -5200,7 +5201,8 @@ class _MobileOrderCard extends StatelessWidget {
     final canCancelReadyMade =
         !isGroup &&
         (order.status == OrderStatus.pending ||
-            order.status == OrderStatus.confirmed);
+            order.status == OrderStatus.confirmed ||
+            (order.status == OrderStatus.processing && !isConsultationProduct));
     // 모든 단체주문은 상담완료부터 취소를 차단합니다.
     final canCancelGroup =
         isGroup &&
@@ -12666,6 +12668,11 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
   String? _selectedReason;
   final _reasonCtrl = TextEditingController();
 
+  // 교환 대상은 주문 상품과 동일한 디자인만 허용합니다.
+  ProductModel? _exchangeProduct;
+  String? _exchangeSize;
+  String? _exchangeColor;
+
   // ── 2단계: 수거방법 ──
   // 0=미선택, 1=직접수거, 2=이미발송
   int _pickupMethod = 0;
@@ -12704,6 +12711,76 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
 
   static const _maxImages = 3;
   static const _maxFileSizeBytes = 10 * 1024 * 1024; // 10MB
+
+  OrderItem get _orderedItem => widget.order.items.first;
+
+  List<String> get _exchangeSizes {
+    final sizes = _exchangeProduct?.sizes ?? const <String>[];
+    if (sizes.isNotEmpty) return sizes;
+    return [_orderedItem.size];
+  }
+
+  List<String> get _exchangeColors {
+    final colors = _exchangeProduct?.colors ?? const <String>[];
+    if (colors.isNotEmpty) return colors;
+    return _orderedItem.color.trim().isEmpty ? const [] : [_orderedItem.color];
+  }
+
+  bool get _hasColorChange => _exchangeColors.length > 1;
+
+  String get _shippingAddressForFee => widget.order.userAddress.trim();
+
+  bool get _isJejuOrRemoteArea {
+    final address = _shippingAddressForFee.toLowerCase();
+    final zip = RegExp(r'\b(63[0-9]{3}|40[0-9]{3})\b').hasMatch(address);
+    return address.contains('제주') ||
+        address.contains('도서산간') ||
+        address.contains('울릉') ||
+        address.contains('백령') ||
+        zip;
+  }
+
+  int get _shippingFee =>
+      _isSelfFault ? (_isJejuOrRemoteArea ? 6000 : 5000) : 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final item = widget.order.items.isEmpty ? null : _orderedItem;
+    _exchangeSize = item?.size;
+    _exchangeColor = item?.color;
+    if (item != null) {
+      final products = context.read<ProductProvider>().allActiveProducts;
+      for (final candidate in products) {
+        if (candidate.id == item.productId) {
+          _exchangeProduct = candidate;
+          break;
+        }
+      }
+      _loadExchangeProduct(item.productId);
+    }
+  }
+
+  Future<void> _loadExchangeProduct(String productId) async {
+    if (_exchangeProduct != null) return;
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('products')
+          .doc(productId)
+          .get();
+      if (!mounted || !doc.exists || doc.data() == null) return;
+      final data = doc.data()!;
+      data['id'] ??= doc.id;
+      if (data['createdAt'] is Timestamp) {
+        data['createdAt'] = (data['createdAt'] as Timestamp)
+            .toDate()
+            .toIso8601String();
+      }
+      setState(() => _exchangeProduct = ProductModel.fromJson(data));
+    } catch (_) {
+      // 주문 정보의 기존 옵션을 fallback으로 사용합니다.
+    }
+  }
 
   Future<void> _pickImages() async {
     if (_images.length >= _maxImages) {
@@ -12956,6 +13033,11 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
         const SizedBox(height: 8),
         ..._sellerReasons.map((r) => _reasonTile(r)),
 
+        if (!widget.isReturn) ...[
+          const SizedBox(height: 20),
+          _buildExchangeOptions(),
+        ],
+
         // 직접부담 선택 시 상세 입력
         if (_isSelfFault) ...[
           const SizedBox(height: 20),
@@ -13014,6 +13096,77 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
           ),
         ],
       ],
+    );
+  }
+
+  Widget _buildExchangeOptions() {
+    final colors = _exchangeColors;
+    final hasSelectedSize = _exchangeSizes.contains(_exchangeSize);
+    final hasSelectedColor = colors.contains(_exchangeColor);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FA),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey[200]!),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            '교환 옵션을 선택해주세요',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '다른 디자인·다른 상품으로는 교환할 수 없습니다. 사이즈 교환은 필수입니다.',
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.grey[600],
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: hasSelectedSize ? _exchangeSize : null,
+            decoration: const InputDecoration(
+              labelText: '교환 사이즈 *',
+              border: OutlineInputBorder(),
+              isDense: true,
+            ),
+            items: _exchangeSizes
+                .map((size) => DropdownMenuItem(value: size, child: Text(size)))
+                .toList(),
+            onChanged: (value) => setState(() => _exchangeSize = value),
+          ),
+          if (_hasColorChange) ...[
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: hasSelectedColor ? _exchangeColor : null,
+              decoration: const InputDecoration(
+                labelText: '교환 색상 (선택사항)',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              items: colors
+                  .map(
+                    (color) =>
+                        DropdownMenuItem(value: color, child: Text(color)),
+                  )
+                  .toList(),
+              onChanged: (value) => setState(() => _exchangeColor = value),
+            ),
+          ],
+          if (!_hasColorChange)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                '같은 디자인에 다른 색상 옵션이 없어 색상 변경은 제공되지 않습니다.',
+                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -13486,17 +13639,18 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
         ),
         const SizedBox(height: 6),
         Text(
-          context.loc.t('교환배송비', '교환배송비'),
+          widget.isReturn ? '반품 배송비' : context.loc.t('교환배송비', '교환배송비'),
           style: const TextStyle(fontSize: 13, color: Colors.grey),
         ),
         const SizedBox(height: 4),
         Text(
-          context.loc.t('6_000원', '6,000원'),
+          '${_shippingFee.toStringAsFixed(0).replaceAllMapped(RegExp(r'(?<=\d)(?=(\d{3})+(?!\d))'), (m) => ',')}원',
           style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 4),
         Text(
-          context.loc.t('교환비용을_결제하면_교환_요_0376b7', '교환비용을 결제하면 교환 요청이 완료돼요.'),
+          '${_isJejuOrRemoteArea ? '제주·도서산간' : '일반 지역'} 왕복 배송비입니다. '
+          '${widget.isReturn ? '반품 배송비는 환불금에서 차감될 수 있어요.' : '결제하면 교환 요청이 완료돼요.'}',
           style: TextStyle(fontSize: 13, color: Colors.grey[600]),
         ),
         const SizedBox(height: 24),
@@ -13641,7 +13795,7 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
         ),
         const SizedBox(height: 16),
 
-        // 배송비 무료 배지
+        // 배송비 정책 배지
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -13657,20 +13811,19 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
                 size: 18,
               ),
               const SizedBox(width: 8),
-              Text(
-                _shippingBySelf
-                    ? context.loc.t(
-                        '고객_귀책_사유___배송비_고객_부담',
-                        '단순 변심 — 반품·교환 배송비 고객 부담',
-                      )
-                    : context.loc.t(
-                        '판매자_귀책_사유___배송비_86912c',
-                        '회사 측 귀책 — 배송비 무료·환불',
-                      ),
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF16A34A),
+              Expanded(
+                child: Text(
+                  _shippingBySelf
+                      ? '${_isJejuOrRemoteArea ? '제주·도서산간' : '일반 지역'} 고객 귀책 — '
+                            '${widget.isReturn ? '반품' : '교환'} 왕복 배송비 ${_shippingFee.toStringAsFixed(0)}원 부담'
+                      : '회사 측 귀책 — ${widget.isReturn ? '반품' : '교환'} 배송비 무료',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF16A34A),
+                  ),
                 ),
               ),
             ],
@@ -13913,7 +14066,13 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
   }
 
   bool get _canProceed {
-    if (_step == 1) return _selectedReason != null;
+    if (_step == 1) {
+      if (_selectedReason == null) return false;
+      if (!widget.isReturn && !_exchangeSizes.contains(_exchangeSize)) {
+        return false;
+      }
+      return true;
+    }
     if (_step == 2) return _pickupMethod != 0;
     if (_step == 3 && _shippingBySelf) return _payMethod != null;
     return true;
@@ -13963,6 +14122,21 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
         'returnTrackingNumber': _trackingCtrl.text.trim(),
         'returnTrackingCompany': _trackingCompany ?? '',
         'shippingBySelf': _shippingBySelf,
+        'shippingFee': _shippingFee,
+        'shippingFeePayer': _shippingBySelf ? 'customer' : 'seller',
+        'isSellerFault': !_isSelfFault,
+        'isReturn': widget.isReturn,
+        'exchangeSize': widget.isReturn ? null : _exchangeSize,
+        'exchangeColor': widget.isReturn
+            ? null
+            : (_hasColorChange
+                  ? (_exchangeColor ?? _orderedItem.color)
+                  : _orderedItem.color),
+        'exchangeProductId': widget.isReturn ? null : _orderedItem.productId,
+        'exchangeProductName': widget.isReturn
+            ? null
+            : _orderedItem.productName,
+        'shippingRegion': _isJejuOrRemoteArea ? 'jeju_remote' : 'standard',
         'payMethod': _payMethod ?? '',
         'status': 'pending',
         'createdAt': FieldValue.serverTimestamp(),
