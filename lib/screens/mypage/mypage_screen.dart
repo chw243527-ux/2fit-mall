@@ -14127,22 +14127,22 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
           'Content-Type': 'application/json',
         },
         body: jsonEncode({
-        'orderId': widget.order.id,
-        'type': widget.isReturn ? 'return' : 'exchange',
-        'reason': _selectedReason ?? '',
-        'detail': _reasonCtrl.text.trim(),
-        'imageUrls': imageUrls,
-        'pickupMethod': _pickupMethod == 1 ? 'pickup' : 'already_sent',
-        'returnTrackingNumber': _trackingCtrl.text.trim(),
-        'returnTrackingCompany': _trackingCompany ?? '',
-        'exchangeSize': widget.isReturn ? null : _exchangeSize,
-        'exchangeColor': widget.isReturn
-            ? null
-            : (_hasColorChange
-                  ? (_exchangeColor ?? _orderedItem.color)
-                  : _orderedItem.color),
-        'exchangeProductId': widget.isReturn ? null : _orderedItem.productId,
-        'payMethod': _payMethod ?? '',
+          'orderId': widget.order.id,
+          'type': widget.isReturn ? 'return' : 'exchange',
+          'reason': _selectedReason ?? '',
+          'detail': _reasonCtrl.text.trim(),
+          'imageUrls': imageUrls,
+          'pickupMethod': _pickupMethod == 1 ? 'pickup' : 'already_sent',
+          'returnTrackingNumber': _trackingCtrl.text.trim(),
+          'returnTrackingCompany': _trackingCompany ?? '',
+          'exchangeSize': widget.isReturn ? null : _exchangeSize,
+          'exchangeColor': widget.isReturn
+              ? null
+              : (_hasColorChange
+                    ? (_exchangeColor ?? _orderedItem.color)
+                    : _orderedItem.color),
+          'exchangeProductId': widget.isReturn ? null : _orderedItem.productId,
+          'payMethod': _payMethod ?? '',
         }),
       );
       if (response.statusCode < 200 || response.statusCode >= 300) {
