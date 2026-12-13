@@ -2363,7 +2363,9 @@ class _PcOrderCard extends StatelessWidget {
         !order.isPaymentPending &&
         !(!isConsultationProduct && order.isConsultationCompleted) &&
         !(isConsultationProduct && order.status == OrderStatus.processing);
-    final canCancel = canCancelReadyMade || canCancelGroup;
+    // 모바일과 동일하게 운송장이 등록된 주문은 취소 버튼을 노출하지 않습니다.
+    final canCancel =
+        (canCancelReadyMade || canCancelGroup) && !hasTrackingMobile;
     // 단체주문 취소불가: 상담완료 또는 제작/배송 단계
     final cancelBlockedByDesign =
         isGroup &&
