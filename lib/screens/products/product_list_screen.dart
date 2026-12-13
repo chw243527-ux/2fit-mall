@@ -334,7 +334,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
   ) {
     final visibleProducts = products.take(_visibleProductCount).toList();
     return Scaffold(
-      backgroundColor: AppColors.surfaceGray,
+      // 상품목록 외곽 여백은 PC·모바일 모두 순수 흰색으로 통일합니다.
+      // 상품 카드·필터·상태 영역의 개별 색상은 그대로 유지합니다.
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: AppColors.primary,

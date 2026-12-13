@@ -51,7 +51,9 @@ class CartScreen extends StatelessWidget {
           }
           return Consumer<CartProvider>(
             builder: (context, cart, _) => Scaffold(
-              backgroundColor: AppColors.surfaceGray,
+              // 장바구니 외곽 여백은 PC·모바일 모두 순수 흰색으로 통일합니다.
+              // 상품·주문 상태 카드의 개별 배경색은 유지합니다.
+              backgroundColor: Colors.white,
               appBar: AppBar(
                 backgroundColor: AppColors.textPrimary,
                 elevation: 0,
@@ -106,7 +108,9 @@ class CartScreen extends StatelessWidget {
           return _buildCartLoading();
         }
         return Scaffold(
-          backgroundColor: AppColors.surfaceGray,
+          // 장바구니 외곽 여백은 PC·모바일 모두 순수 흰색으로 통일합니다.
+          // 상품·주문 상태 카드의 개별 배경색은 유지합니다.
+          backgroundColor: Colors.white,
           appBar: AppBar(
             backgroundColor: AppColors.textPrimary,
             elevation: 0,
@@ -205,7 +209,7 @@ class CartScreen extends StatelessWidget {
 
   Widget _buildCartLoading() {
     return const Scaffold(
-      backgroundColor: AppColors.surfaceGray,
+      backgroundColor: Colors.white,
       body: Center(child: CircularProgressIndicator()),
     );
   }
