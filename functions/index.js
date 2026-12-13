@@ -22,6 +22,11 @@ const {
   operationId: nextrOperationId,
   summarizeTossCancellation,
 } = require('./nextr_order_link_security');
+const {
+  calculateExchangeReturnShipping,
+  isExchangeReturnEligible,
+  buildRefundSettlement,
+} = require('./exchange_shipping_policy');
 // Custom Token 서명 계정을 명시해 Functions 기본 계정 선택 불일치를 방지합니다.
 const FIREBASE_TOKEN_SIGNER = 'firebase-adminsdk-fbsvc@fit-mall.iam.gserviceaccount.com';
 initializeApp({ serviceAccountId: FIREBASE_TOKEN_SIGNER });
@@ -1493,6 +1498,116 @@ const PAYMENT_INTENT_TTL_MS = 30 * 60 * 1000;
 const BANK_TRANSFER_TTL_MS = 24 * 60 * 60 * 1000;
 const SHIPPING_FREE_THRESHOLD = 300000;
 const DEFAULT_SHIPPING_FEE = 4000;
+
+const EXCHANGE_SELF_FAULT_REASONS = new Set([
+  '색상, 사이즈를 바꾸고 싶어요',
+  '다른 이유가 있어요',
+]);
+
+// 교환·반품 신청은 클라이언트가 금액/귀책/지역을 정하지 못하도록
+// 주문 원본과 사유를 서버에서 재검증한 뒤 Admin SDK로만 생성합니다.
+exports.submitExchangeReturnRequest = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Method Not Allowed' });
+    return;
+  }
+  const decoded = await requireSignedIn(req, res);
+  if (!decoded) return;
+  if (!(await enforceRateLimit(req, res, `exchange-return:${decoded.uid}`, { limit: 5, windowMs: 10 * 60 * 1000 }))) return;
+
+  try {
+    const body = req.body || {};
+    const orderId = String(body.orderId || '').trim().slice(0, 120);
+    const type = String(body.type || '').trim();
+    const reason = String(body.reason || '').trim().slice(0, 200);
+    const detail = String(body.detail || '').trim().slice(0, 3000);
+    const imageUrls = Array.isArray(body.imageUrls)
+      ? body.imageUrls.filter((url) => typeof url === 'string').map((url) => url.slice(0, 2000)).slice(0, 10)
+      : [];
+    if (!orderId || !['return', 'exchange'].includes(type) || !reason) {
+      res.status(400).json({ error: '교환·반품 신청 정보가 올바르지 않습니다.' });
+      return;
+    }
+    const orderRef = db.collection('orders').doc(orderId);
+    const orderSnap = await orderRef.get();
+    if (!orderSnap.exists || orderSnap.data()?.userId !== decoded.uid) {
+      res.status(403).json({ error: '이 주문에 대한 신청 권한이 없습니다.' });
+      return;
+    }
+    const order = orderSnap.data() || {};
+    const eligibility = isExchangeReturnEligible(order);
+    if (!eligibility.eligible) {
+      res.status(409).json({ error: '현재 교환·반품을 신청할 수 없는 주문입니다.', code: eligibility.reason });
+      return;
+    }
+    const sellerFault = !EXCHANGE_SELF_FAULT_REASONS.has(reason);
+    const originalItem = Array.isArray(order.items) ? order.items[0] || {} : {};
+    if (type === 'exchange' && body.exchangeProductId
+        && String(body.exchangeProductId) !== String(originalItem.productId || '')) {
+      res.status(400).json({ error: '동일 상품의 옵션만 교환할 수 있습니다.' });
+      return;
+    }
+    const shipping = calculateExchangeReturnShipping({
+      address: order.userAddress || order.deliveryAddress || order.shippingAddress || '',
+      sellerFault,
+    });
+    const settlement = type === 'return'
+      ? buildRefundSettlement({ order, shipping })
+      : { refundAmount: 0, refundShippingFee: 0, refundStatus: 'not_applicable' };
+    const active = await db.collection('exchange_requests')
+      .where('orderId', '==', orderId)
+      .where('userId', '==', decoded.uid)
+      .where('status', 'in', ['pending', 'pending_payment', 'approved'])
+      .limit(1)
+      .get();
+    if (!active.empty) {
+      res.status(409).json({ error: '이미 처리 중인 교환·반품 신청이 있습니다.' });
+      return;
+    }
+    const requestRef = db.collection('exchange_requests').doc();
+    const requestData = {
+      orderId,
+      userId: decoded.uid,
+      userName: String(order.userName || '').slice(0, 100),
+      type,
+      isReturn: type === 'return',
+      reason,
+      detail,
+      imageUrls,
+      pickupMethod: body.pickupMethod === 'already_sent' ? 'already_sent' : 'pickup',
+      returnTrackingNumber: String(body.returnTrackingNumber || '').slice(0, 80),
+      returnTrackingCompany: String(body.returnTrackingCompany || '').slice(0, 60),
+      exchangeSize: type === 'exchange' ? String(body.exchangeSize || '').slice(0, 40) : null,
+      exchangeColor: type === 'exchange' ? String(body.exchangeColor || '').slice(0, 80) : null,
+      exchangeProductId: type === 'exchange' ? String(body.exchangeProductId || '').slice(0, 120) : null,
+      exchangeProductName: type === 'exchange' ? String(originalItem.productName || '').slice(0, 200) : null,
+      // 아래 금액·귀책·지역 값은 body에서 읽지 않고 서버 계산값만 저장합니다.
+      isSellerFault: sellerFault,
+      shippingBySelf: !sellerFault,
+      shippingFee: shipping.fee,
+      shippingFeePayer: shipping.payer,
+      shippingRegion: shipping.region,
+      payMethod: !sellerFault ? String(body.payMethod || '').slice(0, 20) : '',
+      shippingPaymentStatus: !sellerFault ? 'unpaid' : 'not_required',
+      status: !sellerFault ? 'pending_payment' : 'pending',
+      ...settlement,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    };
+    await requestRef.create(requestData);
+    res.status(200).json({
+      success: true,
+      requestId: requestRef.id,
+      status: requestData.status,
+      shippingFee: shipping.fee,
+      shippingRegion: shipping.region,
+      requiresShippingPayment: !sellerFault,
+    });
+  } catch (error) {
+    console.error('submitExchangeReturnRequest failed', { code: _errorCode(error, 'exchange-request-failed') });
+    res.status(400).json({ error: '교환·반품 신청을 처리하지 못했습니다.' });
+  }
+});
 
 // 신규 회원 가입 혜택: 사용자 본인만 호출할 수 있고,
 // 포인트 이력과 고정 쿠폰 문서를 멱등 키로 사용해 재호출에도 중복 지급하지 않습니다.
