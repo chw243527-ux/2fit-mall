@@ -14174,9 +14174,7 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
     final label = widget.isReturn
         ? context.loc.t('반품', '반품')
         : context.loc.t('교환', '교환');
-    final paymentNotice = _shippingBySelf
-        ? ' 왕복 배송비 결제 확인 후 최종 접수됩니다.'
-        : '';
+    final paymentNotice = _shippingBySelf ? ' 왕복 배송비 결제 확인 후 최종 접수됩니다.' : '';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('✅ $label 요청이 접수됐어요.$paymentNotice 담당자가 확인 후 처리해드립니다.'),
