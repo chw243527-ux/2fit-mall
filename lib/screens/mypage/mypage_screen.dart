@@ -2354,15 +2354,14 @@ class _PcOrderCard extends StatelessWidget {
         !isGroup &&
         (order.status == OrderStatus.pending ||
             order.status == OrderStatus.confirmed);
-    // 기타 단체주문은 상담완료부터, 싱글렛·라운드티는 제작 진행중부터 취소를 차단합니다.
+    // 모든 단체주문은 상담완료부터 취소를 차단합니다.
     final canCancelGroup =
         isGroup &&
         (order.status == OrderStatus.pending ||
             order.status == OrderStatus.confirmed ||
             order.status == OrderStatus.designReview) &&
         !order.isPaymentPending &&
-        !(!isConsultationProduct && order.isConsultationCompleted) &&
-        !(isConsultationProduct && order.status == OrderStatus.processing);
+        !order.isConsultationCompleted;
     // 모바일과 동일하게 운송장이 등록된 주문은 취소 버튼을 노출하지 않습니다.
     final canCancel =
         (canCancelReadyMade || canCancelGroup) && !hasTrackingMobile;
@@ -3088,12 +3087,8 @@ class _PcOrderCard extends StatelessWidget {
                           content: Text(
                             context.loc.t(
                               '제작이 시작된 이후에는 취소가 불가합니다 고객센터로 문의해 주세요',
-                              isConsultationProduct &&
-                                      order.status == OrderStatus.processing
-                                  ? '싱글렛·라운드티는 제작 진행 중에는 주문취소가 불가합니다.'
-                                  : !isConsultationProduct &&
-                                        order.isConsultationCompleted
-                                  ? '상담완료 후 디자인 제작이 시작되어 주문취소가 불가합니다.'
+                              order.isConsultationCompleted
+                                  ? '상담완료 후에는 모든 단체주문 주문취소가 불가합니다.'
                                   : '제작이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
                             ),
                           ),
@@ -5206,15 +5201,14 @@ class _MobileOrderCard extends StatelessWidget {
         !isGroup &&
         (order.status == OrderStatus.pending ||
             order.status == OrderStatus.confirmed);
-    // 기타 단체주문은 상담완료부터, 싱글렛·라운드티는 제작 진행중부터 취소를 차단합니다.
+    // 모든 단체주문은 상담완료부터 취소를 차단합니다.
     final canCancelGroup =
         isGroup &&
         (order.status == OrderStatus.pending ||
             order.status == OrderStatus.confirmed ||
             order.status == OrderStatus.designReview) &&
         !order.isPaymentPending &&
-        !(!isConsultationProduct && order.isConsultationCompleted) &&
-        !(isConsultationProduct && order.status == OrderStatus.processing);
+        !order.isConsultationCompleted;
     final canCancel = (canCancelReadyMade || canCancelGroup) && !hasTracking;
     // 단체주문 취소불가: 상담완료 또는 제작/배송 단계
     final cancelBlockedByDesign =
@@ -5933,12 +5927,8 @@ class _MobileOrderCard extends StatelessWidget {
                             content: Text(
                               context.loc.t(
                                 '제작이 시작된 이후에는 취소가 불가합니다 고객센터로 문의해 주세요',
-                                isConsultationProduct &&
-                                        order.status == OrderStatus.processing
-                                    ? '싱글렛·라운드티는 제작 진행 중에는 주문취소가 불가합니다.'
-                                    : !isConsultationProduct &&
-                                          order.isConsultationCompleted
-                                    ? '상담완료 후 디자인 제작이 시작되어 주문취소가 불가합니다.'
+                                order.isConsultationCompleted
+                                    ? '상담완료 후에는 모든 단체주문 주문취소가 불가합니다.'
                                     : '제작이 시작된 이후에는 취소가 불가합니다.\n고객센터로 문의해 주세요.',
                               ),
                             ),
