@@ -14147,7 +14147,10 @@ class _ExchangeRequestDialogState extends State<_ExchangeRequestDialog> {
       );
       if (response.statusCode < 200 || response.statusCode >= 300) {
         final body = jsonDecode(response.body);
-        throw Exception(body is Map ? body['error'] ?? '신청에 실패했습니다.' : '신청에 실패했습니다.');
+        final errorMessage = body is Map
+            ? body['error'] ?? '신청에 실패했습니다.'
+            : '신청에 실패했습니다.';
+        throw Exception(errorMessage);
       }
     } catch (e) {
       setState(() => _isUploading = false);
