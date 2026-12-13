@@ -45,6 +45,14 @@ class _HomeScreenState extends State<HomeScreen>
   // 공유하도록 하며, 3:4로 임의 고정하지 않습니다.
   static const double _referenceMobileBannerAspectRatio = 1080 / 1435;
 
+  double _bannerHeightForWidth(double width) {
+    final isMobile = width < kMobileBreakpoint;
+    final contentWidth = isMobile ? width - 32 : width;
+    return isMobile
+        ? contentWidth / _referenceMobileBannerAspectRatio
+        : width * 9 / 16;
+  }
+
   AppLocalizations get loc => context.watch<LanguageProvider>().loc;
   AppLanguage get _lang => context.watch<LanguageProvider>().language;
 
@@ -3426,10 +3434,7 @@ class _HomeScreenState extends State<HomeScreen>
     // 이미지 위·아래에 어두운 letterbox가 생기거나 배너가 과도하게
     // 길어지는 현상을 방지합니다.
     final isMobile = screenW < kMobileBreakpoint;
-    final contentW = isMobile ? screenW - 32 : screenW;
-    final bannerH = isMobile
-        ? contentW / _referenceMobileBannerAspectRatio
-        : screenW * 9 / 16;
+    final bannerH = _bannerHeightForWidth(screenW);
 
     // Firestore 배너가 없을 때는 제작 사양 안내용 로컬 마케팅 배너를 표시합니다.
     if (activeBanners.isEmpty) {
@@ -5054,11 +5059,10 @@ class _HomeScreenState extends State<HomeScreen>
         ? <BannerModel>[]
         : _withEliteOrderBanner(bannerProv.activeBanners);
 
-    // 배너: 모바일 콘텐츠 → 3:4, 태블릿/PC → 16:9 비율
+    // compact banner와 동일한 공통 외곽 비율을 사용합니다.
     final mq = MediaQuery.of(context);
     final screenW = mq.size.width;
-    final isMobile = screenW < 600;
-    final bannerHeight = isMobile ? screenW * 4 / 3 : screenW * (9 / 16);
+    final bannerHeight = _bannerHeightForWidth(screenW);
 
     // Firestore 로딩 중이거나 배너가 없을 때 → 로컬 asset 동영상 + 텍스트 즉시 표시
     if (activeBanners.isEmpty) {
