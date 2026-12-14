@@ -1,0 +1,74 @@
+name: Cloud Functions Emulator Integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'functions/**'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/functions-emulator.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'functions/**'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/functions-emulator.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: functions-emulator-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22.x'
+  FIREBASE_PROJECT_ID: 'fit-mall-ci-emulator'
+
+jobs:
+  firestore-emulator:
+    name: Firestore Emulator integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Setup Java for Firebase Emulator
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Functions dependencies
+        working-directory: functions
+        run: npm ci --ignore-scripts
+
+      - name: Run Firestore Emulator integration tests
+        working-directory: functions
+        env:
+          FIREBASE_PROJECT_ID: ${{ env.FIREBASE_PROJECT_ID }}
+          GCLOUD_PROJECT: ${{ env.FIREBASE_PROJECT_ID }}
+        run: npm run test:emulator
+
+      - name: Upload Emulator log on failure
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: firestore-emulator-log-${{ github.run_id }}
+          path: |
+            functions/firestore-debug.log
+            firestore-debug.log
+          if-no-files-found: ignore
+          retention-days: 7
