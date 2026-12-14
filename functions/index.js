@@ -3042,25 +3042,72 @@ exports.sendExclusiveRenewalNoticesDaily = onSchedule({
 
 exports.cleanupExpiredBankTransferOrders = onSchedule('every 15 minutes', async () => {
   const now = new Date();
-  const snapshot = await db.collection('orders')
+  const baseQuery = db.collection('orders')
     .where('paymentStatus', '==', 'awaiting_deposit')
     .where('expiresAt', '<=', now)
-    .limit(100)
-    .get();
-  for (const orderSnap of snapshot.docs) {
-    await _expireBankTransferOrder(orderSnap.ref).catch((error) => {
-      console.error('cleanupExpiredBankTransferOrders failed:', { code: error?.code || 'unknown' });
-    });
+    .orderBy('expiresAt', 'asc');
+  let expired = 0;
+  let skipped = 0;
+  let failed = 0;
+  let scanned = 0;
+  let batches = 0;
+  let lastDoc = null;
+  while (true) {
+    let query = baseQuery.limit(100);
+    if (lastDoc) query = query.startAfter(lastDoc);
+    const snapshot = await query.get();
+    batches++;
+    scanned += snapshot.size;
+    for (const orderSnap of snapshot.docs) {
+      try {
+        const result = await _expireBankTransferOrder(orderSnap.ref);
+        if (result === 'expired') expired++;
+        else skipped++;
+      } catch (error) {
+        failed++;
+        console.error('cleanupExpiredBankTransferOrders failed:', {
+          orderId: orderSnap.id,
+          code: error?.code || 'unknown',
+          message: error?.message || 'unknown',
+        });
+      }
+    }
+    if (snapshot.size < 100) break;
+    lastDoc = snapshot.docs[snapshot.docs.length - 1];
+  }
+  console.log('cleanupExpiredBankTransferOrders completed:', {
+    scanned,
+    batches,
+    expired,
+    skipped,
+    failed,
+  });
+  if (failed > 0) {
+    const error = new Error(`Failed to expire ${failed} bank-transfer orders`);
+    error.code = 'bank-transfer-expiration-partial-failure';
+    throw error;
   }
 });
 
 async function _expireBankTransferOrder(orderRef) {
-  await db.runTransaction(async (tx) => {
+  return db.runTransaction(async (tx) => {
     const latest = await tx.get(orderRef);
     const order = latest.data() || {};
-    if (!latest.exists || order.paymentStatus !== 'awaiting_deposit') return;
+    const expiresAtMs = order.expiresAt?.toDate?.()?.getTime?.() || 0;
+    if (!latest.exists || order.paymentStatus !== 'awaiting_deposit' || !expiresAtMs || expiresAtMs > Date.now()) {
+      return 'skipped';
+    }
     const uid = String(order.userId || '');
-    if (!uid) return;
+    if (!uid) return 'skipped';
+    const usedPoints = Math.max(0, Math.floor(Number(order.usedPoints || 0)));
+    let userRef;
+    let userBalance;
+    if (usedPoints > 0) {
+      userRef = db.collection('users').doc(uid);
+      const user = await tx.get(userRef);
+      userBalance = Math.floor(Number(user.data()?.points || 0));
+    }
+    // Read all required documents before issuing writes in this transaction.
     await _restoreOrderStock(tx, orderRef, order);
     const couponIds = Array.isArray(order.couponIds)
       ? order.couponIds
@@ -3072,12 +3119,8 @@ async function _expireBankTransferOrder(orderRef) {
         reservedAt: FieldValue.delete(),
       }, { merge: true });
     }
-    const usedPoints = Math.max(0, Math.floor(Number(order.usedPoints || 0)));
     if (usedPoints > 0) {
-      const userRef = db.collection('users').doc(uid);
-      const user = await tx.get(userRef);
-      const balance = Math.floor(Number(user.data()?.points || 0));
-      tx.set(userRef, { points: balance + usedPoints }, { merge: true });
+      tx.set(userRef, { points: userBalance + usedPoints }, { merge: true });
       tx.set(userRef.collection('point_history').doc(nextrOperationId('expire', orderRef.id)), {
         action: 'admin', amount: usedPoints,
         desc: `무통장입금 만료 주문 ${orderRef.id} 포인트 복구`,
@@ -3088,6 +3131,7 @@ async function _expireBankTransferOrder(orderRef) {
       status: 'cancelled', paymentStatus: 'expired',
       cancelReason: '입금 기한 만료', updatedAt: FieldValue.serverTimestamp(),
     });
+    return 'expired';
   });
 }
 

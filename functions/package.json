@@ -7,7 +7,7 @@
   },
   "scripts": {
     "test": "node --check index.js && node --test test/*.test.js",
-    "test:emulator": "npx --yes firebase-tools emulators:exec --only firestore --project \"${FIREBASE_PROJECT_ID:-fit-mall-emulator}\" \"node --test test/exchange_payment_emulator.test.js\"",
+    "test:emulator": "npx --yes firebase-tools emulators:exec --only firestore --project \"${FIREBASE_PROJECT_ID:-fit-mall-emulator}\" \"node --test test/exchange_payment_emulator.test.js test/cleanup_expired_bank_transfer_orders_emulator.test.js\"",
     "deploy": "firebase deploy --only functions"
   },
   "keywords": [],
