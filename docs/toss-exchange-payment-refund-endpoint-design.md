@@ -329,6 +329,133 @@ Toss 외부 호출과 Firestore 상태 갱신 사이에는 네트워크 단절�
 - `IDEMPOTENT_REQUEST_PROCESSING`은 같은 키로 결과를 확인한다.
 - 15일이 지난 Toss 멱등키는 재조정 시 새 키를 사용하되, 먼저 Toss 결제 조회로 실제 결과를 확인한다.
 
+### 외부 작업 fingerprint
+
+Firestore의 operation 문서에는 외부 요청을 재현할 수 있는 fingerprint를 저장한다.
+
+```js
+fingerprint = sha256(JSON.stringify({
+  method: 'POST',
+  path: '/v1/payments/confirm',
+  paymentKey,
+  orderId: tossOrderId,
+  amount,
+}));
+```
+
+환불 fingerprint에는 `paymentKey`, `cancelAmount`, `cancelReason`의 정규화된 값이 들어간다. 같은 operation ID로 들어온 요청의 fingerprint가 달라지면 Toss를 호출하지 않고 `409 OPERATION_PAYLOAD_MISMATCH`를 반환한다. 금액만 바꾼 재시도를 허용하면 하나의 멱등키가 서로 다른 결제를 의미하게 되므로 반드시 차단한다.
+
+### 두 단계 멱등성 잠금
+
+멱등성은 애플리케이션과 Toss 양쪽에서 보장한다.
+
+1. Firestore Transaction으로 operation 문서를 `started`로 선점한다.
+2. 이미 `succeeded`인 operation은 저장된 결과를 그대로 반환한다.
+3. `started`인데 `leaseUntil`이 지나지 않았으면 중복 외부 호출을 만들지 않고 `202 PROCESSING`을 반환한다.
+4. `leaseUntil`이 지났으면 Toss 조회로 실제 결과를 확인한 뒤에만 같은 operation을 복구한다.
+5. Toss 호출에는 operation에 저장된 동일한 `Idempotency-Key`를 사용한다.
+
+예시 상태 선점 로직은 다음과 같다.
+
+```js
+await db.runTransaction(async (tx) => {
+  const snap = await tx.get(operationRef);
+  const current = snap.data() || {};
+
+  if (current.status === 'succeeded') return {kind: 'already_succeeded'};
+  if (current.fingerprint !== fingerprint) throw conflict('OPERATION_PAYLOAD_MISMATCH');
+  if (current.status === 'started' && current.leaseUntil > now) {
+    return {kind: 'processing'};
+  }
+
+  tx.set(operationRef, {
+    status: 'started',
+    leaseUntil: new Date(now + LEASE_MS),
+    attempt: Number(current.attempt || 0) + 1,
+    updatedAt: FieldValue.serverTimestamp(),
+  }, {merge: true});
+  return {kind: 'claimed'};
+});
+```
+
+Transaction 결과가 `processing`이면 HTTP 202를 반환한다. 클라이언트는 결제 실패로 화면을 전환하지 않고 신청내역을 다시 조회한다.
+
+### Toss 멱등키 규칙
+
+멱등키는 요청마다 새로 생성하지 않고 operation 생성 시 한 번만 만든다. 다음 형식을 사용한다.
+
+```text
+exr-confirm-{requestId}-{operationId}
+exr-refund-{requestId}-{operationId}
+```
+
+실제 값은 허용 문자와 300자 이하 길이를 검사한다. operation ID는 충분히 예측하기 어려운 랜덤 ID로 만든다. request ID만 단독으로 키로 쓰면 재환불 작업과 최초 환불 작업이 충돌할 수 있다.
+
+Toss의 멱등키는 최초 요청일부터 15일 동안 유효하다. 같은 API 주소·HTTP method·API key 조합에서 같은 키를 재사용한다. Toss가 `IDEMPOTENT_REQUEST_PROCESSING`을 반환하면 키를 바꾸지 않고 짧은 지연 후 같은 키로 결과를 확인한다. Toss가 오류를 반환했다는 이유만으로 키를 바꿔 즉시 재전송하지 않는다.
+
+## 네트워크 타임아웃 예외 처리
+
+### 타임아웃을 결제 실패로 취급하지 않는 이유
+
+서버가 timeout을 받은 시점에는 Toss가 요청을 받지 못했는지, 결제를 승인했지만 응답만 유실됐는지 구분할 수 없다. 따라서 승인·환불 모두 timeout을 `unknown outcome`으로 기록한다.
+
+### 타임아웃 분류
+
+HTTP helper는 다음 오류를 `network-unknown`으로 정규화한다.
+
+- DNS, TCP, TLS 연결 실패
+- `AbortError` 또는 요청 전체 timeout
+- headers timeout
+- response body 읽기 timeout
+- 연결이 끊겨 HTTP status와 body를 받지 못한 경우
+
+HTTP 응답을 받은 경우에는 network timeout으로 분류하지 않는다. `409 IDEMPOTENT_REQUEST_PROCESSING`, `429`, `5xx`도 응답을 받은 오류이므로 기존 operation과 멱등키를 유지한 채 처리한다.
+
+### 승인 timeout 처리
+
+승인 endpoint는 다음 순서로 처리한다.
+
+1. operation을 `started`로 선점하고 `paymentKey`, `tossOrderId`, 금액 fingerprint를 저장한다.
+2. Toss 승인 요청을 보낸다.
+3. timeout이면 operation을 `recovery_required`, intent를 `approving`으로 기록한다.
+4. 클라이언트에는 `202`와 `paymentStatus: checking`을 반환한다.
+5. 즉시 새로운 승인 요청을 보내지 않는다.
+6. Scheduler가 paymentKey 조회 API로 결제 상태를 확인한다.
+7. Toss 결제 객체가 `DONE`이고 `orderId`·`totalAmount`가 일치하면 내부 주문과 intent를 Transaction으로 확정한다.
+8. Toss에 결제 객체가 없거나 승인 실패 상태면 intent를 `pending` 또는 `payment_failed`로 되돌리고 재시도를 허용한다.
+9. 조회도 timeout이면 `recovery_required`를 유지하고 다음 주기에 다시 조회한다.
+10. 금액·주문번호·paymentKey 불일치면 자동 재시도하지 않고 `manual_review`로 격리한다.
+
+권장 초기값은 연결·응답 전체 timeout 8초, operation lease 2분, 재조정 주기 5분이다. 실제 값은 샌드박스 지연시간과 Functions cold start 측정 후 조정한다.
+
+### 환불 timeout 처리
+
+환불은 승인보다 중복 취소 위험이 크므로 timeout 뒤에 POST를 바로 재전송하지 않는다.
+
+1. operation을 `started`, request를 `refund_pending`으로 기록한다.
+2. Toss 취소 API에 동일한 `Idempotency-Key`를 넣어 한 번 호출한다.
+3. timeout이면 operation을 `recovery_required`로 바꾸고 `refund_pending`을 유지한다.
+4. Scheduler가 `GET /v1/payments/{paymentKey}`로 `cancels` 배열을 조회한다.
+5. 해당 operation의 `cancelAmount`와 일치하는 취소 내역이 있으면 환불 성공으로 확정한다.
+6. 누적 취소액이 서버 계산액보다 적고 결제 상태가 취소 가능하면, 같은 operation과 같은 멱등키로 결과 확인을 먼저 시도한다.
+7. 취소 내역이 없다는 조회 결과를 받은 경우에만 같은 operation의 POST 재시도를 검토한다.
+8. 조회 timeout, 부분 취소 불일치, 이미 다른 사유로 취소된 내역이 있으면 `manual_review`로 남긴다.
+
+Toss 취소 응답의 `cancels[].transactionKey`와 누적 취소액을 저장한다. `paymentStatus: refunded`만 보고 환불 성공으로 판단하지 않는다.
+
+### HTTP 응답 계약
+
+| 상황 | HTTP | 내부 상태 | 클라이언트 동작 |
+| --- | ---: | --- | --- |
+| 같은 operation 성공 재요청 | 200 | `succeeded` | 성공 화면 또는 완료 상태 표시 |
+| 동일 operation 처리 중 | 202 | `started` | 신청내역 재조회 |
+| Toss 승인·환불 결과 확인 중 | 202 | `recovery_required`/`refund_pending` | 실패로 표시하지 않음 |
+| 사용자 취소·카드 거절 | 400 또는 409 | `failed` | 같은 intent 재시도 |
+| 금액·소유권·fingerprint 불일치 | 403 또는 409 | 상태 변경 없음 또는 `manual_review` | 재시도 차단 |
+| Toss 일시 오류가 확정된 경우 | 503 | `failed` 또는 `retryable` | 같은 operation 재요청 |
+
+응답 body에는 `paymentKey`, Toss 원문 메시지, 인증 헤더를 포함하지 않는다. `recovery_required`일 때는 “결제 결과를 확인 중입니다”처럼 결과 미확정 상태를 표시한다.
+
 ## 실패 복구와 Scheduler
 
 `reconcileExchangeReturnPayments`는 다음 문서를 주기적으로 조회한다.
@@ -346,6 +473,8 @@ Toss 외부 호출과 Firestore 상태 갱신 사이에는 네트워크 단절�
 4. Toss 미승인 또는 실패면 재시도 가능한 상태로 되돌린다.
 5. 금액 불일치, 부분 취소 불일치, paymentKey 불일치는 `manual_review`로 중단한다.
 6. 로그에는 request ID, operation ID, Toss 오류 code만 남긴다.
+
+재조정 작업은 operation의 `attempt`, `lastCheckedAt`, `nextCheckAt`을 갱신한다. 재시도 간격은 1분, 5분, 15분, 30분처럼 증가시키고 최대 재시도 횟수 또는 최대 보류시간을 둔다. 최대 보류시간을 넘으면 자동 POST를 중단하고 관리자 확인 대상으로 바꾼다.
 
 ## Firestore Rules 변경 계획
 
