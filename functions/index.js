@@ -247,6 +247,80 @@ function _nextrOrderTemplateContext(orderId, order) {
   };
 }
 
+async function _sendExpiredBankTransferNotifications({ orderId, order }) {
+  const markerRef = db.collection('orders').doc(orderId)
+    .collection('notification_deliveries').doc('bank_transfer_expired');
+  const now = Date.now();
+  const claim = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(markerRef);
+    const marker = snap.data() || {};
+    const claimedAtMs = Number(marker.claimedAtMs || 0);
+    if (marker.status === 'sent' || (marker.status === 'processing' && now - claimedAtMs < 10 * 60 * 1000)) return false;
+    tx.set(markerRef, {
+      status: 'processing',
+      claimedAtMs: now,
+      attempts: Number(marker.attempts || 0) + 1,
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    return true;
+  });
+  if (!claim) return;
+
+  const phone = String(order.ordererPhone || order.userPhone || '').replace(/[^0-9+]/g, '');
+  const email = String(order.userEmail || '').trim().toLowerCase();
+  const name = String(order.userName || '고객').slice(0, 80);
+  const orderNumber = String(orderId).slice(0, 80);
+  const results = {};
+
+  const templateId = KAKAO_BANK_DEPOSIT_EXPIRED_TEMPLATE_ID.value().trim();
+  if (templateId && /^\+?[0-9]{8,15}$/.test(phone)) {
+    try {
+      const result = await _sendSolapiAlimtalk({
+        phone,
+        templateId,
+        variables: _nextrOrderTemplateContext(orderId, order),
+      });
+      results.alimtalk = result.ok ? 'sent' : `failed_${result.statusCode}`;
+    } catch (error) {
+      results.alimtalk = 'failed';
+      console.error('bank-transfer expiration alimtalk failed', {
+        orderId,
+        code: _errorCode(error, 'bank-transfer-expiration-alimtalk-failed'),
+      });
+    }
+  } else {
+    results.alimtalk = templateId ? 'skipped_invalid_phone' : 'skipped_template_not_configured';
+  }
+
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    try {
+      const result = await _sendCancellationEmail({
+        to: email, name, orderId, reason: '입금 기한 만료',
+        refundAmount: 0, refundShippingFee: 0, noRefund: true,
+        noRefundReason: '결제 전 주문이 만료되어 자동 취소되었습니다.',
+        eventCouponNotRestored: false,
+        items: Array.isArray(order.items) ? order.items : [],
+      });
+      results.email = result.ok ? 'sent' : `failed_${result.statusCode}`;
+    } catch (error) {
+      results.email = 'failed';
+      console.error('bank-transfer expiration email failed', {
+        orderId,
+        code: _errorCode(error, 'bank-transfer-expiration-email-failed'),
+      });
+    }
+  } else {
+    results.email = email ? 'skipped_invalid_email' : 'skipped_no_email';
+  }
+
+  const delivered = Object.values(results).some((status) => status === 'sent');
+  await markerRef.set({
+    status: delivered ? 'sent' : 'failed',
+    results,
+    updatedAt: FieldValue.serverTimestamp(),
+  }, { merge: true });
+}
+
 async function _sendConfiguredNextrOrderAlimtalk({ orderId, before, after }) {
   const isGroup = String(after.orderType || '') === 'group';
   const paidNow = after.paymentStatus === 'paid' && before.paymentStatus !== 'paid';
@@ -298,6 +372,9 @@ exports.onOrderStatusChanged = onDocumentUpdated(
   if (!before || !after) return;
   if (before.status === after.status) return;
   try {
+    const expiredBankTransferNow = after.paymentStatus === 'expired'
+      && before.paymentStatus !== 'expired'
+      && String(after.orderType || '') !== 'group';
     const auditId = `status_${event.params.orderId}_${String(after.updatedAt?.seconds || Date.now())}_${String(after.status || 'unknown')}`.slice(0, 240);
     await db.collection('admin_audit_logs').doc(auditId).set({
       id: auditId,
@@ -309,6 +386,17 @@ exports.onOrderStatusChanged = onDocumentUpdated(
       source: 'firestore_order_trigger',
       createdAt: FieldValue.serverTimestamp(),
     }, { merge: true });
+    if (expiredBankTransferNow) {
+      try {
+        await _sendExpiredBankTransferNotifications({ orderId: event.params.orderId, order: after });
+      } catch (notificationError) {
+        console.error('bank-transfer expiration notification failed', {
+          orderId: event.params.orderId,
+          code: _errorCode(notificationError, 'bank-transfer-expiration-notification-failed'),
+        });
+      }
+      return;
+    }
     const userId = after.userId || '';
     if (!userId) return;
     const notifRef = db.collection('notifications').doc();
@@ -3040,7 +3128,10 @@ exports.sendExclusiveRenewalNoticesDaily = onSchedule({
   console.log(`exclusive renewal notices: checked=${checked}, sent=${sent}`);
 });
 
-exports.cleanupExpiredBankTransferOrders = onSchedule('every 15 minutes', async () => {
+exports.cleanupExpiredBankTransferOrders = onSchedule({
+  schedule: 'every 15 minutes',
+  secrets: [SOLAPI_API_KEY, SOLAPI_API_SECRET, RESEND_API_KEY],
+}, async () => {
   const now = new Date();
   const baseQuery = db.collection('orders')
     .where('paymentStatus', '==', 'awaiting_deposit')
@@ -3061,7 +3152,18 @@ exports.cleanupExpiredBankTransferOrders = onSchedule('every 15 minutes', async 
     for (const orderSnap of snapshot.docs) {
       try {
         const result = await _expireBankTransferOrder(orderSnap.ref);
-        if (result === 'expired') expired++;
+        if (result?.status === 'expired') {
+          expired++;
+          try {
+            await _sendExpiredBankTransferNotifications({ orderId: orderSnap.id, order: result.order });
+          } catch (notificationError) {
+            // 주문 취소는 이미 commit 되었으므로 알림 실패가 Scheduler 전체를 실패시키지 않습니다.
+            console.error('bank-transfer expiration notification failed:', {
+              orderId: orderSnap.id,
+              code: _errorCode(notificationError, 'bank-transfer-expiration-notification-failed'),
+            });
+          }
+        }
         else skipped++;
       } catch (error) {
         failed++;
@@ -3131,7 +3233,15 @@ async function _expireBankTransferOrder(orderRef) {
       status: 'cancelled', paymentStatus: 'expired',
       cancelReason: '입금 기한 만료', updatedAt: FieldValue.serverTimestamp(),
     });
-    return 'expired';
+      return {
+        status: 'expired',
+        order: {
+          ...order,
+          status: 'cancelled',
+          paymentStatus: 'expired',
+          cancelReason: '입금 기한 만료',
+        },
+      };
   });
 }
 
@@ -3977,6 +4087,11 @@ async function _sendCancellationEmail({
 }
 
 async function _sendResendEmail({ to, subject, text, html }) {
+  if (process.env.FIRESTORE_EMULATOR_HOST) {
+    return process.env.NOTIFICATION_PROVIDER_MODE === 'fail'
+      ? { ok: false, statusCode: 503, mocked: true }
+      : { ok: true, statusCode: 200, mocked: true };
+  }
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -4159,6 +4274,11 @@ async function _sendMulticast(tokens, { title, body, data: msgData = {} }) {
 }
 
 async function _sendSolapiAlimtalk({ phone, templateId, variables }) {
+  if (process.env.FIRESTORE_EMULATOR_HOST) {
+    return process.env.NOTIFICATION_PROVIDER_MODE === 'fail'
+      ? { ok: false, statusCode: 503, mocked: true }
+      : { ok: true, statusCode: 200, mocked: true };
+  }
   const date = new Date().toISOString();
   const salt = crypto.randomBytes(16).toString('hex');
   const signature = crypto

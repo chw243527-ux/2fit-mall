@@ -150,3 +150,86 @@ test('cleanup is safe to run twice without duplicating restoration', {
     await Promise.all([orderRef, userRef, productRef, historyRef].map(deleteIfExists));
   }
 });
+
+test('cleanup records a sent expiration notification marker without calling real providers', {
+  skip: !emulatorAvailable,
+}, async () => {
+  const orderId = id('cleanup-notification');
+  const orderRef = db.collection('orders').doc(orderId);
+  const markerRef = orderRef.collection('notification_deliveries').doc('bank_transfer_expired');
+  await orderRef.set({
+    userId: id('user'),
+    paymentStatus: 'awaiting_deposit',
+    status: 'pending_payment',
+    expiresAt: Timestamp.fromMillis(Date.now() - 60_000),
+    userName: '테스트 구매자',
+    userEmail: `test-${orderId}@example.com`,
+    ordererPhone: '01012345678',
+    items: [],
+  });
+  try {
+    await runCleanup();
+    const marker = (await markerRef.get()).data();
+    assert.equal(marker.status, 'sent');
+    assert.equal(marker.results.email, 'sent');
+    assert.equal(marker.attempts, 1);
+    await runCleanup();
+    const replayMarker = (await markerRef.get()).data();
+    assert.equal(replayMarker.attempts, 1);
+  } finally {
+    await Promise.all([markerRef, orderRef].map(deleteIfExists));
+  }
+});
+
+test('cleanup succeeds and records skipped channels when buyer contacts are absent', {
+  skip: !emulatorAvailable,
+}, async () => {
+  const orderId = id('cleanup-no-contact');
+  const orderRef = db.collection('orders').doc(orderId);
+  const markerRef = orderRef.collection('notification_deliveries').doc('bank_transfer_expired');
+  await orderRef.set({
+    userId: id('user'),
+    paymentStatus: 'awaiting_deposit',
+    status: 'pending_payment',
+    expiresAt: Timestamp.fromMillis(Date.now() - 60_000),
+    items: [],
+  });
+  try {
+    await runCleanup();
+    const [order, marker] = await Promise.all([orderRef.get(), markerRef.get()]);
+    assert.equal(order.data().paymentStatus, 'expired');
+    assert.equal(marker.data().status, 'failed');
+    assert.equal(marker.data().results.alimtalk, 'skipped_template_not_configured');
+    assert.equal(marker.data().results.email, 'skipped_no_email');
+  } finally {
+    await Promise.all([markerRef, orderRef].map(deleteIfExists));
+  }
+});
+
+test('provider failure does not undo committed expiration', {
+  skip: !emulatorAvailable,
+}, async () => {
+  const orderId = id('cleanup-notification-failure');
+  const orderRef = db.collection('orders').doc(orderId);
+  const markerRef = orderRef.collection('notification_deliveries').doc('bank_transfer_expired');
+  process.env.NOTIFICATION_PROVIDER_MODE = 'fail';
+  await orderRef.set({
+    userId: id('user'),
+    paymentStatus: 'awaiting_deposit',
+    status: 'pending_payment',
+    expiresAt: Timestamp.fromMillis(Date.now() - 60_000),
+    userEmail: `failure-${orderId}@example.com`,
+    ordererPhone: '01012345678',
+    items: [],
+  });
+  try {
+    await runCleanup();
+    const [order, marker] = await Promise.all([orderRef.get(), markerRef.get()]);
+    assert.equal(order.data().paymentStatus, 'expired');
+    assert.equal(marker.data().status, 'failed');
+    assert.equal(marker.data().results.email, 'failed_503');
+  } finally {
+    delete process.env.NOTIFICATION_PROVIDER_MODE;
+    await Promise.all([markerRef, orderRef].map(deleteIfExists));
+  }
+});
