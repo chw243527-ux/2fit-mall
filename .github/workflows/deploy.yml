@@ -8,6 +8,7 @@ on:
     paths:
       - 'functions/**'
       - 'firestore.rules'
+      - 'firestore.indexes.json'
       - 'storage.rules'
       - 'firebase.json'
       - '.firebaserc'
@@ -63,6 +64,7 @@ jobs:
           test -f firebase.json
           test -f .firebaserc
           test -f firestore.rules
+          test -f firestore.indexes.json
           test -f storage.rules
           test -f functions/index.js
           configured_project="$(node -e "const fs=require('fs'); const c=JSON.parse(fs.readFileSync('.firebaserc','utf8')); process.stdout.write(c.projects.default || '')")"
@@ -110,7 +112,7 @@ jobs:
           set +e
           firebase deploy \
             --project "$FIREBASE_PROJECT_ID" \
-            --only functions,firestore:rules,storage \
+            --only functions,firestore:rules,firestore:indexes,storage \
             --force \
             --non-interactive 2>&1 | tee "$deploy_log"
           deploy_status=${PIPESTATUS[0]}
@@ -124,10 +126,18 @@ jobs:
             fi
           fi
 
+      - name: Verify scheduled cleanup function is deployed
+        run: |
+          set -euo pipefail
+          functions_output="$(firebase functions:list --project "$FIREBASE_PROJECT_ID")"
+          printf '%s\n' "$functions_output"
+          grep -q "cleanupExpiredBankTransferOrders" <<< "$functions_output"
+
       - name: Deployment summary
         if: success()
         run: |
           echo "Firebase deployment completed successfully."
           echo "Project: $FIREBASE_PROJECT_ID"
-          echo "Targets: functions, firestore:rules, storage"
+          echo "Targets: functions, firestore:rules, firestore:indexes, storage"
+          echo "Scheduled function included: cleanupExpiredBankTransferOrders"
           echo "Commit: $GITHUB_SHA"
