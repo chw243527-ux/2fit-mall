@@ -126,10 +126,18 @@ jobs:
             fi
           fi
 
+      - name: Verify scheduled cleanup function is deployed
+        run: |
+          set -euo pipefail
+          functions_output="$(firebase functions:list --project "$FIREBASE_PROJECT_ID")"
+          printf '%s\n' "$functions_output"
+          grep -q "cleanupExpiredBankTransferOrders" <<< "$functions_output"
+
       - name: Deployment summary
         if: success()
         run: |
           echo "Firebase deployment completed successfully."
           echo "Project: $FIREBASE_PROJECT_ID"
           echo "Targets: functions, firestore:rules, firestore:indexes, storage"
+          echo "Scheduled function included: cleanupExpiredBankTransferOrders"
           echo "Commit: $GITHUB_SHA"
