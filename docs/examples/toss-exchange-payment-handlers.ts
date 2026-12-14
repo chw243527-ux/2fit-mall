@@ -431,17 +431,6 @@ export async function refundExchangeReturn(
     res.status(409).json({error: 'Refund is not available for this request'});
     return;
   }
-  if (!isValidAmount(request.refundAmount)) {
-    await repo.markRefundResult({
-      requestId,
-      operationId: `exchange-refund-${requestId}`,
-      status: 'no_refund',
-      amount: 0,
-    });
-    res.status(200).json({success: true, status: 'no_refund', amount: 0});
-    return;
-  }
-
   const operationId = `exchange-refund-${requestId}`;
   const fingerprint = jsonFingerprint({
     operationId,
@@ -460,6 +449,19 @@ export async function refundExchangeReturn(
   }
   if (claimed.kind === 'processing') {
     res.status(202).json({success: false, status: 'checking'});
+    return;
+  }
+
+  if (!isValidAmount(request.refundAmount)) {
+    const result = {success: true, status: 'no_refund', amount: 0};
+    await repo.markRefundResult({
+      requestId,
+      operationId: claimed.operation.operationId,
+      status: 'no_refund',
+      amount: 0,
+    });
+    await repo.markOperationSucceeded(claimed.operation.operationId, result);
+    res.status(200).json(result);
     return;
   }
 

@@ -27,6 +27,13 @@ const {
   isExchangeReturnEligible,
   buildRefundSettlement,
 } = require('./exchange_shipping_policy');
+const { createExchangeRepository } = require('./exchange_repository');
+const {
+  createTossClient,
+  prepareExchangeShippingPayment,
+  confirmExchangeShippingPayment,
+  refundExchangeReturn,
+} = require('./exchange_payment_handlers');
 // Custom Token 서명 계정을 명시해 Functions 기본 계정 선택 불일치를 방지합니다.
 const FIREBASE_TOKEN_SIGNER = 'firebase-adminsdk-fbsvc@fit-mall.iam.gserviceaccount.com';
 initializeApp({ serviceAccountId: FIREBASE_TOKEN_SIGNER });
@@ -1606,6 +1613,53 @@ exports.submitExchangeReturnRequest = onRequest({ cors: PAYMENT_CORS }, async (r
   } catch (error) {
     console.error('submitExchangeReturnRequest failed', { code: _errorCode(error, 'exchange-request-failed') });
     res.status(400).json({ error: '교환·반품 신청을 처리하지 못했습니다.' });
+  }
+});
+
+// 고객 귀책 교환·반품 배송비 결제 준비는 서버 계산값과 Firestore Transaction만 사용합니다.
+exports.prepareExchangeShippingPayment = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
+  if (req.method !== 'POST') { res.status(405).json({ error: 'Method Not Allowed' }); return; }
+  const decoded = await requireSignedIn(req, res);
+  if (!decoded) return;
+  if (!(await enforceRateLimit(req, res, `exchange-shipping-prepare:${decoded.uid}`, { limit: 8, windowMs: 15 * 60 * 1000 }))) return;
+  try {
+    await prepareExchangeShippingPayment({ body: req.body, user: decoded, repo: createExchangeRepository(db), res });
+  } catch (error) {
+    console.error('prepareExchangeShippingPayment failed', { code: _errorCode(error, 'exchange-shipping-prepare-failed') });
+    res.status(Number(error?.status) >= 400 && Number(error?.status) < 500 ? Number(error.status) : 400)
+      .json({ error: '교환·반품 배송비 결제를 준비하지 못했습니다.', code: _errorCode(error, 'exchange-shipping-prepare-failed') });
+  }
+});
+
+// Toss 승인 결과는 서버에서 검증하고, 승인 후에만 배송비 결제 상태를 paid로 바꿉니다.
+exports.confirmExchangeShippingPayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYMENT_CORS }, async (req, res) => {
+  if (req.method !== 'POST') { res.status(405).json({ error: 'Method Not Allowed' }); return; }
+  const decoded = await requireSignedIn(req, res);
+  if (!decoded) return;
+  const requestId = String(req.body?.requestId || '').trim().slice(0, 150);
+  if (!(await enforceRateLimit(req, res, `exchange-shipping-confirm:${decoded.uid}:${requestId}`, { limit: 8, windowMs: 15 * 60 * 1000 }))) return;
+  try {
+    await confirmExchangeShippingPayment({ body: req.body, user: decoded, repo: createExchangeRepository(db), toss: createTossClient(), res });
+  } catch (error) {
+    console.error('confirmExchangeShippingPayment failed', { code: _errorCode(error, 'exchange-shipping-confirm-failed') });
+    res.status(Number(error?.status) >= 400 && Number(error?.status) < 500 ? Number(error.status) : 400)
+      .json({ error: '교환·반품 배송비 결제를 승인하지 못했습니다.', code: _errorCode(error, 'exchange-shipping-confirm-failed') });
+  }
+});
+
+// 반품 환불은 관리자만 호출할 수 있으며 환불 금액은 exchange_requests의 서버 계산값만 사용합니다.
+exports.refundExchangeReturn = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYMENT_CORS }, async (req, res) => {
+  if (req.method !== 'POST') { res.status(405).json({ error: 'Method Not Allowed' }); return; }
+  const decoded = await requireSignedIn(req, res);
+  if (!decoded) return;
+  const requestId = String(req.body?.requestId || '').trim().slice(0, 150);
+  if (!(await enforceRateLimit(req, res, `exchange-refund:${decoded.uid}:${requestId}`, { limit: 8, windowMs: 15 * 60 * 1000 }))) return;
+  try {
+    await refundExchangeReturn({ body: req.body, user: decoded, repo: createExchangeRepository(db), toss: createTossClient(), res });
+  } catch (error) {
+    console.error('refundExchangeReturn failed', { code: _errorCode(error, 'exchange-refund-failed') });
+    res.status(Number(error?.status) >= 400 && Number(error?.status) < 500 ? Number(error.status) : 400)
+      .json({ error: '반품 환불을 처리하지 못했습니다.', code: _errorCode(error, 'exchange-refund-failed') });
   }
 });
 
