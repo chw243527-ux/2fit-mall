@@ -17,6 +17,10 @@ const { doc, getDoc, setDoc } = require('firebase/firestore');
     const guest = testEnv.unauthenticatedContext();
     const user = testEnv.authenticatedContext('user-a', { email: 'user-a@example.com' });
     const otherUser = testEnv.authenticatedContext('user-b', { email: 'user-b@example.com' });
+    const admin = testEnv.authenticatedContext('admin-a', {
+      email: 'admin@example.com',
+      admin: true,
+    });
 
     await testEnv.withSecurityRulesDisabled(async (context) => {
       await setDoc(doc(context.firestore(), 'orders', 'order-a'), { userId: 'user-a', status: 'pending' });
@@ -42,9 +46,19 @@ const { doc, getDoc, setDoc } = require('firebase/firestore');
       await setDoc(doc(context.firestore(), 'orders', 'order-a'), {
         userId: 'user-a', status: 'confirmed',
       });
+      await setDoc(doc(context.firestore(), 'exchange_requests', 'exchange-a'), {
+        userId: 'user-a', type: 'exchange', status: 'pending_payment',
+        shippingPaymentStatus: 'unpaid', refundStatus: 'not_required',
+      });
     });
     await assertFails(setDoc(doc(user.firestore(), 'orders', 'order-a'), {
       userId: 'user-a', status: 'pending',
+    }, { merge: true }));
+    await assertFails(setDoc(doc(admin.firestore(), 'exchange_requests', 'exchange-a'), {
+      status: 'completed',
+    }, { merge: true }));
+    await assertSucceeds(setDoc(doc(admin.firestore(), 'exchange_requests', 'exchange-a'), {
+      status: 'payment_paid', shippingPaymentStatus: 'paid',
     }, { merge: true }));
 
     console.log('Rules smoke test passed');

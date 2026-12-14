@@ -49,6 +49,12 @@ for file in firestore.rules storage.rules firebase.json functions/index.js funct
 done
 
 section "Tracked secret scan"
+tracked_sensitive_files="$(git ls-files -z -- '*.env' '*.env.*' '*.pem' '*.key' '*service-account*.json' '*firebase-adminsdk*.json' | tr '\0' '\n' || true)"
+if [[ -n "$tracked_sensitive_files" ]]; then
+  fail "sensitive environment/credential files are tracked (details suppressed)"
+else
+  pass "no environment or credential files are tracked"
+fi
 # High-confidence patterns only. Public Firebase web config/client IDs are not secrets.
 # Exclude lockfiles and generated/build content to keep the gate actionable.
 secret_pattern="(BEGIN (RSA|EC|OPENSSH|PRIVATE) KEY|private_key[[:space:]]*[:=]|(TOSS|SOLAPI|RESEND|NAVER|STRIPE|PAYMENT)[_-]?(SECRET|API_KEY)[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']|sk_(live|test)_[A-Za-z0-9]+)"

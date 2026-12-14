@@ -72,3 +72,6 @@ jobs:
 
       - name: Run repository security gate
         run: security/security_audit.sh --strict
+
+      - name: Run production readiness preflight
+        run: security/production_preflight.sh

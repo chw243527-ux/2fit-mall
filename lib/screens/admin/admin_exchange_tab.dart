@@ -144,6 +144,16 @@ class _ExchangeCard extends StatelessWidget {
 
   String get _status => data['status'] as String? ?? 'pending';
   bool get _isDone => _status == 'completed';
+  String get _shippingPaymentStatus =>
+      data['shippingPaymentStatus'] as String? ?? 'not_required';
+  String get _refundStatus =>
+      data['refundStatus'] as String? ??
+      (type == 'exchange' ? 'not_required' : 'pending');
+  bool get _canComplete =>
+      ['paid', 'not_required'].contains(_shippingPaymentStatus) &&
+      (type == 'exchange'
+          ? ['not_required', 'completed'].contains(_refundStatus)
+          : _refundStatus == 'completed');
 
   Color get _statusColor {
     switch (_status) {
@@ -429,11 +439,26 @@ class _ExchangeCard extends StatelessWidget {
                   // 완료처리 버튼
                   Expanded(
                     child: _ActionButton(
-                      label: '완료 처리',
-                      color: const Color(0xFF16A34A),
-                      icon: Icons.check_circle_outline_rounded,
-                      onTap: () =>
-                          _showCompleteDialog(context, userId, orderId),
+                      label: _canComplete ? '완료 처리' : '결제·환불 확인 필요',
+                      color: _canComplete
+                          ? const Color(0xFF16A34A)
+                          : Colors.grey,
+                      icon: _canComplete
+                          ? Icons.check_circle_outline_rounded
+                          : Icons.lock_outline_rounded,
+                      onTap: () {
+                        if (!_canComplete) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                '배송비 결제 또는 반품 환불 정산이 확인된 후 완료 처리할 수 있습니다.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        _showCompleteDialog(context, userId, orderId);
+                      },
                     ),
                   ),
                 ],
