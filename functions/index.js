@@ -3379,6 +3379,81 @@ exports.monitorDeadLetterBankTransferNotifications = onSchedule({
   }
 });
 
+async function _sendDeadLetterSlackTestAlert() {
+  if (process.env.FIRESTORE_EMULATOR_HOST) {
+    return { ok: true, statusCode: 200, mocked: true };
+  }
+  const webhookUrl = SLACK_DEAD_LETTER_WEBHOOK_URL.value().trim();
+  if (!/^https:\/\/hooks\.slack\.com\/services\//.test(webhookUrl)) {
+    return { ok: false, statusCode: 0, code: 'slack-webhook-not-configured' };
+  }
+  const text = [
+    '*TEST — NEXTR Dead Letter 모니터링 연결 테스트*',
+    '',
+    '• 이 메시지는 관리자용 Slack Webhook 테스트입니다.',
+    '• 운영 주문, 구매자 알림, 결제, Firestore 업무 데이터는 변경하지 않았습니다.',
+    '• 실제 장애 알림이 아니므로 조치가 필요하지 않습니다.',
+  ].join('\n');
+  const response = await fetch(webhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      text,
+      blocks: [
+        {
+          type: 'header',
+          text: { type: 'plain_text', text: 'TEST — NEXTR Dead Letter 모니터링' },
+        },
+        {
+          type: 'section',
+          text: { type: 'mrkdwn', text },
+        },
+      ],
+    }),
+  });
+  await response.text();
+  return { ok: response.ok, statusCode: response.status };
+}
+
+exports.sendDeadLetterSlackTestAlert = onRequest({
+  secrets: [SLACK_DEAD_LETTER_WEBHOOK_URL],
+  cors: PAYMENT_CORS,
+}, async (req, res) => {
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Method Not Allowed' });
+    return;
+  }
+  const decoded = await requireSignedIn(req, res, { checkRevoked: true });
+  if (!decoded) return;
+  if (decoded.admin !== true) {
+    res.status(403).json({ error: 'Administrator access required' });
+    return;
+  }
+  if (!(await enforceRateLimit(req, res, `dead-letter-slack-test:${decoded.uid}`, {
+    limit: 3, windowMs: 15 * 60 * 1000,
+  }))) return;
+
+  try {
+    const result = await _sendDeadLetterSlackTestAlert();
+    if (!result.ok) {
+      console.error('dead-letter Slack test alert failed', {
+        code: result.code || `slack-http-${result.statusCode || 'unknown'}`,
+      });
+      res.status(502).json({ error: 'Slack test alert failed' });
+      return;
+    }
+    res.status(200).json({
+      ok: true,
+      message: 'Test Slack alert sent. No order or buyer data was changed.',
+    });
+  } catch (error) {
+    console.error('dead-letter Slack test alert error', {
+      code: _errorCode(error, 'dead-letter-slack-test-failed'),
+    });
+    res.status(502).json({ error: 'Slack test alert failed' });
+  }
+});
+
 exports.listDeadLetterBankTransferNotifications = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
   if (req.method !== 'GET') {
     res.status(405).json({ error: 'Method Not Allowed' });
