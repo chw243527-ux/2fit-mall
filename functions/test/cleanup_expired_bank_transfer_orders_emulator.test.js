@@ -1,6 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {cleanupExpiredBankTransferOrders} = require('../index');
+const {
+  cleanupExpiredBankTransferOrders,
+  retryFailedBankTransferNotifications,
+  monitorDeadLetterBankTransferNotifications,
+} = require('../index');
 const {getApps, initializeApp} = require('firebase-admin/app');
 const {getFirestore, Timestamp} = require('firebase-admin/firestore');
 
@@ -228,8 +232,80 @@ test('provider failure does not undo committed expiration', {
     assert.equal(order.data().paymentStatus, 'expired');
     assert.equal(marker.data().status, 'failed');
     assert.equal(marker.data().results.email, 'failed_503');
+    assert.equal(marker.data().attempts, 1);
+    assert.ok(marker.data().nextRetryAtMs > Date.now());
+
+    await markerRef.set({nextRetryAtMs: Date.now() - 1}, {merge: true});
+    await retryFailedBankTransferNotifications.run();
+    const retriedMarker = (await markerRef.get()).data();
+    assert.equal(retriedMarker.status, 'failed');
+    assert.equal(retriedMarker.attempts, 2);
+    assert.ok(retriedMarker.nextRetryAtMs > Date.now());
   } finally {
     delete process.env.NOTIFICATION_PROVIDER_MODE;
+    await Promise.all([markerRef, orderRef].map(deleteIfExists));
+  }
+});
+
+test('repeated provider failures end in a dead-letter marker after the retry limit', {
+  skip: !emulatorAvailable,
+}, async () => {
+  const orderId = id('cleanup-dead-letter');
+  const orderRef = db.collection('orders').doc(orderId);
+  const markerRef = orderRef.collection('notification_deliveries').doc('bank_transfer_expired');
+  process.env.NOTIFICATION_PROVIDER_MODE = 'fail';
+  await orderRef.set({
+    userId: id('user'),
+    paymentStatus: 'awaiting_deposit',
+    status: 'pending_payment',
+    expiresAt: Timestamp.fromMillis(Date.now() - 60_000),
+    userEmail: `dead-letter-${orderId}@example.com`,
+    ordererPhone: '01012345678',
+    items: [],
+  });
+  try {
+    await runCleanup();
+    for (let attempt = 0; attempt < 4; attempt++) {
+      await markerRef.set({nextRetryAtMs: Date.now() - 1}, {merge: true});
+      await retryFailedBankTransferNotifications.run();
+    }
+    const marker = (await markerRef.get()).data();
+    assert.equal(marker.status, 'dead_letter');
+    assert.equal(marker.attempts, 5);
+    assert.equal(marker.deadLetterReason, 'notification-retry-limit-exceeded');
+    assert.equal(marker.nextRetryAtMs, null);
+  } finally {
+    delete process.env.NOTIFICATION_PROVIDER_MODE;
+    await Promise.all([markerRef, orderRef].map(deleteIfExists));
+  }
+});
+
+test('dead-letter monitor alerts once and suppresses duplicate Slack alerts', {
+  skip: !emulatorAvailable,
+}, async () => {
+  const orderId = id('cleanup-dlq-monitor');
+  const orderRef = db.collection('orders').doc(orderId);
+  const markerRef = orderRef.collection('notification_deliveries').doc('bank_transfer_expired');
+  await orderRef.set({paymentStatus: 'expired', status: 'cancelled'});
+  await markerRef.set({
+    orderId,
+    notificationType: 'bank_transfer_expired',
+    status: 'dead_letter',
+    attempts: 5,
+    results: {email: 'failed_503', alimtalk: 'failed_503'},
+    deadLetterReason: 'notification-retry-limit-exceeded',
+    deadLetterAtMs: Date.now(),
+  });
+  try {
+    await monitorDeadLetterBankTransferNotifications.run();
+    const alerted = (await markerRef.get()).data();
+    assert.equal(alerted.lastAlertChannel, 'slack');
+    assert.ok(alerted.lastAlertedAtMs);
+    const firstAlertTime = alerted.lastAlertedAtMs;
+    await monitorDeadLetterBankTransferNotifications.run();
+    const replayed = (await markerRef.get()).data();
+    assert.equal(replayed.lastAlertedAtMs, firstAlertTime);
+  } finally {
     await Promise.all([markerRef, orderRef].map(deleteIfExists));
   }
 });

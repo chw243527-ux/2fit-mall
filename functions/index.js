@@ -77,6 +77,7 @@ const NEXTR_KAKAO_CHAT_URL = 'http://pf.kakao.com/_MQxjXX/chat';
 const KAKAO_EXCLUSIVE_RENEWAL_TEMPLATE_ID = defineString('KAKAO_EXCLUSIVE_RENEWAL_TEMPLATE_ID', { default: 'KA01TP260902045837018eSUqvyeROrY' });
 // 이메일 발송은 Resend API를 사용하며 API 키는 Firebase Secret Manager에서만 읽습니다.
 const RESEND_API_KEY = defineSecret('RESEND_API_KEY');
+const SLACK_DEAD_LETTER_WEBHOOK_URL = defineSecret('SLACK_DEAD_LETTER_WEBHOOK_URL');
 const RESEND_FROM_EMAIL = defineString('RESEND_FROM_EMAIL', {
   default: 'NEXTR <no-reply@nextr.co.kr>',
 });
@@ -251,18 +252,26 @@ async function _sendExpiredBankTransferNotifications({ orderId, order }) {
   const markerRef = db.collection('orders').doc(orderId)
     .collection('notification_deliveries').doc('bank_transfer_expired');
   const now = Date.now();
+  const maxAttempts = 5;
+  const backoffMs = [15, 30, 60, 120, 240].map((minutes) => minutes * 60 * 1000);
   const claim = await db.runTransaction(async (tx) => {
     const snap = await tx.get(markerRef);
     const marker = snap.data() || {};
     const claimedAtMs = Number(marker.claimedAtMs || 0);
-    if (marker.status === 'sent' || (marker.status === 'processing' && now - claimedAtMs < 10 * 60 * 1000)) return false;
+    const nextRetryAtMs = Number(marker.nextRetryAtMs || 0);
+    if (marker.status === 'sent' || marker.status === 'dead_letter'
+      || (marker.status === 'failed' && nextRetryAtMs > now)
+      || (marker.status === 'processing' && now - claimedAtMs < 10 * 60 * 1000)) return null;
+    const attempts = Number(marker.attempts || 0) + 1;
     tx.set(markerRef, {
       status: 'processing',
       claimedAtMs: now,
-      attempts: Number(marker.attempts || 0) + 1,
+      attempts,
+      orderId,
+      notificationType: 'bank_transfer_expired',
       updatedAt: FieldValue.serverTimestamp(),
     }, { merge: true });
-    return true;
+    return { ...marker, attempts };
   });
   if (!claim) return;
 
@@ -270,10 +279,10 @@ async function _sendExpiredBankTransferNotifications({ orderId, order }) {
   const email = String(order.userEmail || '').trim().toLowerCase();
   const name = String(order.userName || '고객').slice(0, 80);
   const orderNumber = String(orderId).slice(0, 80);
-  const results = {};
+  const results = { ...(claim.results || {}) };
 
   const templateId = KAKAO_BANK_DEPOSIT_EXPIRED_TEMPLATE_ID.value().trim();
-  if (templateId && /^\+?[0-9]{8,15}$/.test(phone)) {
+  if (results.alimtalk !== 'sent' && templateId && /^\+?[0-9]{8,15}$/.test(phone)) {
     try {
       const result = await _sendSolapiAlimtalk({
         phone,
@@ -292,7 +301,7 @@ async function _sendExpiredBankTransferNotifications({ orderId, order }) {
     results.alimtalk = templateId ? 'skipped_invalid_phone' : 'skipped_template_not_configured';
   }
 
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (results.email !== 'sent' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     try {
       const result = await _sendCancellationEmail({
         to: email, name, orderId, reason: '입금 기한 만료',
@@ -314,9 +323,18 @@ async function _sendExpiredBankTransferNotifications({ orderId, order }) {
   }
 
   const delivered = Object.values(results).some((status) => status === 'sent');
+  const retryableFailure = Object.values(results).some((status) => String(status).startsWith('failed'));
+  const attempts = Number(claim.attempts || 1);
+  const deadLetter = retryableFailure && attempts >= maxAttempts;
+  const nextRetryAtMs = retryableFailure && !deadLetter
+    ? now + backoffMs[Math.min(attempts - 1, backoffMs.length - 1)]
+    : null;
   await markerRef.set({
-    status: delivered ? 'sent' : 'failed',
+    status: deadLetter ? 'dead_letter' : (retryableFailure ? 'failed' : (delivered ? 'sent' : 'failed')),
     results,
+    nextRetryAtMs,
+    ...(deadLetter ? { deadLetterAtMs: now } : {}),
+    deadLetterReason: deadLetter ? 'notification-retry-limit-exceeded' : FieldValue.delete(),
     updatedAt: FieldValue.serverTimestamp(),
   }, { merge: true });
 }
@@ -3188,6 +3206,266 @@ exports.cleanupExpiredBankTransferOrders = onSchedule({
     const error = new Error(`Failed to expire ${failed} bank-transfer orders`);
     error.code = 'bank-transfer-expiration-partial-failure';
     throw error;
+  }
+});
+
+exports.retryFailedBankTransferNotifications = onSchedule({
+  schedule: 'every 15 minutes',
+  secrets: [SOLAPI_API_KEY, SOLAPI_API_SECRET, RESEND_API_KEY],
+}, async () => {
+  const now = Date.now();
+  let scanned = 0;
+  let retried = 0;
+  let skipped = 0;
+  const snapshot = await db.collectionGroup('notification_deliveries')
+    .where('notificationType', '==', 'bank_transfer_expired')
+    .where('status', '==', 'failed')
+    .limit(100)
+    .get();
+
+  for (const markerSnap of snapshot.docs) {
+    scanned++;
+    const marker = markerSnap.data() || {};
+    if (!Number(marker.nextRetryAtMs) || Number(marker.nextRetryAtMs) > now) {
+      skipped++;
+      continue;
+    }
+    const orderRef = markerSnap.ref.parent.parent;
+    if (!orderRef) {
+      skipped++;
+      continue;
+    }
+    const orderSnap = await orderRef.get();
+    if (!orderSnap.exists) {
+      await markerSnap.ref.set({
+        status: 'dead_letter',
+        deadLetterReason: 'order-not-found',
+        nextRetryAtMs: null,
+        updatedAt: FieldValue.serverTimestamp(),
+      }, { merge: true });
+      continue;
+    }
+    try {
+      await _sendExpiredBankTransferNotifications({
+        orderId: orderSnap.id,
+        order: orderSnap.data(),
+      });
+      retried++;
+    } catch (error) {
+      // 다음 실행에서 다시 처리할 수 있도록 helper 내부 marker 상태를 보존합니다.
+      console.error('retryFailedBankTransferNotifications failed', {
+        orderId: orderSnap.id,
+        code: _errorCode(error, 'bank-transfer-notification-retry-failed'),
+      });
+    }
+  }
+  console.log('retryFailedBankTransferNotifications completed:', { scanned, retried, skipped });
+});
+
+async function _sendDeadLetterSlackAlert({ orderId, marker }) {
+  if (process.env.FIRESTORE_EMULATOR_HOST) {
+    return process.env.NOTIFICATION_PROVIDER_MODE === 'slack-fail'
+      ? { ok: false, statusCode: 503, mocked: true }
+      : { ok: true, statusCode: 200, mocked: true };
+  }
+  const webhookUrl = SLACK_DEAD_LETTER_WEBHOOK_URL.value().trim();
+  if (!/^https:\/\/hooks\.slack\.com\/services\//.test(webhookUrl)) {
+    return { ok: false, statusCode: 0, code: 'slack-webhook-not-configured' };
+  }
+  const failedChannels = Object.entries(marker.results || {})
+    .filter(([, status]) => String(status).startsWith('failed'))
+    .map(([channel, status]) => `${channel}: ${status}`)
+    .join(', ') || '확인 필요';
+  const response = await fetch(webhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      text: [
+        ':warning: NEXTR 무통장입금 만료 알림이 Dead Letter로 전환되었습니다.',
+        `주문번호: ${orderId}`,
+        `시도 횟수: ${Number(marker.attempts || 0)}`,
+        `실패 채널: ${failedChannels}`,
+        `사유: ${String(marker.deadLetterReason || 'unknown').slice(0, 120)}`,
+        '관리자 API에서 상태를 확인하고 필요하면 수동 Replay을 실행하세요.',
+      ].join('\n'),
+    }),
+  });
+  await response.text();
+  return { ok: response.ok, statusCode: response.status };
+}
+
+exports.monitorDeadLetterBankTransferNotifications = onSchedule({
+  schedule: 'every 15 minutes',
+  secrets: [SLACK_DEAD_LETTER_WEBHOOK_URL],
+}, async () => {
+  const snapshot = await db.collectionGroup('notification_deliveries')
+    .where('notificationType', '==', 'bank_transfer_expired')
+    .where('status', '==', 'dead_letter')
+    .limit(100)
+    .get();
+  let scanned = 0;
+  let alerted = 0;
+  let skipped = 0;
+  let failed = 0;
+  for (const markerSnap of snapshot.docs) {
+    scanned++;
+    const marker = markerSnap.data() || {};
+    const deadLetterAtMs = Number(marker.deadLetterAtMs || 0);
+    const lastAlertedAtMs = Number(marker.lastAlertedAtMs || 0);
+    if (lastAlertedAtMs && (!deadLetterAtMs || lastAlertedAtMs >= deadLetterAtMs)) {
+      skipped++;
+      continue;
+    }
+    const orderRef = markerSnap.ref.parent.parent;
+    const orderId = orderRef?.id || marker.orderId || 'unknown';
+    try {
+      const result = await _sendDeadLetterSlackAlert({ orderId, marker });
+      if (result.ok) {
+        await markerSnap.ref.set({
+          lastAlertedAtMs: Date.now(),
+          lastAlertChannel: 'slack',
+          updatedAt: FieldValue.serverTimestamp(),
+        }, { merge: true });
+        alerted++;
+      } else {
+        failed++;
+        console.error('dead-letter Slack alert failed', {
+          orderId,
+          code: result.code || `slack-http-${result.statusCode || 'unknown'}`,
+        });
+      }
+    } catch (error) {
+      failed++;
+      console.error('dead-letter Slack alert error', {
+        orderId,
+        code: _errorCode(error, 'dead-letter-slack-alert-failed'),
+      });
+    }
+  }
+  console.log('monitorDeadLetterBankTransferNotifications completed:', {
+    scanned, alerted, skipped, failed,
+  });
+  if (failed > 0) {
+    const error = new Error(`Failed to alert ${failed} dead-letter notifications`);
+    error.code = 'dead-letter-slack-alert-partial-failure';
+    throw error;
+  }
+});
+
+exports.listDeadLetterBankTransferNotifications = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
+  if (req.method !== 'GET') {
+    res.status(405).json({ error: 'Method Not Allowed' });
+    return;
+  }
+  const decoded = await requireSignedIn(req, res, { checkRevoked: true });
+  if (!decoded) return;
+  if (decoded.admin !== true) {
+    res.status(403).json({ error: 'Administrator access required' });
+    return;
+  }
+  if (!(await enforceRateLimit(req, res, `bank-transfer-notification-dlq-list:${decoded.uid}`, {
+    limit: 30, windowMs: 15 * 60 * 1000,
+  }))) return;
+
+  const requestedLimit = Number.parseInt(String(req.query.limit || '50'), 10);
+  const limit = Math.min(Math.max(Number.isFinite(requestedLimit) ? requestedLimit : 50, 1), 100);
+  const snapshot = await db.collectionGroup('notification_deliveries')
+    .where('notificationType', '==', 'bank_transfer_expired')
+    .where('status', '==', 'dead_letter')
+    .limit(limit)
+    .get();
+  const items = snapshot.docs.map((markerSnap) => {
+    const marker = markerSnap.data() || {};
+    const orderRef = markerSnap.ref.parent.parent;
+    return {
+      orderId: orderRef?.id || marker.orderId || null,
+      status: marker.status,
+      attempts: Number(marker.attempts || 0),
+      results: marker.results || {},
+      deadLetterReason: marker.deadLetterReason || null,
+      updatedAt: marker.updatedAt || null,
+      nextRetryAtMs: marker.nextRetryAtMs ?? null,
+    };
+  });
+  res.status(200).json({ items, count: items.length });
+});
+
+exports.replayDeadLetterBankTransferNotification = onRequest({
+  secrets: [SOLAPI_API_KEY, SOLAPI_API_SECRET, RESEND_API_KEY],
+  cors: PAYMENT_CORS,
+}, async (req, res) => {
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Method Not Allowed' });
+    return;
+  }
+  const decoded = await requireSignedIn(req, res, { checkRevoked: true });
+  if (!decoded) return;
+  if (decoded.admin !== true) {
+    res.status(403).json({ error: 'Administrator access required' });
+    return;
+  }
+  if (!(await enforceRateLimit(req, res, `bank-transfer-notification-dlq-replay:${decoded.uid}`, {
+    limit: 20, windowMs: 15 * 60 * 1000,
+  }))) return;
+
+  const orderId = String(req.body?.orderId || '').trim().slice(0, 120);
+  if (!/^[A-Za-z0-9_-]{1,120}$/.test(orderId)) {
+    res.status(400).json({ error: 'Valid orderId is required' });
+    return;
+  }
+  const markerRef = db.collection('orders').doc(orderId)
+    .collection('notification_deliveries').doc('bank_transfer_expired');
+  const replayed = await db.runTransaction(async (tx) => {
+    const markerSnap = await tx.get(markerRef);
+    const marker = markerSnap.data() || {};
+    if (!markerSnap.exists) return { error: 'not_found' };
+    if (marker.status !== 'dead_letter') return { error: 'not_dead_letter', status: marker.status };
+    tx.set(markerRef, {
+      status: 'failed',
+      nextRetryAtMs: Date.now(),
+      attempts: 0,
+      manualReplayCount: Number(marker.manualReplayCount || 0) + 1,
+      replayedBy: decoded.uid,
+      replayedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    return { error: null };
+  });
+  if (replayed.error === 'not_found') {
+    res.status(404).json({ error: 'Dead Letter notification not found' });
+    return;
+  }
+  if (replayed.error === 'not_dead_letter') {
+    res.status(409).json({ error: 'Notification is not in Dead Letter state', status: replayed.status });
+    return;
+  }
+
+  const orderSnap = await db.collection('orders').doc(orderId).get();
+  if (!orderSnap.exists) {
+    await markerRef.set({
+      status: 'dead_letter',
+      deadLetterReason: 'order-not-found',
+      nextRetryAtMs: null,
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    res.status(404).json({ error: 'Order not found', status: 'dead_letter' });
+    return;
+  }
+  try {
+    await _sendExpiredBankTransferNotifications({ orderId, order: orderSnap.data() });
+    const marker = (await markerRef.get()).data() || {};
+    res.status(200).json({
+      orderId,
+      status: marker.status,
+      attempts: Number(marker.attempts || 0),
+      results: marker.results || {},
+    });
+  } catch (error) {
+    console.error('manual dead-letter notification replay failed', {
+      orderId,
+      code: _errorCode(error, 'manual-notification-replay-failed'),
+    });
+    res.status(502).json({ error: 'Notification replay failed', code: 'notification-replay-failed' });
   }
 });
 
