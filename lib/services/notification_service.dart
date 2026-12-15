@@ -374,6 +374,27 @@ class AdminNotification {
   });
 }
 
+/// 관리자 화면에서 선택한 알림 정책의 런타임 캐시입니다.
+/// 외부 채널(SMS·이메일·Slack)은 서버 정책으로 별도 제어합니다.
+class AdminNotificationPolicy {
+  static bool newChat = true;
+  static bool newOrder = true;
+  static bool quietHoursEnabled = false;
+  static int quietStartMinutes = 22 * 60;
+  static int quietEndMinutes = 8 * 60;
+
+  static bool get isQuietHoursNow {
+    if (!quietHoursEnabled) return false;
+    final now = DateTime.now();
+    final minutes = now.hour * 60 + now.minute;
+    if (quietStartMinutes == quietEndMinutes) return true;
+    if (quietStartMinutes < quietEndMinutes) {
+      return minutes >= quietStartMinutes && minutes < quietEndMinutes;
+    }
+    return minutes >= quietStartMinutes || minutes < quietEndMinutes;
+  }
+}
+
 class AdminNotificationStore {
   static final List<AdminNotification> _notifications = [];
   static final StreamController<List<AdminNotification>> _controller =
@@ -395,6 +416,7 @@ class AdminNotificationStore {
     required String message,
     String? language,
   }) {
+    if (!AdminNotificationPolicy.newChat) return;
     final lang = language ?? 'KO';
     add(
       AdminNotification(
@@ -406,11 +428,13 @@ class AdminNotificationStore {
       ),
     );
     // 브라우저 알림도 함께 전송
-    AdminWebNotifier.notifyChatInquiry(
-      userName: userName,
-      message: message,
-      language: lang,
-    );
+    if (!AdminNotificationPolicy.isQuietHoursNow) {
+      AdminWebNotifier.notifyChatInquiry(
+        userName: userName,
+        message: message,
+        language: lang,
+      );
+    }
   }
 
   static void addOrderNotification({
@@ -418,6 +442,7 @@ class AdminNotificationStore {
     required String userName,
     required double totalAmount,
   }) {
+    if (!AdminNotificationPolicy.newOrder) return;
     final price = totalAmount.toInt().toString().replaceAllMapped(
       RegExp(r'(\d)(?=(\d{3})+$)'),
       (m) => '${m[1]},',
@@ -432,11 +457,13 @@ class AdminNotificationStore {
       ),
     );
     // 브라우저 알림도 함께 전송
-    AdminWebNotifier.notifyNewOrder(
-      orderId: orderId,
-      userName: userName,
-      totalAmount: totalAmount,
-    );
+    if (!AdminNotificationPolicy.isQuietHoursNow) {
+      AdminWebNotifier.notifyNewOrder(
+        orderId: orderId,
+        userName: userName,
+        totalAmount: totalAmount,
+      );
+    }
   }
 
   static void markAllRead() {
