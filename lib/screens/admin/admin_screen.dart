@@ -282,6 +282,8 @@ class _AdminScreenState extends State<AdminScreen>
   bool _quietHoursEnabled = false;
   TimeOfDay _quietHoursStart = const TimeOfDay(hour: 22, minute: 0);
   TimeOfDay _quietHoursEnd = const TimeOfDay(hour: 8, minute: 0);
+  bool _smsPolicyLoaded = false;
+  bool _syncingSmsPolicy = false;
   bool _sendingDeadLetterSlackTest = false;
   final int _pendingChatCount = 0;
 
@@ -882,6 +884,91 @@ class _AdminScreenState extends State<AdminScreen>
         _quietHoursStart.hour * 60 + _quietHoursStart.minute;
     AdminNotificationPolicy.quietEndMinutes =
         _quietHoursEnd.hour * 60 + _quietHoursEnd.minute;
+    await _loadServerSmsPolicy();
+  }
+
+  Future<String?> _adminIdToken() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return null;
+    return user.getIdToken(true);
+  }
+
+  Future<void> _loadServerSmsPolicy() async {
+    try {
+      final token = await _adminIdToken();
+      if (token == null || token.isEmpty) return;
+      final response = await http.get(
+        Uri.parse(
+          'https://us-central1-fit-mall.cloudfunctions.net/getAdminNotificationPolicy',
+        ),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (response.statusCode < 200 || response.statusCode >= 300) return;
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final enabled = data['smsEnabled'] == true;
+      final phone = data['adminPhone']?.toString().trim() ?? '';
+      if (!mounted) return;
+      setState(() {
+        _notifyChatSms = enabled;
+        if (phone.isNotEmpty) _adminPhone = phone;
+        _smsPolicyLoaded = true;
+      });
+      AdminNotificationPolicy.newChat = _notifyNewChat;
+      await _saveAdminSettings();
+    } catch (_) {
+      // 서버 정책 조회 실패 시 로컬 값을 유지하고 UI에 연결 상태를 표시하지 않습니다.
+    }
+  }
+
+  Future<void> _updateServerSmsPolicy() async {
+    final phone = _adminPhone.replaceAll(RegExp(r'[^0-9+]'), '');
+    if (!RegExp(r'^\+?[0-9]{8,15}$').hasMatch(phone)) {
+      throw Exception('유효한 관리자 연락처를 입력해 주세요.');
+    }
+    final token = await _adminIdToken();
+    if (token == null || token.isEmpty) {
+      throw Exception('관리자 로그인 인증이 필요합니다.');
+    }
+    final response = await http.put(
+      Uri.parse(
+        'https://us-central1-fit-mall.cloudfunctions.net/updateAdminNotificationPolicy',
+      ),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({'smsEnabled': _notifyChatSms, 'adminPhone': phone}),
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('서버 SMS 정책 저장에 실패했습니다.');
+    }
+    if (mounted) setState(() => _smsPolicyLoaded = true);
+  }
+
+  Future<void> _syncSmsPolicyWithFeedback() async {
+    if (_syncingSmsPolicy) return;
+    setState(() => _syncingSmsPolicy = true);
+    try {
+      await _updateServerSmsPolicy();
+      await _saveAdminSettings();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('SMS/알림톡 발송 정책이 서버에 저장되었습니다.'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('SMS 정책을 저장할 수 없습니다: $error'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _syncingSmsPolicy = false);
+    }
   }
 
   Future<void> _saveAdminSettings() async {
@@ -14284,16 +14371,18 @@ class _AdminScreenState extends State<AdminScreen>
                         '문자(SMS) 알림 연동',
                         style: TextStyle(fontSize: 13),
                       ),
-                      subtitle: const Text(
-                        '관리자 전화번호로 문의/주문 알림 발송',
-                        style: TextStyle(fontSize: 11),
+                      subtitle: Text(
+                        _smsPolicyLoaded
+                            ? '서버 정책 연결됨 · 관리자 채팅 알림톡/SMS 발송'
+                            : '서버 정책 확인 중 · 관리자 전화번호로 발송',
+                        style: const TextStyle(fontSize: 11),
                       ),
                       value: _notifyChatSms,
                       activeColor: AppColors.primary,
                       onChanged: (v) {
                         setState(() => _notifyChatSms = v);
                         setDlgState(() {});
-                        _saveAdminSettings();
+                        _syncSmsPolicyWithFeedback();
                       },
                     ),
                     SwitchListTile.adaptive(
@@ -14349,6 +14438,18 @@ class _AdminScreenState extends State<AdminScreen>
                           ),
                         ],
                       ),
+                    if (_quietHoursEnabled)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 6),
+                        child: Text(
+                          '적용 범위: 이 관리자 브라우저 알림만 일시 중지되고 인앱 알림 기록은 유지됩니다. '
+                          'Slack·SMS·알림톡·이메일 발송에는 적용되지 않습니다.',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: 8),
                     // 전화번호 입력
                     TextField(
@@ -14371,6 +14472,7 @@ class _AdminScreenState extends State<AdminScreen>
                         _adminPhone = v;
                         _saveAdminSettings();
                       },
+                      onEditingComplete: _syncSmsPolicyWithFeedback,
                       keyboardType: TextInputType.phone,
                     ),
                     const SizedBox(height: 12),
@@ -14511,16 +14613,20 @@ class _AdminScreenState extends State<AdminScreen>
                 child: const Text('닫기'),
               ),
               ElevatedButton(
-                onPressed: () {
-                  _saveAdminSettings();
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('알림 설정이 저장되었습니다'),
-                      backgroundColor: AppColors.success,
-                    ),
-                  );
-                },
+                onPressed: _syncingSmsPolicy
+                    ? null
+                    : () async {
+                        await _syncSmsPolicyWithFeedback();
+                        if (!ctx.mounted) return;
+                        _saveAdminSettings();
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('알림 설정이 저장되었습니다'),
+                            backgroundColor: AppColors.success,
+                          ),
+                        );
+                      },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,

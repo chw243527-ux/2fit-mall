@@ -198,3 +198,17 @@ test('keeps the Dead Letter Slack test endpoint admin-only and isolated from ord
   assert.doesNotMatch(endpoint, /collection\('orders'\)/);
   assert.doesNotMatch(endpoint, /_sendExpiredBankTransferNotifications/);
 });
+
+test('connects the admin SMS toggle to an authenticated server policy', () => {
+  const functions = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
+  assert.match(functions, /ADMIN_NOTIFICATION_POLICY_DOC = 'app_settings\/admin_notification_policy'/);
+  assert.match(functions, /exports\.getAdminNotificationPolicy = onRequest\([\s\S]*?req\.method !== 'GET'/);
+  assert.match(functions, /exports\.updateAdminNotificationPolicy = onRequest\([\s\S]*?req\.method !== 'PUT'/);
+  assert.match(functions, /exports\.getAdminNotificationPolicy = onRequest\([\s\S]*?requireSignedIn\(req, res, \{ checkRevoked: true \}\)[\s\S]*?decoded\.admin !== true/);
+  assert.match(functions, /exports\.updateAdminNotificationPolicy = onRequest\([\s\S]*?requireSignedIn\(req, res, \{ checkRevoked: true \}\)[\s\S]*?decoded\.admin !== true/);
+  assert.match(functions, /const smsEnabled = req\.body\?\.smsEnabled === true/);
+  assert.match(functions, /smsEnabled,\s*adminPhone/);
+  assert.match(functions, /if \(!policy\.smsEnabled\)/);
+  assert.match(functions, /reason: 'admin_sms_disabled'/);
+  assert.match(functions, /phone: policy\.adminPhone/);
+});
