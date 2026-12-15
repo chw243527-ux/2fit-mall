@@ -49,6 +49,7 @@ jobs:
         run: |
           rm -rf build/admin_build build/web
           flutter build web \
+            --no-wasm-dry-run \
             --release \
             --tree-shake-icons \
             --pwa-strategy=offline-first \
