@@ -14259,7 +14259,9 @@ class _AdminScreenState extends State<AdminScreen>
                             ? const SizedBox(
                                 width: 18,
                                 height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Icon(Icons.notifications_active_rounded),
                         label: Text(
