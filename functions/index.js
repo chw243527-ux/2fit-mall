@@ -4177,6 +4177,55 @@ exports.downloadSecureCoupon = onRequest({ cors: PAYMENT_CORS }, async (req, res
   }
 });
 
+const ADMIN_NOTIFICATION_POLICY_DOC = 'app_settings/admin_notification_policy';
+
+function _validAdminPhone(value) {
+  const phone = String(value || '').replace(/[^0-9+]/g, '');
+  return /^\+?[0-9]{8,15}$/.test(phone) ? phone : null;
+}
+
+async function _readAdminNotificationPolicy() {
+  const snap = await db.doc(ADMIN_NOTIFICATION_POLICY_DOC).get();
+  const data = snap.data() || {};
+  return {
+    // 기존 운영 동작을 유지하기 위해 정책 문서가 없으면 활성화합니다.
+    smsEnabled: data.smsEnabled !== false,
+    adminPhone: _validAdminPhone(data.adminPhone) || SOLAPI_ADMIN_PHONE,
+  };
+}
+
+exports.getAdminNotificationPolicy = onRequest(
+  { cors: PAYMENT_CORS },
+  async (req, res) => {
+    if (req.method !== 'GET') { res.status(405).json({ error: 'Method Not Allowed' }); return; }
+    const decoded = await requireSignedIn(req, res, { checkRevoked: true });
+    if (!decoded) return;
+    if (decoded.admin !== true) { res.status(403).json({ error: 'Administrator access required' }); return; }
+    const policy = await _readAdminNotificationPolicy();
+    res.status(200).json(policy);
+  },
+);
+
+exports.updateAdminNotificationPolicy = onRequest(
+  { cors: PAYMENT_CORS },
+  async (req, res) => {
+    if (req.method !== 'PUT') { res.status(405).json({ error: 'Method Not Allowed' }); return; }
+    const decoded = await requireSignedIn(req, res, { checkRevoked: true });
+    if (!decoded) return;
+    if (decoded.admin !== true) { res.status(403).json({ error: 'Administrator access required' }); return; }
+    const adminPhone = _validAdminPhone(req.body?.adminPhone);
+    if (!adminPhone) { res.status(400).json({ error: 'Valid adminPhone is required' }); return; }
+    const smsEnabled = req.body?.smsEnabled === true;
+    await db.doc(ADMIN_NOTIFICATION_POLICY_DOC).set({
+      smsEnabled,
+      adminPhone,
+      updatedBy: decoded.uid,
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    res.status(200).json({ smsEnabled, adminPhone });
+  },
+);
+
 exports.sendSolapiChatAlert = onRequest(
   { secrets: [SOLAPI_API_KEY, SOLAPI_API_SECRET], cors: [
     'https://nextr.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000',
@@ -4190,8 +4239,13 @@ exports.sendSolapiChatAlert = onRequest(
     const message = String(req.body?.message || '').trim().slice(0, 500);
     const language = String(req.body?.language || 'KO').slice(0, 10);
     if (!message) { res.status(400).json({ error: 'message is required' }); return; }
+    const policy = await _readAdminNotificationPolicy();
+    if (!policy.smsEnabled) {
+      res.status(200).json({ success: true, skipped: true, reason: 'admin_sms_disabled' });
+      return;
+    }
     const result = await _sendSolapiAlimtalk({
-      phone: SOLAPI_ADMIN_PHONE,
+      phone: policy.adminPhone,
       templateId: KAKAO_CHAT_ALERT_TEMPLATE_ID,
       variables: {
         '#{고객명}': userName,
