@@ -1,6 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {cleanupExpiredBankTransferOrders} = require('../index');
+const {
+  cleanupExpiredBankTransferOrders,
+  retryFailedBankTransferNotifications,
+  monitorDeadLetterBankTransferNotifications,
+} = require('../index');
 const {getApps, initializeApp} = require('firebase-admin/app');
 const {getFirestore, Timestamp} = require('firebase-admin/firestore');
 
@@ -148,5 +152,160 @@ test('cleanup is safe to run twice without duplicating restoration', {
     assert.equal(history.data().amount, 500);
   } finally {
     await Promise.all([orderRef, userRef, productRef, historyRef].map(deleteIfExists));
+  }
+});
+
+test('cleanup records a sent expiration notification marker without calling real providers', {
+  skip: !emulatorAvailable,
+}, async () => {
+  const orderId = id('cleanup-notification');
+  const orderRef = db.collection('orders').doc(orderId);
+  const markerRef = orderRef.collection('notification_deliveries').doc('bank_transfer_expired');
+  await orderRef.set({
+    userId: id('user'),
+    paymentStatus: 'awaiting_deposit',
+    status: 'pending_payment',
+    expiresAt: Timestamp.fromMillis(Date.now() - 60_000),
+    userName: '테스트 구매자',
+    userEmail: `test-${orderId}@example.com`,
+    ordererPhone: '01012345678',
+    items: [],
+  });
+  try {
+    await runCleanup();
+    const marker = (await markerRef.get()).data();
+    assert.equal(marker.status, 'sent');
+    assert.equal(marker.results.email, 'sent');
+    assert.equal(marker.attempts, 1);
+    await runCleanup();
+    const replayMarker = (await markerRef.get()).data();
+    assert.equal(replayMarker.attempts, 1);
+  } finally {
+    await Promise.all([markerRef, orderRef].map(deleteIfExists));
+  }
+});
+
+test('cleanup succeeds and records skipped channels when buyer contacts are absent', {
+  skip: !emulatorAvailable,
+}, async () => {
+  const orderId = id('cleanup-no-contact');
+  const orderRef = db.collection('orders').doc(orderId);
+  const markerRef = orderRef.collection('notification_deliveries').doc('bank_transfer_expired');
+  await orderRef.set({
+    userId: id('user'),
+    paymentStatus: 'awaiting_deposit',
+    status: 'pending_payment',
+    expiresAt: Timestamp.fromMillis(Date.now() - 60_000),
+    items: [],
+  });
+  try {
+    await runCleanup();
+    const [order, marker] = await Promise.all([orderRef.get(), markerRef.get()]);
+    assert.equal(order.data().paymentStatus, 'expired');
+    assert.equal(marker.data().status, 'failed');
+    assert.equal(marker.data().results.alimtalk, 'skipped_template_not_configured');
+    assert.equal(marker.data().results.email, 'skipped_no_email');
+  } finally {
+    await Promise.all([markerRef, orderRef].map(deleteIfExists));
+  }
+});
+
+test('provider failure does not undo committed expiration', {
+  skip: !emulatorAvailable,
+}, async () => {
+  const orderId = id('cleanup-notification-failure');
+  const orderRef = db.collection('orders').doc(orderId);
+  const markerRef = orderRef.collection('notification_deliveries').doc('bank_transfer_expired');
+  process.env.NOTIFICATION_PROVIDER_MODE = 'fail';
+  await orderRef.set({
+    userId: id('user'),
+    paymentStatus: 'awaiting_deposit',
+    status: 'pending_payment',
+    expiresAt: Timestamp.fromMillis(Date.now() - 60_000),
+    userEmail: `failure-${orderId}@example.com`,
+    ordererPhone: '01012345678',
+    items: [],
+  });
+  try {
+    await runCleanup();
+    const [order, marker] = await Promise.all([orderRef.get(), markerRef.get()]);
+    assert.equal(order.data().paymentStatus, 'expired');
+    assert.equal(marker.data().status, 'failed');
+    assert.equal(marker.data().results.email, 'failed_503');
+    assert.equal(marker.data().attempts, 1);
+    assert.ok(marker.data().nextRetryAtMs > Date.now());
+
+    await markerRef.set({nextRetryAtMs: Date.now() - 1}, {merge: true});
+    await retryFailedBankTransferNotifications.run();
+    const retriedMarker = (await markerRef.get()).data();
+    assert.equal(retriedMarker.status, 'failed');
+    assert.equal(retriedMarker.attempts, 2);
+    assert.ok(retriedMarker.nextRetryAtMs > Date.now());
+  } finally {
+    delete process.env.NOTIFICATION_PROVIDER_MODE;
+    await Promise.all([markerRef, orderRef].map(deleteIfExists));
+  }
+});
+
+test('repeated provider failures end in a dead-letter marker after the retry limit', {
+  skip: !emulatorAvailable,
+}, async () => {
+  const orderId = id('cleanup-dead-letter');
+  const orderRef = db.collection('orders').doc(orderId);
+  const markerRef = orderRef.collection('notification_deliveries').doc('bank_transfer_expired');
+  process.env.NOTIFICATION_PROVIDER_MODE = 'fail';
+  await orderRef.set({
+    userId: id('user'),
+    paymentStatus: 'awaiting_deposit',
+    status: 'pending_payment',
+    expiresAt: Timestamp.fromMillis(Date.now() - 60_000),
+    userEmail: `dead-letter-${orderId}@example.com`,
+    ordererPhone: '01012345678',
+    items: [],
+  });
+  try {
+    await runCleanup();
+    for (let attempt = 0; attempt < 4; attempt++) {
+      await markerRef.set({nextRetryAtMs: Date.now() - 1}, {merge: true});
+      await retryFailedBankTransferNotifications.run();
+    }
+    const marker = (await markerRef.get()).data();
+    assert.equal(marker.status, 'dead_letter');
+    assert.equal(marker.attempts, 5);
+    assert.equal(marker.deadLetterReason, 'notification-retry-limit-exceeded');
+    assert.equal(marker.nextRetryAtMs, null);
+  } finally {
+    delete process.env.NOTIFICATION_PROVIDER_MODE;
+    await Promise.all([markerRef, orderRef].map(deleteIfExists));
+  }
+});
+
+test('dead-letter monitor alerts once and suppresses duplicate Slack alerts', {
+  skip: !emulatorAvailable,
+}, async () => {
+  const orderId = id('cleanup-dlq-monitor');
+  const orderRef = db.collection('orders').doc(orderId);
+  const markerRef = orderRef.collection('notification_deliveries').doc('bank_transfer_expired');
+  await orderRef.set({paymentStatus: 'expired', status: 'cancelled'});
+  await markerRef.set({
+    orderId,
+    notificationType: 'bank_transfer_expired',
+    status: 'dead_letter',
+    attempts: 5,
+    results: {email: 'failed_503', alimtalk: 'failed_503'},
+    deadLetterReason: 'notification-retry-limit-exceeded',
+    deadLetterAtMs: Date.now(),
+  });
+  try {
+    await monitorDeadLetterBankTransferNotifications.run();
+    const alerted = (await markerRef.get()).data();
+    assert.equal(alerted.lastAlertChannel, 'slack');
+    assert.ok(alerted.lastAlertedAtMs);
+    const firstAlertTime = alerted.lastAlertedAtMs;
+    await monitorDeadLetterBankTransferNotifications.run();
+    const replayed = (await markerRef.get()).data();
+    assert.equal(replayed.lastAlertedAtMs, firstAlertTime);
+  } finally {
+    await Promise.all([markerRef, orderRef].map(deleteIfExists));
   }
 });
