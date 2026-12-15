@@ -52,6 +52,7 @@ import 'admin_settlement_tab.dart';
 import 'admin_nextr_payment_link_tab.dart';
 import 'admin_audit_log_tab.dart';
 import 'admin_analytics_dashboard_tab.dart';
+import 'admin_notification_center.dart';
 import 'admin_permissions.dart';
 import '../orders/group_order_test_screen.dart';
 import '../../services/order_excel_service.dart';
@@ -278,6 +279,9 @@ class _AdminScreenState extends State<AdminScreen>
   bool _notifyNewChat = true;
   bool _notifyNewOrder = true;
   bool _notifyChatSms = false;
+  bool _quietHoursEnabled = false;
+  TimeOfDay _quietHoursStart = const TimeOfDay(hour: 22, minute: 0);
+  TimeOfDay _quietHoursEnd = const TimeOfDay(hour: 8, minute: 0);
   bool _sendingDeadLetterSlackTest = false;
   final int _pendingChatCount = 0;
 
@@ -854,13 +858,30 @@ class _AdminScreenState extends State<AdminScreen>
     final chatKey = await PersonalStorageScope.key('notify_chat');
     final orderKey = await PersonalStorageScope.key('notify_order');
     final smsKey = await PersonalStorageScope.key('notify_sms');
+    final quietKey = await PersonalStorageScope.key('notify_quiet_hours');
+    final quietStartKey = await PersonalStorageScope.key('notify_quiet_start');
+    final quietEndKey = await PersonalStorageScope.key('notify_quiet_end');
     if (!mounted) return;
     setState(() {
       _adminPhone = prefs.getString(phoneKey) ?? '';
       _notifyNewChat = prefs.getBool(chatKey) ?? true;
       _notifyNewOrder = prefs.getBool(orderKey) ?? true;
       _notifyChatSms = prefs.getBool(smsKey) ?? false;
+      _quietHoursEnabled = prefs.getBool(quietKey) ?? false;
+      _quietHoursStart = _timeOfDayFromMinutes(
+        prefs.getInt(quietStartKey) ?? 22 * 60,
+      );
+      _quietHoursEnd = _timeOfDayFromMinutes(
+        prefs.getInt(quietEndKey) ?? 8 * 60,
+      );
     });
+    AdminNotificationPolicy.newChat = _notifyNewChat;
+    AdminNotificationPolicy.newOrder = _notifyNewOrder;
+    AdminNotificationPolicy.quietHoursEnabled = _quietHoursEnabled;
+    AdminNotificationPolicy.quietStartMinutes =
+        _quietHoursStart.hour * 60 + _quietHoursStart.minute;
+    AdminNotificationPolicy.quietEndMinutes =
+        _quietHoursEnd.hour * 60 + _quietHoursEnd.minute;
   }
 
   Future<void> _saveAdminSettings() async {
@@ -881,6 +902,50 @@ class _AdminScreenState extends State<AdminScreen>
       await PersonalStorageScope.key('notify_sms'),
       _notifyChatSms,
     );
+    await prefs.setBool(
+      await PersonalStorageScope.key('notify_quiet_hours'),
+      _quietHoursEnabled,
+    );
+    await prefs.setInt(
+      await PersonalStorageScope.key('notify_quiet_start'),
+      _quietHoursStart.hour * 60 + _quietHoursStart.minute,
+    );
+    await prefs.setInt(
+      await PersonalStorageScope.key('notify_quiet_end'),
+      _quietHoursEnd.hour * 60 + _quietHoursEnd.minute,
+    );
+  }
+
+  TimeOfDay _timeOfDayFromMinutes(int minutes) {
+    final normalized = minutes.clamp(0, 23 * 60 + 59);
+    return TimeOfDay(hour: normalized ~/ 60, minute: normalized % 60);
+  }
+
+  String _formatTimeOfDay(TimeOfDay time) {
+    final hour = time.hour.toString().padLeft(2, '0');
+    final minute = time.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
+
+  Future<void> _pickQuietHours(bool isStart, StateSetter setDlgState) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: isStart ? _quietHoursStart : _quietHoursEnd,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      if (isStart) {
+        _quietHoursStart = picked;
+      } else {
+        _quietHoursEnd = picked;
+      }
+    });
+    AdminNotificationPolicy.quietStartMinutes =
+        _quietHoursStart.hour * 60 + _quietHoursStart.minute;
+    AdminNotificationPolicy.quietEndMinutes =
+        _quietHoursEnd.hour * 60 + _quietHoursEnd.minute;
+    setDlgState(() {});
+    await _saveAdminSettings();
   }
 
   Future<void> _sendTestPush() async {
@@ -984,6 +1049,12 @@ class _AdminScreenState extends State<AdminScreen>
     } finally {
       if (mounted) setState(() => _sendingDeadLetterSlackTest = false);
     }
+  }
+
+  void _openAdminNotificationCenter() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const AdminNotificationCenter()));
   }
 
   /// 관리자에서 조작하는 공통 콘텐츠 목록입니다.
@@ -14173,10 +14244,15 @@ class _AdminScreenState extends State<AdminScreen>
                         '새 채팅 문의 알림',
                         style: TextStyle(fontSize: 13),
                       ),
+                      subtitle: const Text(
+                        '관리자 화면·브라우저 알림 표시',
+                        style: TextStyle(fontSize: 11),
+                      ),
                       value: _notifyNewChat,
                       activeColor: AppColors.primary,
                       onChanged: (v) {
                         setState(() => _notifyNewChat = v);
+                        AdminNotificationPolicy.newChat = v;
                         setDlgState(() {});
                         _saveAdminSettings();
                       },
@@ -14188,10 +14264,15 @@ class _AdminScreenState extends State<AdminScreen>
                         '새 주문 알림',
                         style: TextStyle(fontSize: 13),
                       ),
+                      subtitle: const Text(
+                        '관리자 화면·브라우저 알림 표시',
+                        style: TextStyle(fontSize: 11),
+                      ),
                       value: _notifyNewOrder,
                       activeColor: AppColors.primary,
                       onChanged: (v) {
                         setState(() => _notifyNewOrder = v);
+                        AdminNotificationPolicy.newOrder = v;
                         setDlgState(() {});
                         _saveAdminSettings();
                       },
@@ -14215,6 +14296,59 @@ class _AdminScreenState extends State<AdminScreen>
                         _saveAdminSettings();
                       },
                     ),
+                    SwitchListTile.adaptive(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        '조용한 시간',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                      subtitle: Text(
+                        '이 시간에는 브라우저 알림만 잠시 쉬어요 '
+                        '(${_formatTimeOfDay(_quietHoursStart)}–${_formatTimeOfDay(_quietHoursEnd)})',
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                      value: _quietHoursEnabled,
+                      activeColor: AppColors.primary,
+                      onChanged: (v) {
+                        setState(() => _quietHoursEnabled = v);
+                        AdminNotificationPolicy.quietHoursEnabled = v;
+                        setDlgState(() {});
+                        _saveAdminSettings();
+                      },
+                    ),
+                    if (_quietHoursEnabled)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  _pickQuietHours(true, setDlgState),
+                              icon: const Icon(
+                                Icons.nightlight_outlined,
+                                size: 16,
+                              ),
+                              label: Text(
+                                '시작 ${_formatTimeOfDay(_quietHoursStart)}',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  _pickQuietHours(false, setDlgState),
+                              icon: const Icon(
+                                Icons.wb_sunny_outlined,
+                                size: 16,
+                              ),
+                              label: Text(
+                                '종료 ${_formatTimeOfDay(_quietHoursEnd)}',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     const SizedBox(height: 8),
                     // 전화번호 입력
                     TextField(
@@ -14274,6 +14408,23 @@ class _AdminScreenState extends State<AdminScreen>
                     const SizedBox(height: 4),
                     const Text(
                       '관리자 Slack 채널로 TEST 메시지만 전송하며 주문·구매자 데이터는 변경하지 않습니다.',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.tonalIcon(
+                        onPressed: _openAdminNotificationCenter,
+                        icon: const Icon(Icons.monitor_heart_outlined),
+                        label: const Text('알림 운영센터 열기'),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Dead Letter 조회·Replay와 브라우저 알림 진단을 관리자 전용으로 제공합니다.',
                       style: TextStyle(
                         fontSize: 11,
                         color: AppColors.textSecondary,
