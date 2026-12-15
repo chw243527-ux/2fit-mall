@@ -278,6 +278,7 @@ class _AdminScreenState extends State<AdminScreen>
   bool _notifyNewChat = true;
   bool _notifyNewOrder = true;
   bool _notifyChatSms = false;
+  bool _sendingDeadLetterSlackTest = false;
   final int _pendingChatCount = 0;
 
   // ── 채팅 세션 목록 (관리자 뷰 - Firestore로 대체됨)
@@ -935,6 +936,53 @@ class _AdminScreenState extends State<AdminScreen>
           backgroundColor: AppColors.error,
         ),
       );
+    }
+  }
+
+  Future<void> _sendDeadLetterSlackTest() async {
+    if (_sendingDeadLetterSlackTest) return;
+    setState(() => _sendingDeadLetterSlackTest = true);
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        throw Exception('Firebase 로그인이 확인되지 않습니다. 다시 로그인해 주세요.');
+      }
+      final idToken = await user.getIdToken(true);
+      if (idToken == null || idToken.isEmpty) {
+        throw Exception('로그인 인증 토큰을 갱신할 수 없습니다. 다시 로그인해 주세요.');
+      }
+      final response = await http.post(
+        Uri.parse(
+          'https://us-central1-fit-mall.cloudfunctions.net/sendDeadLetterSlackTestAlert',
+        ),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $idToken',
+        },
+        body: jsonEncode({}),
+      );
+      if (!mounted) return;
+      final ok = response.statusCode >= 200 && response.statusCode < 300;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? 'Slack 테스트 알림을 전송했습니다. 관리자 채널을 확인해 주세요.'
+                : 'Slack 테스트 알림 전송에 실패했습니다. 관리자 권한과 설정을 확인해 주세요.',
+          ),
+          backgroundColor: ok ? AppColors.success : AppColors.error,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Slack 테스트 알림을 보낼 수 없습니다: $e'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _sendingDeadLetterSlackTest = false);
     }
   }
 
@@ -14198,6 +14246,37 @@ class _AdminScreenState extends State<AdminScreen>
                         onPressed: _sendTestPush,
                         icon: const Icon(Icons.notifications_active_outlined),
                         label: const Text('내 휴대폰으로 테스트 푸시 보내기'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _sendingDeadLetterSlackTest
+                            ? null
+                            : _sendDeadLetterSlackTest,
+                        icon: _sendingDeadLetterSlackTest
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.notifications_active_rounded),
+                        label: Text(
+                          _sendingDeadLetterSlackTest
+                              ? 'Slack 테스트 알림 전송 중...'
+                              : 'Slack Dead Letter 테스트 알림 보내기',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      '관리자 Slack 채널로 TEST 메시지만 전송하며 주문·구매자 데이터는 변경하지 않습니다.',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 12),
