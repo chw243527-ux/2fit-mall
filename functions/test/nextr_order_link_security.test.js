@@ -183,3 +183,18 @@ test('does not send bank-transfer orders to the Toss cancellation reconciler', (
   assert.match(functions, /if \(!String\(uid \|\| ''\)\.trim\(\)\) return/);
   assert.match(functions, /if \(order\?\.orderType === 'group' \|\| !order\?\.stockReserved \|\| order\.stockRestoredAt\) return/);
 });
+
+test('keeps the Dead Letter Slack test endpoint admin-only and isolated from order data', () => {
+  const functions = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
+  const endpoint = functions.match(
+    /exports\.sendDeadLetterSlackTestAlert = onRequest\(\{[\s\S]*?\n\}\);\n\nexports\.listDeadLetterBankTransferNotifications/,
+  )?.[0] || '';
+  assert.match(endpoint, /secrets: \[SLACK_DEAD_LETTER_WEBHOOK_URL\]/);
+  assert.match(endpoint, /req\.method !== 'POST'/);
+  assert.match(endpoint, /requireSignedIn\(req, res, \{ checkRevoked: true \}\)/);
+  assert.match(endpoint, /decoded\.admin !== true/);
+  assert.match(endpoint, /dead-letter-slack-test:/);
+  assert.match(endpoint, /Test Slack alert sent/);
+  assert.doesNotMatch(endpoint, /collection\('orders'\)/);
+  assert.doesNotMatch(endpoint, /_sendExpiredBankTransferNotifications/);
+});
