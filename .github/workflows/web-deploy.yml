@@ -132,6 +132,7 @@ jobs:
       - name: Build Flutter Web
         run: |
           flutter build web \
+            --no-wasm-dry-run \
             --release \
             --tree-shake-icons \
             --pwa-strategy=none \
