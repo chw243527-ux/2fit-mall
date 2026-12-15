@@ -4,7 +4,7 @@ const {
   assertSucceeds,
   initializeTestEnvironment,
 } = require('@firebase/rules-unit-testing');
-const { doc, getDoc, setDoc } = require('firebase/firestore');
+const { doc, getDoc, setDoc, Timestamp } = require('firebase/firestore');
 
 (async () => {
   const root = path.resolve(__dirname, '..');
@@ -27,12 +27,39 @@ const { doc, getDoc, setDoc } = require('firebase/firestore');
       await setDoc(doc(context.firestore(), 'app_settings', 'admin_notification_policy'), {
         smsEnabled: true,
         adminPhone: '+821012345678',
+        updatedBy: 'admin-a',
+        updatedAt: Timestamp.now(),
       });
     });
     await assertSucceeds(getDoc(doc(guest.firestore(), 'products', 'product-a')));
     await assertFails(getDoc(doc(guest.firestore(), 'app_settings', 'admin_notification_policy')));
     await assertFails(getDoc(doc(user.firestore(), 'app_settings', 'admin_notification_policy')));
     await assertSucceeds(getDoc(doc(admin.firestore(), 'app_settings', 'admin_notification_policy')));
+    await assertFails(setDoc(doc(user.firestore(), 'app_settings', 'admin_notification_policy'), {
+      smsEnabled: false,
+      adminPhone: '+821099999999',
+      updatedBy: 'user-a',
+      updatedAt: Timestamp.now(),
+    }));
+    await assertSucceeds(setDoc(doc(admin.firestore(), 'app_settings', 'admin_notification_policy'), {
+      smsEnabled: false,
+      adminPhone: '+821099999999',
+      updatedBy: 'admin-a',
+      updatedAt: Timestamp.now(),
+    }));
+    await assertFails(setDoc(doc(admin.firestore(), 'app_settings', 'admin_notification_policy'), {
+      smsEnabled: true,
+      adminPhone: 'not-a-phone',
+      updatedBy: 'admin-a',
+      updatedAt: Timestamp.now(),
+    }));
+    await assertFails(setDoc(doc(admin.firestore(), 'app_settings', 'admin_notification_policy'), {
+      smsEnabled: true,
+      adminPhone: '+821012345678',
+      updatedBy: 'admin-a',
+      updatedAt: Timestamp.now(),
+      secretField: 'must-be-rejected',
+    }));
     await assertFails(getDoc(doc(guest.firestore(), 'admin_notifications', 'notice-a')));
     await assertFails(setDoc(doc(user.firestore(), 'products', 'product-a'), { name: 'blocked' }));
     await assertSucceeds(setDoc(doc(user.firestore(), 'restock_alerts', 'alert-a'), {
