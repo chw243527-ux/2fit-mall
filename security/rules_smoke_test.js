@@ -17,11 +17,22 @@ const { doc, getDoc, setDoc } = require('firebase/firestore');
     const guest = testEnv.unauthenticatedContext();
     const user = testEnv.authenticatedContext('user-a', { email: 'user-a@example.com' });
     const otherUser = testEnv.authenticatedContext('user-b', { email: 'user-b@example.com' });
+    const admin = testEnv.authenticatedContext('admin-a', {
+      email: 'admin@example.com',
+      admin: true,
+    });
 
     await testEnv.withSecurityRulesDisabled(async (context) => {
       await setDoc(doc(context.firestore(), 'orders', 'order-a'), { userId: 'user-a', status: 'pending' });
+      await setDoc(doc(context.firestore(), 'app_settings', 'admin_notification_policy'), {
+        smsEnabled: true,
+        adminPhone: '+821012345678',
+      });
     });
     await assertSucceeds(getDoc(doc(guest.firestore(), 'products', 'product-a')));
+    await assertFails(getDoc(doc(guest.firestore(), 'app_settings', 'admin_notification_policy')));
+    await assertFails(getDoc(doc(user.firestore(), 'app_settings', 'admin_notification_policy')));
+    await assertSucceeds(getDoc(doc(admin.firestore(), 'app_settings', 'admin_notification_policy')));
     await assertFails(getDoc(doc(guest.firestore(), 'admin_notifications', 'notice-a')));
     await assertFails(setDoc(doc(user.firestore(), 'products', 'product-a'), { name: 'blocked' }));
     await assertSucceeds(setDoc(doc(user.firestore(), 'restock_alerts', 'alert-a'), {
