@@ -47,15 +47,16 @@ jobs:
 
       - name: Build administrator-only Flutter Web
         run: |
-          flutter \
-            --build-dir=build/admin_build \
-            build web \
+          rm -rf build/admin_build build/web
+          flutter build web \
             --release \
             --tree-shake-icons \
             --pwa-strategy=offline-first \
             --target=lib/main.dart \
             --dart-define=ADMIN_ONLY=true \
             --dart-define=BUILD_SHA=${{ github.sha }}
+          mkdir -p build/admin_build
+          mv build/web build/admin_build/web
           test -f "${BUILD_DIR}/index.html"
 
       - name: Prepare administrator service worker
