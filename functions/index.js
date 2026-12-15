@@ -3276,18 +3276,44 @@ async function _sendDeadLetterSlackAlert({ orderId, marker }) {
     .filter(([, status]) => String(status).startsWith('failed'))
     .map(([channel, status]) => `${channel}: ${status}`)
     .join(', ') || '확인 필요';
+  const projectId = process.env.GCLOUD_PROJECT || 'fit-mall';
+  const logQuery = [
+    'resource.type="cloud_run_revision"',
+    `(textPayload:"${orderId.replace(/[^A-Za-z0-9_-]/g, '')}" OR jsonPayload.orderId="${orderId.replace(/[^A-Za-z0-9_-]/g, '')}")`,
+  ].join('\n');
+  const logsUrl = `https://console.cloud.google.com/logs/query?project=${encodeURIComponent(projectId)}&query=${encodeURIComponent(logQuery)}`;
+  const summary = [
+    '*Dead Letter 알림 발생*',
+    '',
+    `• *주문번호:* \`${orderId}\``,
+    `• *재시도 횟수:* ${Number(marker.attempts || 0)}회`,
+    `• *실패 채널:* ${failedChannels}`,
+    `• *사유:* \`${String(marker.deadLetterReason || 'unknown').slice(0, 120)}\``,
+    '',
+    `:mag: <${logsUrl}|상세 Cloud Logging 로그 열기>`,
+  ].join('\n');
   const response = await fetch(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      text: [
-        ':warning: NEXTR 무통장입금 만료 알림이 Dead Letter로 전환되었습니다.',
-        `주문번호: ${orderId}`,
-        `시도 횟수: ${Number(marker.attempts || 0)}`,
-        `실패 채널: ${failedChannels}`,
-        `사유: ${String(marker.deadLetterReason || 'unknown').slice(0, 120)}`,
-        '관리자 API에서 상태를 확인하고 필요하면 수동 Replay을 실행하세요.',
-      ].join('\n'),
+      text: summary,
+      blocks: [
+        {
+          type: 'header',
+          text: { type: 'plain_text', text: 'NEXTR Dead Letter 알림' },
+        },
+        {
+          type: 'section',
+          text: { type: 'mrkdwn', text: summary },
+        },
+        {
+          type: 'context',
+          elements: [{
+            type: 'mrkdwn',
+            text: '관리자 API에서 상태를 확인한 뒤 필요한 경우 수동 Replay을 실행하세요.',
+          }],
+        },
+      ],
     }),
   });
   await response.text();
@@ -3295,7 +3321,8 @@ async function _sendDeadLetterSlackAlert({ orderId, marker }) {
 }
 
 exports.monitorDeadLetterBankTransferNotifications = onSchedule({
-  schedule: 'every 15 minutes',
+  schedule: 'every day 09:00',
+  timeZone: 'Asia/Seoul',
   secrets: [SLACK_DEAD_LETTER_WEBHOOK_URL],
 }, async () => {
   const snapshot = await db.collectionGroup('notification_deliveries')
