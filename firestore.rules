@@ -35,6 +35,18 @@ service cloud.firestore {
           && (!('platform' in data) || data.platform in ['web', 'android', 'ios']);
     }
 
+    // 관리자 알림 정책은 관리자 전화번호를 포함할 수 있으므로
+    // 허용된 필드와 감사 필드만 저장할 수 있습니다.
+    function isValidAdminNotificationPolicy(data) {
+      return data.keys().hasAll(['smsEnabled', 'adminPhone', 'updatedBy', 'updatedAt'])
+          && data.keys().hasOnly(['smsEnabled', 'adminPhone', 'updatedBy', 'updatedAt'])
+          && data.smsEnabled is bool
+          && data.adminPhone is string
+          && data.adminPhone.matches('^\\+?[0-9]{8,15}$')
+          && data.updatedBy == request.auth.uid
+          && data.updatedAt is timestamp;
+    }
+
     // 문자열 길이 검증
     function validStr(field, maxLen) {
       return field is string && field.size() <= maxLen;
@@ -446,7 +458,10 @@ service cloud.firestore {
     match /app_settings/{docId} {
       // 관리자 전화번호가 포함될 수 있는 알림 정책은 공개하지 않습니다.
       allow read: if docId != 'admin_notification_policy' || isAdmin();
-      allow write: if isAdmin();  // 관리자만 쓰기
+      allow create, update: if isAdmin()
+          && (docId != 'admin_notification_policy'
+              || isValidAdminNotificationPolicy(request.resource.data));
+      allow delete: if isAdmin();
     }
 
 
