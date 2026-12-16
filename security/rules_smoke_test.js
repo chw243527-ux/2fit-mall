@@ -85,6 +85,67 @@ const { doc, getDoc, setDoc, Timestamp } = require('firebase/firestore');
       userId: 'user-a', status: 'pending',
     }, { merge: true }));
 
+    const customerMessage = {
+      senderId: 'user-a',
+      senderName: '고객',
+      message: '배송 문의',
+      text: '배송 문의',
+      originalText: '배송 문의',
+      isAdmin: false,
+      isSystem: false,
+      createdAt: Timestamp.now(),
+      isRead: false,
+    };
+    await assertSucceeds(setDoc(
+      doc(user.firestore(), 'chats', 'user-a', 'messages', 'customer-a'),
+      customerMessage,
+    ));
+    await assertFails(setDoc(
+      doc(user.firestore(), 'chats', 'user-a', 'messages', 'forged-admin'),
+      { ...customerMessage, senderId: 'admin', isAdmin: true },
+    ));
+    await assertSucceeds(setDoc(
+      doc(admin.firestore(), 'chats', 'user-a', 'messages', 'admin-a'),
+      { ...customerMessage, senderId: 'admin', senderName: 'NEXTR 고객센터', isAdmin: true },
+    ));
+    await assertSucceeds(setDoc(
+      doc(user.firestore(), 'chats', 'user-a', 'messages', 'system-a'),
+      {
+        ...customerMessage,
+        senderId: 'system',
+        senderName: 'NEXTR 고객센터',
+        isSystem: true,
+        isRead: true,
+      },
+    ));
+    await assertFails(setDoc(
+      doc(otherUser.firestore(), 'chats', 'user-a', 'messages', 'other-user'),
+      customerMessage,
+    ));
+
+    const reviewData = {
+      id: 'review-a',
+      userId: 'user-a',
+      userName: '고객',
+      productId: 'product-a',
+      rating: 5,
+      content: '좋아요',
+      images: [],
+      createdAt: Timestamp.now(),
+      isBest: false,
+      adminReply: '',
+    };
+    await assertSucceeds(setDoc(doc(user.firestore(), 'reviews', 'review-a'), reviewData));
+    await assertSucceeds(setDoc(
+      doc(user.firestore(), 'reviews', 'review-a'),
+      { ...reviewData, rating: 4, updatedAt: Timestamp.now() },
+      { merge: true },
+    ));
+    await assertFails(setDoc(
+      doc(user.firestore(), 'reviews', 'review-forged'),
+      { ...reviewData, id: 'review-forged', isBest: true },
+    ));
+
     console.log('Rules smoke test passed');
   } finally {
     await testEnv.cleanup();

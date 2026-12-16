@@ -2356,14 +2356,14 @@ class _PcOrderCard extends StatelessWidget {
         (order.status == OrderStatus.pending ||
             order.status == OrderStatus.confirmed ||
             (order.status == OrderStatus.processing && !isConsultationProduct));
-    // 모든 단체주문은 상담완료부터 취소를 차단합니다.
+    // 상담완료 후 결제·디자인 수정중 단체주문은 취소할 수 없습니다.
     final canCancelGroup =
         isGroup &&
         (order.status == OrderStatus.pending ||
-            order.status == OrderStatus.confirmed ||
-            order.status == OrderStatus.designReview) &&
+            order.status == OrderStatus.confirmed) &&
         !order.isPaymentPending &&
-        !order.isConsultationCompleted;
+        !order.isConsultationCompleted &&
+        order.consultationStatus != 'design_review';
     // 모바일과 동일하게 운송장이 등록된 주문은 취소 버튼을 노출하지 않습니다.
     final canCancel =
         (canCancelReadyMade || canCancelGroup) && !hasTrackingMobile;
@@ -5204,14 +5204,14 @@ class _MobileOrderCard extends StatelessWidget {
         (order.status == OrderStatus.pending ||
             order.status == OrderStatus.confirmed ||
             (order.status == OrderStatus.processing && !isConsultationProduct));
-    // 모든 단체주문은 상담완료부터 취소를 차단합니다.
+    // 상담완료 후 결제·디자인 수정중 단체주문은 취소할 수 없습니다.
     final canCancelGroup =
         isGroup &&
         (order.status == OrderStatus.pending ||
-            order.status == OrderStatus.confirmed ||
-            order.status == OrderStatus.designReview) &&
+            order.status == OrderStatus.confirmed) &&
         !order.isPaymentPending &&
-        !order.isConsultationCompleted;
+        !order.isConsultationCompleted &&
+        order.consultationStatus != 'design_review';
     final canCancel = (canCancelReadyMade || canCancelGroup) && !hasTracking;
     // 단체주문 취소불가: 상담완료 또는 제작/배송 단계
     final cancelBlockedByDesign =

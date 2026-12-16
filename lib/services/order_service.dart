@@ -10,11 +10,24 @@ import '../utils/constants.dart';
 import 'fcm_service.dart';
 
 class OrderService {
-  static const _boxName = 'orders';
+  static const _boxName = 'orders_v2';
+  static const _legacyBoxName = 'orders';
+  static bool _legacyCachePurged = false;
   static FirebaseFirestore get _db => FirebaseFirestore.instance;
 
   static Future<Box> _getBox() async {
     if (Hive.isBoxOpen(_boxName)) return Hive.box(_boxName);
+    if (!_legacyCachePurged) {
+      try {
+        if (Hive.isBoxOpen(_legacyBoxName)) {
+          await Hive.box(_legacyBoxName).close();
+        }
+        await Hive.deleteBoxFromDisk(_legacyBoxName);
+      } catch (_) {
+        // 레거시 box가 없거나 이미 삭제된 경우에도 새 저장소는 사용할 수 있어야 합니다.
+      }
+      _legacyCachePurged = true;
+    }
     return await Hive.openBox(_boxName);
   }
 
@@ -27,7 +40,7 @@ class OrderService {
     // 1) Hive 로컬 저장 (오프라인 백업)
     try {
       final box = await _getBox();
-      await box.put(order.id, orderMap);
+      await box.put(order.id, _orderToMap(order, forLocalCache: true));
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
     }
@@ -42,6 +55,7 @@ class OrderService {
       // ℹ️ 이메일 발송은 OrderProvider.addOrder()에서 처리 (중복 방지)
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
+      rethrow;
     }
   }
 
@@ -280,7 +294,12 @@ class OrderService {
     String consultationStatus, {
     OrderStatus? orderStatus,
   }) async {
-    const allowed = {'payment_complete', 'in_progress', 'completed'};
+    const allowed = {
+      'payment_complete',
+      'design_review',
+      'in_progress',
+      'completed',
+    };
     if (!allowed.contains(consultationStatus)) {
       throw ArgumentError('지원하지 않는 상담 상태입니다: $consultationStatus');
     }
@@ -294,11 +313,14 @@ class OrderService {
       'consultationStatus': consultationStatus,
       'consultationStatusUpdatedAt': FieldValue.serverTimestamp(),
     };
-    if (consultationStatus == 'completed') {
-      options['designProductionStartedAt'] = FieldValue.serverTimestamp();
+    if (consultationStatus == 'design_review' ||
+        consultationStatus == 'payment_complete') {
+      options['consultationPaymentPending'] = false;
     }
     // Firebase Functions가 사용하는 기존 저장값(design_review)을 유지합니다.
-    final storedOrderStatus = orderStatus == OrderStatus.designReview
+    final storedOrderStatus =
+        orderStatus == OrderStatus.designReview ||
+            consultationStatus == 'design_review'
         ? 'design_review'
         : orderStatus?.name;
     if (orderStatus != null &&
@@ -315,6 +337,9 @@ class OrderService {
       'updatedAt': FieldValue.serverTimestamp(),
       if (consultationStatus == 'completed' && data['paymentStatus'] != 'paid')
         'paymentStatus': 'pending',
+      if (consultationStatus == 'design_review' ||
+          consultationStatus == 'payment_complete')
+        'paymentStatus': 'paid',
       if (storedOrderStatus != null) 'status': storedOrderStatus,
     });
     try {
@@ -690,14 +715,13 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
     return orders;
   }
 
-  static Map<String, dynamic> _orderToMap(OrderModel order) {
+  static Map<String, dynamic> _orderToMap(
+    OrderModel order, {
+    bool forLocalCache = false,
+  }) {
     final map = <String, dynamic>{
       'id': order.id,
       'userId': order.userId,
-      'userName': order.userName,
-      'userEmail': order.userEmail,
-      'userPhone': order.userPhone,
-      'userAddress': order.userAddress,
       'status': order.status.name,
       'totalAmount': order.totalAmount,
       'shippingFee': order.shippingFee,
@@ -711,10 +735,19 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
       'orderType': order.orderType,
       'groupName': order.groupName,
       'groupCount': order.groupCount,
-      'memo': order.memo,
       'createdAt': order.createdAt.toIso8601String(),
       'items': order.items.map((i) => i.toJson()).toList(),
     };
+    if (!forLocalCache) {
+      map.addAll({
+        'userName': order.userName,
+        'userEmail': order.userEmail,
+        'userPhone': order.userPhone,
+        'userAddress': order.userAddress,
+        'memo': order.memo,
+      });
+    }
+    if (forLocalCache) return map;
     // 단체주문인 경우 customOptions (persons, teamName 등) 저장
     if (order.customOptions != null && order.customOptions!.isNotEmpty) {
       map['customOptions'] = order.customOptions;

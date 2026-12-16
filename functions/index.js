@@ -741,7 +741,11 @@ exports.onNewChatMessage = onDocumentCreated(
     const message    = data.message || data.text || '';
     if (!message.trim()) return;
 
-    console.log(`💬 새 채팅: ${senderName} → ${message.substring(0, 50)}`);
+    // 고객 메시지 원문과 이름은 개인정보가 포함될 수 있으므로 로그에 남기지 않습니다.
+    console.log('New chat message received', {
+      roomId: event.params.roomId,
+      messageLength: message.length,
+    });
 
     try {
       const tokens = await _getAdminTokens();
@@ -1331,8 +1335,9 @@ async function requireSignedIn(req, res, { checkRevoked = false } = {}) {
 // Authenticated endpoints still need abuse controls. The raw IP is never stored;
 // only a one-way hash is used as part of the rate-limit document ID.
 async function enforceRateLimit(req, res, key, { limit, windowMs }) {
-  const forwarded = String(req.get('x-forwarded-for') || '').split(',')[0].trim();
-  const ip = forwarded || req.ip || 'unknown';
+  // Cloud Functions/Google Front End가 정규화한 req.ip만 사용합니다.
+  // 클라이언트가 임의로 보낼 수 있는 x-forwarded-for는 신뢰하지 않습니다.
+  const ip = req.ip || 'unknown';
   const bucketKey = crypto.createHash('sha256')
     .update(`${key}:${ip}`)
     .digest('hex');
@@ -1889,6 +1894,13 @@ exports.prepareNextrConsultationPayment = onRequest({ cors: PAYMENT_CORS }, asyn
     if (!orderSnap.exists || order.userId !== decoded.uid) {
       res.status(403).json({ error: '이 주문의 결제 권한이 없습니다.' }); return;
     }
+    if (order.orderType !== 'group' || !Array.isArray(order.items) ||
+        !order.items.length || order.items.some((item) => !isNextrConsultationPaymentProduct({
+          category: item?.customOptions?.productCategory || item?.category,
+          name: item?.productName || item?.name,
+        }))) {
+      res.status(409).json({ error: '싱글렛·라운드티 상담 주문만 결제할 수 있습니다.' }); return;
+    }
     if (order.customOptions?.consultationStatus !== 'completed' || order.paymentStatus === 'paid'
         || ['cancelled', 'refunded'].includes(String(order.status || ''))) {
       res.status(409).json({ error: '현재 결제할 수 없는 주문입니다.' }); return;
@@ -2012,7 +2024,7 @@ exports.confirmSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAY
       if (existingOrder.exists && latestData.consultationOrder === true) {
         const currentOrder = existingOrder.data() || {};
         tx.update(orderRef, {
-          status: 'confirmed',
+          status: 'design_review',
           paymentStatus: 'paid',
           paymentKey,
           paymentMethod: toss.method || '카드 결제',
@@ -2020,7 +2032,7 @@ exports.confirmSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAY
           updatedAt: FieldValue.serverTimestamp(),
           customOptions: {
             ...(currentOrder.customOptions || {}),
-            consultationStatus: 'payment_complete',
+            consultationStatus: 'design_review',
             consultationPaymentPending: false,
           },
         });
@@ -2286,10 +2298,9 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
         res.status(200).json({ success: true, alreadyCancelled: true });
         return;
       }
-      // 결제완료 후 디자인 수정 단계까지는 제작 전이므로 고객 취소를 허용합니다.
-      // 기타 단체주문은 상담완료부터, 싱글렛·라운드티는 제작 진행중부터 차단합니다.
+      // 디자인 수정중부터는 디자인 제작이 시작되므로 모든 단체주문 취소를 차단합니다.
       const consultationStatus = order.customOptions?.consultationStatus;
-      const cancellableStatuses = ['pending', 'confirmed', 'design_review'];
+      const cancellableStatuses = ['pending', 'confirmed'];
       const isConsultationProductOrder = Array.isArray(order.items) && order.items.some((item) => {
         const category = String(item?.customOptions?.productCategory || item?.category || '').toLowerCase();
         const name = String(item?.productName || item?.name || '').toLowerCase();
@@ -4815,7 +4826,6 @@ exports.requestAccountDeletion = onRequest(
     if (req.method !== 'POST') {
       return res.status(405).json({ ok: false, message: 'POST 요청만 허용됩니다.' });
     }
-    if (!(await enforceRateLimit(req, res, 'public-account-deletion', { limit: 5, windowMs: 60 * 60 * 1000 }))) return;
     const body = req.body || {};
     if (String(body.website || '').trim()) {
       return res.status(400).json({ ok: false, message: '잘못된 요청입니다.' });
@@ -4826,9 +4836,20 @@ exports.requestAccountDeletion = onRequest(
     if (!account || !name || !reason) {
       return res.status(400).json({ ok: false, message: '가입 이메일 또는 전화번호, 이름, 요청 내용을 입력해 주세요.' });
     }
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(account);
+    const isPhone = /^\+?[0-9][0-9\s-]{7,19}$/.test(account);
+    if (!isEmail && !isPhone) {
+      return res.status(400).json({ ok: false, message: '이메일 또는 전화번호 형식을 확인해 주세요.' });
+    }
+    const accountHash = crypto.createHash('sha256')
+      .update(account.toLowerCase().replace(/\s/g, ''))
+      .digest('hex');
+    if (!(await enforceRateLimit(req, res, `public-account-deletion:${accountHash}`, { limit: 3, windowMs: 60 * 60 * 1000 }))) return;
+    if (!(await enforceRateLimit(req, res, 'public-account-deletion-ip', { limit: 20, windowMs: 60 * 60 * 1000 }))) return;
     try {
       await db.collection('account_deletion_requests').add({
         account,
+        accountHash,
         name,
         reason,
         status: 'received',
@@ -5076,12 +5097,14 @@ exports.getNextrGroupPaymentLink = onRequest({ cors: PAYMENT_CORS }, async (req,
   const expiresMs = data.expiresAt?.toDate?.()?.getTime() || 0;
   const intentAgeOk = data.status === 'reserved' && (data.intentCreatedAt?.toDate?.()?.getTime() || 0) + PAYMENT_INTENT_TTL_MS > Date.now();
   const status = (data.status === 'active' && expiresMs > Date.now()) || intentAgeOk ? 'active' : (data.status === 'active' ? 'expired' : data.status);
-  res.json({ success: true, linkId: data.linkId, status, brand: 'NEXTR', productName: data.productName, productImage: data.productImage, quantity: data.quantity, unitPrice: data.unitPrice, subtotal: data.subtotal, shippingFee: data.shippingFee, amount: data.amount, expiresAt: data.expiresAt?.toDate?.()?.toISOString() || null, customerName: data.customerName });
+  res.json({ success: true, linkId: data.linkId, status, brand: 'NEXTR', productName: data.productName, productImage: data.productImage, quantity: data.quantity, unitPrice: data.unitPrice, subtotal: data.subtotal, shippingFee: data.shippingFee, amount: data.amount, expiresAt: data.expiresAt?.toDate?.()?.toISOString() || null });
 });
 
 exports.prepareNextrGroupPayment = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
   const token = nextrTokenFrom(req);
+  if (!token || token.length < 40 || token.length > 512) return res.status(400).json({ error: 'Invalid payment link' });
+  if (!(await enforceRateLimit(req, res, `nextr-prepare:${nextrTokenHash(token)}`, { limit: 10, windowMs: 10 * 60 * 1000 }))) return;
   const snap = await db.collection('nextr_group_payment_links').where('tokenHash', '==', nextrTokenHash(token)).limit(1).get();
   if (snap.empty) return res.status(404).json({ error: '결제 링크를 찾을 수 없습니다.' });
   const ref = snap.docs[0].ref; const link = snap.docs[0].data();
@@ -5090,7 +5113,7 @@ exports.prepareNextrGroupPayment = onRequest({ cors: PAYMENT_CORS }, async (req,
     const existingIntent = await db.collection('nextr_group_payment_intents').doc(link.intentOrderId).get();
     const existing = existingIntent.data() || {};
     if (existing.status === 'pending' && (existing.expiresAt?.toDate?.()?.getTime() || 0) > Date.now()) {
-      return res.json({ success: true, orderId: existing.orderId, amount: existing.amount, orderName: `${link.productName} ${link.quantity}장`, customerName: link.customerName });
+      return res.json({ success: true, orderId: existing.orderId, amount: existing.amount, orderName: `${link.productName} ${link.quantity}장` });
     }
   }
   if (link.status !== 'active' || expiresMs <= Date.now()) return res.status(409).json({ error: '만료되었거나 사용할 수 없는 결제 링크입니다.' });
@@ -5101,13 +5124,15 @@ exports.prepareNextrGroupPayment = onRequest({ cors: PAYMENT_CORS }, async (req,
     tx.update(ref, { status: 'reserved', intentOrderId: orderId, intentCreatedAt: FieldValue.serverTimestamp() });
     tx.set(db.collection('nextr_group_payment_intents').doc(orderId), { orderId, linkId: link.linkId, tokenHash: nextrTokenHash(token), amount: link.amount, status: 'pending', expiresAt: new Date(Date.now() + PAYMENT_INTENT_TTL_MS), createdAt: FieldValue.serverTimestamp() });
   });
-  res.json({ success: true, orderId, amount: link.amount, orderName: `${link.productName} ${link.quantity}장`, customerName: link.customerName });
+  res.json({ success: true, orderId, amount: link.amount, orderName: `${link.productName} ${link.quantity}장` });
 });
 
 exports.confirmNextrGroupPayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYMENT_CORS }, async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
   const token = nextrTokenFrom(req); const paymentKey = String(req.body?.paymentKey || '').trim(); const orderId = String(req.body?.orderId || '').trim(); const amount = Number(req.body?.amount);
   if (!token || !paymentKey || !orderId || !Number.isSafeInteger(amount)) return res.status(400).json({ error: 'Invalid payment confirmation request' });
+  if (token.length < 40 || token.length > 512 || paymentKey.length > 256 || orderId.length > 128) return res.status(400).json({ error: 'Invalid payment confirmation request' });
+  if (!(await enforceRateLimit(req, res, `nextr-confirm:${orderId}`, { limit: 5, windowMs: 15 * 60 * 1000 }))) return;
   const intentRef = db.collection('nextr_group_payment_intents').doc(orderId); const intentSnap = await intentRef.get(); const intent = intentSnap.data() || {};
   if (!intentSnap.exists || intent.tokenHash !== nextrTokenHash(token) || intent.amount !== amount) return res.status(400).json({ error: '결제 금액 또는 링크가 일치하지 않습니다.' });
   if (intent.status === 'confirmed') return res.json({ success: true, orderId });
@@ -5481,13 +5506,42 @@ exports.submitGroupOrderInquiry = onRequest({ cors: PAYMENT_CORS }, async (req, 
     if (!body.product || !text(body.product.id, 120) || !text(body.product.name, 200)) {
       return res.status(400).json({ error: '상품 정보가 올바르지 않습니다.' });
     }
-    if (!members.every((member) => member && (
-      text(String(member.size || ''), 50)
-      || text(String(member.topSize || ''), 50)
-      || text(String(member.bottomSize || ''), 50)
-    ))) {
+    if (!members.every((member) => member && typeof member === 'object' &&
+      Object.keys(member).every((key) => [
+        'name', 'size', 'topSize', 'bottomSize', 'gender', 'color', 'quantity', 'memo',
+      ].includes(key)) &&
+      Object.entries(member).every(([key, value]) => key === 'quantity'
+        ? Number.isInteger(Number(value)) && Number(value) > 0 && Number(value) <= 20
+        : text(String(value ?? ''), 100)) &&
+      (text(String(member.size || ''), 50)
+        || text(String(member.topSize || ''), 50)
+        || text(String(member.bottomSize || ''), 50)))) {
       return res.status(400).json({ error: '주문자별 사이즈를 확인해 주세요.' });
     }
+
+    const productId = String(body.product.id).trim();
+    const productSnap = await db.collection('products').doc(productId).get();
+    if (!productSnap.exists) return res.status(400).json({ error: '상품 정보를 확인할 수 없습니다.' });
+    const product = productSnap.data() || {};
+    const safeMembers = members.map((member) => {
+      const safe = {};
+      for (const key of ['name', 'size', 'topSize', 'bottomSize', 'gender', 'color', 'quantity', 'memo']) {
+        if (member[key] != null) safe[key] = key === 'quantity' ? Number(member[key]) : String(member[key]).trim();
+      }
+      return safe;
+    });
+    const safeInquiry = {
+      teamName: body.teamName.trim(),
+      managerName: body.managerName.trim(),
+      phone: body.phone.trim(),
+      quantity,
+      members: safeMembers,
+      product: {
+        id: productId,
+        name: String(product.name || '').slice(0, 200),
+        category: String(product.category || '').slice(0, 100),
+      },
+    };
 
     const now = new Date();
     const dateKey = now.toISOString().slice(0, 10).replace(/-/g, '');
@@ -5514,7 +5568,7 @@ exports.submitGroupOrderInquiry = onRequest({ cors: PAYMENT_CORS }, async (req, 
         orderNumber = `GO-${dateKey}-${String(next).padStart(4, '0')}`;
       }
       tx.set(inquiryRef, {
-        ...body,
+        ...safeInquiry,
         userId: auth.uid,
         orderNumber,
         status: 'submitted',

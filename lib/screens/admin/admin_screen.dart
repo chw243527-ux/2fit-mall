@@ -6012,20 +6012,17 @@ class _AdminScreenState extends State<AdminScreen>
       await OrderService.updateGroupConsultationStatus(
         order.id,
         consultationStatus,
-        orderStatus: consultationStatus == 'completed'
-            ? OrderStatus.designReview
-            : null,
       );
       if (!mounted) return;
       context.read<OrderProvider>().loadAllOrders();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '주문 ${order.id}: ${consultationStatus == 'payment_complete'
-                ? '결제완료'
+            '주문 ${order.id}: ${consultationStatus == 'design_review' || consultationStatus == 'payment_complete'
+                ? '결제완료 · 디자인 수정중'
                 : consultationStatus == 'in_progress'
                 ? '상담중'
-                : '상담완료 · 디자인 제작 시작'}',
+                : '상담완료 · 결제 대기'}',
           ),
           backgroundColor: AppColors.primary,
         ),
@@ -6283,8 +6280,8 @@ class _AdminScreenState extends State<AdminScreen>
                               _changeGroupConsultationStatus(order, value),
                           itemBuilder: (_) => const [
                             PopupMenuItem(
-                              value: 'payment_complete',
-                              child: Text('결제완료'),
+                              value: 'design_review',
+                              child: Text('결제확인 · 디자인 수정중'),
                             ),
                             PopupMenuItem(
                               value: 'in_progress',
