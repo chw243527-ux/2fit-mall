@@ -741,7 +741,11 @@ exports.onNewChatMessage = onDocumentCreated(
     const message    = data.message || data.text || '';
     if (!message.trim()) return;
 
-    console.log(`💬 새 채팅: ${senderName} → ${message.substring(0, 50)}`);
+    // 고객 메시지 원문과 이름은 개인정보가 포함될 수 있으므로 로그에 남기지 않습니다.
+    console.log('New chat message received', {
+      roomId: event.params.roomId,
+      messageLength: message.length,
+    });
 
     try {
       const tokens = await _getAdminTokens();
@@ -1331,8 +1335,9 @@ async function requireSignedIn(req, res, { checkRevoked = false } = {}) {
 // Authenticated endpoints still need abuse controls. The raw IP is never stored;
 // only a one-way hash is used as part of the rate-limit document ID.
 async function enforceRateLimit(req, res, key, { limit, windowMs }) {
-  const forwarded = String(req.get('x-forwarded-for') || '').split(',')[0].trim();
-  const ip = forwarded || req.ip || 'unknown';
+  // Cloud Functions/Google Front End가 정규화한 req.ip만 사용합니다.
+  // 클라이언트가 임의로 보낼 수 있는 x-forwarded-for는 신뢰하지 않습니다.
+  const ip = req.ip || 'unknown';
   const bucketKey = crypto.createHash('sha256')
     .update(`${key}:${ip}`)
     .digest('hex');
@@ -4815,7 +4820,6 @@ exports.requestAccountDeletion = onRequest(
     if (req.method !== 'POST') {
       return res.status(405).json({ ok: false, message: 'POST 요청만 허용됩니다.' });
     }
-    if (!(await enforceRateLimit(req, res, 'public-account-deletion', { limit: 5, windowMs: 60 * 60 * 1000 }))) return;
     const body = req.body || {};
     if (String(body.website || '').trim()) {
       return res.status(400).json({ ok: false, message: '잘못된 요청입니다.' });
@@ -4826,9 +4830,20 @@ exports.requestAccountDeletion = onRequest(
     if (!account || !name || !reason) {
       return res.status(400).json({ ok: false, message: '가입 이메일 또는 전화번호, 이름, 요청 내용을 입력해 주세요.' });
     }
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(account);
+    const isPhone = /^\+?[0-9][0-9\s-]{7,19}$/.test(account);
+    if (!isEmail && !isPhone) {
+      return res.status(400).json({ ok: false, message: '이메일 또는 전화번호 형식을 확인해 주세요.' });
+    }
+    const accountHash = crypto.createHash('sha256')
+      .update(account.toLowerCase().replace(/\s/g, ''))
+      .digest('hex');
+    if (!(await enforceRateLimit(req, res, `public-account-deletion:${accountHash}`, { limit: 3, windowMs: 60 * 60 * 1000 }))) return;
+    if (!(await enforceRateLimit(req, res, 'public-account-deletion-ip', { limit: 20, windowMs: 60 * 60 * 1000 }))) return;
     try {
       await db.collection('account_deletion_requests').add({
         account,
+        accountHash,
         name,
         reason,
         status: 'received',
@@ -5082,6 +5097,8 @@ exports.getNextrGroupPaymentLink = onRequest({ cors: PAYMENT_CORS }, async (req,
 exports.prepareNextrGroupPayment = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
   const token = nextrTokenFrom(req);
+  if (!token || token.length < 40 || token.length > 512) return res.status(400).json({ error: 'Invalid payment link' });
+  if (!(await enforceRateLimit(req, res, `nextr-prepare:${nextrTokenHash(token)}`, { limit: 10, windowMs: 10 * 60 * 1000 }))) return;
   const snap = await db.collection('nextr_group_payment_links').where('tokenHash', '==', nextrTokenHash(token)).limit(1).get();
   if (snap.empty) return res.status(404).json({ error: '결제 링크를 찾을 수 없습니다.' });
   const ref = snap.docs[0].ref; const link = snap.docs[0].data();
@@ -5108,6 +5125,8 @@ exports.confirmNextrGroupPayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors:
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
   const token = nextrTokenFrom(req); const paymentKey = String(req.body?.paymentKey || '').trim(); const orderId = String(req.body?.orderId || '').trim(); const amount = Number(req.body?.amount);
   if (!token || !paymentKey || !orderId || !Number.isSafeInteger(amount)) return res.status(400).json({ error: 'Invalid payment confirmation request' });
+  if (token.length < 40 || token.length > 512 || paymentKey.length > 256 || orderId.length > 128) return res.status(400).json({ error: 'Invalid payment confirmation request' });
+  if (!(await enforceRateLimit(req, res, `nextr-confirm:${orderId}`, { limit: 5, windowMs: 15 * 60 * 1000 }))) return;
   const intentRef = db.collection('nextr_group_payment_intents').doc(orderId); const intentSnap = await intentRef.get(); const intent = intentSnap.data() || {};
   if (!intentSnap.exists || intent.tokenHash !== nextrTokenHash(token) || intent.amount !== amount) return res.status(400).json({ error: '결제 금액 또는 링크가 일치하지 않습니다.' });
   if (intent.status === 'confirmed') return res.json({ success: true, orderId });
@@ -5481,13 +5500,42 @@ exports.submitGroupOrderInquiry = onRequest({ cors: PAYMENT_CORS }, async (req, 
     if (!body.product || !text(body.product.id, 120) || !text(body.product.name, 200)) {
       return res.status(400).json({ error: '상품 정보가 올바르지 않습니다.' });
     }
-    if (!members.every((member) => member && (
-      text(String(member.size || ''), 50)
-      || text(String(member.topSize || ''), 50)
-      || text(String(member.bottomSize || ''), 50)
-    ))) {
+    if (!members.every((member) => member && typeof member === 'object' &&
+      Object.keys(member).every((key) => [
+        'name', 'size', 'topSize', 'bottomSize', 'gender', 'color', 'quantity', 'memo',
+      ].includes(key)) &&
+      Object.entries(member).every(([key, value]) => key === 'quantity'
+        ? Number.isInteger(Number(value)) && Number(value) > 0 && Number(value) <= 20
+        : text(String(value ?? ''), 100)) &&
+      (text(String(member.size || ''), 50)
+        || text(String(member.topSize || ''), 50)
+        || text(String(member.bottomSize || ''), 50)))) {
       return res.status(400).json({ error: '주문자별 사이즈를 확인해 주세요.' });
     }
+
+    const productId = String(body.product.id).trim();
+    const productSnap = await db.collection('products').doc(productId).get();
+    if (!productSnap.exists) return res.status(400).json({ error: '상품 정보를 확인할 수 없습니다.' });
+    const product = productSnap.data() || {};
+    const safeMembers = members.map((member) => {
+      const safe = {};
+      for (const key of ['name', 'size', 'topSize', 'bottomSize', 'gender', 'color', 'quantity', 'memo']) {
+        if (member[key] != null) safe[key] = key === 'quantity' ? Number(member[key]) : String(member[key]).trim();
+      }
+      return safe;
+    });
+    const safeInquiry = {
+      teamName: body.teamName.trim(),
+      managerName: body.managerName.trim(),
+      phone: body.phone.trim(),
+      quantity,
+      members: safeMembers,
+      product: {
+        id: productId,
+        name: String(product.name || '').slice(0, 200),
+        category: String(product.category || '').slice(0, 100),
+      },
+    };
 
     const now = new Date();
     const dateKey = now.toISOString().slice(0, 10).replace(/-/g, '');
@@ -5514,7 +5562,7 @@ exports.submitGroupOrderInquiry = onRequest({ cors: PAYMENT_CORS }, async (req, 
         orderNumber = `GO-${dateKey}-${String(next).padStart(4, '0')}`;
       }
       tx.set(inquiryRef, {
-        ...body,
+        ...safeInquiry,
         userId: auth.uid,
         orderNumber,
         status: 'submitted',

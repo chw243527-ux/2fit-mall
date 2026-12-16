@@ -126,7 +126,40 @@ service cloud.firestore {
 
     // 채팅 메시지 필드 검증
     function isValidMessage(data) {
-      return validStr(data.text, 2000);
+      return data.keys().hasAll([
+            'senderId', 'senderName', 'message', 'text', 'originalText',
+            'isAdmin', 'isSystem', 'createdAt', 'isRead'
+          ])
+          && data.keys().hasOnly([
+            'senderId', 'senderName', 'message', 'text', 'originalText',
+            'isAdmin', 'isSystem', 'createdAt', 'isRead'
+          ])
+          && data.senderId == request.auth.uid
+          && validStr(data.senderName, 100)
+          && validStr(data.message, 2000)
+          && validStr(data.text, 2000)
+          && data.message == data.text
+          && validStr(data.originalText, 2000)
+          && data.isAdmin == false
+          && data.isSystem == false
+          && data.createdAt is timestamp
+          && data.isRead is bool;
+    }
+
+    function isValidReviewData(data) {
+      return data.keys().hasOnly([
+            'id', 'userId', 'userName', 'productId', 'orderId', 'rating',
+            'content', 'images', 'size', 'color', 'createdAt'
+          ])
+          && data.userId == request.auth.uid
+          && validStr(data.userName, 100)
+          && validStr(data.productId, 200)
+          && validStr(data.orderId, 200)
+          && validStr(data.size, 50)
+          && validStr(data.color, 50)
+          && (!('images' in data) || (data.images is list && data.images.size() <= 6))
+          && data.createdAt is timestamp
+          && isValidReview(data);
     }
 
 
@@ -321,19 +354,13 @@ service cloud.firestore {
       allow read: if true;  // 누구나 리뷰 조회
 
       // 생성: 로그인 + 본인 userId + 내용 검증
-      allow create: if isSignedIn()
-          && request.resource.data.userId == request.auth.uid
-          && request.resource.data.keys().hasOnly([
-            'id', 'userId', 'userName', 'productId', 'orderId', 'rating',
-            'content', 'images', 'size', 'color', 'createdAt'
-          ])
-          && isValidReview(request.resource.data);
+      allow create: if isSignedIn() && isValidReviewData(request.resource.data);
 
       // 고객은 본인 리뷰의 원문 필드만 수정하고, 베스트·관리자 답변은 관리자만 변경
       allow update: if isAdmin() || (
         isSignedIn()
         && resource.data.userId == request.auth.uid
-        && isValidReview(request.resource.data)
+        && isValidReviewData(request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'rating', 'content', 'images', 'size', 'color', 'updatedAt'
         ])
@@ -400,9 +427,7 @@ service cloud.firestore {
         // 메시지 생성: 로그인 + 내용 길이 검증
         allow create: if isSignedIn()
             && (request.auth.uid == chatId || isAdmin())
-            && ('text' in request.resource.data
-                ? isValidMessage(request.resource.data)
-                : true);
+            && isValidMessage(request.resource.data);
         allow update, delete: if isAdmin();
       }
     }

@@ -217,6 +217,16 @@
       const rawPhone            = (p.get('customerMobilePhone') || '').replace(/\D/g, '');
       const customerMobilePhone = rawPhone.length >= 10 ? rawPhone : undefined;
 
+      // 결제 SDK 초기화에 필요한 값은 이미 메모리에 보관했으므로
+      // 고객명·이메일·전화번호가 남은 현재 주소를 브라우저 history에서 즉시 제거합니다.
+      // 결제 성공/실패 callback은 별도 URL로 이동하며 해당 callback 파라미터는
+      // Flutter 화면에서 서버 승인에만 사용됩니다.
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch (_) {
+        // history API를 사용할 수 없는 임베디드 환경에서는 결제 흐름을 중단하지 않습니다.
+      }
+
       // ── 2. 주문 정보 표시 ─────────────────────────────────────────────────
       const amtFmt = amount.toLocaleString('ko-KR');
       document.getElementById('order-name-el').textContent   = orderName;
