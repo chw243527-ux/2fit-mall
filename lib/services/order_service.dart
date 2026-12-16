@@ -19,7 +19,9 @@ class OrderService {
     if (Hive.isBoxOpen(_boxName)) return Hive.box(_boxName);
     if (!_legacyCachePurged) {
       try {
-        if (Hive.isBoxOpen(_legacyBoxName)) await Hive.box(_legacyBoxName).close();
+        if (Hive.isBoxOpen(_legacyBoxName)) {
+          await Hive.box(_legacyBoxName).close();
+        }
         await Hive.deleteBoxFromDisk(_legacyBoxName);
       } catch (_) {
         // 레거시 box가 없거나 이미 삭제된 경우에도 새 저장소는 사용할 수 있어야 합니다.
