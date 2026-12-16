@@ -1894,6 +1894,13 @@ exports.prepareNextrConsultationPayment = onRequest({ cors: PAYMENT_CORS }, asyn
     if (!orderSnap.exists || order.userId !== decoded.uid) {
       res.status(403).json({ error: '이 주문의 결제 권한이 없습니다.' }); return;
     }
+    if (order.orderType !== 'group' || !Array.isArray(order.items) ||
+        !order.items.length || order.items.some((item) => !isNextrConsultationPaymentProduct({
+          category: item?.customOptions?.productCategory || item?.category,
+          name: item?.productName || item?.name,
+        }))) {
+      res.status(409).json({ error: '싱글렛·라운드티 상담 주문만 결제할 수 있습니다.' }); return;
+    }
     if (order.customOptions?.consultationStatus !== 'completed' || order.paymentStatus === 'paid'
         || ['cancelled', 'refunded'].includes(String(order.status || ''))) {
       res.status(409).json({ error: '현재 결제할 수 없는 주문입니다.' }); return;
@@ -2017,7 +2024,7 @@ exports.confirmSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAY
       if (existingOrder.exists && latestData.consultationOrder === true) {
         const currentOrder = existingOrder.data() || {};
         tx.update(orderRef, {
-          status: 'confirmed',
+          status: 'design_review',
           paymentStatus: 'paid',
           paymentKey,
           paymentMethod: toss.method || '카드 결제',
@@ -2025,7 +2032,7 @@ exports.confirmSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAY
           updatedAt: FieldValue.serverTimestamp(),
           customOptions: {
             ...(currentOrder.customOptions || {}),
-            consultationStatus: 'payment_complete',
+            consultationStatus: 'design_review',
             consultationPaymentPending: false,
           },
         });
@@ -2291,10 +2298,9 @@ exports.cancelSecurePayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYM
         res.status(200).json({ success: true, alreadyCancelled: true });
         return;
       }
-      // 결제완료 후 디자인 수정 단계까지는 제작 전이므로 고객 취소를 허용합니다.
-      // 기타 단체주문은 상담완료부터, 싱글렛·라운드티는 제작 진행중부터 차단합니다.
+      // 디자인 수정중부터는 디자인 제작이 시작되므로 모든 단체주문 취소를 차단합니다.
       const consultationStatus = order.customOptions?.consultationStatus;
-      const cancellableStatuses = ['pending', 'confirmed', 'design_review'];
+      const cancellableStatuses = ['pending', 'confirmed'];
       const isConsultationProductOrder = Array.isArray(order.items) && order.items.some((item) => {
         const category = String(item?.customOptions?.productCategory || item?.category || '').toLowerCase();
         const name = String(item?.productName || item?.name || '').toLowerCase();

@@ -937,7 +937,7 @@ class OrderModel {
       case 'in_progress':
         return '상담중';
       case 'completed':
-        return '상담완료 · 디자인 제작 시작';
+        return '상담완료 · 결제 대기';
       default:
         if (isGroupOrder && paymentStatus == 'paid') return '결제완료';
         return status.label;
@@ -946,8 +946,7 @@ class OrderModel {
 
   bool get isDesignReview =>
       status == OrderStatus.designReview ||
-      consultationStatus == 'design_review' ||
-      isConsultationCompleted;
+      consultationStatus == 'design_review';
 
   /// 단체주문 디자인수정요청 가능 여부.
   /// 1차는 주문 후 7일, 2차는 1차 수정본 확인 후 7일만 허용한다.

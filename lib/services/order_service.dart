@@ -294,7 +294,12 @@ class OrderService {
     String consultationStatus, {
     OrderStatus? orderStatus,
   }) async {
-    const allowed = {'payment_complete', 'in_progress', 'completed'};
+    const allowed = {
+      'payment_complete',
+      'design_review',
+      'in_progress',
+      'completed',
+    };
     if (!allowed.contains(consultationStatus)) {
       throw ArgumentError('지원하지 않는 상담 상태입니다: $consultationStatus');
     }
@@ -308,11 +313,13 @@ class OrderService {
       'consultationStatus': consultationStatus,
       'consultationStatusUpdatedAt': FieldValue.serverTimestamp(),
     };
-    if (consultationStatus == 'completed') {
-      options['designProductionStartedAt'] = FieldValue.serverTimestamp();
+    if (consultationStatus == 'design_review' ||
+        consultationStatus == 'payment_complete') {
+      options['consultationPaymentPending'] = false;
     }
     // Firebase Functions가 사용하는 기존 저장값(design_review)을 유지합니다.
-    final storedOrderStatus = orderStatus == OrderStatus.designReview
+    final storedOrderStatus = orderStatus == OrderStatus.designReview ||
+            consultationStatus == 'design_review'
         ? 'design_review'
         : orderStatus?.name;
     if (orderStatus != null &&
@@ -329,6 +336,9 @@ class OrderService {
       'updatedAt': FieldValue.serverTimestamp(),
       if (consultationStatus == 'completed' && data['paymentStatus'] != 'paid')
         'paymentStatus': 'pending',
+      if (consultationStatus == 'design_review' ||
+          consultationStatus == 'payment_complete')
+        'paymentStatus': 'paid',
       if (storedOrderStatus != null) 'status': storedOrderStatus,
     });
     try {
