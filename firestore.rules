@@ -124,8 +124,8 @@ service cloud.firestore {
           && data.rating <= 5;
     }
 
-    // 채팅 메시지 필드 검증
-    function isValidMessage(data) {
+    // 채팅 메시지 공통 필드 검증
+    function hasValidMessageFields(data) {
       return data.keys().hasAll([
             'senderId', 'senderName', 'message', 'text', 'originalText',
             'isAdmin', 'isSystem', 'createdAt', 'isRead'
@@ -134,31 +134,59 @@ service cloud.firestore {
             'senderId', 'senderName', 'message', 'text', 'originalText',
             'isAdmin', 'isSystem', 'createdAt', 'isRead'
           ])
-          && data.senderId == request.auth.uid
           && validStr(data.senderName, 100)
           && validStr(data.message, 2000)
           && validStr(data.text, 2000)
           && data.message == data.text
           && validStr(data.originalText, 2000)
-          && data.isAdmin == false
-          && data.isSystem == false
           && data.createdAt is timestamp
           && data.isRead is bool;
     }
 
+    // 고객 메시지: 본인 채팅방에서만 작성 가능
+    function isValidMessage(data) {
+      return hasValidMessageFields(data)
+          && data.senderId == request.auth.uid
+          && data.isAdmin == false
+          && data.isSystem == false;
+    }
+
+    // 관리자 답변: 관리자 claim과 고정 senderId를 함께 요구
+    function isValidAdminMessage(data) {
+      return hasValidMessageFields(data)
+          && isAdmin()
+          && data.senderId == 'admin'
+          && data.isAdmin == true
+          && data.isSystem == false;
+    }
+
+    // 자동 안내: 클라이언트의 관리자 사칭을 막고 시스템 senderId를 고정
+    function isValidSystemMessage(data) {
+      return hasValidMessageFields(data)
+          && data.senderId == 'system'
+          && data.isAdmin == false
+          && data.isSystem == true
+          && data.isRead == true;
+    }
+
     function isValidReviewData(data) {
-      return data.keys().hasOnly([
+          return data.keys().hasOnly([
             'id', 'userId', 'userName', 'productId', 'orderId', 'rating',
-            'content', 'images', 'size', 'color', 'createdAt'
+            'content', 'images', 'size', 'color', 'createdAt', 'updatedAt',
+            'isBest', 'adminReply', 'adminReplyAt'
           ])
           && data.userId == request.auth.uid
           && validStr(data.userName, 100)
           && validStr(data.productId, 200)
-          && validStr(data.orderId, 200)
-          && validStr(data.size, 50)
-          && validStr(data.color, 50)
+          && (!('orderId' in data) || validStr(data.orderId, 200))
+          && (!('size' in data) || validStr(data.size, 50))
+          && (!('color' in data) || validStr(data.color, 50))
           && (!('images' in data) || (data.images is list && data.images.size() <= 6))
           && data.createdAt is timestamp
+          && (!('updatedAt' in data) || data.updatedAt is timestamp)
+          && (!('isBest' in data) || data.isBest == false)
+          && (!('adminReply' in data) || data.adminReply == '')
+          && (!('adminReplyAt' in data) || data.adminReplyAt is timestamp)
           && isValidReview(data);
     }
 
@@ -424,10 +452,12 @@ service cloud.firestore {
         allow read: if isSignedIn() && (
           request.auth.uid == chatId || isAdmin()
         );
-        // 메시지 생성: 로그인 + 내용 길이 검증
+        // 메시지 생성: 고객·관리자·자동 안내 유형별로 별도 검증
         allow create: if isSignedIn()
-            && (request.auth.uid == chatId || isAdmin())
-            && isValidMessage(request.resource.data);
+            && ((request.auth.uid == chatId
+                    && (isValidMessage(request.resource.data)
+                        || isValidSystemMessage(request.resource.data)))
+                || (isAdmin() && isValidAdminMessage(request.resource.data)));
         allow update, delete: if isAdmin();
       }
     }
