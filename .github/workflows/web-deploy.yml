@@ -144,10 +144,9 @@ jobs:
           test -f "${BUILD_DIR}/index.html"
           test -f "${BUILD_DIR}/flutter_bootstrap.js"
           test -f "${BUILD_DIR}/manifest.json"
-          if [ -e "${BUILD_DIR}/flutter_service_worker.js" ]; then
-            echo "pwa-strategy=none 빌드에 Flutter Service Worker가 생성되었습니다."
-            exit 1
-          fi
+          # Flutter 3.38은 pwa-strategy=none에서도 파일을 생성할 수 있으므로,
+          # 구매자 웹에 offline Worker가 배포되지 않도록 산출물에서 제거합니다.
+          rm -f "${BUILD_DIR}/flutter_service_worker.js"
           # 커밋별 URL로 로더와 Dart 번들을 갱신해 기존 웹 브라우저 캐시가
           # 상품 상세페이지·배너의 이전 앱 번들을 재사용하지 않게 합니다.
           sed -i "s|main\\.dart\\.js|main.dart.js?v=${{ github.sha }}|g" "${BUILD_DIR}/flutter_bootstrap.js"
