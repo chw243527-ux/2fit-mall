@@ -5091,7 +5091,7 @@ exports.getNextrGroupPaymentLink = onRequest({ cors: PAYMENT_CORS }, async (req,
   const expiresMs = data.expiresAt?.toDate?.()?.getTime() || 0;
   const intentAgeOk = data.status === 'reserved' && (data.intentCreatedAt?.toDate?.()?.getTime() || 0) + PAYMENT_INTENT_TTL_MS > Date.now();
   const status = (data.status === 'active' && expiresMs > Date.now()) || intentAgeOk ? 'active' : (data.status === 'active' ? 'expired' : data.status);
-  res.json({ success: true, linkId: data.linkId, status, brand: 'NEXTR', productName: data.productName, productImage: data.productImage, quantity: data.quantity, unitPrice: data.unitPrice, subtotal: data.subtotal, shippingFee: data.shippingFee, amount: data.amount, expiresAt: data.expiresAt?.toDate?.()?.toISOString() || null, customerName: data.customerName });
+  res.json({ success: true, linkId: data.linkId, status, brand: 'NEXTR', productName: data.productName, productImage: data.productImage, quantity: data.quantity, unitPrice: data.unitPrice, subtotal: data.subtotal, shippingFee: data.shippingFee, amount: data.amount, expiresAt: data.expiresAt?.toDate?.()?.toISOString() || null });
 });
 
 exports.prepareNextrGroupPayment = onRequest({ cors: PAYMENT_CORS }, async (req, res) => {
@@ -5107,7 +5107,7 @@ exports.prepareNextrGroupPayment = onRequest({ cors: PAYMENT_CORS }, async (req,
     const existingIntent = await db.collection('nextr_group_payment_intents').doc(link.intentOrderId).get();
     const existing = existingIntent.data() || {};
     if (existing.status === 'pending' && (existing.expiresAt?.toDate?.()?.getTime() || 0) > Date.now()) {
-      return res.json({ success: true, orderId: existing.orderId, amount: existing.amount, orderName: `${link.productName} ${link.quantity}장`, customerName: link.customerName });
+      return res.json({ success: true, orderId: existing.orderId, amount: existing.amount, orderName: `${link.productName} ${link.quantity}장` });
     }
   }
   if (link.status !== 'active' || expiresMs <= Date.now()) return res.status(409).json({ error: '만료되었거나 사용할 수 없는 결제 링크입니다.' });
@@ -5118,7 +5118,7 @@ exports.prepareNextrGroupPayment = onRequest({ cors: PAYMENT_CORS }, async (req,
     tx.update(ref, { status: 'reserved', intentOrderId: orderId, intentCreatedAt: FieldValue.serverTimestamp() });
     tx.set(db.collection('nextr_group_payment_intents').doc(orderId), { orderId, linkId: link.linkId, tokenHash: nextrTokenHash(token), amount: link.amount, status: 'pending', expiresAt: new Date(Date.now() + PAYMENT_INTENT_TTL_MS), createdAt: FieldValue.serverTimestamp() });
   });
-  res.json({ success: true, orderId, amount: link.amount, orderName: `${link.productName} ${link.quantity}장`, customerName: link.customerName });
+  res.json({ success: true, orderId, amount: link.amount, orderName: `${link.productName} ${link.quantity}장` });
 });
 
 exports.confirmNextrGroupPayment = onRequest({ secrets: [TOSS_SECRET_KEY], cors: PAYMENT_CORS }, async (req, res) => {
