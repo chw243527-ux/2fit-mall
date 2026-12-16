@@ -6019,7 +6019,7 @@ class _AdminScreenState extends State<AdminScreen>
         SnackBar(
           content: Text(
             '주문 ${order.id}: ${consultationStatus == 'design_review' ||
-                    consultationStatus == 'payment_complete'
+                consultationStatus == 'payment_complete'
                 ? '결제완료 · 디자인 수정중'
                 : consultationStatus == 'in_progress'
                 ? '상담중'

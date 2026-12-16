@@ -318,7 +318,8 @@ class OrderService {
       options['consultationPaymentPending'] = false;
     }
     // Firebase Functions가 사용하는 기존 저장값(design_review)을 유지합니다.
-    final storedOrderStatus = orderStatus == OrderStatus.designReview ||
+    final storedOrderStatus =
+        orderStatus == OrderStatus.designReview ||
             consultationStatus == 'design_review'
         ? 'design_review'
         : orderStatus?.name;
