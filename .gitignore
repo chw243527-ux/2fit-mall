@@ -39,3 +39,8 @@ generated/
 mobile-*.png
 live-product-thumbnails.jpg
 docs/product-detail-red-long-padding-text-sections.md
+
+# Local Functions configuration — never commit environment values
+functions/.env
+functions/.env.*
+!functions/.env.example

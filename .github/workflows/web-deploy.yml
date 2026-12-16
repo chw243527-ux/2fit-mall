@@ -143,6 +143,11 @@ jobs:
           set -euo pipefail
           test -f "${BUILD_DIR}/index.html"
           test -f "${BUILD_DIR}/flutter_bootstrap.js"
+          test -f "${BUILD_DIR}/manifest.json"
+          if [ -e "${BUILD_DIR}/flutter_service_worker.js" ]; then
+            echo "pwa-strategy=none 빌드에 Flutter Service Worker가 생성되었습니다."
+            exit 1
+          fi
           # 커밋별 URL로 로더와 Dart 번들을 갱신해 기존 웹 브라우저 캐시가
           # 상품 상세페이지·배너의 이전 앱 번들을 재사용하지 않게 합니다.
           sed -i "s|main\\.dart\\.js|main.dart.js?v=${{ github.sha }}|g" "${BUILD_DIR}/flutter_bootstrap.js"
@@ -165,6 +170,10 @@ jobs:
           set -euo pipefail
           test -s web/_headers
           cp web/_headers "${BUILD_DIR}/_headers"
+          test -s web/_redirects
+          cp web/_redirects "${BUILD_DIR}/_redirects"
+          test -s web/404.html
+          cp web/404.html "${BUILD_DIR}/404.html"
           total_bytes="$(du -sb "${BUILD_DIR}" | cut -f1)"
           # Flutter Web release output includes runtime assets and fonts; keep
           # an 80 MiB hard ceiling while reporting the measured size in CI.

@@ -48,7 +48,7 @@ jobs:
             --no-wasm-dry-run \
             --release \
             --tree-shake-icons \
-            --pwa-strategy=offline-first \
+            --pwa-strategy=none \
             --dart-define=BUILD_NUMBER=${{ github.run_number }} \
             --dart-define=BUILD_SHA=${{ github.sha }}
 
