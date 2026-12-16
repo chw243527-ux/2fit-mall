@@ -208,10 +208,9 @@ jobs:
           test -f "${BUILD_DIR}/index.html"
           test -f "${BUILD_DIR}/flutter_bootstrap.js"
           test -f "${BUILD_DIR}/manifest.json"
-          if [ -e "${BUILD_DIR}/flutter_service_worker.js" ]; then
-            echo "pwa-strategy=none 빌드에 Flutter Service Worker가 생성되었습니다."
-            exit 1
-          fi
+          # Flutter 3.38은 pwa-strategy=none에서도 파일을 생성할 수 있으므로,
+          # 구매자 웹에 offline Worker가 배포되지 않도록 산출물에서 제거합니다.
+          rm -f "${BUILD_DIR}/flutter_service_worker.js"
           sed -i "s|src=\"flutter_bootstrap.js\"|src=\"flutter_bootstrap.js?v=${{ github.sha }}\"|g" "${BUILD_DIR}/index.html"
           sed -i "s|main\.dart\.js|main.dart.js?v=${{ github.sha }}|g" "${BUILD_DIR}/flutter_bootstrap.js"
           grep -q "flutter_bootstrap.js?v=${{ github.sha }}" "${BUILD_DIR}/index.html"
