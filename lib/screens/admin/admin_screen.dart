@@ -14370,7 +14370,7 @@ class _AdminScreenState extends State<AdminScreen>
                       ),
                       subtitle: Text(
                         _smsPolicyLoaded
-                            ? '서버 정책 연결됨 · 관리자 채팅 알림톡/SMS 발송'
+                            ? '서버 정책 연결됨 · 관리자 문의/주문 알림톡/SMS 발송'
                             : '서버 정책 확인 중 · 관리자 전화번호로 발송',
                         style: const TextStyle(fontSize: 11),
                       ),

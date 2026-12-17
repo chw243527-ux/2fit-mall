@@ -185,6 +185,10 @@ exports.onNewOrder = onDocumentCreated(
       orderId: event.params.orderId,
       data,
     });
+    await _sendAdminNewOrderNotifications({
+      orderId: event.params.orderId,
+      data,
+    });
     const tokens = await _getAdminTokens();
     if (tokens.length > 0) {
       const amount = data.totalAmount ? `${_fmt(data.totalAmount)}원` : '';
@@ -4236,6 +4240,75 @@ exports.updateAdminNotificationPolicy = onRequest(
     res.status(200).json({ smsEnabled, adminPhone });
   },
 );
+
+async function _sendAdminNewOrderNotifications({ orderId, data }) {
+  const policy = await _readAdminNotificationPolicy();
+  if (!policy.smsEnabled || !policy.adminPhone) return;
+
+  const markerRef = db.collection('orders').doc(orderId)
+    .collection('notification_deliveries').doc('admin_new_order');
+  const claim = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(markerRef);
+    if (snap.data()?.status === 'sent') return false;
+    tx.set(markerRef, {
+      status: 'processing',
+      channel: 'alimtalk_then_sms',
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    return true;
+  });
+  if (!claim) return;
+
+  const items = Array.isArray(data.items) ? data.items : [];
+  const itemSummary = (items.length
+    ? `${items[0].productName || '상품'}${items.length > 1 ? ` 외 ${items.length - 1}건` : ''}`
+    : '상품').slice(0, 160);
+  const name = String(data.userName || '고객').slice(0, 80);
+  const number = String(orderId).slice(0, 80);
+  const amount = Number(data.totalAmount || 0).toLocaleString('ko-KR');
+  const text = `[NEXTR] 새 주문이 접수되었습니다. 고객: ${name}, 주문번호: ${number}, 상품: ${itemSummary}, 결제금액: ${amount}원`;
+
+  try {
+    const alimtalk = await _sendSolapiAlimtalk({
+      phone: policy.adminPhone,
+      templateId: KAKAO_CHAT_ALERT_TEMPLATE_ID,
+      variables: {
+        '#{고객명}': name,
+        '#{시간}': _formatKstTime(new Date()),
+        '#{주문번호}': number,
+        '#{메시지}': text.slice(0, 500),
+      },
+    });
+    if (alimtalk.ok) {
+      await markerRef.set({
+        status: 'sent',
+        channel: 'alimtalk',
+        sentAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      }, { merge: true });
+      return;
+    }
+
+    const sms = await _sendSolapiSms(policy.adminPhone, text);
+    await markerRef.set({
+      status: sms.ok ? 'sent' : 'failed',
+      channel: sms.ok ? 'sms_fallback' : 'alimtalk_and_sms_failed',
+      lastStatusCode: sms.statusCode || alimtalk.statusCode || null,
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+  } catch (error) {
+    await markerRef.set({
+      status: 'failed',
+      channel: 'alimtalk_then_sms',
+      errorCode: _errorCode(error, 'admin-new-order-notification-failed'),
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true }).catch(() => {});
+    console.error('admin new-order notification failed', {
+      orderId,
+      code: _errorCode(error, 'admin-new-order-notification-failed'),
+    });
+  }
+}
 
 exports.sendSolapiChatAlert = onRequest(
   { secrets: [SOLAPI_API_KEY, SOLAPI_API_SECRET], cors: [
