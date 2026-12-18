@@ -42,6 +42,12 @@ jobs:
           cache: npm
           cache-dependency-path: functions/package-lock.json
 
+      - name: Setup Java for Firebase Emulator
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
       - name: Install Functions dependencies
         working-directory: functions
         run: npm ci
@@ -49,6 +55,24 @@ jobs:
       - name: Validate Functions JavaScript
         working-directory: functions
         run: npm test
+
+      - name: Run Firestore Emulator integration tests
+        working-directory: functions
+        env:
+          FIREBASE_PROJECT_ID: fit-mall-ci-emulator
+          GCLOUD_PROJECT: fit-mall-ci-emulator
+        run: npm run test:emulator
+
+      - name: Upload Emulator log on failure
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: firestore-emulator-deploy-log-${{ github.run_id }}
+          path: |
+            functions/firestore-debug.log
+            firestore-debug.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
