@@ -85,7 +85,7 @@ const RESEND_FROM_EMAIL = defineString('RESEND_FROM_EMAIL', {
 const TOSS_SECRET_KEY = defineSecret('TOSS_SECRET_KEY');
 // 카카오 알림톡 식별자는 비밀키가 아니지만, 클라이언트에 노출하지 않고 서버에서만 관리합니다.
 const KAKAO_CHANNEL_ID = 'KA01PF2606170642574857w8Hjn9Czz4';
-const KAKAO_ORDER_CONFIRMED_TEMPLATE_ID = 'KA01TP260617070446140hAHwuGcxCxF';
+const KAKAO_ADMIN_NEW_ORDER_TEMPLATE_ID = 'KA01TP26121703242247276OVefhu4Fi';
 // 주문 취소 알림톡은 카카오 검수 승인 후 환경설정에 등록합니다.
 // 미등록 상태에서는 안전하게 SMS로 대체 발송합니다.
 const KAKAO_CANCEL_TEMPLATE_ID = defineString('KAKAO_CANCEL_TEMPLATE_ID', { default: '' });
@@ -507,7 +507,7 @@ exports.onOrderStatusChanged = onDocumentUpdated(
           if (after.status === 'confirmed') {
             const alimtalk = await _sendSolapiAlimtalk({
               phone,
-              templateId: KAKAO_ORDER_CONFIRMED_TEMPLATE_ID,
+              templateId: KAKAO_REGULAR_PAYMENT_COMPLETE_TEMPLATE_ID.value().trim(),
               variables: {
                 '#{고객명}': name,
                 '#{주문번호}': orderNumber,
@@ -4271,12 +4271,13 @@ async function _sendAdminNewOrderNotifications({ orderId, data }) {
   try {
     const alimtalk = await _sendSolapiAlimtalk({
       phone: policy.adminPhone,
-      templateId: KAKAO_CHAT_ALERT_TEMPLATE_ID,
+      templateId: KAKAO_ADMIN_NEW_ORDER_TEMPLATE_ID,
       variables: {
         '#{고객명}': name,
-        '#{시간}': _formatKstTime(new Date()),
         '#{주문번호}': number,
-        '#{메시지}': text.slice(0, 500),
+        '#{상품명}': itemSummary,
+        '#{결제금액}': amount,
+        '#{시간}': _formatKstTime(new Date()),
       },
     });
     if (alimtalk.ok) {
@@ -4381,7 +4382,7 @@ exports.sendSolapiOrderNotification = onRequest(
     if (kind === 'order_confirmed') {
       const result = await _sendSolapiAlimtalk({
         phone,
-        templateId: KAKAO_ORDER_CONFIRMED_TEMPLATE_ID,
+        templateId: KAKAO_REGULAR_PAYMENT_COMPLETE_TEMPLATE_ID.value().trim(),
         variables: {
           '#{고객명}': name,
           '#{주문번호}': number,
