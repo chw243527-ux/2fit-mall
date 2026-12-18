@@ -42,6 +42,12 @@ jobs:
           cache: npm
           cache-dependency-path: functions/package-lock.json
 
+      - name: Setup Java for Firebase Emulator
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
       - name: Install Functions dependencies
         working-directory: functions
         run: npm ci
@@ -49,6 +55,24 @@ jobs:
       - name: Validate Functions JavaScript
         working-directory: functions
         run: npm test
+
+      - name: Run Firestore Emulator integration tests
+        working-directory: functions
+        env:
+          FIREBASE_PROJECT_ID: fit-mall-ci-emulator
+          GCLOUD_PROJECT: fit-mall-ci-emulator
+        run: npm run test:emulator
+
+      - name: Upload Emulator log on failure
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: firestore-emulator-deploy-log-${{ github.run_id }}
+          path: |
+            functions/firestore-debug.log
+            firestore-debug.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
@@ -78,14 +102,14 @@ jobs:
         run: |
           set -euo pipefail
           cat > functions/.env.fit-mall <<'EOF'
-          KAKAO_GROUP_ORDER_TEMPLATE_ID=
-          KAKAO_REGULAR_ORDER_RECEIVED_TEMPLATE_ID=
-          KAKAO_REGULAR_PAYMENT_COMPLETE_TEMPLATE_ID=
-          KAKAO_BANK_DEPOSIT_GUIDE_TEMPLATE_ID=
-          KAKAO_BANK_DEPOSIT_COMPLETE_TEMPLATE_ID=
-          KAKAO_BANK_DEPOSIT_EXPIRED_TEMPLATE_ID=
-          KAKAO_REGULAR_PREPARING_TEMPLATE_ID=
-          KAKAO_REGULAR_SHIPPED_TEMPLATE_ID=
+          KAKAO_GROUP_ORDER_TEMPLATE_ID=KA01TP261204035943802SN52DXlywQ0
+          KAKAO_REGULAR_ORDER_RECEIVED_TEMPLATE_ID=KA01TP2612040447133275de4weUJ1js
+          KAKAO_REGULAR_PAYMENT_COMPLETE_TEMPLATE_ID=KA01TP261204045245003JWPwQRixqAH
+          KAKAO_BANK_DEPOSIT_GUIDE_TEMPLATE_ID=KA01TP261204050002270AlylLQz7V3H
+          KAKAO_BANK_DEPOSIT_COMPLETE_TEMPLATE_ID=KA01TP261204051146295xJmgYX9iyca
+          KAKAO_BANK_DEPOSIT_EXPIRED_TEMPLATE_ID=KA01TP261204051717058A1BKydgVGzn
+          KAKAO_REGULAR_PREPARING_TEMPLATE_ID=KA01TP261204052117020LdgGlQWVNX3
+          KAKAO_REGULAR_SHIPPED_TEMPLATE_ID=KA01TP261204052619398fsAsQJ7ukDp
           KAKAO_REGULAR_DELIVERED_TEMPLATE_ID=
           KAKAO_REGULAR_CANCELLED_TEMPLATE_ID=
           KAKAO_REGULAR_REFUNDED_TEMPLATE_ID=
@@ -98,8 +122,8 @@ jobs:
           KAKAO_GROUP_PRODUCTION_TEMPLATE_ID=
           KAKAO_GROUP_SHIPPED_TEMPLATE_ID=
           KAKAO_GROUP_DELIVERED_TEMPLATE_ID=
-          KAKAO_CUSTOMER_CHAT_REPLY_NEW_TEMPLATE_ID=
-          KAKAO_CUSTOMER_CHAT_ALERT_TEMPLATE_ID=
+          KAKAO_CUSTOMER_CHAT_REPLY_NEW_TEMPLATE_ID=KA01TP260828143138157dXaG933iQOm
+          KAKAO_CUSTOMER_CHAT_ALERT_TEMPLATE_ID=KA01TP260620035956868dCYREOJSYWF
           KAKAO_CANCEL_TEMPLATE_ID=
           KAKAO_EXCLUSIVE_RENEWAL_TEMPLATE_ID=KA01TP260902045837018eSUqvyeROrY
           RESEND_FROM_EMAIL=NEXTR <no-reply@nextr.co.kr>

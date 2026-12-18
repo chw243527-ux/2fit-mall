@@ -85,7 +85,7 @@ const RESEND_FROM_EMAIL = defineString('RESEND_FROM_EMAIL', {
 const TOSS_SECRET_KEY = defineSecret('TOSS_SECRET_KEY');
 // 카카오 알림톡 식별자는 비밀키가 아니지만, 클라이언트에 노출하지 않고 서버에서만 관리합니다.
 const KAKAO_CHANNEL_ID = 'KA01PF2606170642574857w8Hjn9Czz4';
-const KAKAO_ORDER_CONFIRMED_TEMPLATE_ID = 'KA01TP260617070446140hAHwuGcxCxF';
+const KAKAO_ADMIN_NEW_ORDER_TEMPLATE_ID = 'KA01TP26121703242247276OVefhu4Fi';
 // 주문 취소 알림톡은 카카오 검수 승인 후 환경설정에 등록합니다.
 // 미등록 상태에서는 안전하게 SMS로 대체 발송합니다.
 const KAKAO_CANCEL_TEMPLATE_ID = defineString('KAKAO_CANCEL_TEMPLATE_ID', { default: '' });
@@ -182,6 +182,10 @@ exports.onNewOrder = onDocumentCreated(
       data,
     });
     await _sendRegularOrderReceiptNotification({
+      orderId: event.params.orderId,
+      data,
+    });
+    await _sendAdminNewOrderNotifications({
       orderId: event.params.orderId,
       data,
     });
@@ -503,7 +507,7 @@ exports.onOrderStatusChanged = onDocumentUpdated(
           if (after.status === 'confirmed') {
             const alimtalk = await _sendSolapiAlimtalk({
               phone,
-              templateId: KAKAO_ORDER_CONFIRMED_TEMPLATE_ID,
+              templateId: KAKAO_REGULAR_PAYMENT_COMPLETE_TEMPLATE_ID.value().trim(),
               variables: {
                 '#{고객명}': name,
                 '#{주문번호}': orderNumber,
@@ -4237,6 +4241,76 @@ exports.updateAdminNotificationPolicy = onRequest(
   },
 );
 
+async function _sendAdminNewOrderNotifications({ orderId, data }) {
+  const policy = await _readAdminNotificationPolicy();
+  if (!policy.smsEnabled || !policy.adminPhone) return;
+
+  const markerRef = db.collection('orders').doc(orderId)
+    .collection('notification_deliveries').doc('admin_new_order');
+  const claim = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(markerRef);
+    if (snap.data()?.status === 'sent') return false;
+    tx.set(markerRef, {
+      status: 'processing',
+      channel: 'alimtalk_then_sms',
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    return true;
+  });
+  if (!claim) return;
+
+  const items = Array.isArray(data.items) ? data.items : [];
+  const itemSummary = (items.length
+    ? `${items[0].productName || '상품'}${items.length > 1 ? ` 외 ${items.length - 1}건` : ''}`
+    : '상품').slice(0, 160);
+  const name = String(data.userName || '고객').slice(0, 80);
+  const number = String(orderId).slice(0, 80);
+  const amount = Number(data.totalAmount || 0).toLocaleString('ko-KR');
+  const text = `[NEXTR] 새 주문이 접수되었습니다. 고객: ${name}, 주문번호: ${number}, 상품: ${itemSummary}, 결제금액: ${amount}원`;
+
+  try {
+    const alimtalk = await _sendSolapiAlimtalk({
+      phone: policy.adminPhone,
+      templateId: KAKAO_ADMIN_NEW_ORDER_TEMPLATE_ID,
+      variables: {
+        '#{고객명}': name,
+        '#{주문번호}': number,
+        '#{상품명}': itemSummary,
+        '#{결제금액}': amount,
+        '#{시간}': _formatKstTime(new Date()),
+      },
+    });
+    if (alimtalk.ok) {
+      await markerRef.set({
+        status: 'sent',
+        channel: 'alimtalk',
+        sentAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      }, { merge: true });
+      return;
+    }
+
+    const sms = await _sendSolapiSms(policy.adminPhone, text);
+    await markerRef.set({
+      status: sms.ok ? 'sent' : 'failed',
+      channel: sms.ok ? 'sms_fallback' : 'alimtalk_and_sms_failed',
+      lastStatusCode: sms.statusCode || alimtalk.statusCode || null,
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+  } catch (error) {
+    await markerRef.set({
+      status: 'failed',
+      channel: 'alimtalk_then_sms',
+      errorCode: _errorCode(error, 'admin-new-order-notification-failed'),
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true }).catch(() => {});
+    console.error('admin new-order notification failed', {
+      orderId,
+      code: _errorCode(error, 'admin-new-order-notification-failed'),
+    });
+  }
+}
+
 exports.sendSolapiChatAlert = onRequest(
   { secrets: [SOLAPI_API_KEY, SOLAPI_API_SECRET], cors: [
     'https://nextr.co.kr', 'https://fit-mall.web.app', 'http://localhost:5000',
@@ -4308,7 +4382,7 @@ exports.sendSolapiOrderNotification = onRequest(
     if (kind === 'order_confirmed') {
       const result = await _sendSolapiAlimtalk({
         phone,
-        templateId: KAKAO_ORDER_CONFIRMED_TEMPLATE_ID,
+        templateId: KAKAO_REGULAR_PAYMENT_COMPLETE_TEMPLATE_ID.value().trim(),
         variables: {
           '#{고객명}': name,
           '#{주문번호}': number,
