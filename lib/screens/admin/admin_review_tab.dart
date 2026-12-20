@@ -1,6 +1,6 @@
 import '../../utils/theme.dart';
 // admin_review_tab.dart — 리뷰 관리 탭
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/app_localizations.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/models.dart';

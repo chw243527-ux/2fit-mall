@@ -5,7 +5,7 @@ import '../../utils/theme.dart';
 // successUrl: /payment/success?paymentKey=...&orderId=...&amount=...
 // failUrl:    /payment/fail?code=...&message=...&orderId=...
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../providers/providers.dart';
 import '../../services/auth_service.dart';

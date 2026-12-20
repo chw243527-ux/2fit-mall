@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/net_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
@@ -1631,8 +1631,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         body: Stack(
           children: [
             CustomScrollView(
-              controller: _scrollCtrl,
-              cacheExtent: 900,
+              scrollCacheExtent: const ScrollCacheExtent.pixels(900), controller: _scrollCtrl,
               slivers: [
                 _buildSliverAppBarOnly(product),
                 SliverPersistentHeader(
@@ -2241,8 +2240,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         body: Stack(
           children: [
             CustomScrollView(
-              controller: _scrollCtrl,
-              cacheExtent: 600,
+              scrollCacheExtent: const ScrollCacheExtent.pixels(600), controller: _scrollCtrl,
               slivers: [
                 _buildSliverAppBarOnly(product),
                 SliverToBoxAdapter(child: _buildImageSlider(product)),
@@ -2339,8 +2337,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         body: Stack(
           children: [
             CustomScrollView(
-              controller: _scrollCtrl,
-              cacheExtent: 600,
+              scrollCacheExtent: const ScrollCacheExtent.pixels(600), controller: _scrollCtrl,
               slivers: [
                 _buildSliverAppBarOnly(product),
                 // 콘텐츠 영역 maxWidth 720 중앙 정렬
@@ -2521,8 +2518,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         child: Stack(
                           children: [
                             CustomScrollView(
-                              controller: _scrollCtrl,
-                              cacheExtent: 600,
+                              scrollCacheExtent: const ScrollCacheExtent.pixels(600), controller: _scrollCtrl,
                               slivers: [
                                 SliverToBoxAdapter(
                                   child: Container(
@@ -7411,8 +7407,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             ReorderableListView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              onReorder: (oldIndex, newIndex) {
-                if (newIndex > oldIndex) newIndex--;
+              onReorderItem: (oldIndex, newIndex) {
                 final newList = List<String>.from(imgs);
                 final item = newList.removeAt(oldIndex);
                 newList.insert(newIndex, item);

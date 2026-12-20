@@ -2,7 +2,7 @@
 import 'dart:js_interop'
     if (dart.library.io) '../../utils/js_interop_stub.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:barcode_widget/barcode_widget.dart';
 import '../../models/models.dart';
 import '../../services/inventory_service.dart';

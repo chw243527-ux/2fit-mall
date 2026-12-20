@@ -3,7 +3,7 @@ import '../../utils/theme.dart';
 // 단체주문 + 기성품 주문 테스트용 화면 — 실제 유저 ID로 Firestore 저장
 // 관리자 전용
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';

@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../utils/theme.dart';
 
@@ -112,7 +112,7 @@ class AdminPermissionCatalog {
           (profile.data()?['staffRole'] as String?) ??
           (token.claims?['adminRole'] as String?) ??
           '총괄 관리자';
-      return loadForRole(role);
+      return await loadForRole(role);
     } catch (_) {
       return Set<int>.from(allTabs);
     }

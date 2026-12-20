@@ -14,7 +14,7 @@
 //   태블릿: 768px (iPad)
 //   PC    : 1280px
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ── 브레이크포인트 상수 ──────────────────────────
 // 320px: iPhone SE(1세대) 계열, 360px: Galaxy S 계열의 일반적인 최소 CSS 폭

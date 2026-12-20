@@ -5,7 +5,7 @@ import '../utils/theme.dart';
 // - 모바일: WebView 임베드 방식
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // 웹 전용 구현 (조건부 import)
 import 'address_search_web_stub.dart'

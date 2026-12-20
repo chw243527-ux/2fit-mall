@@ -1,6 +1,6 @@
 import '../../utils/theme.dart';
 // admin_extra_tabs.dart — 매출통계, 재고관리, 직원계정 탭 위젯
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 // ignore: unused_shown_name
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
 import 'package:cloud_firestore/cloud_firestore.dart';
