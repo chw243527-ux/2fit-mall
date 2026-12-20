@@ -80,9 +80,19 @@ const { doc, getDoc, setDoc, Timestamp } = require('firebase/firestore');
       await setDoc(doc(context.firestore(), 'orders', 'order-a'), {
         userId: 'user-a', status: 'confirmed',
       });
+      await setDoc(doc(context.firestore(), 'exchange_requests', 'exchange-a'), {
+        userId: 'user-a', type: 'exchange', status: 'pending_payment',
+        shippingPaymentStatus: 'unpaid', refundStatus: 'not_required',
+      });
     });
     await assertFails(setDoc(doc(user.firestore(), 'orders', 'order-a'), {
       userId: 'user-a', status: 'pending',
+    }, { merge: true }));
+    await assertFails(setDoc(doc(admin.firestore(), 'exchange_requests', 'exchange-a'), {
+      status: 'completed',
+    }, { merge: true }));
+    await assertSucceeds(setDoc(doc(admin.firestore(), 'exchange_requests', 'exchange-a'), {
+      status: 'payment_paid', shippingPaymentStatus: 'paid',
     }, { merge: true }));
 
     const customerMessage = {

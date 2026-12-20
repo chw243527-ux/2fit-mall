@@ -21,6 +21,17 @@
 Thumbs.db
 # .github 워크플로우는 추적 대상 (자동배포용)
 functions/node_modules/
+# Runtime environment files and credentials — never commit
+.env
+.env.*
+!.env.example
+functions/.env
+functions/.env.*
+!functions/.env.example
+*.pem
+*.key
+*service-account*.json
+*firebase-adminsdk*.json
 lib/screens/home/home_screen.dart.bak
 lib/screens/main_screen.dart.bak
 lib/screens/products/product_detail_screen.dart.bak
