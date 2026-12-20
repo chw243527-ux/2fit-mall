@@ -1,0 +1,74 @@
+{
+  "captures": [
+    {
+      "device": "iphone13",
+      "capture": 1,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_banner_qa_clean/iphone13_banner_1.png",
+      "viewport": {
+        "width": 390,
+        "height": 664,
+        "dpr": 3
+      },
+      "modalClosed": false
+    },
+    {
+      "device": "iphone13",
+      "capture": 2,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_banner_qa_clean/iphone13_banner_2.png",
+      "viewport": {
+        "width": 390,
+        "height": 664,
+        "dpr": 3
+      },
+      "modalClosed": false
+    },
+    {
+      "device": "iphone13",
+      "capture": 3,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_banner_qa_clean/iphone13_banner_3.png",
+      "viewport": {
+        "width": 390,
+        "height": 664,
+        "dpr": 3
+      },
+      "modalClosed": false
+    },
+    {
+      "device": "android390",
+      "capture": 1,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_banner_qa_clean/android390_banner_1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 3
+      },
+      "modalClosed": false
+    },
+    {
+      "device": "android390",
+      "capture": 2,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_banner_qa_clean/android390_banner_2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 3
+      },
+      "modalClosed": false
+    },
+    {
+      "device": "android390",
+      "capture": 3,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_banner_qa_clean/android390_banner_3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 3
+      },
+      "modalClosed": false
+    }
+  ],
+  "failedResponses": [
+    "405 https://nextr.co.kr/csp-report"
+  ],
+  "consoleErrorCount": 69
+}

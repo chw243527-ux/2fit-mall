@@ -1,0 +1,13 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 664,
+    "dpr": 3
+  },
+  "doc": {
+    "width": 390,
+    "height": 664
+  },
+  "bodyOverflowX": "hidden",
+  "links": []
+}

@@ -1,0 +1,570 @@
+{
+  "results": [
+    {
+      "device": "mobile",
+      "route": "home",
+      "requested": "/",
+      "screenshot": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/live_uiux_review/mobile_home.png",
+      "info": {
+        "url": "https://nextr.co.kr/",
+        "viewport": {
+          "width": 390,
+          "height": 664,
+          "dpr": 3
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 664
+        },
+        "bodyText": "NEXTR",
+        "canvas": 0,
+        "glass": false
+      },
+      "errors": [
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()"
+      ],
+      "failedResponses": [
+        "405 https://nextr.co.kr/csp-report"
+      ]
+    },
+    {
+      "device": "mobile",
+      "route": "products",
+      "requested": "/products",
+      "screenshot": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/live_uiux_review/mobile_products.png",
+      "info": {
+        "url": "https://nextr.co.kr/products",
+        "viewport": {
+          "width": 390,
+          "height": 664,
+          "dpr": 3
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 664
+        },
+        "bodyText": "NEXTR",
+        "canvas": 0,
+        "glass": false
+      },
+      "errors": [
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()"
+      ],
+      "failedResponses": [
+        "405 https://nextr.co.kr/csp-report"
+      ]
+    },
+    {
+      "device": "mobile",
+      "route": "cart",
+      "requested": "/cart",
+      "screenshot": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/live_uiux_review/mobile_cart.png",
+      "info": {
+        "url": "https://nextr.co.kr/cart",
+        "viewport": {
+          "width": 390,
+          "height": 664,
+          "dpr": 3
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 664
+        },
+        "bodyText": "",
+        "canvas": 0,
+        "glass": true
+      },
+      "errors": [
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()"
+      ],
+      "failedResponses": [
+        "405 https://nextr.co.kr/csp-report"
+      ]
+    },
+    {
+      "device": "mobile",
+      "route": "group-order",
+      "requested": "/group-order",
+      "screenshot": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/live_uiux_review/mobile_group-order.png",
+      "info": {
+        "url": "https://nextr.co.kr/group-order",
+        "viewport": {
+          "width": 390,
+          "height": 664,
+          "dpr": 3
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 664
+        },
+        "bodyText": "",
+        "canvas": 0,
+        "glass": true
+      },
+      "errors": [
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()"
+      ],
+      "failedResponses": [
+        "405 https://nextr.co.kr/csp-report"
+      ]
+    },
+    {
+      "device": "mobile",
+      "route": "mypage",
+      "requested": "/mypage",
+      "screenshot": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/live_uiux_review/mobile_mypage.png",
+      "info": {
+        "url": "https://nextr.co.kr/mypage",
+        "viewport": {
+          "width": 390,
+          "height": 664,
+          "dpr": 3
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 664
+        },
+        "bodyText": "NEXTR",
+        "canvas": 0,
+        "glass": false
+      },
+      "errors": [
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()"
+      ],
+      "failedResponses": [
+        "405 https://nextr.co.kr/csp-report"
+      ]
+    },
+    {
+      "device": "mobile",
+      "route": "checkout",
+      "requested": "/checkout",
+      "screenshot": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/live_uiux_review/mobile_checkout.png",
+      "info": {
+        "url": "https://nextr.co.kr/checkout",
+        "viewport": {
+          "width": 390,
+          "height": 664,
+          "dpr": 3
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 664
+        },
+        "bodyText": "",
+        "canvas": 0,
+        "glass": true
+      },
+      "errors": [
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()"
+      ],
+      "failedResponses": [
+        "405 https://nextr.co.kr/csp-report"
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "home",
+      "requested": "/",
+      "screenshot": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/live_uiux_review/desktop_home.png",
+      "info": {
+        "url": "https://nextr.co.kr/",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "scrollHeight": 900
+        },
+        "bodyText": "",
+        "canvas": 0,
+        "glass": true
+      },
+      "errors": [
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()"
+      ],
+      "failedResponses": [
+        "405 https://nextr.co.kr/csp-report"
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "products",
+      "requested": "/products",
+      "screenshot": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/live_uiux_review/desktop_products.png",
+      "info": {
+        "url": "https://nextr.co.kr/products",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "scrollHeight": 900
+        },
+        "bodyText": "",
+        "canvas": 0,
+        "glass": true
+      },
+      "errors": [
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()"
+      ],
+      "failedResponses": [
+        "405 https://nextr.co.kr/csp-report"
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "cart",
+      "requested": "/cart",
+      "screenshot": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/live_uiux_review/desktop_cart.png",
+      "info": {
+        "url": "https://nextr.co.kr/cart",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "scrollHeight": 900
+        },
+        "bodyText": "NEXTR",
+        "canvas": 0,
+        "glass": false
+      },
+      "errors": [
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()"
+      ],
+      "failedResponses": [
+        "405 https://nextr.co.kr/csp-report"
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "group-order",
+      "requested": "/group-order",
+      "screenshot": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/live_uiux_review/desktop_group-order.png",
+      "info": {
+        "url": "https://nextr.co.kr/group-order",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "scrollHeight": 900
+        },
+        "bodyText": "NEXTR",
+        "canvas": 0,
+        "glass": false
+      },
+      "errors": [
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()"
+      ],
+      "failedResponses": [
+        "405 https://nextr.co.kr/csp-report"
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "mypage",
+      "requested": "/mypage",
+      "screenshot": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/live_uiux_review/desktop_mypage.png",
+      "info": {
+        "url": "https://nextr.co.kr/mypage",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "scrollHeight": 900
+        },
+        "bodyText": "",
+        "canvas": 0,
+        "glass": true
+      },
+      "errors": [
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()"
+      ],
+      "failedResponses": [
+        "405 https://nextr.co.kr/csp-report"
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "checkout",
+      "requested": "/checkout",
+      "screenshot": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/live_uiux_review/desktop_checkout.png",
+      "info": {
+        "url": "https://nextr.co.kr/checkout",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "scrollHeight": 900
+        },
+        "bodyText": "",
+        "canvas": 0,
+        "glass": true
+      },
+      "errors": [
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()",
+        "error:Failed to load resource: the server responded with a status of 405 ()"
+      ],
+      "failedResponses": [
+        "405 https://nextr.co.kr/csp-report"
+      ]
+    }
+  ],
+  "errorCount": 710,
+  "failedResponseCount": 1
+}

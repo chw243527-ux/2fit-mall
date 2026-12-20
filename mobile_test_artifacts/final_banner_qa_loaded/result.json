@@ -1,0 +1,32 @@
+{
+  "captures": [
+    {
+      "capture": 1,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_banner_qa_loaded/iphone13_banner_1.png",
+      "loaded": true,
+      "score": 53087,
+      "modalDetected": true,
+      "url": "https://nextr.co.kr/"
+    },
+    {
+      "capture": 2,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_banner_qa_loaded/iphone13_banner_2.png",
+      "loaded": true,
+      "score": 53085,
+      "modalDetected": true,
+      "url": "https://nextr.co.kr/"
+    },
+    {
+      "capture": 3,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_banner_qa_loaded/iphone13_banner_3.png",
+      "loaded": true,
+      "score": 53087,
+      "modalDetected": true,
+      "url": "https://nextr.co.kr/"
+    }
+  ],
+  "failedResponses": [
+    "405 https://nextr.co.kr/csp-report"
+  ],
+  "consoleErrors": 72
+}
