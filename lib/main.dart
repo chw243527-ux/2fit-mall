@@ -397,7 +397,7 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
         home: const _AppInit(),
         // 기본 테마 (builder에서 반응형으로 덮어씀)
         theme: AppTheme.lightTheme().copyWith(
-          pageTransitionsTheme: PageTransitionsTheme(
+          pageTransitionsTheme: const PageTransitionsTheme(
             builders: {
               TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
               TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
