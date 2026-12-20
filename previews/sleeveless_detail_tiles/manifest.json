@@ -1,0 +1,86 @@
+{
+  "source": "/home/ubuntu/upload/detail_sleeveless_terminology.png",
+  "pixel_width": 390,
+  "pixel_height": 3627,
+  "aspect_ratio": "10:93",
+  "aspect_ratio_decimal_width_over_height": 0.107527,
+  "longest_side_over_shortest_side": 9.3,
+  "total_pixels": 1414530,
+  "screening_signals": [
+    "longest_side_over_shortest_side_gte_4"
+  ],
+  "geometry_screening_match": true,
+  "orientation": "portrait",
+  "dimension_basis": "original image header with EXIF orientation applied",
+  "readability_assessment": "unreadable",
+  "preprocessing_required": true,
+  "tiling_requested": true,
+  "reason": "caller confirmed task-relevant unreadability",
+  "tiled": true,
+  "mode": "vertical",
+  "overlap_fraction_requested_target": 0.12,
+  "overlap_fraction_actual_minimum": {
+    "horizontal": 0.0,
+    "vertical": 0.158333
+  },
+  "reading_order": "top-to-bottom",
+  "tile_count": 7,
+  "tiles": [
+    {
+      "index": 1,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/previews/sleeveless_detail_tiles/tile_001_x000000_y000000.png",
+      "x": 0,
+      "y": 0,
+      "pixel_width": 390,
+      "pixel_height": 600
+    },
+    {
+      "index": 2,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/previews/sleeveless_detail_tiles/tile_002_x000000_y000504.png",
+      "x": 0,
+      "y": 504,
+      "pixel_width": 390,
+      "pixel_height": 600
+    },
+    {
+      "index": 3,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/previews/sleeveless_detail_tiles/tile_003_x000000_y001009.png",
+      "x": 0,
+      "y": 1009,
+      "pixel_width": 390,
+      "pixel_height": 600
+    },
+    {
+      "index": 4,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/previews/sleeveless_detail_tiles/tile_004_x000000_y001514.png",
+      "x": 0,
+      "y": 1514,
+      "pixel_width": 390,
+      "pixel_height": 600
+    },
+    {
+      "index": 5,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/previews/sleeveless_detail_tiles/tile_005_x000000_y002018.png",
+      "x": 0,
+      "y": 2018,
+      "pixel_width": 390,
+      "pixel_height": 600
+    },
+    {
+      "index": 6,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/previews/sleeveless_detail_tiles/tile_006_x000000_y002522.png",
+      "x": 0,
+      "y": 2522,
+      "pixel_width": 390,
+      "pixel_height": 600
+    },
+    {
+      "index": 7,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/previews/sleeveless_detail_tiles/tile_007_x000000_y003027.png",
+      "x": 0,
+      "y": 3027,
+      "pixel_width": 390,
+      "pixel_height": 600
+    }
+  ]
+}

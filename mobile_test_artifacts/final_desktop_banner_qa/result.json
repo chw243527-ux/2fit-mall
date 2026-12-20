@@ -1,0 +1,52 @@
+{
+  "captures": [
+    {
+      "device": "desktop1440",
+      "capture": 1,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_desktop_banner_qa/desktop1440_banner_1.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "url": "https://nextr.co.kr/"
+    },
+    {
+      "device": "desktop1440",
+      "capture": 2,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_desktop_banner_qa/desktop1440_banner_2.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "url": "https://nextr.co.kr/"
+    },
+    {
+      "device": "desktop1920",
+      "capture": 1,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_desktop_banner_qa/desktop1920_banner_1.png",
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1
+      },
+      "url": "https://nextr.co.kr/"
+    },
+    {
+      "device": "desktop1920",
+      "capture": 2,
+      "path": "/home/ubuntu/2fit_mall_work_recovered/mobile_test_artifacts/final_desktop_banner_qa/desktop1920_banner_2.png",
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1
+      },
+      "url": "https://nextr.co.kr/"
+    }
+  ],
+  "failedResponses": [
+    "405 https://nextr.co.kr/csp-report"
+  ],
+  "consoleErrors": 136
+}
