@@ -93,6 +93,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         label.contains('sleeveless');
   }
 
+  bool _isRoundTeeProduct(ProductModel product) {
+    final label = [
+      product.name,
+      product.category,
+      product.middleCategory,
+      product.subCategory,
+    ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    return label.contains('라운드티') ||
+        label.contains('roundtee') ||
+        label.contains('roundt-shirt') ||
+        label.contains('roundtshirt');
+  }
+
   bool _isSleevelessNativeDetailProduct(ProductModel product) {
     final label = [
       product.name,
@@ -930,42 +943,47 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 사이즈/관리 안내는 실제 HTML/Flutter 텍스트로 렌더링됩니다.
   Widget _buildNativeSleevelessDetail(ProductModel product) {
     final r = Responsive.of(context);
-    const patternImages = <String>[
-      'assets/images/nextr_sportswear_pattern_a_male_front.png',
-      'assets/images/nextr_sportswear_pattern_a_male_back.png',
-      'assets/images/nextr_sportswear_pattern_a_female_front.png',
-      'assets/images/nextr_sportswear_pattern_a_female_back.png',
-      'assets/images/nextr_sportswear_pattern_b_male_front.png',
-      'assets/images/nextr_sportswear_pattern_b_male_back.png',
-      'assets/images/nextr_sportswear_pattern_b_female_front.png',
-      'assets/images/nextr_sportswear_pattern_b_female_back.png',
-    ];
+    final isRoundTee = _isRoundTeeProduct(product);
+    final patternImages = isRoundTee
+        ? const <String>[]
+        : const <String>[
+            'assets/images/nextr_sportswear_pattern_a_male_front.png',
+            'assets/images/nextr_sportswear_pattern_a_male_back.png',
+            'assets/images/nextr_sportswear_pattern_a_female_front.png',
+            'assets/images/nextr_sportswear_pattern_a_female_back.png',
+            'assets/images/nextr_sportswear_pattern_b_male_front.png',
+            'assets/images/nextr_sportswear_pattern_b_male_back.png',
+            'assets/images/nextr_sportswear_pattern_b_female_front.png',
+            'assets/images/nextr_sportswear_pattern_b_female_back.png',
+          ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildSleevelessNativeIntro(r),
+        _buildSleevelessNativeIntro(r, isRoundTee: isRoundTee),
         _buildSleevelessNativeSection(
-          title: '싱글렛 패턴',
-          englishTitle: 'SLEEVELESS PATTERN',
-          description: '앞면·뒷면과 남성·여성 공용 패턴을 비교해 원하는 핏을 선택하세요.',
-          child: _buildSleevelessPatternGrid(patternImages),
+          title: isRoundTee ? '라운드티 패턴' : '싱글렛 패턴',
+          englishTitle: isRoundTee ? 'ROUND TEE PATTERN' : 'SLEEVELESS PATTERN',
+          description: isRoundTee
+              ? '라운드 넥과 반팔 소매가 적용된 앞면·뒷면 패턴을 확인해 주세요.'
+              : '앞면·뒷면과 남성·여성 공용 패턴을 비교해 원하는 핏을 선택하세요.',
+          child: isRoundTee
+              ? _buildRoundTeePatternContent()
+              : _buildSleevelessPatternGrid(patternImages),
         ),
         _buildSleevelessNativeSection(
           title: '봉제 마감',
           englishTitle: 'SEWING FINISH',
-          description: '피부에 닿는 마감과 활동성을 확인하고 제작 방식을 선택하세요.',
-          child: _buildSleevelessFinishCards(),
+          description: isRoundTee
+              ? '안정적인 일반 봉제로 라운드티의 형태와 내구성을 유지합니다.'
+              : '피부에 닿는 마감과 활동성을 확인하고 제작 방식을 선택하세요.',
+          child: isRoundTee
+              ? _buildRoundTeeConstructionContent()
+              : _buildSleevelessFinishCards(),
         ),
         _buildSleevelessNativeSection(
-          title: '원단 무게',
-          englishTitle: 'FABRIC WEIGHT',
-          description: '원단 중량에 따라 비침, 질감, 통기성과 착용감이 달라집니다.',
-          child: _buildSleevelessFabricCards(),
-        ),
-        _buildSleevelessNativeSection(
-          title: '정확한 색상 변경을 위한 안내',
-          englishTitle: 'COLOR GUIDE',
-          description: '상담 시 원하는 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
+          title: '정확한 색상 변경을 위한 색상코드 안내',
+          englishTitle: 'COLOR CHANGE GUIDE',
+          description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
           child: _buildSleevelessColorGuide(product),
         ),
         _buildSleevelessNativeSection(
@@ -996,7 +1014,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  Widget _buildSleevelessNativeIntro(Responsive r) {
+  Widget _buildSleevelessNativeIntro(Responsive r, {bool isRoundTee = false}) {
     return Padding(
       padding: EdgeInsets.fromLTRB(r.w(20), r.h(22), r.w(20), r.h(20)),
       child: Column(
@@ -1013,7 +1031,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ),
           SizedBox(height: r.h(8)),
           Text(
-            '슬리브리스 제작사양안내',
+            isRoundTee ? '라운드티 제작사양안내' : '슬리브리스 제작사양안내',
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: r.sp(25),
@@ -1024,7 +1042,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ),
           SizedBox(height: r.h(10)),
           Text(
-            '슬리브리스 패턴과 원단·봉제 마감을 확인하고\n원하는 제작 사양을 선택해 보세요.',
+            isRoundTee
+                ? '라운드티 패턴과 원단·봉제 마감을 확인하고\n간편주문 제작 사양을 선택해보세요.'
+                : '슬리브리스 패턴과 원단·봉제 마감을 확인하고\n간편주문 제작 사양을 선택해보세요.',
             style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: r.sp(13),
@@ -1036,6 +1056,67 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         ],
       ),
     );
+  }
+
+  Widget _buildRoundTeePatternContent() {
+    final r = Responsive.of(context);
+    return Container(
+      padding: EdgeInsets.all(r.w(16)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF9FBFB),
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Expanded(child: _buildRoundTeePatternLabel('앞면', '라운드 넥 · 반팔 소매')),
+          SizedBox(width: r.w(12)),
+          Expanded(child: _buildRoundTeePatternLabel('뒷면', '기본 라운드티 실루엣')),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoundTeePatternLabel(String title, String description) {
+    final r = Responsive.of(context);
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: r.h(18), horizontal: r.w(10)),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Column(
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: r.sp(15),
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          SizedBox(height: r.h(6)),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: r.sp(11),
+              height: 1.45,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoundTeeConstructionContent() {
+    return _buildSleevelessBulletRows([
+      '일반 봉제 방식으로 목둘레와 소매, 밑단의 형태를 안정적으로 마감합니다.',
+      '봉제선과 마감 상태는 생산 시기와 제작 사양에 따라 달라질 수 있습니다.',
+      '실제 제작 전 색상과 디자인 수정 사항을 상담으로 확인해 주세요.',
+    ]);
   }
 
   Widget _buildSleevelessNativeSection({
@@ -1136,21 +1217,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     ]);
   }
 
-  Widget _buildSleevelessFabricCards() {
-    return _buildSleevelessImageTextCards([
-      (
-        '80g · 경량 원단',
-        '가볍고 산뜻한 착용감으로 빠른 움직임에 적합합니다.',
-        'assets/images/nextr_sportswear_fabric_80g.png',
-      ),
-      (
-        '90g · 밸런스 원단',
-        '가벼움과 형태 안정성을 균형 있게 갖췄습니다.',
-        'assets/images/nextr_sportswear_fabric_90g.png',
-      ),
-    ]);
-  }
-
   Widget _buildSleevelessImageTextCards(List<(String, String, String)> items) {
     final r = Responsive.of(context);
     return LayoutBuilder(
@@ -1231,7 +1297,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
-            '색상 변경 요청 시 색상명, 참고 이미지 또는 HEX 코드를 함께 보내 주세요. 모니터와 원단에 따라 색상 차이가 발생할 수 있습니다.',
+            '색상 변경 요청 방법\n변경을 원하는 부위에 색상을 표시하고, HEX 색상코드를 함께 작성해 보내주세요.\n모니터와 원단에 따라 실제 색상은 달라질 수 있습니다.',
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: r.sp(12),
@@ -1275,19 +1341,24 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
   Widget _buildSleevelessCareGuide() {
     return _buildSleevelessBulletRows([
-      '찬물에 뒤집어 단독 세탁해 주세요.',
-      '표백제와 강한 마찰, 고온 건조를 피해주세요.',
-      '그늘에 자연 건조하고 케어라벨을 우선 확인해 주세요.',
-      '프린트·전사 부위는 다림질을 피해 주세요.',
+      '세제를 풀어 놓은 물에 담가 두지 마시고 찬물 세탁을 권장합니다.',
+      '땀과 물에 젖었을 경우 즉시 세탁하십시오.',
+      '세탁 시 지퍼나 단추를 잠근 상태에서 세탁하여 주세요.',
+      '흰색 제품과 유색 제품은 반드시 구분하여 별도 세탁하십시오.',
+      '색상이 있는 옷은 단독 세탁을 권장하며 표백제 사용을 피해주세요.',
+      '탈수 후 뭉친 상태로 두지 말고 바로 건조해 주세요.',
+      '열풍 건조는 제품 수축의 원인이 될 수 있으므로 피해주세요.',
     ]);
   }
 
   Widget _buildSleevelessSellerNotice() {
     return _buildSleevelessBulletRows([
+      '상호: 넥스트알(NEXTR) · 대표자: 최혜원',
+      '상품 준비 기간은 재고와 제작 사양에 따라 달라질 수 있습니다.',
+      '배송비와 무료배송 기준은 쇼핑몰 결제 화면의 현재 정책을 적용합니다.',
+      '상품 수령 후 7일 이내, 상품 훼손·사용 전 교환·반품을 신청해 주세요.',
       '제작 상품은 상담 및 제작 진행 후 단순 변심에 의한 취소가 제한될 수 있습니다.',
-      '배송 일정은 주문 수량과 제작 사양 확인 후 안내합니다.',
-      '교환·반품은 상품 상태와 주문 유형에 따라 상담 후 진행됩니다.',
-      '색상은 화면 설정과 원단 생산 시기에 따라 차이가 있을 수 있습니다.',
+      '색상은 화면 설정과 원단 생산 시기에 따라 실제와 다르게 보일 수 있습니다.',
     ]);
   }
 
