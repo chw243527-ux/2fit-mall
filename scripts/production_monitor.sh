@@ -27,6 +27,36 @@ check() {
   [[ "$result" == "PASS" ]] || FAILURES=$((FAILURES + 1))
 }
 
+check_asset_content_type() {
+  local path="$1" expected="$2" label="$3"
+  local asset_headers="${OUT_DIR}/asset-${label}.headers"
+  local content_type
+  if curl --fail-with-body --retry 2 --retry-all-errors -sSIL --max-time 20 \
+      -o "${asset_headers}" "${URL}${path}"; then
+    content_type="$(awk -F': ' 'tolower($1)=="content-type"{print tolower($2)}' "${asset_headers}" | tail -1 | tr -d '\r')"
+    if [[ "${content_type}" == "${expected}"* && "${content_type}" != text/html* ]]; then
+      check "Asset ${label} MIME" 'PASS' "${content_type}"
+    else
+      check "Asset ${label} MIME" 'FAIL' "expected ${expected}, got ${content_type:-missing}"
+    fi
+  else
+    check "Asset ${label} MIME" 'FAIL' 'request failed'
+  fi
+}
+
+check_asset_status() {
+  local path="$1" expected_code="$2" label="$3"
+  local asset_headers="${OUT_DIR}/status-${label}.headers"
+  local code
+  if curl --retry 2 --retry-all-errors -sSIL --max-time 20 \
+      -o "${asset_headers}" -w '%{http_code}' "${URL}${path}" > "${OUT_DIR}/status-${label}.code"; then
+    code="$(cat "${OUT_DIR}/status-${label}.code")"
+    check "Asset ${label} status" "$([[ "${code}" == "${expected_code}" ]] && echo PASS || echo FAIL)" "HTTP ${code}, expected ${expected_code}"
+  else
+    check "Asset ${label} status" 'FAIL' 'request failed'
+  fi
+}
+
 headers_file="${OUT_DIR}/headers.txt"
 body_file="${OUT_DIR}/index.html"
 metrics_file="${OUT_DIR}/curl-metrics.txt"
@@ -49,6 +79,15 @@ if curl --fail-with-body -sSL --max-time 20 -o "${body_file}" "${URL}" && grep -
 else
   check 'HTML document' 'FAIL' 'HTML response missing'
 fi
+
+# pwa-strategy=none 배포에서는 FCM Worker만 사용합니다. 실제 정적 파일이
+# SPA fallback HTML로 위장되지 않는지 확인해 캐시·Service Worker 회귀를 감지합니다.
+check_asset_content_type '/manifest.json' 'application/json' 'manifest'
+check_asset_content_type '/flutter_bootstrap.js' 'application/javascript' 'bootstrap'
+check_asset_content_type '/main.dart.js' 'application/javascript' 'main-bundle'
+check_asset_content_type '/firebase-messaging-sw.js' 'application/javascript' 'fcm-worker'
+check_asset_status '/flutter_service_worker.js' '404' 'flutter-worker-disabled'
+check_asset_status '/AssetManifest.json' '404' 'asset-manifest-disabled'
 
 for marker in 'strict-transport-security:' 'x-content-type-options:' 'x-frame-options:' 'referrer-policy:' 'permissions-policy:'; do
   label="${marker%:}"

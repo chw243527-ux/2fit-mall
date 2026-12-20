@@ -3,7 +3,7 @@ import '../../utils/theme.dart';
 // 단체주문 + 기성품 주문 테스트용 화면 — 실제 유저 ID로 Firestore 저장
 // 관리자 전용
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -973,21 +973,22 @@ class _GroupOrderTestScreenState extends State<GroupOrderTestScreen> {
         Row(
           children: [
             Expanded(
-              child: _dropdown(
-                context.loc.t('색상', '색상'),
-                _customColor,
-                ['블랙', '화이트', '네이비', '그레이', '레드', '블루'],
-                (v) => setState(() => _customColor = v!),
-              ),
+              child: _dropdown(context.loc.t('색상', '색상'), _customColor, [
+                '블랙',
+                '화이트',
+                '네이비',
+                '그레이',
+                '레드',
+                '블루',
+              ], (v) => setState(() => _customColor = v!)),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _dropdown(
-                context.loc.t('결제수단', '결제수단'),
-                _customPay,
-                ['계좌이체', '카드', '기타'],
-                (v) => setState(() => _customPay = v!),
-              ),
+              child: _dropdown(context.loc.t('결제수단', '결제수단'), _customPay, [
+                '계좌이체',
+                '카드',
+                '기타',
+              ], (v) => setState(() => _customPay = v!)),
             ),
           ],
         ),
@@ -995,12 +996,12 @@ class _GroupOrderTestScreenState extends State<GroupOrderTestScreen> {
         // 원단 (단체만)
         if (_customOrderType == 'group') ...[
           const SizedBox(height: 8),
-          _dropdown(
-            context.loc.t('원단', '원단'),
-            _customFabric,
-            ['일반 봉제', '심리스', '나일론', '폴리에스터'],
-            (v) => setState(() => _customFabric = v!),
-          ),
+          _dropdown(context.loc.t('원단', '원단'), _customFabric, [
+            '일반 봉제',
+            '심리스',
+            '나일론',
+            '폴리에스터',
+          ], (v) => setState(() => _customFabric = v!)),
         ],
 
         const SizedBox(height: 14),

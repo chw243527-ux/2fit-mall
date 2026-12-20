@@ -6,7 +6,7 @@
 //   또는 BuildContext extension: context.loc.t('키', '한국어 기본값')
 //   → 한국어이면 기본값 그대로, 외국어이면 캐시된 번역 또는 API 번역
 // ─────────────────────────────────────────────────────────
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 enum AppLanguage { korean, english, japanese, chinese, mongolian }

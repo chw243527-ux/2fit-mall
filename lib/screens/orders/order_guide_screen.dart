@@ -1,6 +1,6 @@
 import 'package:provider/provider.dart';
 import '../../utils/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/theme.dart';
 import '../../providers/providers.dart';
 import '../../widgets/pc_layout.dart';

@@ -1,6 +1,7 @@
 name: Web Deploy
 
 on:
+  workflow_dispatch:
   workflow_call:
     secrets:
       GOOGLE_APPLICATION_CREDENTIALS_JSON:
@@ -18,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: '3.38.0'
+  FLUTTER_VERSION: '3.50.3'
   NODE_VERSION: '22.x'
   FIREBASE_CLI_VERSION: 'latest'
   WRANGLER_VERSION: 'latest'
@@ -77,22 +78,20 @@ jobs:
 
       - name: Deploy Firebase Rules and Functions
         env:
-          KAKAO_GROUP_ORDER_TEMPLATE_ID: ${{ secrets.KAKAO_GROUP_ORDER_TEMPLATE_ID }}
           RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
         run: |
           set -euo pipefail
-          test -n "${KAKAO_GROUP_ORDER_TEMPLATE_ID}"
           test -n "${RESEND_FROM_EMAIL}"
           umask 077
           printf '%s\n' \
-            "KAKAO_GROUP_ORDER_TEMPLATE_ID=${KAKAO_GROUP_ORDER_TEMPLATE_ID}" \
-            'KAKAO_REGULAR_ORDER_RECEIVED_TEMPLATE_ID=' \
-            'KAKAO_REGULAR_PAYMENT_COMPLETE_TEMPLATE_ID=' \
-            'KAKAO_BANK_DEPOSIT_GUIDE_TEMPLATE_ID=' \
-            'KAKAO_BANK_DEPOSIT_COMPLETE_TEMPLATE_ID=' \
-            'KAKAO_BANK_DEPOSIT_EXPIRED_TEMPLATE_ID=' \
-            'KAKAO_REGULAR_PREPARING_TEMPLATE_ID=' \
-            'KAKAO_REGULAR_SHIPPED_TEMPLATE_ID=' \
+            'KAKAO_GROUP_ORDER_TEMPLATE_ID=KA01TP261204035943802SN52DXlywQ0' \
+            'KAKAO_REGULAR_ORDER_RECEIVED_TEMPLATE_ID=KA01TP2612040447133275de4weUJ1js' \
+            'KAKAO_REGULAR_PAYMENT_COMPLETE_TEMPLATE_ID=KA01TP261204045245003JWPwQRixqAH' \
+            'KAKAO_BANK_DEPOSIT_GUIDE_TEMPLATE_ID=KA01TP261204050002270AlylLQz7V3H' \
+            'KAKAO_BANK_DEPOSIT_COMPLETE_TEMPLATE_ID=KA01TP261204051146295xJmgYX9iyca' \
+            'KAKAO_BANK_DEPOSIT_EXPIRED_TEMPLATE_ID=KA01TP261204051717058A1BKydgVGzn' \
+            'KAKAO_REGULAR_PREPARING_TEMPLATE_ID=KA01TP261204052117020LdgGlQWVNX3' \
+            'KAKAO_REGULAR_SHIPPED_TEMPLATE_ID=KA01TP261204052619398fsAsQJ7ukDp' \
             'KAKAO_REGULAR_DELIVERED_TEMPLATE_ID=' \
             'KAKAO_REGULAR_CANCELLED_TEMPLATE_ID=' \
             'KAKAO_REGULAR_REFUNDED_TEMPLATE_ID=' \
@@ -105,8 +104,8 @@ jobs:
             'KAKAO_GROUP_PRODUCTION_TEMPLATE_ID=' \
             'KAKAO_GROUP_SHIPPED_TEMPLATE_ID=' \
             'KAKAO_GROUP_DELIVERED_TEMPLATE_ID=' \
-            'KAKAO_CUSTOMER_CHAT_REPLY_NEW_TEMPLATE_ID=' \
-            'KAKAO_CUSTOMER_CHAT_ALERT_TEMPLATE_ID=' \
+            'KAKAO_CUSTOMER_CHAT_REPLY_NEW_TEMPLATE_ID=KA01TP260828143138157dXaG933iQOm' \
+            'KAKAO_CUSTOMER_CHAT_ALERT_TEMPLATE_ID=KA01TP260620035956868dCYREOJSYWF' \
             'KAKAO_CANCEL_TEMPLATE_ID=' \
             'KAKAO_EXCLUSIVE_RENEWAL_TEMPLATE_ID=__UNCONFIGURED__' \
             "RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL}" > functions/.env
@@ -143,6 +142,10 @@ jobs:
           set -euo pipefail
           test -f "${BUILD_DIR}/index.html"
           test -f "${BUILD_DIR}/flutter_bootstrap.js"
+          test -f "${BUILD_DIR}/manifest.json"
+          # Flutter 3.38은 pwa-strategy=none에서도 파일을 생성할 수 있으므로,
+          # 구매자 웹에 offline Worker가 배포되지 않도록 산출물에서 제거합니다.
+          rm -f "${BUILD_DIR}/flutter_service_worker.js"
           # 커밋별 URL로 로더와 Dart 번들을 갱신해 기존 웹 브라우저 캐시가
           # 상품 상세페이지·배너의 이전 앱 번들을 재사용하지 않게 합니다.
           sed -i "s|main\\.dart\\.js|main.dart.js?v=${{ github.sha }}|g" "${BUILD_DIR}/flutter_bootstrap.js"
@@ -165,6 +168,10 @@ jobs:
           set -euo pipefail
           test -s web/_headers
           cp web/_headers "${BUILD_DIR}/_headers"
+          test -s web/_redirects
+          cp web/_redirects "${BUILD_DIR}/_redirects"
+          test -s web/404.html
+          cp web/404.html "${BUILD_DIR}/404.html"
           total_bytes="$(du -sb "${BUILD_DIR}" | cut -f1)"
           # Flutter Web release output includes runtime assets and fonts; keep
           # an 80 MiB hard ceiling while reporting the measured size in CI.

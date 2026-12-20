@@ -3,7 +3,7 @@ import '../utils/theme.dart';
 // ══════════════════════════════════════════════════════════════
 // 404 에러 페이지 — 잘못된 URL 접근 시 표시
 // ══════════════════════════════════════════════════════════════
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../utils/app_localizations.dart';
 import '../providers/providers.dart';

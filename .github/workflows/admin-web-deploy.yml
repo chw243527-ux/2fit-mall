@@ -8,7 +8,7 @@ permissions:
 
 env:
   NODE_VERSION: '22'
-  FLUTTER_VERSION: '3.38.0'
+  FLUTTER_VERSION: '3.50.3'
   FIREBASE_CLI_VERSION: 'latest'
   WRANGLER_VERSION: 'latest'
   BUILD_DIR: build/admin_build/web
@@ -52,7 +52,7 @@ jobs:
             --no-wasm-dry-run \
             --release \
             --tree-shake-icons \
-            --pwa-strategy=offline-first \
+            --pwa-strategy=none \
             --target=lib/main.dart \
             --dart-define=ADMIN_ONLY=true \
             --dart-define=BUILD_SHA=${{ github.sha }}
@@ -60,15 +60,24 @@ jobs:
           mv build/web build/admin_build/web
           test -f "${BUILD_DIR}/index.html"
 
-      - name: Prepare administrator service worker
+      - name: Prepare administrator web shell
         run: |
           set -euo pipefail
           test -f web/firebase-messaging-sw.js
           cp web/firebase-messaging-sw.js "${BUILD_DIR}/firebase-messaging-sw.js"
-          test -f "${BUILD_DIR}/flutter_service_worker.js"
-          sed -i "s|main\.dart\.js|main.dart.js?v=${{ github.sha }}|g" "${BUILD_DIR}/flutter_service_worker.js"
-          sed -i "s|'flutter-app-cache'|'flutter-app-cache-${{ github.sha }}'|g" "${BUILD_DIR}/flutter_service_worker.js"
-          sed -i "s|'flutter-temp-cache'|'flutter-temp-cache-${{ github.sha }}'|g" "${BUILD_DIR}/flutter_service_worker.js"
+          test -s web/_headers
+          cp web/_headers "${BUILD_DIR}/_headers"
+          test -s web/_redirects
+          cp web/_redirects "${BUILD_DIR}/_redirects"
+          test -s web/404.html
+          cp web/404.html "${BUILD_DIR}/404.html"
+          test -f "${BUILD_DIR}/flutter_bootstrap.js"
+          test -f "${BUILD_DIR}/manifest.json"
+          # Flutter 3.38은 pwa-strategy=none에서도 파일을 생성할 수 있으므로,
+          # 관리자 웹에도 offline Worker가 배포되지 않도록 산출물에서 제거합니다.
+          rm -f "${BUILD_DIR}/flutter_service_worker.js"
+          sed -i "s|src=\"flutter_bootstrap.js\"|src=\"flutter_bootstrap.js?v=${{ github.sha }}\"|g" "${BUILD_DIR}/index.html"
+          sed -i "s|main\.dart\.js|main.dart.js?v=${{ github.sha }}|g" "${BUILD_DIR}/flutter_bootstrap.js"
 
       - name: Deploy administrator web to Cloudflare Pages
         env:

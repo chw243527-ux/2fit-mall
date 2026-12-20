@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'net_image.dart';
 
 /// 이미지 라이트박스 다이얼로그 오픈 유틸

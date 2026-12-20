@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  FLUTTER_VERSION: '3.38.0'
+  FLUTTER_VERSION: '3.50.3'
   NODE_VERSION: '22.x'
   FIREBASE_CLI_VERSION: 'latest'
   WRANGLER_VERSION: 'latest'
@@ -189,25 +189,34 @@ jobs:
             --no-wasm-dry-run \
             --release \
             --tree-shake-icons \
-            --pwa-strategy=offline-first \
+            --pwa-strategy=none \
             --dart-define=BUILD_NUMBER=${{ github.run_number }} \
             --dart-define=BUILD_SHA=${{ github.sha }}
 
-      - name: Prepare web service worker
+      - name: Prepare and validate web shell
         shell: bash
         run: |
           set -euo pipefail
           test -f web/firebase-messaging-sw.js
           cp web/firebase-messaging-sw.js "${BUILD_DIR}/firebase-messaging-sw.js"
+          test -s web/_headers
+          cp web/_headers "${BUILD_DIR}/_headers"
+          test -s web/_redirects
+          cp web/_redirects "${BUILD_DIR}/_redirects"
+          test -s web/404.html
+          cp web/404.html "${BUILD_DIR}/404.html"
           test -f "${BUILD_DIR}/index.html"
-          test -f "${BUILD_DIR}/flutter_service_worker.js"
-          BUILD_VER="${{ github.run_number }}"
-          SHORT_SHA="$(echo '${{ github.sha }}' | cut -c1-7)"
-          sed -i "s|flutter-app-cache-BUILD_NUMBER|flutter-app-cache-${BUILD_VER}|g" "${BUILD_DIR}/index.html"
-          sed -i "s|main\.dart\.js|main.dart.js?v=${BUILD_VER}|g" "${BUILD_DIR}/flutter_service_worker.js"
-          sed -i "s|'flutter-app-cache'|'flutter-app-cache-${BUILD_VER}'|g" "${BUILD_DIR}/flutter_service_worker.js"
-          sed -i "s|'flutter-temp-cache'|'flutter-temp-cache-${BUILD_VER}'|g" "${BUILD_DIR}/flutter_service_worker.js"
-          printf '\n// release: %s (%s)\n' "${BUILD_VER}" "${SHORT_SHA}" >> "${BUILD_DIR}/flutter_service_worker.js"
+          test -f "${BUILD_DIR}/flutter_bootstrap.js"
+          test -f "${BUILD_DIR}/manifest.json"
+          # Flutter 3.38은 pwa-strategy=none에서도 파일을 생성할 수 있으므로,
+          # 구매자 웹에 offline Worker가 배포되지 않도록 산출물에서 제거합니다.
+          rm -f "${BUILD_DIR}/flutter_service_worker.js"
+          sed -i "s|src=\"flutter_bootstrap.js\"|src=\"flutter_bootstrap.js?v=${{ github.sha }}\"|g" "${BUILD_DIR}/index.html"
+          sed -i "s|main\.dart\.js|main.dart.js?v=${{ github.sha }}|g" "${BUILD_DIR}/flutter_bootstrap.js"
+          grep -q "flutter_bootstrap.js?v=${{ github.sha }}" "${BUILD_DIR}/index.html"
+          grep -q "main.dart.js?v=${{ github.sha }}" "${BUILD_DIR}/flutter_bootstrap.js"
+          grep -q "Content-Security-Policy-Report-Only" "${BUILD_DIR}/_headers"
+          grep -q "Strict-Transport-Security" "${BUILD_DIR}/_headers"
 
       - name: Deploy Flutter Web to Cloudflare Pages
         env:

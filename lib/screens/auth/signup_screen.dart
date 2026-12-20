@@ -1,7 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 // signup_screen.dart — 보안 강화 v2
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../utils/theme.dart';

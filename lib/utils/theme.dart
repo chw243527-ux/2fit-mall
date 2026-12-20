@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// NEXTR Mall - White + sky-blue design system
 /// Clean, modern, premium feel with the attached size-guide palette.
