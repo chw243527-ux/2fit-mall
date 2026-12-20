@@ -3,7 +3,7 @@
   command = "bash netlify-build.sh"
 
 [build.environment]
-  FLUTTER_VERSION = "3.38.0"
+  FLUTTER_VERSION = "3.50.3"
 
 [[redirects]]
   from = "/*"
