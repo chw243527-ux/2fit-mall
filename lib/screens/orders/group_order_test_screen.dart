@@ -973,21 +973,22 @@ class _GroupOrderTestScreenState extends State<GroupOrderTestScreen> {
         Row(
           children: [
             Expanded(
-              child: _dropdown(
-                context.loc.t('색상', '색상'),
-                _customColor,
-                ['블랙', '화이트', '네이비', '그레이', '레드', '블루'],
-                (v) => setState(() => _customColor = v!),
-              ),
+              child: _dropdown(context.loc.t('색상', '색상'), _customColor, [
+                '블랙',
+                '화이트',
+                '네이비',
+                '그레이',
+                '레드',
+                '블루',
+              ], (v) => setState(() => _customColor = v!)),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _dropdown(
-                context.loc.t('결제수단', '결제수단'),
-                _customPay,
-                ['계좌이체', '카드', '기타'],
-                (v) => setState(() => _customPay = v!),
-              ),
+              child: _dropdown(context.loc.t('결제수단', '결제수단'), _customPay, [
+                '계좌이체',
+                '카드',
+                '기타',
+              ], (v) => setState(() => _customPay = v!)),
             ),
           ],
         ),
@@ -995,12 +996,12 @@ class _GroupOrderTestScreenState extends State<GroupOrderTestScreen> {
         // 원단 (단체만)
         if (_customOrderType == 'group') ...[
           const SizedBox(height: 8),
-          _dropdown(
-            context.loc.t('원단', '원단'),
-            _customFabric,
-            ['일반 봉제', '심리스', '나일론', '폴리에스터'],
-            (v) => setState(() => _customFabric = v!),
-          ),
+          _dropdown(context.loc.t('원단', '원단'), _customFabric, [
+            '일반 봉제',
+            '심리스',
+            '나일론',
+            '폴리에스터',
+          ], (v) => setState(() => _customFabric = v!)),
         ],
 
         const SizedBox(height: 14),

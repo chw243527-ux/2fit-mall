@@ -1631,7 +1631,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         body: Stack(
           children: [
             CustomScrollView(
-              scrollCacheExtent: const ScrollCacheExtent.pixels(900), controller: _scrollCtrl,
+              scrollCacheExtent: const ScrollCacheExtent.pixels(900),
+              controller: _scrollCtrl,
               slivers: [
                 _buildSliverAppBarOnly(product),
                 SliverPersistentHeader(
@@ -2240,7 +2241,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         body: Stack(
           children: [
             CustomScrollView(
-              scrollCacheExtent: const ScrollCacheExtent.pixels(600), controller: _scrollCtrl,
+              scrollCacheExtent: const ScrollCacheExtent.pixels(600),
+              controller: _scrollCtrl,
               slivers: [
                 _buildSliverAppBarOnly(product),
                 SliverToBoxAdapter(child: _buildImageSlider(product)),
@@ -2337,7 +2339,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         body: Stack(
           children: [
             CustomScrollView(
-              scrollCacheExtent: const ScrollCacheExtent.pixels(600), controller: _scrollCtrl,
+              scrollCacheExtent: const ScrollCacheExtent.pixels(600),
+              controller: _scrollCtrl,
               slivers: [
                 _buildSliverAppBarOnly(product),
                 // 콘텐츠 영역 maxWidth 720 중앙 정렬
@@ -2518,7 +2521,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         child: Stack(
                           children: [
                             CustomScrollView(
-                              scrollCacheExtent: const ScrollCacheExtent.pixels(600), controller: _scrollCtrl,
+                              scrollCacheExtent: const ScrollCacheExtent.pixels(
+                                600,
+                              ),
+                              controller: _scrollCtrl,
                               slivers: [
                                 SliverToBoxAdapter(
                                   child: Container(

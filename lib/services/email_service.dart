@@ -48,7 +48,10 @@ class EmailService {
         if (kDebugMode) {
           debugPrint('email_delivery_failed: status=${response.statusCode}');
         }
-        return await _queueEmail(templateId: templateId, params: templateParams);
+        return await _queueEmail(
+          templateId: templateId,
+          params: templateParams,
+        );
       }
     } catch (e) {
       if (kDebugMode) debugPrint('client_operation_failed');
