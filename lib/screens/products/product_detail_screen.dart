@@ -113,10 +113,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       product.middleCategory,
       product.subCategory,
     ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
-    // 싱글렛 상품만 기존 상세페이지를 유지하고, 그 외 상품에는
-    // 요청한 네이티브 슬리브리스 상세 콘텐츠를 적용합니다.
-    final isSinglet = label.contains('싱글렛') || label.contains('singlet');
-    return !isSinglet;
+    // 싱글렛은 쇼핑몰에서 슬리브리스 상품군으로 운영됩니다. 기존에는
+    // 싱글렛이라는 단어가 있으면 레거시 상세로 빠져 첨부 시안의
+    // 제작사양·사이즈·세탁·판매처 콘텐츠가 노출되지 않았습니다.
+    // 상품명/분류의 한국어·영문 표기를 모두 같은 네이티브 상세로 연결합니다.
+    return label.contains('슬리브리스') ||
+        label.contains('sleeveless') ||
+        label.contains('싱글렛') ||
+        label.contains('singlet') ||
+        label.contains('나시') ||
+        label.contains('민소매');
   }
 
   static const _seamlessPatternAsset =
@@ -669,7 +675,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
-    // 싱글렛 표기가 없는 상품은 요청한 네이티브 슬리브리스 상세 화면을 사용합니다.
+    // 슬리브리스 상품군은 첨부 시안 기반 네이티브 상세 화면을 사용합니다.
     if (_isSleevelessNativeDetailProduct(product)) {
       return _buildNineImageOnlyDetailLayout(product, isAdmin);
     }
@@ -961,7 +967,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       children: [
         _buildSleevelessNativeIntro(r, isRoundTee: isRoundTee),
         _buildSleevelessNativeSection(
-          title: isRoundTee ? '라운드티 패턴' : '싱글렛 패턴',
+          title: isRoundTee ? '라운드티 패턴' : '슬리브리스 패턴',
           englishTitle: isRoundTee ? 'ROUND TEE PATTERN' : 'SLEEVELESS PATTERN',
           description: isRoundTee
               ? '라운드 넥과 반팔 소매가 적용된 앞면·뒷면 패턴을 확인해 주세요.'
