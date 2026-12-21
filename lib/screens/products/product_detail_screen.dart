@@ -984,13 +984,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           title: '사이즈 측정표',
           englishTitle: 'SIZE CHART',
           description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
-          child: _buildSection6SizeChart(product),
+          child: isRoundTee
+              ? _buildSection6SizeChart(product)
+              : _buildSleevelessSizeGuide(product),
         ),
         _buildSleevelessNativeSection(
           title: '제품을 오래 입기 위한 세탁 안내',
           englishTitle: 'WASHING & CARE',
           description: '케어라벨을 우선 확인하고 아래 방법으로 관리해 주세요.',
-          child: _buildSleevelessCareGuide(),
+          child: _buildSleevelessCareGuide(isRoundTee: isRoundTee),
         ),
         _buildSleevelessNativeSection(
           title: '판매처 및 이용 안내',
@@ -1014,6 +1016,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (!isRoundTee) ...[
+            Semantics(
+              label: '슬리브리스 원본 제품 이미지',
+              image: true,
+              child: Image.asset(
+                'assets/images/sleeveless_detail/hero_product.png',
+                width: double.infinity,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+            SizedBox(height: r.h(18)),
+          ],
           Text(
             'FABRIC & CONSTRUCTION · 05',
             style: TextStyle(
@@ -1200,6 +1215,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           spacing: gap,
           runSpacing: r.h(12),
           children: [
+            SizedBox(
+              width: constraints.maxWidth,
+              child: Semantics(
+                label: '슬리브리스 심리스·일반 봉제 원본 사진',
+                image: true,
+                child: Image.asset(
+                  'assets/images/sleeveless_detail/sewing_finish_photos.png',
+                  width: constraints.maxWidth,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                ),
+              ),
+            ),
             card(
               '심리스 봉제',
               '봉제선 없이 원단을 접어 안쪽에서 본딩 처리해 피부에 닿는 자극을 줄이고 깔끔하게 마감합니다.',
@@ -1219,6 +1247,28 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Semantics(
+          label: '슬리브리스 색상 변경 예시 원본 이미지',
+          image: true,
+          child: Image.asset(
+            'assets/images/sleeveless_detail/color_example.png',
+            width: double.infinity,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+          ),
+        ),
+        SizedBox(height: r.h(10)),
+        Semantics(
+          label: '슬리브리스 색상 변경 전후 비교 원본 이미지',
+          image: true,
+          child: Image.asset(
+            'assets/images/sleeveless_detail/color_compare.png',
+            width: double.infinity,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+          ),
+        ),
+        SizedBox(height: r.h(14)),
         Container(
           width: double.infinity,
           padding: EdgeInsets.all(r.w(14)),
@@ -1270,16 +1320,53 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  Widget _buildSleevelessCareGuide() {
-    return _buildSleevelessBulletRows([
-      '세제를 풀어 놓은 물에 담가 두지 마시고 찬물 세탁을 권장합니다.',
-      '땀과 물에 젖었을 경우 즉시 세탁하십시오.',
-      '세탁 시 지퍼나 단추를 잠근 상태에서 세탁하여 주세요.',
-      '흰색 제품과 유색 제품은 반드시 구분하여 별도 세탁하십시오.',
-      '색상이 있는 옷은 단독 세탁을 권장하며 표백제 사용을 피해주세요.',
-      '탈수 후 뭉친 상태로 두지 말고 바로 건조해 주세요.',
-      '열풍 건조는 제품 수축의 원인이 될 수 있으므로 피해주세요.',
-    ]);
+  Widget _buildSleevelessSizeGuide(ProductModel product) {
+    final r = Responsive.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          label: '슬리브리스 신체 치수 측정 원본 도식',
+          image: true,
+          child: Image.asset(
+            'assets/images/sleeveless_detail/body_measurement_diagram.png',
+            width: double.infinity,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+          ),
+        ),
+        SizedBox(height: r.h(14)),
+        _buildSection6SizeChart(product),
+      ],
+    );
+  }
+
+  Widget _buildSleevelessCareGuide({bool isRoundTee = false}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!isRoundTee)
+          Semantics(
+            label: '슬리브리스 세탁 안내 원본 아이콘 이미지',
+            image: true,
+            child: Image.asset(
+              'assets/images/sleeveless_detail/washing_icons.png',
+              width: double.infinity,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
+        _buildSleevelessBulletRows([
+          '세제를 풀어 놓은 물에 담가 두지 마시고 찬물 세탁을 권장합니다.',
+          '땀과 물에 젖었을 경우 즉시 세탁하십시오.',
+          '세탁 시 지퍼나 단추를 잠근 상태에서 세탁하여 주세요.',
+          '흰색 제품과 유색 제품은 반드시 구분하여 별도 세탁하십시오.',
+          '색상이 있는 옷은 단독 세탁을 권장하며 표백제 사용을 피해주세요.',
+          '탈수 후 뭉친 상태로 두지 말고 바로 건조해 주세요.',
+          '열풍 건조는 제품 수축의 원인이 될 수 있으므로 피해주세요.',
+        ]),
+      ],
+    );
   }
 
   Widget _buildSleevelessCustomerCenter() {
