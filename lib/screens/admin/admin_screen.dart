@@ -1360,6 +1360,11 @@ class _AdminScreenState extends State<AdminScreen>
 
   ThemeData _adminTheme(BuildContext context) {
     final base = Theme.of(context);
+    final isMobile = MediaQuery.sizeOf(context).width < 600;
+    final buttonHeight = isMobile ? 48.0 : 40.0;
+    final buttonHorizontalPadding = isMobile ? 16.0 : 13.0;
+    final buttonTextSize = isMobile ? 14.0 : 13.0;
+    final buttonRadius = isMobile ? 12.0 : 9.0;
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.background,
       cardTheme: CardThemeData(
@@ -1421,23 +1426,75 @@ class _AdminScreenState extends State<AdminScreen>
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 42),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+          minimumSize: Size(0, buttonHeight),
+          padding: EdgeInsets.symmetric(
+            horizontal: buttonHorizontalPadding,
+            vertical: isMobile ? 12 : 9,
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(buttonRadius),
+          ),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          textStyle: TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: buttonTextSize,
+          ),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          minimumSize: const Size(0, 42),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+          minimumSize: Size(0, buttonHeight),
+          padding: EdgeInsets.symmetric(
+            horizontal: buttonHorizontalPadding,
+            vertical: isMobile ? 12 : 9,
+          ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(buttonRadius),
           ),
           elevation: 0,
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          textStyle: TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: buttonTextSize,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: Size(0, buttonHeight),
+          padding: EdgeInsets.symmetric(
+            horizontal: buttonHorizontalPadding,
+            vertical: isMobile ? 12 : 9,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(buttonRadius),
+          ),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          textStyle: TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: buttonTextSize,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: Size(0, buttonHeight),
+          padding: EdgeInsets.symmetric(
+            horizontal: isMobile ? 14 : 10,
+            vertical: isMobile ? 12 : 9,
+          ),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          textStyle: TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: buttonTextSize,
+          ),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: Size.square(isMobile ? 48 : 40),
+          padding: EdgeInsets.all(isMobile ? 12 : 9),
+          tapTargetSize: MaterialTapTargetSize.padded,
         ),
       ),
     );
