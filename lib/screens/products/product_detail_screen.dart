@@ -691,7 +691,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       return _buildPcNineImageDetailLayout(product, isAdmin);
     }
     final r = Responsive.of(context);
-    final designImages = _sectionImages['design'] ?? const <String>[];
     return wrapWithPopScope(
       context,
       Scaffold(
@@ -722,15 +721,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                 _buildImageSlider(product),
                 _buildThumbnailBar(product),
                 _buildBasicInfo(product),
-                if (designImages.isNotEmpty)
-                  _buildVerticalDesignImages(
-                    designImages,
-                    isAdmin,
-                    product,
-                    displayScale: 0.72,
-                    displayHeightScale: 1.08,
-                    itemGap: 6,
-                  ),
                 _buildNativeSleevelessDetail(product),
               ],
             ),
@@ -833,7 +823,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
   Widget _buildPcNineImageDetailLayout(ProductModel product, bool isAdmin) {
     final r = Responsive.of(context);
-    final designImages = _sectionImages['design'] ?? const <String>[];
     return wrapWithPopScope(
       context,
       Scaffold(
@@ -901,17 +890,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                                       _buildBasicInfo(product),
                                       const SizedBox(height: 18),
                                       _buildBottomBar(product),
-                                      if (designImages.isNotEmpty) ...[
-                                        const SizedBox(height: 18),
-                                        _buildVerticalDesignImages(
-                                          designImages,
-                                          isAdmin,
-                                          product,
-                                          displayScale: 0.9,
-                                          displayHeightScale: 1,
-                                          itemGap: 8,
-                                        ),
-                                      ],
                                     ],
                                   ),
                                 ),
@@ -954,7 +932,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildSleevelessNativeIntro(r, isRoundTee: isRoundTee),
+        _buildSleevelessNativeIntro(
+          r,
+          product,
+          isRoundTee: isRoundTee,
+        ),
         _buildSleevelessNativeSection(
           title: isRoundTee ? '라운드티 패턴' : '슬리브리스 패턴',
           englishTitle: isRoundTee ? 'ROUND TEE PATTERN' : 'SLEEVELESS PATTERN',
@@ -1011,22 +993,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  Widget _buildSleevelessNativeIntro(Responsive r, {bool isRoundTee = false}) {
+  Widget _buildSleevelessNativeIntro(
+    Responsive r,
+    ProductModel product, {
+    bool isRoundTee = false,
+  }) {
+    final designImages = _sectionImages['design'] ?? const <String>[];
     return Padding(
       padding: EdgeInsets.fromLTRB(r.w(20), r.h(22), r.w(20), r.h(20)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (!isRoundTee) ...[
-            Semantics(
-              label: '슬리브리스 원본 제품 이미지',
-              image: true,
-              child: Image.asset(
-                'assets/images/sleeveless_detail/hero_product.png',
-                width: double.infinity,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
+          if (!isRoundTee && designImages.isNotEmpty) ...[
+            _buildVerticalDesignImages(
+              designImages,
+              false,
+              product,
+              displayScale: 1,
+              displayHeightScale: 1,
+              itemGap: 8,
             ),
             SizedBox(height: r.h(18)),
           ],

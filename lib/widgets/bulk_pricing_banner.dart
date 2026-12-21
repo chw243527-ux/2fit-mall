@@ -39,16 +39,19 @@ BulkPricingCategory? bulkPricingCategoryForProduct(ProductModel product) {
 class BulkPricingBanner extends StatelessWidget {
   final bool showSingletSleeveless;
   final bool showRoundTee;
+  final bool showPreparing;
   final bool compact;
 
   const BulkPricingBanner({
     super.key,
     this.showSingletSleeveless = false,
     this.showRoundTee = false,
+    this.showPreparing = false,
     this.compact = false,
   });
 
-  bool get _hasPricing => showSingletSleeveless || showRoundTee;
+  bool get _hasPricing =>
+      showSingletSleeveless || showRoundTee || showPreparing;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +79,32 @@ class BulkPricingBanner extends StatelessWidget {
         ),
       );
     }
+    if (showPreparing) {
+      cards.add(
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 12 : 16,
+            vertical: compact ? 14 : 18,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(9),
+            border: const Border(
+              left: BorderSide(color: AppColors.textHint, width: 4),
+            ),
+          ),
+          child: Text(
+            '제품 준비중입니다.',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: compact ? 13 : 15,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      );
+    }
 
     return Container(
       width: double.infinity,
@@ -90,7 +119,9 @@ class BulkPricingBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '수량별 단체 가격',
+            showPreparing && !showSingletSleeveless && !showRoundTee
+                ? '상품 안내'
+                : '수량별 단체 가격',
             style: TextStyle(
               color: AppColors.primary,
               fontSize: compact ? 13 : 15,
@@ -100,7 +131,9 @@ class BulkPricingBanner extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '5장 이상 주문 시 적용되는 장당 금액입니다.',
+            showPreparing && !showSingletSleeveless && !showRoundTee
+                ? '가격 안내를 준비하고 있습니다.'
+                : '5장 이상 주문 시 적용되는 장당 금액입니다.',
             style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: compact ? 11 : 12,

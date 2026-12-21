@@ -320,24 +320,16 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
       ),
     ].join(' ');
     final normalized = labels.toLowerCase().replaceAll(RegExp(r'\s+'), '');
-    final hasSinglet =
-        normalized.contains('싱글렛') ||
-        normalized.contains('나시') ||
-        normalized.contains('슬리브리스') ||
-        normalized.contains('singlet') ||
-        normalized.contains('sleeveless');
-    final hasRoundTee =
-        normalized.contains('라운드티') ||
-        normalized.contains('roundtee') ||
-        normalized.contains('roundt-shirt') ||
-        normalized.contains('roundtshirt');
-    if (!hasSinglet && !hasRoundTee) return const SizedBox.shrink();
+    final pricingCategory = bulkPricingCategoryForLabel(normalized);
+    final hasSinglet = pricingCategory == BulkPricingCategory.singletSleeveless;
+    final hasRoundTee = pricingCategory == BulkPricingCategory.roundTee;
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: BulkPricingBanner(
         showSingletSleeveless: hasSinglet,
         showRoundTee: hasRoundTee,
+        showPreparing: pricingCategory == null,
         compact: MediaQuery.of(context).size.width < 600,
       ),
     );
