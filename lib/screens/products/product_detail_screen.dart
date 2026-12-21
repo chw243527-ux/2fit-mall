@@ -934,6 +934,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   Widget _buildNativeSleevelessDetail(ProductModel product) {
     final r = Responsive.of(context);
     final isRoundTee = _isRoundTeeProduct(product);
+    if (!isRoundTee) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildSleevelessNativeIntro(r, product),
+          _buildSleevelessReferenceSection('01_pattern.png'),
+          _buildSleevelessReferenceSection('02_finish.png'),
+          _buildSleevelessReferenceSection('03_color_change.png'),
+          _buildSleevelessReferenceSection('04_size_chart.png'),
+          _buildSleevelessReferenceSection('05_washing_care.png'),
+          _buildSleevelessReferenceSection('06_notice_customer_center.png'),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -991,6 +1005,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           child: _buildSleevelessCustomerCenter(),
         ),
       ],
+    );
+  }
+
+  /// 첨부된 슬리브리스 시안에 실제 포함된 섹션만 표시합니다.
+  /// 전체 시안 한 장을 확대해 넣지 않고, 패턴·봉제·색상·사이즈·세탁·
+  /// 판매처/고객센터 구간을 각각 원본 순서대로 배치합니다.
+  Widget _buildSleevelessReferenceSection(String fileName) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Image.asset(
+        'assets/images/sleeveless_detail/reference/$fileName',
+        width: double.infinity,
+        fit: BoxFit.fitWidth,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      ),
     );
   }
 
