@@ -98,15 +98,11 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     _currentIndex = widget.initialIndex;
     _saveCurrentTabRoute();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final noticeProv = context.read<NoticeProvider>();
       final userProv = context.read<UserProvider>();
       final uid = userProv.user?.id;
       _lastUid = uid;
-      // MainScreen 진입 시 항상 dismiss 상태를 새로 로드
-      await noticeProv.forceLoadDismissState(uid);
-      await noticeProv.loadFromFirestore();
       if (mounted && _currentIndex == 0) {
-        Future.delayed(const Duration(milliseconds: 300), _showNoticePopup);
+        Future.delayed(const Duration(milliseconds: 300), _showOnlineOpenPopup);
         // 공지 팝업 후 쿠폰 팝업 (약간 늦게)
         Future.delayed(const Duration(milliseconds: 600), _showCouponPopup);
       }
@@ -253,25 +249,49 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-  void _showNoticePopup() {
+  static String _onlineOpenDismissKey(String? uid) =>
+      uid != null && uid.isNotEmpty
+      ? 'nextr_online_open_2027_01_01_dismiss_$uid'
+      : 'nextr_online_open_2027_01_01_dismiss';
+
+  Future<bool> _isOnlineOpenPopupDismissedToday(String? uid) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_onlineOpenDismissKey(uid));
+      if (saved == null) return false;
+      final date = DateTime.tryParse(saved);
+      if (date == null) return false;
+      final now = DateTime.now();
+      return date.year == now.year &&
+          date.month == now.month &&
+          date.day == now.day;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _dismissOnlineOpenPopupToday(String? uid) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _onlineOpenDismissKey(uid),
+        DateTime.now().toIso8601String(),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _showOnlineOpenPopup() async {
     if (!mounted) return;
     // 홈탭(index=0)에서만 팝업 표시
     if (_currentIndex != 0) return;
-    final noticeProv = context.read<NoticeProvider>();
-    if (!noticeProv.shouldShow) return;
-    final notices = noticeProv.popupNotices;
-    if (notices.isEmpty) return;
-    final langProv = context.read<LanguageProvider>();
+    final userId = context.read<UserProvider>().user?.id;
+    if (await _isOnlineOpenPopupDismissedToday(userId)) return;
+    if (!mounted || _currentIndex != 0) return;
     // 태블릿부터 PC와 동일한 중앙 팝업 구조를 사용한다.
     final isPc = MediaQuery.of(context).size.width >= 600;
 
-    final popupWidget = _NoticePopupDialog(
-      notices: notices,
-      language: langProv.language,
-      loc: langProv.loc,
-      onDismissToday: () {
-        noticeProv.dismissToday();
-      },
+    final popupWidget = _OnlineOpenPopup(
+      onDismissToday: () => _dismissOnlineOpenPopupToday(userId),
       isPc: isPc,
     );
 
@@ -315,15 +335,13 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     final userProvider = context.watch<UserProvider>();
     final uid = userProvider.user?.id;
 
-    // 유저 변경 감지 → 새 유저 dismiss 상태 로드 + 팝업 재표시
+    // 유저 변경 감지 → 새 유저 기준 오픈 팝업 dismiss 상태 확인
     // null → uid: 최초 로그인은 initState에서 처리됨, 여기서는 사용자 교체 시만 동작
     if (uid != _lastUid && _lastUid != null) {
       _lastUid = uid;
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        final noticeProv = context.read<NoticeProvider>();
-        await noticeProv.onUserChanged(uid);
-        if (_currentIndex == 0) _showNoticePopup();
+        if (_currentIndex == 0) _showOnlineOpenPopup();
       });
     } else if (uid != _lastUid) {
       _lastUid = uid; // null→uid 변경은 _lastUid만 갱신, 팝업 재실행 안 함
@@ -1904,6 +1922,107 @@ class _FooterLink {
   const _FooterLink(this.label, this.onTap);
 }
 
+// ─────────────────────────────────────────
+// NEXTR 온라인 오픈 팝업 (2027.01.01)
+// ─────────────────────────────────────────
+class _OnlineOpenPopup extends StatelessWidget {
+  final VoidCallback onDismissToday;
+  final bool isPc;
+
+  const _OnlineOpenPopup({required this.onDismissToday, required this.isPc});
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final popupWidth = isPc ? 480.0 : width;
+    final imageHeight = popupWidth * 1435 / 1080;
+
+    return Container(
+      width: popupWidth,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.92,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(
+          top: const Radius.circular(18),
+          bottom: isPc ? const Radius.circular(18) : Radius.zero,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!isPc)
+            Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 10),
+              child: Container(
+                width: 42,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.black26,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+          Flexible(
+            child: Image.asset(
+              'assets/images/nextr_online_open_2027_01_01.png',
+              width: popupWidth,
+              height: imageHeight,
+              fit: BoxFit.contain,
+              alignment: Alignment.topCenter,
+            ),
+          ),
+          Container(
+            color: Colors.white,
+            height: 56,
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: () {
+                      onDismissToday();
+                      Navigator.of(context).pop();
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textSecondary,
+                      shape: const RoundedRectangleBorder(),
+                      minimumSize: const Size(0, 52),
+                    ),
+                    child: const Text(
+                      '오늘 하루 보지 않기',
+                      style: TextStyle(fontSize: 13),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textPrimary,
+                      shape: const RoundedRectangleBorder(),
+                      minimumSize: const Size(0, 52),
+                    ),
+                    child: const Text(
+                      '닫기',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!isPc) SizedBox(height: MediaQuery.of(context).padding.bottom),
+        ],
+      ),
+    );
+  }
+}
+
 // _MobileBottomNav 제거됨 — 하단 네비게이션바 사용하지 않음
 
 // ─────────────────────────────────────────
@@ -1921,7 +2040,7 @@ class _NoticePopupDialog extends StatefulWidget {
     required this.language,
     required this.loc,
     required this.onDismissToday,
-    this.isPc = false,
+    required this.isPc,
   });
 
   @override
