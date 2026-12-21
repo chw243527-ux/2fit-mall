@@ -950,18 +950,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   Widget _buildNativeSleevelessDetail(ProductModel product) {
     final r = Responsive.of(context);
     final isRoundTee = _isRoundTeeProduct(product);
-    final patternImages = isRoundTee
-        ? const <String>[]
-        : const <String>[
-            'assets/images/nextr_sportswear_pattern_a_male_front.png',
-            'assets/images/nextr_sportswear_pattern_a_male_back.png',
-            'assets/images/nextr_sportswear_pattern_a_female_front.png',
-            'assets/images/nextr_sportswear_pattern_a_female_back.png',
-            'assets/images/nextr_sportswear_pattern_b_male_front.png',
-            'assets/images/nextr_sportswear_pattern_b_male_back.png',
-            'assets/images/nextr_sportswear_pattern_b_female_front.png',
-            'assets/images/nextr_sportswear_pattern_b_female_back.png',
-          ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -974,7 +962,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               : '앞면·뒷면과 남성·여성 공용 패턴을 비교해 원하는 핏을 선택하세요.',
           child: isRoundTee
               ? _buildRoundTeePatternContent()
-              : _buildSleevelessPatternGrid(patternImages),
+              : _buildSleevelessPatternGrid(),
         ),
         _buildSleevelessNativeSection(
           title: '봉제 마감',
@@ -1008,7 +996,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           title: '판매처 및 이용 안내',
           englishTitle: 'NOTICE',
           description: '배송, 교환·반품 및 제작 상품 이용 전 안내입니다.',
-          child: _buildSleevelessSellerNotice(),
+          child: _buildShippingReturnNotice(product),
         ),
         _buildSleevelessNativeSection(
           title: '고객센터',
@@ -1149,18 +1137,31 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  Widget _buildSleevelessPatternGrid(List<String> assets) {
+  Widget _buildSleevelessPatternGrid() {
     final r = Responsive.of(context);
     return Column(
       children: [
-        _buildSleevelessPatternGroup('A TYPE', assets.take(4).toList()),
+        _buildSleevelessPatternGroup('A TYPE', const [
+          ('남성 정면', '기본 넥·암홀 라인'),
+          ('남성 후면', '등판 기본 실루엣'),
+          ('여성 정면', '여성 체형 앞면 곡선'),
+          ('여성 후면', '여성 체형 뒷면 곡선'),
+        ]),
         SizedBox(height: r.h(18)),
-        _buildSleevelessPatternGroup('B TYPE', assets.skip(4).toList()),
+        _buildSleevelessPatternGroup('B TYPE', const [
+          ('남성 정면', '활동형 앞면 라인'),
+          ('남성 후면', '등판 활동 여유'),
+          ('여성 정면', '여성용 넥·암홀 라인'),
+          ('여성 후면', '여성용 활동 라인'),
+        ]),
       ],
     );
   }
 
-  Widget _buildSleevelessPatternGroup(String label, List<String> assets) {
+  Widget _buildSleevelessPatternGroup(
+    String label,
+    List<(String, String)> items,
+  ) {
     final r = Responsive.of(context);
     return Column(
       children: [
@@ -1192,95 +1193,113 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ],
         ),
         SizedBox(height: r.h(10)),
-        GridView.builder(
+        GridView.count(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: assets.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: r.w(8),
-            mainAxisSpacing: r.h(8),
-            childAspectRatio: 1.18,
-          ),
-          itemBuilder: (_, index) => _buildSportswearImage(assets[index]),
+          crossAxisCount: 2,
+          crossAxisSpacing: r.w(8),
+          mainAxisSpacing: r.h(8),
+          childAspectRatio: 1.45,
+          children: items.map((item) {
+            return Container(
+              padding: EdgeInsets.all(r.w(10)),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF9FBFB),
+                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.accessibility_new_rounded,
+                    size: r.sp(28),
+                    color: AppColors.accent,
+                  ),
+                  SizedBox(height: r.h(5)),
+                  Text(
+                    item.$1,
+                    style: TextStyle(
+                      fontSize: r.sp(12),
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: r.h(3)),
+                  Text(
+                    item.$2,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: r.sp(10),
+                      height: 1.3,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
         ),
       ],
     );
   }
 
   Widget _buildSleevelessFinishCards() {
-    return _buildSleevelessImageTextCards([
-      (
-        '심리스 봉제',
-        '봉제선 자극을 줄이고 안쪽 본딩으로 깔끔하게 마감합니다.',
-        'assets/images/nextr_sportswear_seamless_finish.png',
-      ),
-      (
-        '일반 봉제',
-        '안정적인 봉제선으로 형태를 잡고 내구성을 높입니다.',
-        'assets/images/nextr_sportswear_standard_finish.png',
-      ),
-    ]);
-  }
-
-  Widget _buildSleevelessImageTextCards(List<(String, String, String)> items) {
     final r = Responsive.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final gap = r.w(10);
         final width = (constraints.maxWidth - gap) / 2;
+        Widget card(String title, String description) => SizedBox(
+          width: width,
+          child: Container(
+            padding: EdgeInsets.fromLTRB(r.w(12), r.h(16), r.w(12), r.h(16)),
+            decoration: const BoxDecoration(
+              color: Color(0xFFF8FBFB),
+              border: Border(
+                left: BorderSide(color: AppColors.accent, width: 3),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.horizontal_rule_rounded,
+                  color: AppColors.accent,
+                  size: r.sp(24),
+                ),
+                SizedBox(height: r.h(8)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: r.sp(14),
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                SizedBox(height: r.h(7)),
+                Text(
+                  description,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: r.sp(11),
+                    height: 1.55,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
         return Wrap(
           spacing: gap,
           runSpacing: r.h(12),
-          children: items.map((item) {
-            return SizedBox(
-              width: width,
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF8FBFB),
-                  border: Border(
-                    left: BorderSide(color: AppColors.accent, width: 3),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildSportswearImage(item.$3, height: width * .72),
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        r.w(10),
-                        r.h(10),
-                        r.w(10),
-                        r.h(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.$1,
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: r.sp(14),
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          SizedBox(height: r.h(6)),
-                          Text(
-                            item.$2,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: r.sp(11),
-                              height: 1.55,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }).toList(),
+          children: [
+            card(
+              '심리스 봉제',
+              '봉제선 없이 원단을 접어 안쪽에서 본딩 처리해 피부에 닿는 자극을 줄이고 깔끔하게 마감합니다.',
+            ),
+            card('일반 봉제', '안정적인 봉제선으로 형태를 잡아주며 깔끔한 실루엣과 내구성을 갖춥니다.'),
+          ],
         );
       },
     );
@@ -1354,17 +1373,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       '색상이 있는 옷은 단독 세탁을 권장하며 표백제 사용을 피해주세요.',
       '탈수 후 뭉친 상태로 두지 말고 바로 건조해 주세요.',
       '열풍 건조는 제품 수축의 원인이 될 수 있으므로 피해주세요.',
-    ]);
-  }
-
-  Widget _buildSleevelessSellerNotice() {
-    return _buildSleevelessBulletRows([
-      '상호: 넥스트알(NEXTR) · 대표자: 최혜원',
-      '상품 준비 기간은 재고와 제작 사양에 따라 달라질 수 있습니다.',
-      '배송비와 무료배송 기준은 쇼핑몰 결제 화면의 현재 정책을 적용합니다.',
-      '상품 수령 후 7일 이내, 상품 훼손·사용 전 교환·반품을 신청해 주세요.',
-      '제작 상품은 상담 및 제작 진행 후 단순 변심에 의한 취소가 제한될 수 있습니다.',
-      '색상은 화면 설정과 원단 생산 시기에 따라 실제와 다르게 보일 수 있습니다.',
     ]);
   }
 
