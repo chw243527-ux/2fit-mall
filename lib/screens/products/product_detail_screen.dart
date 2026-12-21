@@ -939,12 +939,49 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildSleevelessNativeIntro(r, product),
-          _buildSleevelessReferenceSection('01_pattern.png'),
-          _buildSleevelessReferenceSection('02_finish.png'),
-          _buildSleevelessReferenceSection('03_color_change.png'),
-          _buildSleevelessReferenceSection('04_size_chart.png'),
-          _buildSleevelessReferenceSection('05_washing_care.png'),
-          _buildSleevelessReferenceSection('06_notice_customer_center.png'),
+          _buildSleevelessNativeSection(
+            title: '슬리브리스 패턴',
+            englishTitle: 'SLEEVELESS PATTERN',
+            description: '앞면·뒷면 패턴을 확인해 주세요.',
+            child: _buildSleevelessPatternGrid(),
+          ),
+          _buildSleevelessNativeSection(
+            title: '봉제 마감',
+            englishTitle: 'SEWING FINISH',
+            description: '심리스 봉제와 일반 봉제 마감의 차이를 확인해 주세요.',
+            child: _buildSleevelessFinishCards(),
+          ),
+          _buildSleevelessNativeSection(
+            title: '정확한 색상 변경을 위한 색상코드 안내',
+            englishTitle: 'COLOR CHANGE GUIDE',
+            description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
+            child: _buildSleevelessColorGuide(product),
+          ),
+          _buildSleevelessNativeSection(
+            title: '사이즈 측정표',
+            englishTitle: 'SIZE CHART',
+            description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildSportswearMeasurementGuide(),
+                SizedBox(height: r.h(24)),
+                _buildSection6SizeChart(product),
+              ],
+            ),
+          ),
+          _buildSleevelessNativeSection(
+            title: '제품을 오래 입기 위한 세탁 안내',
+            englishTitle: 'WASHING & CARE',
+            description: '제품을 오래 입기 위한 세탁 및 관리 방법입니다.',
+            child: _buildSleevelessCareGuide(),
+          ),
+          _buildSleevelessNativeSection(
+            title: '판매처 및 이용 안내',
+            englishTitle: 'NOTICE',
+            description: '배송, 교환·반품 및 고객센터 이용 안내입니다.',
+            child: _buildShippingReturnNotice(product),
+          ),
         ],
       );
     }
@@ -1005,22 +1042,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           child: _buildSleevelessCustomerCenter(),
         ),
       ],
-    );
-  }
-
-  /// 첨부된 슬리브리스 시안에 실제 포함된 섹션만 표시합니다.
-  /// 전체 시안 한 장을 확대해 넣지 않고, 패턴·봉제·색상·사이즈·세탁·
-  /// 판매처/고객센터 구간을 각각 원본 순서대로 배치합니다.
-  Widget _buildSleevelessReferenceSection(String fileName) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Image.asset(
-        'assets/images/sleeveless_detail/reference/$fileName',
-        width: double.infinity,
-        fit: BoxFit.fitWidth,
-        filterQuality: FilterQuality.high,
-        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-      ),
     );
   }
 
