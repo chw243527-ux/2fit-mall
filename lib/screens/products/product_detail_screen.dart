@@ -1138,70 +1138,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   Widget _buildSleevelessPatternGrid() {
-    final r = Responsive.of(context);
-    return Column(
-      children: [
-        Text(
-          '앞면 · 뒷면',
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: r.sp(12),
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        SizedBox(height: r.h(12)),
-        Row(
-          children: [
-            Expanded(
-              child: _buildSleevelessPatternCard('앞면', '넥 라인 · 암홀 · 몸판'),
-            ),
-            SizedBox(width: r.w(10)),
-            Expanded(
-              child: _buildSleevelessPatternCard('뒷면', '등판 라인 · 암홀 · 밑단'),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSleevelessPatternCard(String title, String description) {
-    final r = Responsive.of(context);
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: r.w(10), vertical: r.h(16)),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF9FBFB),
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.accessibility_new_rounded,
-            size: r.sp(36),
-            color: AppColors.accent,
-          ),
-          SizedBox(height: r.h(8)),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: r.sp(14),
-              fontWeight: FontWeight.w900,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          SizedBox(height: r.h(4)),
-          Text(
-            description,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: r.sp(10),
-              height: 1.35,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
+    return Semantics(
+      label: '슬리브리스 앞면·뒷면 패턴 도식',
+      image: true,
+      child: Image.asset(
+        'assets/images/sleeveless_pattern_front_back.png',
+        width: double.infinity,
+        fit: BoxFit.fitWidth,
+        filterQuality: FilterQuality.high,
       ),
     );
   }
