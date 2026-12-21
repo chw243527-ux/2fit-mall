@@ -114,14 +114,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       product.middleCategory,
       product.subCategory,
     ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
-    // 싱글렛은 쇼핑몰에서 슬리브리스 상품군으로 운영됩니다. 기존에는
-    // 싱글렛이라는 단어가 있으면 레거시 상세로 빠져 첨부 시안의
-    // 제작사양·사이즈·세탁·판매처 콘텐츠가 노출되지 않았습니다.
-    // 상품명/분류의 한국어·영문 표기를 모두 같은 네이티브 상세로 연결합니다.
+    // 싱글렛은 별도 상세페이지를 사용합니다. 첨부 시안 상세는 나시·
+    // 슬리브리스 상품에만 연결하고, 싱글렛이 함께 표기된 상품도 기존
+    // 싱글렛 상세로 유지합니다.
+    if (label.contains('싱글렛') || label.contains('singlet')) return false;
     return label.contains('슬리브리스') ||
         label.contains('sleeveless') ||
-        label.contains('싱글렛') ||
-        label.contains('singlet') ||
         label.contains('나시') ||
         label.contains('민소매');
   }
