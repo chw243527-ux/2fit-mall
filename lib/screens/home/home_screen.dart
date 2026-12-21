@@ -5177,12 +5177,12 @@ class _HomeScreenState extends State<HomeScreen>
       tag: 'CUSTOM FIT · LOGO · TEAMWEAR',
       titleKo: '사이즈표 밖의 핏도, 내 기준으로 맞춥니다.',
       titleEn: 'Fit beyond the size chart, made for you.',
-      ctaKo: '사이즈 커스텀 안내 보기',
+      ctaKo: '상품 보러가기',
       ctaEn: 'View custom fit guide',
       imageUrl: 'assets/images/nextr_home_size_custom_banner.png',
       mobileImageUrl: 'assets/images/nextr_home_size_custom_banner_mobile.png',
       accentColor: 0xFF397F8D,
-      btnAction: 2,
+      btnAction: 0,
     );
     return [sizeCustomBanner, ...banners];
   }
@@ -6844,6 +6844,9 @@ class _NoticePopupState extends State<_NoticePopup> {
     final notice = widget.notices[_page];
     final title = notice.localizedTitle(widget.language);
     final content = notice.localizedContent(widget.language);
+    final showProductCta =
+        '$title $content'.contains('상세페이지') ||
+        '$title $content'.contains('수량별 가격');
     final total = widget.notices.length;
     final sw = MediaQuery.of(context).size.width;
     final sh = MediaQuery.of(context).size.height;
@@ -7035,6 +7038,12 @@ class _NoticePopupState extends State<_NoticePopup> {
                                     _page++;
                                     _loadImageSize();
                                   })
+                                : showProductCta
+                                ? () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => const ProductListScreen(),
+                                    ),
+                                  )
                                 : () => Navigator.of(context).pop(),
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.textPrimary,
@@ -7045,6 +7054,8 @@ class _NoticePopupState extends State<_NoticePopup> {
                             child: Text(
                               total > 1 && _page < total - 1
                                   ? loc.nextNoticeBtn
+                                  : showProductCta
+                                  ? '상품 보러가기'
                                   : loc.confirm,
                               style: TextStyle(
                                 fontSize: r.sp(13),
