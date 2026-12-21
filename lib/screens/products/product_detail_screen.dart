@@ -137,6 +137,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       'assets/images/nextr_color_change_guide_4x5.webp';
   static const _groupOrderGuideAsset =
       'assets/images/nextr_group_order_guide.png';
+  static const _roundTeeHeroAsset =
+      'assets/images/roundtee_detail/01_hero_roundtee.png';
+  static const _roundTeePatternAsset =
+      'assets/images/roundtee_detail/02_pattern_front_back.png';
+  static const _roundTeeSewingAsset =
+      'assets/images/roundtee_detail/03_sewing_finish.png';
+  static const _roundTeeColorAsset =
+      'assets/images/roundtee_detail/04_color_black_hex.png';
+  static const _roundTeeColorCompareAsset =
+      'assets/images/roundtee_detail/05_color_compare.png';
   static const _sportswearStructuredFallbackImages = <String, List<String>>{
     'pattern_guide': ['assets/images/singlet_detail/01_pattern.png'],
     'fabric_guide': ['assets/images/singlet_detail/02_fabric_weight.png'],
@@ -682,7 +692,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
     // 슬리브리스 상품군은 첨부 시안 기반 네이티브 상세 화면을 사용합니다.
-    if (_isSleevelessNativeDetailProduct(product)) {
+    if (_isSleevelessNativeDetailProduct(product) ||
+        _isRoundTeeProduct(product)) {
       return _buildNineImageOnlyDetailLayout(product, isAdmin);
     }
     return _buildFullEditorialDetailLayout(context, product, isAdmin);
@@ -1056,7 +1067,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (!isRoundTee && designImages.isNotEmpty) ...[
+          if (isRoundTee) ...[
+            _buildRoundTeeHeroImage(),
+            SizedBox(height: r.h(18)),
+          ] else if (designImages.isNotEmpty) ...[
             _buildVerticalDesignImages(
               designImages,
               false,
@@ -1114,12 +1128,32 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(
+      child: Column(
         children: [
-          Expanded(child: _buildRoundTeePatternLabel('앞면', '라운드 넥 · 반팔 소매')),
-          SizedBox(width: r.w(12)),
-          Expanded(child: _buildRoundTeePatternLabel('뒷면', '기본 라운드티 실루엣')),
+          Image.asset(_roundTeePatternAsset, fit: BoxFit.contain),
+          SizedBox(height: r.h(12)),
+          Row(
+            children: [
+              Expanded(
+                child: _buildRoundTeePatternLabel('앞면', '라운드 넥 · 반팔 소매'),
+              ),
+              SizedBox(width: r.w(12)),
+              Expanded(
+                child: _buildRoundTeePatternLabel('뒷면', '기본 라운드티 실루엣'),
+              ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildRoundTeeHeroImage() {
+    final r = Responsive.of(context);
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: r.h(270), maxWidth: r.w(250)),
+        child: Image.asset(_roundTeeHeroAsset, fit: BoxFit.contain),
       ),
     );
   }
@@ -1159,11 +1193,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   Widget _buildRoundTeeConstructionContent() {
-    return _buildSleevelessBulletRows([
-      '일반 봉제 방식으로 목둘레와 소매, 밑단의 형태를 안정적으로 마감합니다.',
-      '봉제선과 마감 상태는 생산 시기와 제작 사양에 따라 달라질 수 있습니다.',
-      '실제 제작 전 색상과 디자인 수정 사항을 상담으로 확인해 주세요.',
-    ]);
+    final r = Responsive.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: Image.asset(
+            _roundTeeSewingAsset,
+            height: r.h(138),
+            fit: BoxFit.contain,
+          ),
+        ),
+        SizedBox(height: r.h(12)),
+        _buildSleevelessBulletRows([
+          '일반 봉제 방식으로 목둘레와 소매, 밑단의 형태를 안정적으로 마감합니다.',
+          '봉제선과 마감 상태는 생산 시기와 제작 사양에 따라 달라질 수 있습니다.',
+          '실제 제작 전 색상과 디자인 수정 사항을 상담으로 확인해 주세요.',
+        ]),
+      ],
+    );
   }
 
   Widget _buildSleevelessNativeSection({
@@ -1329,6 +1377,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           ),
         ),
+        if (_isRoundTeeProduct(product)) ...[
+          SizedBox(height: r.h(14)),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.asset(_roundTeeColorAsset, fit: BoxFit.contain),
+          ),
+          SizedBox(height: r.h(10)),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.asset(
+              _roundTeeColorCompareAsset,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ],
         SizedBox(height: r.h(14)),
         Wrap(
           spacing: r.w(8),
