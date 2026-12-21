@@ -1934,13 +1934,21 @@ class _OnlineOpenPopup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
     final popupWidth = isPc ? 480.0 : width;
-    final imageHeight = popupWidth * 1435 / 1080;
+    // 모바일에서는 첫 화면 메인 배너가 계속 보이도록 팝업 높이를 제한합니다.
+    // 하단 시트 기준 약 34%만 사용하고, 내부 포스터는 상단부터 표시합니다.
+    final mobilePopupHeight = screenHeight * 0.34;
+    final imageHeight = isPc
+        ? popupWidth * 1435 / 1080
+        : (mobilePopupHeight - 24 - 56 - MediaQuery.of(context).padding.bottom)
+              .clamp(120.0, mobilePopupHeight);
 
     return Container(
       width: popupWidth,
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.92,
+        maxHeight: isPc ? screenHeight * 0.92 : mobilePopupHeight,
+        minHeight: isPc ? 0 : mobilePopupHeight,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -1970,7 +1978,7 @@ class _OnlineOpenPopup extends StatelessWidget {
               'assets/images/nextr_online_open_2027_01_01.png',
               width: popupWidth,
               height: imageHeight,
-              fit: BoxFit.contain,
+              fit: isPc ? BoxFit.contain : BoxFit.cover,
               alignment: Alignment.topCenter,
             ),
           ),
