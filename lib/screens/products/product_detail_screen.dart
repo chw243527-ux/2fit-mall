@@ -932,11 +932,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildSleevelessNativeIntro(
-          r,
-          product,
-          isRoundTee: isRoundTee,
-        ),
+        _buildSleevelessNativeIntro(r, product, isRoundTee: isRoundTee),
         _buildSleevelessNativeSection(
           title: isRoundTee ? '라운드티 패턴' : '슬리브리스 패턴',
           englishTitle: isRoundTee ? 'ROUND TEE PATTERN' : 'SLEEVELESS PATTERN',
