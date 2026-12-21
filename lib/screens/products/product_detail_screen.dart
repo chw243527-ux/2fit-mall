@@ -2869,12 +2869,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     final r = Responsive.of(context);
 
     final productUrl = 'https://nextr.co.kr/#/product/${product.id}';
-    final price = product.price > 0
-        ? '₩${product.price.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}원'
-        : '';
     final text =
         '''[NEXTR] ${product.name}
-$price
 $productUrl
 
 NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
