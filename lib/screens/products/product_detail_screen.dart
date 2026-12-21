@@ -1135,15 +1135,55 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   Widget _buildSleevelessPatternGrid() {
-    return Semantics(
-      label: '슬리브리스 앞면·뒷면 패턴 도식',
-      image: true,
-      child: Image.asset(
-        'assets/images/sleeveless_pattern_front_back.png',
-        width: double.infinity,
-        fit: BoxFit.fitWidth,
-        filterQuality: FilterQuality.high,
-      ),
+    final r = Responsive.of(context);
+    Widget patternCard(String title, String subtitle) {
+      return Expanded(
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: r.w(12), vertical: r.h(18)),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF8FBFB),
+            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            children: [
+              Icon(
+                Icons.checkroom_outlined,
+                color: AppColors.accent,
+                size: r.sp(34),
+              ),
+              SizedBox(height: r.h(8)),
+              Text(
+                title,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: r.sp(15),
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              SizedBox(height: r.h(6)),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: r.sp(11),
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        patternCard('앞면', '슬리브리스 앞면 패턴\n암홀과 넥라인 확인'),
+        SizedBox(width: r.w(10)),
+        patternCard('뒷면', '슬리브리스 뒷면 패턴\n등판과 밑단 확인'),
+      ],
     );
   }
 
@@ -1197,19 +1237,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           spacing: gap,
           runSpacing: r.h(12),
           children: [
-            SizedBox(
-              width: constraints.maxWidth,
-              child: Semantics(
-                label: '슬리브리스 심리스·일반 봉제 원본 사진',
-                image: true,
-                child: Image.asset(
-                  'assets/images/sleeveless_detail/sewing_finish_photos.png',
-                  width: constraints.maxWidth,
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
-                ),
-              ),
-            ),
             card(
               '심리스 봉제',
               '봉제선 없이 원단을 접어 안쪽에서 본딩 처리해 피부에 닿는 자극을 줄이고 깔끔하게 마감합니다.',
@@ -1229,28 +1256,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          label: '슬리브리스 색상 변경 예시 원본 이미지',
-          image: true,
-          child: Image.asset(
-            'assets/images/sleeveless_detail/color_example.png',
-            width: double.infinity,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-          ),
-        ),
-        SizedBox(height: r.h(10)),
-        Semantics(
-          label: '슬리브리스 색상 변경 전후 비교 원본 이미지',
-          image: true,
-          child: Image.asset(
-            'assets/images/sleeveless_detail/color_compare.png',
-            width: double.infinity,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-          ),
-        ),
-        SizedBox(height: r.h(14)),
         Container(
           width: double.infinity,
           padding: EdgeInsets.all(r.w(14)),
@@ -1307,17 +1312,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          label: '슬리브리스 신체 치수 측정 원본 도식',
-          image: true,
-          child: Image.asset(
-            'assets/images/sleeveless_detail/body_measurement_diagram.png',
-            width: double.infinity,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
+        Text(
+          '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: r.sp(12),
+            height: 1.55,
           ),
         ),
-        SizedBox(height: r.h(14)),
+        SizedBox(height: r.h(12)),
         _buildSection6SizeChart(product),
       ],
     );
@@ -1327,17 +1330,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!isRoundTee)
-          Semantics(
-            label: '슬리브리스 세탁 안내 원본 아이콘 이미지',
-            image: true,
-            child: Image.asset(
-              'assets/images/sleeveless_detail/washing_icons.png',
-              width: double.infinity,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
-            ),
-          ),
         _buildSleevelessBulletRows([
           '세제를 풀어 놓은 물에 담가 두지 마시고 찬물 세탁을 권장합니다.',
           '땀과 물에 젖었을 경우 즉시 세탁하십시오.',
