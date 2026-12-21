@@ -1600,7 +1600,7 @@ class _HomeScreenState extends State<HomeScreen>
           ColoredBox(
             color: Colors.white,
             child: Image.asset(
-              'assets/images/nextr_sportswear_marketing_banner.png',
+              'assets/images/nextr_home_size_custom_banner.png',
               // 로컬 PC 배너도 Firestore 배너와 동일한 외곽 크기로 채웁니다.
               fit: BoxFit.fill,
               width: double.infinity,
@@ -3450,8 +3450,8 @@ class _HomeScreenState extends State<HomeScreen>
                 color: Colors.white,
                 child: Image.asset(
                   isMobile
-                      ? 'assets/images/nextr_sportswear_marketing_banner_mobile_tight.webp'
-                      : 'assets/images/nextr_sportswear_marketing_banner.png',
+                      ? 'assets/images/nextr_home_size_custom_banner_mobile.png'
+                      : 'assets/images/nextr_home_size_custom_banner.png',
                   // 첫 번째 배너와 동일한 모바일 외곽 프레임을 채웁니다.
                   fit: BoxFit.fill,
                   width: double.infinity,
@@ -5220,8 +5220,26 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   List<BannerModel> _withEliteOrderBanner(List<BannerModel> banners) {
-    // 모든 배너는 Firestore의 관리자 활성화 상태와 순서를 그대로 사용합니다.
-    return banners;
+    // 홈 첫 화면에서 사이즈 커스텀 안내를 항상 먼저 노출합니다.
+    // Firestore에 같은 배너가 이미 등록된 경우에는 중복을 피합니다.
+    const sizeCustomId = 'nextr_size_custom_home_banner';
+    if (banners.any((banner) => banner.id == sizeCustomId)) return banners;
+    const sizeCustomBanner = BannerModel(
+      id: sizeCustomId,
+      order: -1,
+      title: '사이즈 커스텀 안내',
+      tag: 'CUSTOM FIT · LOGO · TEAMWEAR',
+      titleKo: '사이즈표 밖의 핏도, 내 기준으로 맞춥니다.',
+      titleEn: 'Fit beyond the size chart, made for you.',
+      ctaKo: '사이즈 커스텀 안내 보기',
+      ctaEn: 'View custom fit guide',
+      imageUrl: 'assets/images/nextr_home_size_custom_banner.png',
+      mobileImageUrl:
+          'assets/images/nextr_home_size_custom_banner_mobile.png',
+      accentColor: 0xFF397F8D,
+      btnAction: 2,
+    );
+    return [sizeCustomBanner, ...banners];
   }
 
   bool _isProductListBannerAction(int action) =>
