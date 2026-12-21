@@ -5234,8 +5234,7 @@ class _HomeScreenState extends State<HomeScreen>
       ctaKo: '사이즈 커스텀 안내 보기',
       ctaEn: 'View custom fit guide',
       imageUrl: 'assets/images/nextr_home_size_custom_banner.png',
-      mobileImageUrl:
-          'assets/images/nextr_home_size_custom_banner_mobile.png',
+      mobileImageUrl: 'assets/images/nextr_home_size_custom_banner_mobile.png',
       accentColor: 0xFF397F8D,
       btnAction: 2,
     );
