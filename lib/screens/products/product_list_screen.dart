@@ -1434,13 +1434,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
   // ── 쇼핑몰 스타일 상품 카드 ──
   Widget _buildProductCard(ProductModel p) {
-    final discount = p.originalPrice != null && p.originalPrice! > p.price
-        ? ((1 - p.price / p.originalPrice!) * 100).round()
-        : 0;
     final isHovered = _hoveredProductId == p.id;
     return Semantics(
       button: true,
-      label: '${p.localizedName(_lang)}, ${_fmt(p.price)}${loc.wonUnit}',
+      label: p.localizedName(_lang),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (_) {
@@ -1506,14 +1503,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
                                 top: p.isGroupOnly ? 32 : 8,
                                 left: 8,
                                 child: _badge('NEW', AppColors.primary),
-                              ),
-                            if (discount > 0)
-                              Positioned(
-                                top: p.isGroupOnly
-                                    ? (p.isNewActive ? 56 : 32)
-                                    : (p.isNewActive ? 32 : 8),
-                                left: 8,
-                                child: _badge('-$discount%', AppColors.error),
                               ),
                             if (p.isFreeShipping)
                               Positioned(
@@ -1630,50 +1619,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
                                 _buildColorDots(p),
                               ],
                               const SizedBox(height: 10),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      if (p.originalPrice != null)
-                                        Text(
-                                          '${_fmt(p.originalPrice!)}${loc.wonUnit}',
-                                          style: const TextStyle(
-                                            fontSize: 10,
-                                            color: AppColors.textSecondary,
-                                            decoration:
-                                                TextDecoration.lineThrough,
-                                          ),
-                                        ),
-                                      Row(
-                                        children: [
-                                          if (discount > 0) ...[
-                                            Text(
-                                              '$discount%',
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w900,
-                                                color: AppColors.error,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 4),
-                                          ],
-                                          Text(
-                                            '${_fmt(p.price)}${loc.wonUnit}',
-                                            style: const TextStyle(
-                                              fontSize: 17,
-                                              fontWeight: FontWeight.w900,
-                                              color: AppColors.primary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
                             ],
                           ),
                         ),
@@ -1759,9 +1704,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
   // ── 리스트 타일 ──
   Widget _buildProductListTile(ProductModel p) {
-    final discount = p.originalPrice != null && p.originalPrice! > p.price
-        ? ((1 - p.price / p.originalPrice!) * 100).round()
-        : 0;
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
@@ -1789,12 +1731,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         ? NetImage(p.images.first, fit: BoxFit.cover)
                         : Container(color: AppColors.surfaceGray),
                   ),
-                  if (discount > 0)
-                    Positioned(
-                      top: 6,
-                      left: 6,
-                      child: _badge('-$discount%', AppColors.error),
-                    ),
                 ],
               ),
             ),
@@ -1844,39 +1780,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       const SizedBox(height: 6),
                       _buildColorDots(p),
                     ],
-                    const SizedBox(height: 6),
-                    if (p.originalPrice != null)
-                      Text(
-                        '${_fmt(p.originalPrice!)}${loc.wonUnit}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                          decoration: TextDecoration.lineThrough,
-                        ),
-                      ),
-                    Row(
-                      children: [
-                        if (discount > 0) ...[
-                          Text(
-                            '$discount%',
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.error,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                        ],
-                        Text(
-                          '${_fmt(p.price)}${loc.wonUnit}',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ],
-                    ),
                     const SizedBox(height: 4),
                     Row(
                       children: [

@@ -6,6 +6,7 @@ import '../../utils/theme.dart';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../../widgets/product_card.dart';
+import '../../widgets/bulk_pricing_banner.dart';
 import '../../widgets/app_drawer.dart';
 import '../../widgets/pc_layout.dart';
 import 'product_detail_screen.dart';
@@ -193,6 +194,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
           body: Column(
             children: [
               _buildCategoryHierarchy(),
+              _buildCategoryPricingBanner(),
               _buildSortBar(),
               Expanded(
                 child: TabBarView(
@@ -306,6 +308,37 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryPricingBanner() {
+    final labels = [
+      widget.categoryName,
+      ...widget.subCategories.map(
+        (sub) => '${sub.name} ${sub.rawName ?? ''} ${sub.middleName ?? ''}',
+      ),
+    ].join(' ');
+    final normalized = labels.toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    final hasSinglet =
+        normalized.contains('싱글렛') ||
+        normalized.contains('나시') ||
+        normalized.contains('슬리브리스') ||
+        normalized.contains('singlet') ||
+        normalized.contains('sleeveless');
+    final hasRoundTee =
+        normalized.contains('라운드티') ||
+        normalized.contains('roundtee') ||
+        normalized.contains('roundt-shirt') ||
+        normalized.contains('roundtshirt');
+    if (!hasSinglet && !hasRoundTee) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: BulkPricingBanner(
+        showSingletSleeveless: hasSinglet,
+        showRoundTee: hasRoundTee,
+        compact: MediaQuery.of(context).size.width < 600,
       ),
     );
   }
@@ -1114,6 +1147,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                       children: [
                         _buildPcTopBar(),
                         _buildCategoryHierarchy(),
+                        _buildCategoryPricingBanner(),
                         const SizedBox(height: 16),
                         Expanded(
                           child: TabBarView(
@@ -1590,25 +1624,6 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
                         color: _white,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    if (product.originalPrice != null)
-                      Text(
-                        '${_fmt(product.originalPrice!)}원',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: _greyDim,
-                          decoration: TextDecoration.lineThrough,
-                        ),
-                      ),
-                    Text(
-                      '${_fmt(product.price)}원',
-                      style: TextStyle(
-                        fontSize: pc ? 16.0 : 15.0,
-                        fontWeight: FontWeight.w800,
-                        color: _white,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
                     if (product.reviewCount > 0)
                       Row(
                         children: [
@@ -1680,11 +1695,4 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen>
       ),
     );
   }
-
-  String _fmt(double price) => price
-      .toStringAsFixed(0)
-      .replaceAllMapped(
-        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-        (m) => '${m[1]},',
-      );
 }

@@ -2512,15 +2512,6 @@ class _HomeScreenState extends State<HomeScreen>
                     SizedBox(height: r.h(4)),
                     _buildPcColorSummary(product),
                   ],
-                  SizedBox(height: r.h(4)),
-                  Text(
-                    '${_fmtPrice(product.price)}${loc.wonUnit2}',
-                    style: TextStyle(
-                      fontSize: r.sp(13),
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
                   if (product.rating > 0 && product.reviewCount > 0) ...[
                     SizedBox(height: r.h(2)),
                     Row(
@@ -2623,16 +2614,6 @@ class _HomeScreenState extends State<HomeScreen>
   bool _pcIsLightColor(String name) {
     final value = name.replaceAll(' ', '').toLowerCase();
     return value == '화이트' || value == 'white';
-  }
-
-  String _fmtPrice(double v) {
-    final s = v.toInt().toString();
-    final buf = StringBuffer();
-    for (int i = 0; i < s.length; i++) {
-      if (i > 0 && (s.length - i) % 3 == 0) buf.write(',');
-      buf.write(s[i]);
-    }
-    return buf.toString();
   }
 
   // ── PC 단체주문전용 상품 섹션 ──
@@ -3122,23 +3103,6 @@ class _HomeScreenState extends State<HomeScreen>
                                 ),
                               ),
                               SizedBox(height: r.h(2)),
-                              // 가격
-                              Padding(
-                                padding: EdgeInsets.fromLTRB(
-                                  r.w(8),
-                                  0,
-                                  r.w(8),
-                                  r.h(8),
-                                ),
-                                child: Text(
-                                  '${p.price.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}원',
-                                  style: TextStyle(
-                                    fontSize: r.sp(11),
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                              ),
                             ],
                           ),
                           // border overlay
@@ -4369,24 +4333,6 @@ class _HomeScreenState extends State<HomeScreen>
                                   fontSize: r.sp(10),
                                   fontWeight: FontWeight.w700,
                                   color: const Color(0xFF222222),
-                                ),
-                              ),
-                              SizedBox(height: r.h(2)),
-                              if (p.originalPrice != null)
-                                Text(
-                                  '${_fmtPrice(p.originalPrice!)}${loc.wonUnit2}',
-                                  style: TextStyle(
-                                    fontSize: r.sp(10),
-                                    color: AppColors.textHint,
-                                    decoration: TextDecoration.lineThrough,
-                                  ),
-                                ),
-                              Text(
-                                '${_fmtPrice(p.price)}${loc.wonUnit2}',
-                                style: TextStyle(
-                                  fontSize: r.sp(13),
-                                  fontWeight: FontWeight.w900,
-                                  color: AppColors.accent,
                                 ),
                               ),
                             ],

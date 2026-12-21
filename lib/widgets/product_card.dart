@@ -82,11 +82,6 @@ class ProductCard extends StatelessWidget {
 
   // ── 이미지 영역 ──────────────────────────────────────────
   Widget _buildImage(BuildContext context) {
-    final discount =
-        product.originalPrice != null && product.originalPrice! > product.price
-        ? ((1 - product.price / product.originalPrice!) * 100).round()
-        : 0;
-
     // 배지 색상 결정
     Color badgeBg;
     String badgeText;
@@ -96,7 +91,7 @@ class ProductCard extends StatelessWidget {
     } else if (product.isNewActive) {
       badgeBg = AppColors.textPrimary;
       badgeText = 'NEW';
-    } else if (product.isSale && discount > 0) {
+    } else if (product.isSale) {
       badgeBg = AppColors.textPrimary;
       badgeText = 'SALE';
     } else {
@@ -146,28 +141,6 @@ class ProductCard extends StatelessWidget {
                     fontSize: 8,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-            ),
-
-          // ── 우상단 할인율 ──
-          if (discount > 0)
-            Positioned(
-              top: 6,
-              right: 6,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-                child: Text(
-                  '-$discount%',
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 8,
-                    fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
@@ -245,12 +218,6 @@ class ProductCard extends StatelessWidget {
   Widget _buildInfo(BuildContext context) {
     final lang = context.watch<LanguageProvider>().language;
     final loc = context.watch<LanguageProvider>().loc;
-
-    final hasDiscount =
-        product.originalPrice != null && product.originalPrice! > product.price;
-    final discount = hasDiscount
-        ? ((1 - product.price / product.originalPrice!) * 100).round()
-        : 0;
 
     final hasGroupOrder = product.isGroupOnly || product.isGroup;
 
@@ -337,75 +304,6 @@ class ProductCard extends StatelessWidget {
           if (product.colors.isNotEmpty) ...[
             _buildColorSummary(),
             const SizedBox(height: 5),
-          ],
-
-          // ── 가격 ──
-          if (hasDiscount) ...[
-            // 정가 (취소선)
-            Text(
-              '${_fmt(product.originalPrice!)}${loc.productWonUnit}',
-              style: const TextStyle(
-                fontSize: 10,
-                color: AppColors.textHint,
-                decoration: TextDecoration.lineThrough,
-                decorationColor: AppColors.textHint,
-              ),
-            ),
-            const SizedBox(height: 1),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  _fmt(product.price),
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-                const SizedBox(width: 2),
-                Text(
-                  loc.productWonUnit,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 1,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                  child: Text(
-                    '$discount%',
-                    style: const TextStyle(
-                      fontSize: 8,
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ] else ...[
-            // 정가만
-            Text(
-              '${_fmt(product.price)}${loc.productWonUnit}',
-              style: const TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-                letterSpacing: -0.2,
-              ),
-            ),
           ],
 
           // ── 별점 ──
@@ -521,14 +419,5 @@ class ProductCard extends StatelessWidget {
   bool _isLightColor(String name) {
     final color = _colorForName(name);
     return color.computeLuminance() > 0.72;
-  }
-
-  String _fmt(double price) {
-    return price
-        .toStringAsFixed(0)
-        .replaceAllMapped(
-          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-          (m) => '${m[1]},',
-        );
   }
 }

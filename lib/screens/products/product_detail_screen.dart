@@ -16,6 +16,7 @@ import '../../providers/providers.dart';
 import '../../widgets/color_picker_widget.dart';
 import '../../widgets/image_lightbox.dart';
 import '../../widgets/store_notice_card.dart';
+import '../../widgets/bulk_pricing_banner.dart';
 import '../../utils/app_localizations.dart';
 import '../../services/analytics_service.dart';
 import '../../services/category_service.dart';
@@ -3472,12 +3473,26 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   // ═══════════════════════════════════════
   // 기본 정보 (탑텐 스타일)
   // ═══════════════════════════════════════
+  Widget _buildProductBulkPricingBanner(ProductModel product) {
+    final category = bulkPricingCategoryForProduct(product);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        Responsive.of(context).w(16),
+        Responsive.of(context).h(12),
+        Responsive.of(context).w(16),
+        0,
+      ),
+      child: BulkPricingBanner(
+        showSingletSleeveless:
+            category == BulkPricingCategory.singletSleeveless,
+        showRoundTee: category == BulkPricingCategory.roundTee,
+        compact: MediaQuery.of(context).size.width < 600,
+      ),
+    );
+  }
+
   Widget _buildBasicInfo(ProductModel product) {
     final r = Responsive.of(context);
-    final discount =
-        product.originalPrice != null && product.originalPrice! > product.price
-        ? ((1 - product.price / product.originalPrice!) * 100).round()
-        : 0;
     return Container(
       color: Colors.white,
       child: Column(
@@ -3598,6 +3613,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             ),
           ),
 
+          _buildProductBulkPricingBanner(product),
+
           // ═══════════════════════════════════════════════
           // 탑텐 스타일: 별점 + 리뷰건수 >
           // ═══════════════════════════════════════════════
@@ -3639,75 +3656,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   ),
                 ],
               ),
-            ),
-          ),
-
-          // ═══════════════════════════════════════════════
-          // 탑텐 스타일: 가격 영역 (파란 할인율 + 현재가 + 취소선)
-          // ═══════════════════════════════════════════════
-          Padding(
-            padding: EdgeInsets.fromLTRB(r.w(16), r.h(10), r.w(16), r.h(0)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (product.originalPrice != null &&
-                    product.originalPrice! > product.price) ...[
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        // 파란색 할인율
-                        Text(
-                          '$discount%',
-                          style: TextStyle(
-                            fontSize: r.sp(26),
-                            fontWeight: FontWeight.w900,
-                            color: const Color(0xFF1976D2),
-                            letterSpacing: -0.3,
-                          ),
-                        ),
-                        SizedBox(width: r.w(8)),
-                        // 현재가
-                        Text(
-                          '${_fmt(product.price)}${loc.wonUnit}',
-                          style: TextStyle(
-                            fontSize: r.sp(26),
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.primary,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        SizedBox(width: r.w(8)),
-                        // 취소선 원가
-                        Text(
-                          _fmt(product.originalPrice!),
-                          style: TextStyle(
-                            fontSize: r.sp(14),
-                            color: AppColors.textHint,
-                            decoration: TextDecoration.lineThrough,
-                            decorationColor: AppColors.textHint,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ] else ...[
-                  Text(
-                    '${_fmt(product.price)}${loc.wonUnit}',
-                    style: TextStyle(
-                      fontSize: r.sp(26),
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.primary,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                ],
-              ],
             ),
           ),
 
