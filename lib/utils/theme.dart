@@ -22,8 +22,8 @@ class AppColors {
 
   // ── Text ──
   static const Color textPrimary = Color(0xFF17242B);
-  static const Color textSecondary = Color(0xFF5D7078);
-  static const Color textHint = Color(0xFF91A5AD);
+  static const Color textSecondary = Color(0xFF4D626B);
+  static const Color textHint = Color(0xFF6F838C);
   static const Color textWhite = Color(0xFFFFFFFF);
 
   // ── Border / Divider ──
@@ -60,7 +60,9 @@ class AppColors {
 
 class AppTheme {
   // 쇼핑몰 전체 본문 폰트와 영문 브랜드 폰트
-  static const String fontFamily = 'NotoSansKR';
+  // Variable font의 실제 웨이트를 사용해 모바일에서도 획이 뭉개지거나
+  // 브라우저가 얇은 글꼴을 합성하지 않도록 합니다.
+  static const String fontFamily = 'SUIT';
   static const String brandFontFamily = 'SpaceGrotesk';
 
   // ── 반응형 TextTheme ────────────────────────────────────────

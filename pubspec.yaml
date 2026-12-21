@@ -84,6 +84,9 @@ flutter:
   uses-material-design: true
 
   fonts:
+    - family: SUIT
+      fonts:
+        - asset: assets/fonts/SUIT-Variable.ttf
     - family: NotoSansKR
       fonts:
         - asset: assets/fonts/NotoSansKR.ttf
