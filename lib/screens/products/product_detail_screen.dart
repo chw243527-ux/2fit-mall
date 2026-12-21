@@ -1379,17 +1379,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           Text(
             '평일 10:00–17:00 · 점심 12:00–13:00',
             style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: r.detailSp(12),
+              color: AppColors.textPrimary,
+              fontSize: r.detailSp(13),
+              fontWeight: FontWeight.w700,
+              height: 1.6,
             ),
           ),
           SizedBox(height: r.h(6)),
           Text(
             '채널톡 또는 상품 상세의 상담 버튼을 이용해 주세요.',
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: AppColors.textPrimary,
               fontSize: r.detailSp(12),
-              height: 1.5,
+              fontWeight: FontWeight.w500,
+              height: 1.65,
             ),
           ),
         ],
@@ -1852,12 +1855,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   Widget _buildFixedSingletInfoRow({
     required String label,
     required String value,
+    bool emphasized = false,
   }) {
     final r = Responsive.of(context);
     return Container(
-      padding: EdgeInsets.symmetric(vertical: r.h(10)),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+      padding: EdgeInsets.symmetric(
+        vertical: r.h(emphasized ? 11 : 10),
+        horizontal: r.w(emphasized ? 8 : 0),
+      ),
+      decoration: BoxDecoration(
+        color: emphasized ? AppColors.accentSoft : Colors.transparent,
+        border: const Border(bottom: BorderSide(color: AppColors.border)),
+        borderRadius: emphasized ? BorderRadius.circular(6) : null,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1867,9 +1876,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             child: Text(
               label,
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: emphasized
+                    ? AppColors.textPrimary
+                    : AppColors.textSecondary,
                 fontSize: r.detailSp(12),
-                height: 1.5,
+                fontWeight: FontWeight.w700,
+                height: 1.6,
               ),
             ),
           ),
@@ -1878,8 +1890,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               value,
               style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: r.detailSp(12),
-                height: 1.5,
+                fontSize: r.detailSp(emphasized ? 13 : 12),
+                fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
+                height: 1.65,
               ),
             ),
           ),
@@ -1976,8 +1989,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                   ),
                   SizedBox(height: r.h(8)),
                   ...group.$2.map(
-                    (row) =>
-                        _buildFixedSingletInfoRow(label: row.$1, value: row.$2),
+                    (row) => _buildFixedSingletInfoRow(
+                      label: row.$1,
+                      value: row.$2,
+                      emphasized:
+                          group.$1 == '교환·환불·반품 안내' &&
+                              (row.$1 == '신청 기간' || row.$1 == '주의사항') ||
+                          group.$1 == '고객센터' &&
+                              (row.$1 == '전화' || row.$1 == '이메일'),
+                    ),
                   ),
                 ],
               );
@@ -11467,35 +11487,55 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         ? '주문 확정 후 제작·검수, 14~21일 소요'
         : '재고에 따라 2일에서 7일 소요';
 
-    Widget row(String label, String value) => Padding(
-      padding: EdgeInsets.symmetric(vertical: r.h(6)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: r.w(92),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: r.detailSp(12),
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w600,
+    Widget row(String label, String value) {
+      final emphasized =
+          label == '신청 기간' ||
+          label == '주의사항' ||
+          label == '전화' ||
+          label == '이메일' ||
+          label == '고객센터';
+      return Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(
+          vertical: r.h(emphasized ? 8 : 6),
+          horizontal: r.w(emphasized ? 8 : 0),
+        ),
+        decoration: BoxDecoration(
+          color: emphasized ? AppColors.accentSoft : Colors.transparent,
+          borderRadius: emphasized ? BorderRadius.circular(6) : null,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: r.w(92),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: r.detailSp(12),
+                  color: emphasized
+                      ? AppColors.textPrimary
+                      : AppColors.textSecondary,
+                  fontWeight: FontWeight.w700,
+                  height: 1.6,
+                ),
               ),
             ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: TextStyle(
-                fontSize: r.detailSp(12),
-                color: AppColors.textPrimary,
-                height: 1.5,
+            Expanded(
+              child: Text(
+                value,
+                style: TextStyle(
+                  fontSize: r.detailSp(emphasized ? 13 : 12),
+                  color: AppColors.textPrimary,
+                  fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
+                  height: 1.65,
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    }
 
     Widget card(String title, List<Widget> children) => Container(
       margin: EdgeInsets.only(bottom: r.h(12)),
