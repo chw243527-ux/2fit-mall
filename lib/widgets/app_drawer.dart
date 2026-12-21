@@ -7,7 +7,7 @@ import '../screens/products/category_detail_screen.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/admin/admin_screen.dart';
-import '../screens/support/brand_story_screen.dart';
+import '../screens/orders/order_guide_screen.dart';
 import '../screens/support/notices_screen.dart';
 import '../services/category_service.dart';
 import '../services/in_app_update_service.dart';
@@ -240,14 +240,14 @@ class _AppDrawerState extends State<AppDrawer> {
                 ),
                 _buildMenuTile(
                   context,
-                  icon: Icons.info_outline_rounded,
-                  label: loc.brandInfo,
+                  icon: Icons.help_outline_rounded,
+                  label: loc.footerFaq,
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const BrandStoryScreen(),
+                        builder: (_) => const OrderGuideScreen(),
                       ),
                     );
                   },
