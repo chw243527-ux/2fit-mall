@@ -16,10 +16,14 @@ BulkPricingCategory? bulkPricingCategoryForLabel(String value) {
     return BulkPricingCategory.singletSleeveless;
   }
   if (label.contains('라운드티') ||
+      label.contains('라운드넥') ||
       label.contains('라운드t') ||
       label.contains('roundtee') ||
+      label.contains('roundneck') ||
       label.contains('roundt-shirt') ||
-      label.contains('roundtshirt')) {
+      label.contains('roundtshirt') ||
+      label.contains('roundneckt-shirt') ||
+      label.contains('roundnecktshirt')) {
     return BulkPricingCategory.roundTee;
   }
   return null;
