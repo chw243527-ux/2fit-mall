@@ -959,7 +959,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           englishTitle: isRoundTee ? 'ROUND TEE PATTERN' : 'SLEEVELESS PATTERN',
           description: isRoundTee
               ? '라운드 넥과 반팔 소매가 적용된 앞면·뒷면 패턴을 확인해 주세요.'
-              : '앞면·뒷면과 남성·여성 공용 패턴을 비교해 원하는 핏을 선택하세요.',
+              : '슬리브리스 앞면과 뒷면 패턴을 확인해 주세요.',
           child: isRoundTee
               ? _buildRoundTeePatternContent()
               : _buildSleevelessPatternGrid(),
@@ -1141,106 +1141,68 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     final r = Responsive.of(context);
     return Column(
       children: [
-        _buildSleevelessPatternGroup('A TYPE', const [
-          ('남성 정면', '기본 넥·암홀 라인'),
-          ('남성 후면', '등판 기본 실루엣'),
-          ('여성 정면', '여성 체형 앞면 곡선'),
-          ('여성 후면', '여성 체형 뒷면 곡선'),
-        ]),
-        SizedBox(height: r.h(18)),
-        _buildSleevelessPatternGroup('B TYPE', const [
-          ('남성 정면', '활동형 앞면 라인'),
-          ('남성 후면', '등판 활동 여유'),
-          ('여성 정면', '여성용 넥·암홀 라인'),
-          ('여성 후면', '여성용 활동 라인'),
-        ]),
+        Text(
+          '앞면 · 뒷면',
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: r.sp(12),
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        SizedBox(height: r.h(12)),
+        Row(
+          children: [
+            Expanded(
+              child: _buildSleevelessPatternCard('앞면', '넥 라인 · 암홀 · 몸판'),
+            ),
+            SizedBox(width: r.w(10)),
+            Expanded(
+              child: _buildSleevelessPatternCard('뒷면', '등판 라인 · 암홀 · 밑단'),
+            ),
+          ],
+        ),
       ],
     );
   }
 
-  Widget _buildSleevelessPatternGroup(
-    String label,
-    List<(String, String)> items,
-  ) {
+  Widget _buildSleevelessPatternCard(String title, String description) {
     final r = Responsive.of(context);
-    return Column(
-      children: [
-        Row(
-          children: [
-            const Expanded(child: Divider(color: AppColors.border)),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: r.w(10)),
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: r.w(16),
-                  vertical: r.h(6),
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.accent,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: r.sp(11),
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: r.w(10), vertical: r.h(16)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF9FBFB),
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.accessibility_new_rounded,
+            size: r.sp(36),
+            color: AppColors.accent,
+          ),
+          SizedBox(height: r.h(8)),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: r.sp(14),
+              fontWeight: FontWeight.w900,
+              color: AppColors.textPrimary,
             ),
-            const Expanded(child: Divider(color: AppColors.border)),
-          ],
-        ),
-        SizedBox(height: r.h(10)),
-        GridView.count(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: 2,
-          crossAxisSpacing: r.w(8),
-          mainAxisSpacing: r.h(8),
-          childAspectRatio: 1.45,
-          children: items.map((item) {
-            return Container(
-              padding: EdgeInsets.all(r.w(10)),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF9FBFB),
-                border: Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.accessibility_new_rounded,
-                    size: r.sp(28),
-                    color: AppColors.accent,
-                  ),
-                  SizedBox(height: r.h(5)),
-                  Text(
-                    item.$1,
-                    style: TextStyle(
-                      fontSize: r.sp(12),
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  SizedBox(height: r.h(3)),
-                  Text(
-                    item.$2,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: r.sp(10),
-                      height: 1.3,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
-        ),
-      ],
+          ),
+          SizedBox(height: r.h(4)),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: r.sp(10),
+              height: 1.35,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
