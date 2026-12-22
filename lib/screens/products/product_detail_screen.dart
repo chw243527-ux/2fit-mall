@@ -940,23 +940,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 관리자 등록 디자인 이미지와 활성화된 관리자 섹션만 표시합니다.
   Widget _buildNativeSleevelessDetail(ProductModel product) {
     if (_isRoundTeeProduct(product)) {
-      final designImages = _sectionImages['design'] ?? const <String>[];
-      final managedDetail = _buildManagedOnlyEditorial(product, false);
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (designImages.isNotEmpty)
-            _buildVerticalDesignImages(
-              designImages,
-              false,
-              product,
-              displayScale: 1,
-              displayHeightScale: 1,
-              itemGap: 8,
-            ),
-          managedDetail,
-        ],
-      );
+      return _buildRoundTeeNativeDetail(product);
     }
 
     final r = Responsive.of(context);
@@ -1006,6 +990,122 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           englishTitle: 'NOTICE',
           description: '배송, 교환·반품 및 고객센터 이용 안내입니다.',
           child: _buildShippingReturnNotice(product),
+        ),
+      ],
+    );
+  }
+
+  /// 라운드티 참조 시안의 전체 순서를 네이티브 위젯으로 구성합니다.
+  /// 관리자 등록 디자인 이미지는 상품별 첫 부분에만 사용하고, 나머지
+  /// 제목·설명·도식·안내문은 선명한 Flutter 텍스트/위젯으로 표시합니다.
+  Widget _buildRoundTeeNativeDetail(ProductModel product) {
+    final r = Responsive.of(context);
+    final designImages = _sectionImages['design'] ?? const <String>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (designImages.isNotEmpty) ...[
+          _buildVerticalDesignImages(
+            designImages,
+            false,
+            product,
+            displayScale: 1,
+            displayHeightScale: 1,
+            itemGap: 8,
+          ),
+          SizedBox(height: r.h(18)),
+        ],
+        _buildSleevelessNativeSection(
+          title: '라운드티 제작사양안내',
+          englishTitle: 'ROUND TEE SPECIFICATION',
+          description: '라운드티 패턴과 원단·봉제 마감을 확인하고 제작 사양을 선택해 주세요.',
+          child: Image.asset(
+            'assets/images/roundtee_detail/02_pattern_front_back.png',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+          ),
+        ),
+        _buildSleevelessNativeSection(
+          title: '봉제 마감',
+          englishTitle: 'SEWING FINISH',
+          description: '원단과 봉제 마감의 차이를 확인해 주세요.',
+          child: Column(
+            children: [
+              Image.asset(
+                'assets/images/roundtee_detail/03_sewing_finish.png',
+                height: r.h(170),
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+              SizedBox(height: r.h(12)),
+              _buildSleevelessFinishCards(),
+            ],
+          ),
+        ),
+        _buildSleevelessNativeSection(
+          title: '정확한 색상 변경을 위한 색상코드 안내',
+          englishTitle: 'COLOR CHANGE GUIDE',
+          description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
+          child: _buildRoundTeeColorGuide(product),
+        ),
+        _buildSleevelessNativeSection(
+          title: '사이즈 측정표',
+          englishTitle: 'SIZE CHART',
+          description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Image.asset(
+                'assets/images/sleeveless_detail/body_measurement_diagram.png',
+                height: r.h(260),
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+              SizedBox(height: r.h(18)),
+              _buildSection6SizeChart(product),
+            ],
+          ),
+        ),
+        _buildSleevelessNativeSection(
+          title: '제품을 오래 입기 위한 세탁 안내',
+          englishTitle: 'WASHING & CARE',
+          description: '제품을 오래 입기 위한 세탁 및 관리 방법입니다.',
+          child: _buildSleevelessCareGuide(),
+        ),
+        _buildSleevelessNativeSection(
+          title: '판매처 및 이용 안내',
+          englishTitle: 'NOTICE',
+          description: '배송, 교환·반품 및 고객센터 이용 안내입니다.',
+          child: _buildShippingReturnNotice(product),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRoundTeeColorGuide(ProductModel product) {
+    final r = Responsive.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Image.asset(
+          _roundTeeColorAsset,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+        ),
+        SizedBox(height: r.h(12)),
+        Image.asset(
+          _roundTeeColorCompareAsset,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+        ),
+        SizedBox(height: r.h(14)),
+        Text(
+          '변경을 원하는 부위에 색상을 표시하고 색상명 또는 HEX 색상코드를 함께 보내 주세요.',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: r.detailSp(12),
+            height: 1.6,
+          ),
         ),
       ],
     );
@@ -1090,55 +1190,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   Widget _buildSleevelessPatternGrid() {
-    final r = Responsive.of(context);
-    Widget patternCard(String title, String subtitle) {
-      return Expanded(
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: r.w(12), vertical: r.h(18)),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF8FBFB),
-            border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            children: [
-              Icon(
-                Icons.checkroom_outlined,
-                color: AppColors.accent,
-                size: r.detailSp(34),
-              ),
-              SizedBox(height: r.h(8)),
-              Text(
-                title,
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: r.detailSp(15),
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              SizedBox(height: r.h(6)),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: r.detailSp(11),
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        patternCard('앞면', '슬리브리스 앞면 패턴\n암홀과 넥라인 확인'),
-        SizedBox(width: r.w(10)),
-        patternCard('뒷면', '슬리브리스 뒷면 패턴\n등판과 밑단 확인'),
-      ],
+    return Image.asset(
+      'assets/images/sleeveless_pattern_front_back.png',
+      width: double.infinity,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
     );
   }
 
@@ -1188,15 +1244,26 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           ),
         );
-        return Wrap(
-          spacing: gap,
-          runSpacing: r.h(12),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            card(
-              '심리스 봉제',
-              '봉제선 없이 원단을 접어 안쪽에서 본딩 처리해 피부에 닿는 자극을 줄이고 깔끔하게 마감합니다.',
+            Image.asset(
+              'assets/images/sleeveless_detail/sewing_finish_photos.png',
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
             ),
-            card('일반 봉제', '안정적인 봉제선으로 형태를 잡아주며 깔끔한 실루엣과 내구성을 갖춥니다.'),
+            SizedBox(height: r.h(12)),
+            Wrap(
+              spacing: gap,
+              runSpacing: r.h(12),
+              children: [
+                card(
+                  '심리스 봉제',
+                  '봉제선 없이 원단을 접어 안쪽에서 본딩 처리해 피부에 닿는 자극을 줄이고 깔끔하게 마감합니다.',
+                ),
+                card('일반 봉제', '안정적인 봉제선으로 형태를 잡아주며 깔끔한 실루엣과 내구성을 갖춥니다.'),
+              ],
+            ),
           ],
         );
       },
@@ -1228,6 +1295,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           ),
         ),
+        if (!_isRoundTeeProduct(product)) ...[
+          SizedBox(height: r.h(14)),
+          Image.asset(
+            'assets/images/sleeveless_detail/color_example.png',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+          ),
+          SizedBox(height: r.h(10)),
+          Image.asset(
+            'assets/images/sleeveless_detail/color_compare.png',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+          ),
+        ],
         if (_isRoundTeeProduct(product)) ...[
           SizedBox(height: r.h(14)),
           ClipRRect(
