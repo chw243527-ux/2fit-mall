@@ -731,7 +731,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                 _buildImageSlider(product),
                 _buildThumbnailBar(product),
                 _buildBasicInfo(product),
-                _buildNativeSleevelessDetail(product),
+                _buildNativeSleevelessDetail(product, isAdmin),
               ],
             ),
             Align(
@@ -921,7 +921,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                     color: Colors.white,
                     margin: const EdgeInsets.only(bottom: 48),
                     padding: EdgeInsets.symmetric(vertical: r.h(8)),
-                    child: _buildNativeSleevelessDetail(product),
+                    child: _buildNativeSleevelessDetail(product, isAdmin),
                   ),
                 ),
               ),
@@ -937,17 +937,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 각 도식 이미지는 원본의 작은 구성 요소만 사용하며, 제목·설명·순서와
   /// 사이즈/관리 안내는 실제 HTML/Flutter 텍스트로 렌더링됩니다.
   /// 라운드티는 기존 하드코딩 상세를 사용하지 않고,
-  /// 관리자 등록 디자인 이미지와 활성화된 관리자 섹션만 표시합니다.
-  Widget _buildNativeSleevelessDetail(ProductModel product) {
+  /// 참조 본문은 항상 표시하고, 상품별 디자인 이미지만 상세페이지에서 관리합니다.
+  Widget _buildNativeSleevelessDetail(ProductModel product, bool isAdmin) {
     if (_isRoundTeeProduct(product)) {
-      return _buildRoundTeeNativeDetail(product);
+      return _buildRoundTeeNativeDetail(product, isAdmin);
     }
 
     final r = Responsive.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildSleevelessNativeIntro(r, product),
+        _buildSleevelessNativeIntro(r, product, isAdmin),
         _buildSleevelessNativeSection(
           title: '슬리브리스 패턴',
           englishTitle: 'SLEEVELESS PATTERN',
@@ -998,23 +998,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 라운드티 참조 시안의 전체 순서를 네이티브 위젯으로 구성합니다.
   /// 관리자 등록 디자인 이미지는 상품별 첫 부분에만 사용하고, 나머지
   /// 제목·설명·도식·안내문은 선명한 Flutter 텍스트/위젯으로 표시합니다.
-  Widget _buildRoundTeeNativeDetail(ProductModel product) {
+  Widget _buildRoundTeeNativeDetail(ProductModel product, bool isAdmin) {
     final r = Responsive.of(context);
-    final designImages = _sectionImages['design'] ?? const <String>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (designImages.isNotEmpty) ...[
-          _buildVerticalDesignImages(
-            designImages,
-            false,
-            product,
-            displayScale: 1,
-            displayHeightScale: 1,
-            itemGap: 8,
-          ),
+        _buildDesignImageSection(product, isAdmin),
+        if ((_sectionImages['design'] ?? const <String>[]).isNotEmpty)
           SizedBox(height: r.h(18)),
-        ],
         _buildSleevelessNativeSection(
           title: '라운드티 제작사양안내',
           englishTitle: 'ROUND TEE SPECIFICATION',
@@ -1111,22 +1102,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  Widget _buildSleevelessNativeIntro(Responsive r, ProductModel product) {
-    final designImages = _sectionImages['design'] ?? const <String>[];
+  Widget _buildSleevelessNativeIntro(
+    Responsive r,
+    ProductModel product,
+    bool isAdmin,
+  ) {
     return Padding(
       padding: EdgeInsets.fromLTRB(r.w(20), r.h(22), r.w(20), r.h(20)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (designImages.isNotEmpty) ...[
-            _buildVerticalDesignImages(
-              designImages,
-              false,
-              product,
-              displayScale: 1,
-              displayHeightScale: 1,
-              itemGap: 8,
-            ),
+          _buildDesignImageSection(product, isAdmin),
+          if ((_sectionImages['design'] ?? const <String>[]).isNotEmpty) ...[
             SizedBox(height: r.h(18)),
           ],
           Text(
@@ -7806,12 +7793,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   Widget _buildDesignImageSection(ProductModel product, bool isAdmin) {
     final r = Responsive.of(context);
     final imgs = _sectionImages['design'] ?? [];
-    // 레거시 design 키는 섹션관리 카탈로그에 등록된 경우에만 고객에게
-    // 표시합니다. 섹션관리 밖의 기본 디자인 영역은 더 이상 노출하지 않습니다.
-    if (!isAdmin &&
-        (!_sectionCatalogLoaded ||
-            !_activeSectionKeys.contains('design') ||
-            imgs.isEmpty)) {
+    // 디자인 이미지는 상세페이지 자체에서 관리하는 상품별 콘텐츠입니다.
+    // 공통 섹션 카탈로그에서 삭제되어도 등록된 상품 이미지는 유지·표시합니다.
+    if (!isAdmin && imgs.isEmpty) {
       return const SizedBox.shrink();
     }
 
