@@ -139,10 +139,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       'assets/images/nextr_group_order_guide.png';
   static const _roundTeeHeroAsset =
       'assets/images/roundtee_detail/01_hero_roundtee.png';
-  static const _roundTeePatternAsset =
-      'assets/images/roundtee_detail/02_pattern_front_back.png';
-  static const _roundTeeSewingAsset =
-      'assets/images/roundtee_detail/03_sewing_finish.png';
   static const _roundTeeColorAsset =
       'assets/images/roundtee_detail/04_color_black_hex.png';
   static const _roundTeeColorCompareAsset =
@@ -1096,33 +1092,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  Widget _buildRoundTeePatternContent() {
-    final r = Responsive.of(context);
-    return Container(
-      padding: EdgeInsets.all(r.w(16)),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF9FBFB),
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        children: [
-          Image.asset(_roundTeePatternAsset, fit: BoxFit.contain),
-          SizedBox(height: r.h(12)),
-          Row(
-            children: [
-              Expanded(
-                child: _buildRoundTeePatternLabel('앞면', '라운드 넥 · 반팔 소매'),
-              ),
-              SizedBox(width: r.w(12)),
-              Expanded(child: _buildRoundTeePatternLabel('뒷면', '기본 라운드티 실루엣')),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildRoundTeeHeroImage() {
     final r = Responsive.of(context);
     return Center(
@@ -1130,62 +1099,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         constraints: BoxConstraints(maxHeight: r.h(270), maxWidth: r.w(250)),
         child: Image.asset(_roundTeeHeroAsset, fit: BoxFit.contain),
       ),
-    );
-  }
-
-  Widget _buildRoundTeePatternLabel(String title, String description) {
-    final r = Responsive.of(context);
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: r.h(18), horizontal: r.w(10)),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Column(
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: r.detailSp(15),
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          SizedBox(height: r.h(6)),
-          Text(
-            description,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: r.detailSp(11),
-              height: 1.45,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRoundTeeConstructionContent() {
-    final r = Responsive.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: Image.asset(
-            _roundTeeSewingAsset,
-            height: r.h(138),
-            fit: BoxFit.contain,
-          ),
-        ),
-        SizedBox(height: r.h(12)),
-        _buildSleevelessBulletRows([
-          '일반 봉제 방식으로 목둘레와 소매, 밑단의 형태를 안정적으로 마감합니다.',
-          '봉제선과 마감 상태는 생산 시기와 제작 사양에 따라 달라질 수 있습니다.',
-          '실제 제작 전 색상과 디자인 수정 사항을 상담으로 확인해 주세요.',
-        ]),
-      ],
     );
   }
 
@@ -1398,25 +1311,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  Widget _buildSleevelessSizeGuide(ProductModel product) {
-    final r = Responsive.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: r.detailSp(12),
-            height: 1.55,
-          ),
-        ),
-        SizedBox(height: r.h(12)),
-        _buildSection6SizeChart(product),
-      ],
-    );
-  }
-
   Widget _buildSleevelessCareGuide() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1431,58 +1325,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           '열풍 건조는 제품 수축의 원인이 될 수 있으므로 피해주세요.',
         ]),
       ],
-    );
-  }
-
-  Widget _buildSleevelessCustomerCenter() {
-    final r = Responsive.of(context);
-    return Container(
-      padding: EdgeInsets.all(r.w(16)),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFA),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'NEXTR 고객센터',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: r.detailSp(16),
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          SizedBox(height: r.h(10)),
-          Text(
-            '상품·단체주문·색상 변경 상담',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: r.detailSp(12),
-            ),
-          ),
-          SizedBox(height: r.h(6)),
-          Text(
-            '평일 10:00–17:00 · 점심 12:00–13:00',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: r.detailSp(13),
-              fontWeight: FontWeight.w700,
-              height: 1.6,
-            ),
-          ),
-          SizedBox(height: r.h(6)),
-          Text(
-            '채널톡 또는 상품 상세의 상담 버튼을 이용해 주세요.',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: r.detailSp(12),
-              fontWeight: FontWeight.w500,
-              height: 1.65,
-            ),
-          ),
-        ],
-      ),
     );
   }
 
