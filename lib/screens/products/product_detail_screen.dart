@@ -1138,9 +1138,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                 child: _buildRoundTeePatternLabel('앞면', '라운드 넥 · 반팔 소매'),
               ),
               SizedBox(width: r.w(12)),
-              Expanded(
-                child: _buildRoundTeePatternLabel('뒷면', '기본 라운드티 실루엣'),
-              ),
+              Expanded(child: _buildRoundTeePatternLabel('뒷면', '기본 라운드티 실루엣')),
             ],
           ),
         ],
@@ -1386,10 +1384,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           SizedBox(height: r.h(10)),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: Image.asset(
-              _roundTeeColorCompareAsset,
-              fit: BoxFit.contain,
-            ),
+            child: Image.asset(_roundTeeColorCompareAsset, fit: BoxFit.contain),
           ),
         ],
         SizedBox(height: r.h(14)),
