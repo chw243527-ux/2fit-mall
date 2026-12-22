@@ -36,7 +36,7 @@ import '../not_found_screen.dart';
 /// 상세 본문·표·안내 문구가 모바일에서도 충분히 읽히도록 기본 크기를
 /// 12% 확대하고, Responsive의 기기별 스케일링은 그대로 유지합니다.
 extension _ProductDetailTypography on Responsive {
-  double detailSp(double designFontSize) => sp(designFontSize * 1.12);
+  double detailSp(double designFontSize) => sp(designFontSize * 1.28);
 }
 
 /// 주니어 사이즈 판별 (J- 접두어 또는 2~3자리 숫자)
@@ -11621,10 +11621,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: r.detailSp(12),
-                  color: emphasized
-                      ? AppColors.textPrimary
-                      : AppColors.textSecondary,
+                  fontSize: r.detailSp(13),
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                   height: 1.6,
                 ),
@@ -11634,9 +11632,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               child: Text(
                 value,
                 style: TextStyle(
-                  fontSize: r.detailSp(emphasized ? 13 : 12),
+                  fontSize: r.detailSp(emphasized ? 14 : 13),
                   color: AppColors.textPrimary,
-                  fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: emphasized ? FontWeight.w700 : FontWeight.w600,
                   height: 1.65,
                 ),
               ),
