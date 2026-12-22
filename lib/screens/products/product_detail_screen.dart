@@ -147,6 +147,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       'assets/images/roundtee_detail/04_color_black_hex.png';
   static const _roundTeeColorCompareAsset =
       'assets/images/roundtee_detail/05_color_compare.png';
+  static const _fixedRoundTeeDetailAssets = <String>[
+    'assets/images/roundtee_detail/fixed/01_intro_pattern.png',
+    'assets/images/roundtee_detail/fixed/02_sewing_finish.png',
+    'assets/images/roundtee_detail/fixed/03_color_code.png',
+    'assets/images/roundtee_detail/fixed/04_size_chart.png',
+    'assets/images/roundtee_detail/fixed/05_washing_care.png',
+    'assets/images/roundtee_detail/fixed/06_seller_shipping_returns.png',
+    'assets/images/roundtee_detail/fixed/07_customer_center.png',
+  ];
   static const _sportswearStructuredFallbackImages = <String, List<String>>{
     'pattern_guide': ['assets/images/singlet_detail/01_pattern.png'],
     'fabric_guide': ['assets/images/singlet_detail/02_fabric_weight.png'],
@@ -945,6 +954,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   Widget _buildNativeSleevelessDetail(ProductModel product) {
     final r = Responsive.of(context);
     final isRoundTee = _isRoundTeeProduct(product);
+    if (isRoundTee) return _buildFixedRoundTeeDetail();
     if (!isRoundTee) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -996,63 +1006,30 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         ],
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _buildSleevelessNativeIntro(r, product, isRoundTee: isRoundTee),
-        _buildSleevelessNativeSection(
-          title: isRoundTee ? '라운드티 패턴' : '슬리브리스 패턴',
-          englishTitle: isRoundTee ? 'ROUND TEE PATTERN' : 'SLEEVELESS PATTERN',
-          description: isRoundTee
-              ? '라운드 넥과 반팔 소매가 적용된 앞면·뒷면 패턴을 확인해 주세요.'
-              : '슬리브리스 앞면과 뒷면 패턴을 확인해 주세요.',
-          child: isRoundTee
-              ? _buildRoundTeePatternContent()
-              : _buildSleevelessPatternGrid(),
-        ),
-        _buildSleevelessNativeSection(
-          title: '봉제 마감',
-          englishTitle: 'SEWING FINISH',
-          description: isRoundTee
-              ? '안정적인 일반 봉제로 라운드티의 형태와 내구성을 유지합니다.'
-              : '피부에 닿는 마감과 활동성을 확인하고 제작 방식을 선택하세요.',
-          child: isRoundTee
-              ? _buildRoundTeeConstructionContent()
-              : _buildSleevelessFinishCards(),
-        ),
-        _buildSleevelessNativeSection(
-          title: '정확한 색상 변경을 위한 색상코드 안내',
-          englishTitle: 'COLOR CHANGE GUIDE',
-          description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
-          child: _buildSleevelessColorGuide(product),
-        ),
-        _buildSleevelessNativeSection(
-          title: '사이즈 측정표',
-          englishTitle: 'SIZE CHART',
-          description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
-          child: isRoundTee
-              ? _buildSection6SizeChart(product)
-              : _buildSleevelessSizeGuide(product),
-        ),
-        _buildSleevelessNativeSection(
-          title: '제품을 오래 입기 위한 세탁 안내',
-          englishTitle: 'WASHING & CARE',
-          description: '케어라벨을 우선 확인하고 아래 방법으로 관리해 주세요.',
-          child: _buildSleevelessCareGuide(isRoundTee: isRoundTee),
-        ),
-        _buildSleevelessNativeSection(
-          title: '판매처 및 이용 안내',
-          englishTitle: 'NOTICE',
-          description: '배송, 교환·반품 및 제작 상품 이용 전 안내입니다.',
-          child: _buildShippingReturnNotice(product),
-        ),
-        _buildSleevelessNativeSection(
-          title: '고객센터',
-          englishTitle: 'CUSTOMER CARE',
-          description: '상품 문의와 주문 상담이 필요하면 고객센터로 연락해 주세요.',
-          child: _buildSleevelessCustomerCenter(),
-        ),
-      ],
+    return const SizedBox.shrink();
+  }
+
+  /// 싱글렛 고정 상세와 동일하게, 라운드티 참조 시안의 섹션 순서와
+  /// 원문 내용을 변경하지 않고 고정 자산으로 표시합니다.
+  Widget _buildFixedRoundTeeDetail() {
+    final r = Responsive.of(context);
+    return Padding(
+      padding: EdgeInsets.only(top: r.h(8), bottom: r.h(8)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < _fixedRoundTeeDetailAssets.length; i++)
+            RepaintBoundary(
+              key: ValueKey('fixed-round-tee-detail-section-$i'),
+              child: Image.asset(
+                _fixedRoundTeeDetailAssets[i],
+                width: double.infinity,
+                fit: BoxFit.contain,
+                alignment: Alignment.topCenter,
+              ),
+            ),
+        ],
+      ),
     );
   }
 
