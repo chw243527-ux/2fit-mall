@@ -105,6 +105,9 @@ class CategoryService {
           }
         });
       }
+      _hiddenMainCats = _readList(data['hiddenMainCategories']);
+      _hiddenMiddleCats = _readMap(data['hiddenMiddleCategories']);
+      _hiddenSubCats = _readMap(data['hiddenSubCategories']);
       for (final main in _cachedMainCats!) {
         middles.putIfAbsent(main, () => ['일반']);
         if (middles[main]!.isEmpty) middles[main]!.add('일반');
@@ -115,11 +118,22 @@ class CategoryService {
           subs.putIfAbsent(_key(main, middle), () => <String>[]);
         }
       }
+      // 라운드티는 상의의 기본 공개 카테고리입니다. 기존 Firestore
+      // 설정 문서가 예전 버전에서 저장되어 해당 항목이 누락되어도
+      // 카테고리 메뉴와 상세페이지 진입점이 사라지지 않도록 보완합니다.
+      if (_cachedMainCats!.contains('상의') &&
+          !(_hiddenMainCats.contains('상의')) &&
+          !(_hiddenMiddleCats['상의'] ?? const <String>[]).contains('일반')) {
+        final key = _key('상의', '일반');
+        final roundTeeList = subs[key] ?? <String>[];
+        if (!roundTeeList.contains('라운드티') &&
+            !(_hiddenSubCats[key] ?? const <String>[]).contains('라운드티')) {
+          roundTeeList.add('라운드티');
+          subs[key] = roundTeeList;
+        }
+      }
       _cachedMiddleCatMap = middles;
       _cachedSubCatMap = subs;
-      _hiddenMainCats = _readList(data['hiddenMainCategories']);
-      _hiddenMiddleCats = _readMap(data['hiddenMiddleCategories']);
-      _hiddenSubCats = _readMap(data['hiddenSubCategories']);
     } catch (_) {
       debugPrint('client_operation_failed');
       _cachedMainCats ??= List<String>.from(defaultMainCategories);
