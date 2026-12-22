@@ -1417,7 +1417,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  Widget _buildSleevelessCareGuide({bool isRoundTee = false}) {
+  Widget _buildSleevelessCareGuide() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
