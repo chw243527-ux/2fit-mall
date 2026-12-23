@@ -1003,148 +1003,30 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  /// 제공된 라운드티 참조의 구성요소를 순서대로 직접 배치한다.
-  /// 파란 기본 의류 사진은 제외하고, 상품별 디자인 이미지는 상세페이지
-  /// 자체 등록 영역에서 표시한다.
+  /// 제공된 라운드티 참조의 원본 구간을 순서대로 한 번만 표시한다.
+  /// 파란 기본 의류 사진이 있는 첫 구간은 제외하고, 상품별 디자인 이미지는
+  /// 상세페이지 자체 등록 영역에서 별도로 표시한다.
   Widget _buildRoundTeeNativeDetail(ProductModel product, bool isAdmin) {
-    final r = Responsive.of(context);
+    const referenceAssets = <String>[
+      'assets/images/roundtee_detail/reference/01_intro_pattern.png',
+      'assets/images/roundtee_detail/reference/02_sewing_finish.png',
+      'assets/images/roundtee_detail/reference/03_color_guide.png',
+      'assets/images/roundtee_detail/reference/04_size_guide.png',
+      'assets/images/roundtee_detail/reference/05_washing_care.png',
+      'assets/images/roundtee_detail/reference/06_notice.png',
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildDesignImageSection(product, isAdmin),
-        _buildRoundTeeReferenceSection(
-          title: '라운드티 제작사양안내',
-          child: Column(
-            children: [
-              Text(
-                '라운드티 패턴과 원단·봉제 마감을 확인하고\n간편주문 제작 사양을 선택해보세요.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: r.detailSp(13), height: 1.55),
-              ),
-              SizedBox(height: r.h(18)),
-              Text('라운드티 패턴', style: _referenceHeadingStyle(r)),
-              SizedBox(height: r.h(10)),
-              Image.asset(
-                'assets/images/roundtee_detail/02_pattern_front_back.png',
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
-            ],
+        for (final asset in referenceAssets)
+          Image.asset(
+            asset,
+            width: double.infinity,
+            fit: BoxFit.fitWidth,
+            filterQuality: FilterQuality.high,
           ),
-        ),
-        if (!_hasRegisteredDetailSection('s2'))
-          _buildRoundTeeReferenceSection(
-            title: '봉제 마감',
-            child: Column(
-              children: [
-                Image.asset(
-                  'assets/images/roundtee_detail/03_sewing_finish.png',
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
-                ),
-                SizedBox(height: r.h(12)),
-                _buildRoundTeeReferenceText(
-                  '일반 봉제',
-                  '안정적인 봉제선으로 원단을 깔끔하게 봉합한 일반 봉제 마감입니다.',
-                ),
-              ],
-            ),
-          ),
-        if (!_hasRegisteredDetailSection('s3'))
-          _buildRoundTeeReferenceSection(
-            title: '정확한 색상 변경을 위한 색상코드 안내',
-            child: Column(
-              children: [
-                _buildRoundTeeReferenceText(
-                  '색상 변경 요청 방법',
-                  '변경을 원하는 부위에 색상을 표시하고, 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
-                ),
-                SizedBox(height: r.h(12)),
-                Image.asset(
-                  'assets/images/roundtee_detail/04_color_black_hex.png',
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
-                ),
-                SizedBox(height: r.h(10)),
-                Image.asset(
-                  'assets/images/roundtee_detail/05_color_compare.png',
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
-                ),
-              ],
-            ),
-          ),
-        if (!_hasRegisteredDetailSection('s6'))
-          _buildRoundTeeReferenceSection(
-            title: '사이즈 측정표',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildSportswearMeasurementGuide(),
-                SizedBox(height: r.h(24)),
-                _buildSection6SizeChart(product),
-              ],
-            ),
-          ),
-        _buildRoundTeeReferenceSection(
-          title: '제품을 오래 입기 위한 세탁 안내',
-          child: _buildSleevelessCareGuide(),
-        ),
-        _buildRoundTeeReferenceSection(
-          title: '판매처 및 이용 안내',
-          child: _buildShippingReturnNotice(product),
-        ),
       ],
-    );
-  }
-
-  Widget _buildRoundTeeReferenceSection({
-    required String title,
-    required Widget child,
-  }) {
-    final r = Responsive.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(r.w(20), r.h(24), r.w(20), r.h(30)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title, style: _referenceHeadingStyle(r)),
-          SizedBox(height: r.h(14)),
-          child,
-        ],
-      ),
-    );
-  }
-
-  TextStyle _referenceHeadingStyle(Responsive r) => TextStyle(
-    color: AppColors.textPrimary,
-    fontSize: r.detailSp(20),
-    fontWeight: FontWeight.w900,
-    height: 1.25,
-  );
-
-  Widget _buildRoundTeeReferenceText(String title, String description) {
-    final r = Responsive.of(context);
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(r.w(12)),
-      decoration: const BoxDecoration(
-        border: Border(left: BorderSide(color: AppColors.accent, width: 3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: _referenceHeadingStyle(r).copyWith(fontSize: r.detailSp(14)),
-          ),
-          SizedBox(height: r.h(4)),
-          Text(
-            description,
-            style: TextStyle(fontSize: r.detailSp(12), height: 1.55),
-          ),
-        ],
-      ),
     );
   }
 
