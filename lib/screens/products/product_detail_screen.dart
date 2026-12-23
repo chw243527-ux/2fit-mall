@@ -137,10 +137,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       'assets/images/nextr_color_change_guide_4x5.webp';
   static const _groupOrderGuideAsset =
       'assets/images/nextr_group_order_guide.png';
-  static const _roundTeeColorAsset =
-      'assets/images/roundtee_detail/04_color_black_hex.png';
-  static const _roundTeeColorCompareAsset =
-      'assets/images/roundtee_detail/05_color_compare.png';
   static const _sportswearStructuredFallbackImages = <String, List<String>>{
     'pattern_guide': ['assets/images/singlet_detail/01_pattern.png'],
     'fabric_guide': ['assets/images/singlet_detail/02_fabric_weight.png'],
@@ -167,16 +163,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     'assets/images/singlet_detail/fixed/07_washing.webp',
     'assets/images/singlet_detail/fixed/08_seller_notice.webp',
     'assets/images/singlet_detail/fixed/09_customer_center.webp',
-  ];
-
-  static const _fixedRoundTeeDetailAssets = <String>[
-    'assets/images/roundtee_detail/fixed/01_intro_pattern.png',
-    'assets/images/roundtee_detail/fixed/02_sewing_finish.png',
-    'assets/images/roundtee_detail/fixed/03_color_code.png',
-    'assets/images/roundtee_detail/fixed/04_size_chart.png',
-    'assets/images/roundtee_detail/fixed/05_washing_care.png',
-    'assets/images/roundtee_detail/fixed/06_seller_shipping_returns.png',
-    'assets/images/roundtee_detail/fixed/07_customer_center.png',
   ];
 
   static const _sportswearSectionDescriptions = <String, String>{
@@ -1003,31 +989,74 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 관리자 등록 디자인 이미지는 상품별 첫 부분에만 사용하고, 나머지
   /// 제목·설명·도식·안내문은 선명한 Flutter 텍스트/위젯으로 표시합니다.
   Widget _buildRoundTeeNativeDetail(ProductModel product, bool isAdmin) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _buildDesignImageSection(product, isAdmin),
-        _buildFixedReferenceAssetStack(_fixedRoundTeeDetailAssets),
-      ],
-    );
-  }
-
-  Widget _buildFixedReferenceAssetStack(List<String> assets) {
     final r = Responsive.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final asset in assets)
-          Padding(
-            padding: EdgeInsets.only(bottom: r.h(6)),
-            child: Image.asset(
-              asset,
-              width: double.infinity,
-              fit: BoxFit.fitWidth,
-              filterQuality: FilterQuality.high,
-            ),
+        _buildDesignImageSection(product, isAdmin),
+        _buildSleevelessNativeSection(
+          title: '라운드티 제작사양안내',
+          englishTitle: 'ROUND TEE SPECIFICATION',
+          description: '라운드티 패턴과 제작 사양을 확인해 주세요.',
+          child: Image.asset(
+            'assets/images/roundtee_detail/02_pattern_front_back.png',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
           ),
+        ),
+        _buildSleevelessNativeSection(
+          title: '정확한 색상 변경을 위한 색상코드 안내',
+          englishTitle: 'COLOR CHANGE GUIDE',
+          description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
+          child: _buildRoundTeeColorTextGuide(),
+        ),
+        _buildSleevelessNativeSection(
+          title: '사이즈 측정표',
+          englishTitle: 'SIZE CHART',
+          description: '신체 치수와 완성 제품 실측을 확인해 주세요.',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildSportswearMeasurementGuide(),
+              SizedBox(height: r.h(24)),
+              _buildSection6SizeChart(product),
+            ],
+          ),
+        ),
+        _buildSleevelessNativeSection(
+          title: '제품을 오래 입기 위한 세탁 안내',
+          englishTitle: 'WASHING & CARE',
+          description: '제품을 오래 입기 위한 세탁 및 관리 방법입니다.',
+          child: _buildSleevelessCareGuide(),
+        ),
+        _buildSleevelessNativeSection(
+          title: '판매처 및 이용 안내',
+          englishTitle: 'NOTICE',
+          description: '배송, 교환·반품 및 고객센터 이용 안내입니다.',
+          child: _buildShippingReturnNotice(product),
+        ),
       ],
+    );
+  }
+
+  Widget _buildRoundTeeColorTextGuide() {
+    final r = Responsive.of(context);
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(r.w(14)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF7F8),
+        border: Border.all(color: AppColors.accent.withValues(alpha: .35)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        '색상 변경 요청 방법\n변경을 원하는 부위에 색상을 표시하고, HEX 색상코드를 함께 작성해 보내주세요.\n모니터와 원단에 따라 실제 색상은 달라질 수 있습니다.',
+        style: TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: r.detailSp(12),
+          height: 1.6,
+        ),
+      ),
     );
   }
 
@@ -1139,32 +1168,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           ),
         ),
-        if (!_isRoundTeeProduct(product)) ...[
-          SizedBox(height: r.h(14)),
-          Image.asset(
-            'assets/images/sleeveless_detail/color_example.png',
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-          ),
-          SizedBox(height: r.h(10)),
-          Image.asset(
-            'assets/images/sleeveless_detail/color_compare.png',
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-          ),
-        ],
-        if (_isRoundTeeProduct(product)) ...[
-          SizedBox(height: r.h(14)),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.asset(_roundTeeColorAsset, fit: BoxFit.contain),
-          ),
-          SizedBox(height: r.h(10)),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.asset(_roundTeeColorCompareAsset, fit: BoxFit.contain),
-          ),
-        ],
         SizedBox(height: r.h(14)),
         Wrap(
           spacing: r.w(8),
