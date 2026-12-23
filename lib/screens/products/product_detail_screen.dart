@@ -1012,8 +1012,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       'assets/images/roundtee_detail/reference/02_sewing_finish_sharp.webp',
       'assets/images/roundtee_detail/reference/03_color_guide_sharp.webp',
       'assets/images/roundtee_detail/reference/04_size_guide_sharp.webp',
-      'assets/images/roundtee_detail/reference/05_washing_care_sharp.webp',
-      'assets/images/roundtee_detail/reference/06_notice_sharp.webp',
+      'assets/images/singlet_detail/fixed/07_washing.webp',
+      'assets/images/singlet_detail/fixed/08_seller_notice.webp',
+      'assets/images/singlet_detail/fixed/09_customer_center.webp',
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
