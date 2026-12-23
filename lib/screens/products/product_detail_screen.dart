@@ -8647,8 +8647,11 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   Widget? _buildManagedOnlySection(String sectionKey, bool isAdmin) {
     if (!isAdmin &&
-        const {'washing_guide', 'seller_notice', 'customer_center'}
-            .contains(sectionKey)) {
+        const {
+          'washing_guide',
+          'seller_notice',
+          'customer_center',
+        }.contains(sectionKey)) {
       final commonAsset = switch (sectionKey) {
         'washing_guide' => _fixedSingletDetailAssets[6],
         'seller_notice' => _fixedSingletDetailAssets[7],
