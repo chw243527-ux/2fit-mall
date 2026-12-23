@@ -722,7 +722,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           children: [
             ListView(
               controller: _scrollCtrl,
-              padding: EdgeInsets.only(bottom: r.h(112)),
+              padding: EdgeInsets.only(
+                bottom: 132 + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 _buildImageSlider(product),
                 _buildThumbnailBar(product),
@@ -950,25 +952,27 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           description: '앞면·뒷면 패턴을 확인해 주세요.',
           child: _buildSleevelessPatternGrid(),
         ),
-        _buildSleevelessNativeSection(
-          title: '정확한 색상 변경을 위한 색상코드 안내',
-          englishTitle: 'COLOR CHANGE GUIDE',
-          description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
-          child: _buildSleevelessColorGuide(product),
-        ),
-        _buildSleevelessNativeSection(
-          title: '사이즈 측정표',
-          englishTitle: 'SIZE CHART',
-          description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildSportswearMeasurementGuide(),
-              SizedBox(height: r.h(24)),
-              _buildSection6SizeChart(product),
-            ],
+        if (!_hasRegisteredDetailSection('s3'))
+          _buildSleevelessNativeSection(
+            title: '정확한 색상 변경을 위한 색상코드 안내',
+            englishTitle: 'COLOR CHANGE GUIDE',
+            description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
+            child: _buildSleevelessColorGuide(product),
           ),
-        ),
+        if (!_hasRegisteredDetailSection('s6'))
+          _buildSleevelessNativeSection(
+            title: '사이즈 측정표',
+            englishTitle: 'SIZE CHART',
+            description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildSportswearMeasurementGuide(),
+                SizedBox(height: r.h(24)),
+                _buildSection6SizeChart(product),
+              ],
+            ),
+          ),
         _buildSleevelessNativeSection(
           title: '제품을 오래 입기 위한 세탁 안내',
           englishTitle: 'WASHING & CARE',
@@ -982,6 +986,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           child: _buildShippingReturnNotice(product),
         ),
       ],
+    );
+  }
+
+  /// 기존 관리자 데이터의 섹션 키(s2/s3/s6)와 새 키를 함께 지원합니다.
+  /// 등록 이미지가 있는 섹션은 네이티브 위젯을 다시 그리지 않아 중복을 막습니다.
+  bool _hasRegisteredDetailSection(String sectionKey) {
+    const aliases = <String, List<String>>{
+      's2': ['s2', 'sewing_finish'],
+      's3': ['s3', 'color_guide'],
+      's6': ['s6', 'size_guide'],
+    };
+    final keys = aliases[sectionKey] ?? [sectionKey];
+    return keys.any(
+      (key) => (_sectionImages[key] ?? const <String>[]).isNotEmpty,
     );
   }
 
@@ -1014,57 +1032,60 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ],
           ),
         ),
-        _buildRoundTeeReferenceSection(
-          title: '봉제 마감',
-          child: Column(
-            children: [
-              Image.asset(
-                'assets/images/roundtee_detail/03_sewing_finish.png',
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
-              SizedBox(height: r.h(12)),
-              _buildRoundTeeReferenceText(
-                '일반 봉제',
-                '안정적인 봉제선으로 원단을 깔끔하게 봉합한 일반 봉제 마감입니다.',
-              ),
-            ],
+        if (!_hasRegisteredDetailSection('s2'))
+          _buildRoundTeeReferenceSection(
+            title: '봉제 마감',
+            child: Column(
+              children: [
+                Image.asset(
+                  'assets/images/roundtee_detail/03_sewing_finish.png',
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                ),
+                SizedBox(height: r.h(12)),
+                _buildRoundTeeReferenceText(
+                  '일반 봉제',
+                  '안정적인 봉제선으로 원단을 깔끔하게 봉합한 일반 봉제 마감입니다.',
+                ),
+              ],
+            ),
           ),
-        ),
-        _buildRoundTeeReferenceSection(
-          title: '정확한 색상 변경을 위한 색상코드 안내',
-          child: Column(
-            children: [
-              _buildRoundTeeReferenceText(
-                '색상 변경 요청 방법',
-                '변경을 원하는 부위에 색상을 표시하고, 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
-              ),
-              SizedBox(height: r.h(12)),
-              Image.asset(
-                'assets/images/roundtee_detail/04_color_black_hex.png',
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
-              SizedBox(height: r.h(10)),
-              Image.asset(
-                'assets/images/roundtee_detail/05_color_compare.png',
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
-            ],
+        if (!_hasRegisteredDetailSection('s3'))
+          _buildRoundTeeReferenceSection(
+            title: '정확한 색상 변경을 위한 색상코드 안내',
+            child: Column(
+              children: [
+                _buildRoundTeeReferenceText(
+                  '색상 변경 요청 방법',
+                  '변경을 원하는 부위에 색상을 표시하고, 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
+                ),
+                SizedBox(height: r.h(12)),
+                Image.asset(
+                  'assets/images/roundtee_detail/04_color_black_hex.png',
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                ),
+                SizedBox(height: r.h(10)),
+                Image.asset(
+                  'assets/images/roundtee_detail/05_color_compare.png',
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                ),
+              ],
+            ),
           ),
-        ),
-        _buildRoundTeeReferenceSection(
-          title: '사이즈 측정표',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildSportswearMeasurementGuide(),
-              SizedBox(height: r.h(24)),
-              _buildSection6SizeChart(product),
-            ],
+        if (!_hasRegisteredDetailSection('s6'))
+          _buildRoundTeeReferenceSection(
+            title: '사이즈 측정표',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildSportswearMeasurementGuide(),
+                SizedBox(height: r.h(24)),
+                _buildSection6SizeChart(product),
+              ],
+            ),
           ),
-        ),
         _buildRoundTeeReferenceSection(
           title: '제품을 오래 입기 위한 세탁 안내',
           child: _buildSleevelessCareGuide(),
