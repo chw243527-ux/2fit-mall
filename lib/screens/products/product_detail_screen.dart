@@ -985,35 +985,77 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  /// 라운드티 참조 시안의 전체 순서를 네이티브 위젯으로 구성합니다.
-  /// 관리자 등록 디자인 이미지는 상품별 첫 부분에만 사용하고, 나머지
-  /// 제목·설명·도식·안내문은 선명한 Flutter 텍스트/위젯으로 표시합니다.
+  /// 제공된 라운드티 참조의 구성요소를 순서대로 직접 배치한다.
+  /// 파란 기본 의류 사진은 제외하고, 상품별 디자인 이미지는 상세페이지
+  /// 자체 등록 영역에서 표시한다.
   Widget _buildRoundTeeNativeDetail(ProductModel product, bool isAdmin) {
     final r = Responsive.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildDesignImageSection(product, isAdmin),
-        _buildSleevelessNativeSection(
+        _buildRoundTeeReferenceSection(
           title: '라운드티 제작사양안내',
-          englishTitle: 'ROUND TEE SPECIFICATION',
-          description: '라운드티 패턴과 제작 사양을 확인해 주세요.',
-          child: Image.asset(
-            'assets/images/roundtee_detail/02_pattern_front_back.png',
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
+          child: Column(
+            children: [
+              Text(
+                '라운드티 패턴과 원단·봉제 마감을 확인하고\n간편주문 제작 사양을 선택해보세요.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: r.detailSp(13), height: 1.55),
+              ),
+              SizedBox(height: r.h(18)),
+              Text('라운드티 패턴', style: _referenceHeadingStyle(r)),
+              SizedBox(height: r.h(10)),
+              Image.asset(
+                'assets/images/roundtee_detail/02_pattern_front_back.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ],
           ),
         ),
-        _buildSleevelessNativeSection(
-          title: '정확한 색상 변경을 위한 색상코드 안내',
-          englishTitle: 'COLOR CHANGE GUIDE',
-          description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
-          child: _buildRoundTeeColorTextGuide(),
+        _buildRoundTeeReferenceSection(
+          title: '봉제 마감',
+          child: Column(
+            children: [
+              Image.asset(
+                'assets/images/roundtee_detail/03_sewing_finish.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+              SizedBox(height: r.h(12)),
+              _buildRoundTeeReferenceText(
+                '일반 봉제',
+                '안정적인 봉제선으로 원단을 깔끔하게 봉합한 일반 봉제 마감입니다.',
+              ),
+            ],
+          ),
         ),
-        _buildSleevelessNativeSection(
+        _buildRoundTeeReferenceSection(
+          title: '정확한 색상 변경을 위한 색상코드 안내',
+          child: Column(
+            children: [
+              _buildRoundTeeReferenceText(
+                '색상 변경 요청 방법',
+                '변경을 원하는 부위에 색상을 표시하고, 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
+              ),
+              SizedBox(height: r.h(12)),
+              Image.asset(
+                'assets/images/roundtee_detail/04_color_black_hex.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+              SizedBox(height: r.h(10)),
+              Image.asset(
+                'assets/images/roundtee_detail/05_color_compare.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ],
+          ),
+        ),
+        _buildRoundTeeReferenceSection(
           title: '사이즈 측정표',
-          englishTitle: 'SIZE CHART',
-          description: '신체 치수와 완성 제품 실측을 확인해 주세요.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1023,39 +1065,64 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ],
           ),
         ),
-        _buildSleevelessNativeSection(
+        _buildRoundTeeReferenceSection(
           title: '제품을 오래 입기 위한 세탁 안내',
-          englishTitle: 'WASHING & CARE',
-          description: '제품을 오래 입기 위한 세탁 및 관리 방법입니다.',
           child: _buildSleevelessCareGuide(),
         ),
-        _buildSleevelessNativeSection(
+        _buildRoundTeeReferenceSection(
           title: '판매처 및 이용 안내',
-          englishTitle: 'NOTICE',
-          description: '배송, 교환·반품 및 고객센터 이용 안내입니다.',
           child: _buildShippingReturnNotice(product),
         ),
       ],
     );
   }
 
-  Widget _buildRoundTeeColorTextGuide() {
+  Widget _buildRoundTeeReferenceSection({
+    required String title,
+    required Widget child,
+  }) {
+    final r = Responsive.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(r.w(20), r.h(24), r.w(20), r.h(30)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: _referenceHeadingStyle(r)),
+          SizedBox(height: r.h(14)),
+          child,
+        ],
+      ),
+    );
+  }
+
+  TextStyle _referenceHeadingStyle(Responsive r) => TextStyle(
+    color: AppColors.textPrimary,
+    fontSize: r.detailSp(20),
+    fontWeight: FontWeight.w900,
+    height: 1.25,
+  );
+
+  Widget _buildRoundTeeReferenceText(String title, String description) {
     final r = Responsive.of(context);
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(r.w(14)),
+      padding: EdgeInsets.all(r.w(12)),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF7F8),
-        border: Border.all(color: AppColors.accent.withValues(alpha: .35)),
-        borderRadius: BorderRadius.circular(8),
+        border: Border(left: BorderSide(color: AppColors.accent, width: 3)),
       ),
-      child: Text(
-        '색상 변경 요청 방법\n변경을 원하는 부위에 색상을 표시하고, HEX 색상코드를 함께 작성해 보내주세요.\n모니터와 원단에 따라 실제 색상은 달라질 수 있습니다.',
-        style: TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: r.detailSp(12),
-          height: 1.6,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: _referenceHeadingStyle(r).copyWith(fontSize: r.detailSp(14)),
+          ),
+          SizedBox(height: r.h(4)),
+          Text(
+            description,
+            style: TextStyle(fontSize: r.detailSp(12), height: 1.55),
+          ),
+        ],
       ),
     );
   }
