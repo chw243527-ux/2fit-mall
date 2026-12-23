@@ -1009,11 +1009,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   Widget _buildRoundTeeNativeDetail(ProductModel product, bool isAdmin) {
     const referenceAssets = <String>[
       'assets/images/roundtee_detail/reference/01_intro_pattern_sharp.png',
-      'assets/images/roundtee_detail/reference/02_sewing_finish.png',
-      'assets/images/roundtee_detail/reference/03_color_guide.png',
-      'assets/images/roundtee_detail/reference/04_size_guide.png',
-      'assets/images/roundtee_detail/reference/05_washing_care.png',
-      'assets/images/roundtee_detail/reference/06_notice.png',
+      'assets/images/roundtee_detail/reference/02_sewing_finish_sharp.png',
+      'assets/images/roundtee_detail/reference/03_color_guide_sharp.png',
+      'assets/images/roundtee_detail/reference/04_size_guide_sharp.png',
+      'assets/images/roundtee_detail/reference/05_washing_care_sharp.png',
+      'assets/images/roundtee_detail/reference/06_notice_sharp.png',
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
