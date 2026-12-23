@@ -1107,7 +1107,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(r.w(12)),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         border: Border(left: BorderSide(color: AppColors.accent, width: 3)),
       ),
       child: Column(
