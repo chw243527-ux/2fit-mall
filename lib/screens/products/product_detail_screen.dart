@@ -8021,6 +8021,11 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           (key) =>
               !_sectionCatalogConfigured ||
               _activeSectionKeys.contains(key) ||
+              const {
+                'washing_guide',
+                'seller_notice',
+                'customer_center',
+              }.contains(key) ||
               (_isGroupOrderGuideProduct(product) &&
                   (runflexOrder.contains(key) || key == 'singlet_hero')) ||
               (key == 'pattern_guide' && _isSeamlessProduct(product)),
@@ -8090,6 +8095,11 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           (key) =>
               !_sectionCatalogConfigured ||
               _activeSectionKeys.contains(key) ||
+              const {
+                'washing_guide',
+                'seller_notice',
+                'customer_center',
+              }.contains(key) ||
               (_isGroupOrderGuideProduct(product) && key == 'singlet_hero') ||
               (key == 'pattern_guide' && _isSeamlessProduct(product)),
         )
@@ -8636,6 +8646,24 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   }
 
   Widget? _buildManagedOnlySection(String sectionKey, bool isAdmin) {
+    if (!isAdmin &&
+        const {'washing_guide', 'seller_notice', 'customer_center'}
+            .contains(sectionKey)) {
+      final commonAsset = switch (sectionKey) {
+        'washing_guide' => _fixedSingletDetailAssets[6],
+        'seller_notice' => _fixedSingletDetailAssets[7],
+        _ => _fixedSingletDetailAssets[8],
+      };
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 1),
+        child: Image.asset(
+          commonAsset,
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
+        ),
+      );
+    }
     final storedImages = _sectionImages[sectionKey] ?? const <String>[];
     final hasExplicitImageList = _sectionImages.containsKey(sectionKey);
     final useSeamlessPatternFallback =
