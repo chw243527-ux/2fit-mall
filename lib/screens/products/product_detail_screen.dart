@@ -1008,7 +1008,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 상세페이지 자체 등록 영역에서 별도로 표시한다.
   Widget _buildRoundTeeNativeDetail(ProductModel product, bool isAdmin) {
     const referenceAssets = <String>[
-      'assets/images/roundtee_detail/reference/01_intro_pattern.png',
+      'assets/images/roundtee_detail/reference/01_intro_pattern_sharp.png',
       'assets/images/roundtee_detail/reference/02_sewing_finish.png',
       'assets/images/roundtee_detail/reference/03_color_guide.png',
       'assets/images/roundtee_detail/reference/04_size_guide.png',
