@@ -1007,27 +1007,174 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 파란 기본 의류 사진이 있는 첫 구간은 제외하고, 상품별 디자인 이미지는
   /// 상세페이지 자체 등록 영역에서 별도로 표시한다.
   Widget _buildRoundTeeNativeDetail(ProductModel product, bool isAdmin) {
-    const referenceAssets = <String>[
-      'assets/images/roundtee_detail/fixed/01_intro_pattern.png',
-      'assets/images/roundtee_detail/fixed/02_sewing_finish.png',
-      'assets/images/roundtee_detail/fixed/03_color_code_71097.png',
-      'assets/images/roundtee_detail/fixed/04_size_chart.png',
-      'assets/images/singlet_detail/fixed/07_washing.webp',
-      'assets/images/singlet_detail/fixed/08_seller_notice.webp',
-      'assets/images/singlet_detail/fixed/09_customer_center.webp',
-    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildDesignImageSection(product, isAdmin),
-        for (final asset in referenceAssets)
-          Image.asset(
-            asset,
-            width: double.infinity,
-            fit: BoxFit.fitWidth,
-            filterQuality: FilterQuality.high,
-          ),
+        Image.asset(
+          'assets/images/roundtee_detail/fixed/01_intro_pattern.png',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
+        ),
+        Image.asset(
+          'assets/images/roundtee_detail/fixed/02_sewing_finish.png',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
+        ),
+        _buildRoundTeeColorCodeGuide(),
+        Image.asset(
+          'assets/images/roundtee_detail/fixed/04_size_chart.png',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
+        ),
+        Image.asset(
+          'assets/images/singlet_detail/fixed/07_washing.webp',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
+        ),
+        Image.asset(
+          'assets/images/singlet_detail/fixed/08_seller_notice.webp',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
+        ),
+        Image.asset(
+          'assets/images/singlet_detail/fixed/09_customer_center.webp',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
+        ),
       ],
+    );
+  }
+
+  Widget _buildRoundTeeColorCodeGuide() {
+    final r = Responsive.of(context);
+    const borderColor = Color(0xff18b6d4);
+    const softBlue = Color(0xffeafcff);
+    final titleStyle = TextStyle(
+      color: AppColors.textPrimary,
+      fontSize: r.detailSp(19),
+      fontWeight: FontWeight.w900,
+      height: 1.25,
+    );
+    final bodyStyle = TextStyle(
+      color: AppColors.textSecondary,
+      fontSize: r.detailSp(12),
+      height: 1.55,
+    );
+
+    Widget outlined(Widget child) => Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(r.w(14)),
+      decoration: BoxDecoration(
+        color: const Color(0xfff9feff),
+        border: Border.all(color: borderColor, width: 1.2),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: child,
+    );
+
+    return Container(
+      color: Colors.white,
+      padding: EdgeInsets.fromLTRB(r.w(18), r.h(28), r.w(18), r.h(30)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Text(
+              'NEXTR\nCOLOR CHANGE GUIDE',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: const Color(0xff168db0),
+                fontSize: r.detailSp(10),
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2,
+                height: 1.45,
+              ),
+            ),
+          ),
+          SizedBox(height: r.h(10)),
+          Center(
+            child: RichText(
+              textAlign: TextAlign.center,
+              text: TextSpan(
+                style: titleStyle,
+                children: const [
+                  TextSpan(text: '정확한 색상 변경을 위한 '),
+                  TextSpan(
+                    text: '색상코드 안내',
+                    style: TextStyle(color: Color(0xffed4b9b)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: r.h(8)),
+          Text(
+            '원하는 색상과 코드를 함께 전달해주시면 더 정확하게 반영할 수 있습니다.',
+            textAlign: TextAlign.center,
+            style: bodyStyle,
+          ),
+          SizedBox(height: r.h(18)),
+          outlined(
+            Container(
+              color: softBlue,
+              padding: EdgeInsets.symmetric(
+                horizontal: r.w(10),
+                vertical: r.h(12),
+              ),
+              child: Column(
+                children: [
+                  Text('색상 변경 요청 방법', style: titleStyle.copyWith(fontSize: r.detailSp(15))),
+                  SizedBox(height: r.h(6)),
+                  Text(
+                    '1번 이미지처럼 변경을 원하는 부위에 색상을 표시하고, HEX 색상코드를 함께 작성해 보내주세요.\n코드가 정확할수록 원하는 색상에 가깝게 제작할 수 있습니다.',
+                    textAlign: TextAlign.center,
+                    style: bodyStyle,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: r.h(18)),
+          Text('01  색상코드를 표시해서 보내는 예시', style: titleStyle.copyWith(fontSize: r.detailSp(14))),
+          SizedBox(height: r.h(8)),
+          outlined(
+            Image.asset(
+              'assets/images/roundtee_detail/04_color_black_hex.png',
+              width: double.infinity,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
+          SizedBox(height: r.h(18)),
+          Text('02  작성한 코드로 색상이 변경되는 예시', style: titleStyle.copyWith(fontSize: r.detailSp(14))),
+          SizedBox(height: r.h(8)),
+          outlined(
+            Image.asset(
+              'assets/images/roundtee_detail/05_color_compare.png',
+              width: double.infinity,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
+          SizedBox(height: r.h(14)),
+          Container(
+            padding: EdgeInsets.all(r.w(10)),
+            color: softBlue,
+            child: Text(
+              '※ 색상코드 안내\n1번 이미지에 작성한 메인 색상과 로고 색상을 기준으로 2번 디자인이 3번 디자인처럼 변경됩니다.\n검정 티셔츠 색상코드 예시: 메인 색상 #141213 · 로고 색상 #FFFFFF',
+              textAlign: TextAlign.center,
+              style: bodyStyle.copyWith(fontSize: r.detailSp(10)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
