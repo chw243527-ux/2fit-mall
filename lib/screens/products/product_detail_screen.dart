@@ -952,6 +952,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           fit: BoxFit.fitWidth,
           filterQuality: FilterQuality.high,
         ),
+        Image.asset(
+          'assets/images/sleeveless_detail/fixed/02_sewing_fabric_original.png',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
+        ),
         if (!_hasRegisteredDetailSection('s3'))
           _buildSleevelessNativeSection(
             title: '정확한 색상 변경을 위한 색상코드 안내',
