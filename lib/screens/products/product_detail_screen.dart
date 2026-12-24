@@ -1010,7 +1010,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     const referenceAssets = <String>[
       'assets/images/roundtee_detail/fixed/01_intro_pattern.png',
       'assets/images/roundtee_detail/fixed/02_sewing_finish.png',
-      'assets/images/roundtee_detail/fixed/03_color_code.png',
+      'assets/images/roundtee_detail/fixed/03_color_code_71097.png',
       'assets/images/roundtee_detail/fixed/04_size_chart.png',
       'assets/images/singlet_detail/fixed/07_washing.webp',
       'assets/images/singlet_detail/fixed/08_seller_notice.webp',
