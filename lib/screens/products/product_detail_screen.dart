@@ -964,18 +964,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           filterQuality: FilterQuality.high,
         ),
         Image.asset(
+          'assets/images/sleeveless_detail/fixed/04_color_code_original_71168.png',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
+        ),
+        Image.asset(
           'assets/images/sleeveless_detail/fixed/04_size_chart_original_71165.png',
           width: double.infinity,
           fit: BoxFit.fitWidth,
           filterQuality: FilterQuality.high,
         ),
-        if (!_hasRegisteredDetailSection('s3'))
-          _buildSleevelessNativeSection(
-            title: '정확한 색상 변경을 위한 색상코드 안내',
-            englishTitle: 'COLOR CHANGE GUIDE',
-            description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
-            child: _buildSleevelessColorGuide(product),
-          ),
         Image.asset(
           'assets/images/singlet_detail/fixed/07_washing.webp',
           width: double.infinity,
@@ -995,20 +994,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           filterQuality: FilterQuality.high,
         ),
       ],
-    );
-  }
-
-  /// 기존 관리자 데이터의 섹션 키(s2/s3/s6)와 새 키를 함께 지원합니다.
-  /// 등록 이미지가 있는 섹션은 네이티브 위젯을 다시 그리지 않아 중복을 막습니다.
-  bool _hasRegisteredDetailSection(String sectionKey) {
-    const aliases = <String, List<String>>{
-      's2': ['s2', 'sewing_finish'],
-      's3': ['s3', 'color_guide'],
-      's6': ['s6', 'size_guide'],
-    };
-    final keys = aliases[sectionKey] ?? [sectionKey];
-    return keys.any(
-      (key) => (_sectionImages[key] ?? const <String>[]).isNotEmpty,
     );
   }
 
@@ -1067,89 +1052,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           width: double.infinity,
           fit: BoxFit.fitWidth,
           filterQuality: FilterQuality.high,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSleevelessNativeSection({
-    required String title,
-    required String englishTitle,
-    required String description,
-    required Widget child,
-  }) {
-    final r = Responsive.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(r.w(20), r.h(24), r.w(20), r.h(30)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _buildSportswearSectionHeader(
-            title,
-            englishTitle,
-            description: description,
-          ),
-          SizedBox(height: r.h(18)),
-          child,
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSleevelessColorGuide(ProductModel product) {
-    final r = Responsive.of(context);
-    final colors = product.colors.isEmpty
-        ? const ['블랙', '화이트', '네이비', '원하는 색상 상담']
-        : product.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(r.w(14)),
-          decoration: BoxDecoration(
-            color: const Color(0xFFEAF7F8),
-            border: Border.all(color: AppColors.accent.withValues(alpha: .35)),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            '색상 변경 요청 방법\n변경을 원하는 부위에 색상을 표시하고, HEX 색상코드를 함께 작성해 보내주세요.\n모니터와 원단에 따라 실제 색상은 달라질 수 있습니다.',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: r.detailSp(12),
-              height: 1.6,
-            ),
-          ),
-        ),
-        SizedBox(height: r.h(14)),
-        Wrap(
-          spacing: r.w(8),
-          runSpacing: r.h(8),
-          children: colors
-              .map(
-                (color) => Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: r.w(12),
-                    vertical: r.h(9),
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF4F8F8),
-                    border: Border.all(
-                      color: AppColors.accent.withValues(alpha: .35),
-                    ),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    color,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: r.detailSp(12),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              )
-              .toList(),
         ),
       ],
     );
