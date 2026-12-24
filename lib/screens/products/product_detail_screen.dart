@@ -1024,13 +1024,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           filterQuality: FilterQuality.high,
         ),
         Image.asset(
-          'assets/images/roundtee_detail/fixed/03_color_code.png',
+          'assets/images/roundtee_detail/fixed/03_color_code_original_71097.png',
           width: double.infinity,
           fit: BoxFit.fitWidth,
           filterQuality: FilterQuality.high,
         ),
         Image.asset(
-          'assets/images/roundtee_detail/fixed/04_size_chart.png',
+          'assets/images/roundtee_detail/fixed/04_size_chart_original_71102.png',
           width: double.infinity,
           fit: BoxFit.fitWidth,
           filterQuality: FilterQuality.high,
