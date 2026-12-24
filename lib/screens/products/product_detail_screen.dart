@@ -941,7 +941,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       return _buildRoundTeeNativeDetail(product, isAdmin);
     }
 
-    final r = Responsive.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -964,26 +963,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           fit: BoxFit.fitWidth,
           filterQuality: FilterQuality.high,
         ),
+        Image.asset(
+          'assets/images/sleeveless_detail/fixed/04_size_chart_original_71165.png',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
+        ),
         if (!_hasRegisteredDetailSection('s3'))
           _buildSleevelessNativeSection(
             title: '정확한 색상 변경을 위한 색상코드 안내',
             englishTitle: 'COLOR CHANGE GUIDE',
             description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
             child: _buildSleevelessColorGuide(product),
-          ),
-        if (!_hasRegisteredDetailSection('s6'))
-          _buildSleevelessNativeSection(
-            title: '사이즈 측정표',
-            englishTitle: 'SIZE CHART',
-            description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildSportswearMeasurementGuide(),
-                SizedBox(height: r.h(24)),
-                _buildSection6SizeChart(product),
-              ],
-            ),
           ),
         Image.asset(
           'assets/images/singlet_detail/fixed/07_washing.webp',
