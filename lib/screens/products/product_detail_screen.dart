@@ -1012,7 +1012,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       children: [
         _buildDesignImageSection(product, isAdmin),
         Image.asset(
-          'assets/images/roundtee_detail/fixed/01_intro_pattern.png',
+          'assets/images/roundtee_detail/fixed/01_round_tee_pattern_clean.png',
           width: double.infinity,
           fit: BoxFit.fitWidth,
           filterQuality: FilterQuality.high,
