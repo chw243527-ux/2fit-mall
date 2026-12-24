@@ -1036,6 +1036,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           filterQuality: FilterQuality.high,
         ),
         Image.asset(
+          'assets/images/sleeveless_detail/fixed/03_fabric_weight_quick_spec_original_71163.png',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
+        ),
+        Image.asset(
           'assets/images/roundtee_detail/fixed/03_color_code_original_71097.png',
           width: double.infinity,
           fit: BoxFit.fitWidth,
@@ -8685,6 +8691,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             SizedBox(height: r.h(10)),
             _buildSectionFabricWeights(fabricWeights),
           ],
+          if (sectionKey == 'fabric_guide')
+            Image.asset(
+              'assets/images/sleeveless_detail/fixed/03_fabric_weight_quick_spec_original_71163.png',
+              width: double.infinity,
+              fit: BoxFit.fitWidth,
+              filterQuality: FilterQuality.high,
+            ),
           if (constructionGroups.isNotEmpty) ...[
             SizedBox(height: r.h(18)),
             _buildSectionConstructionGroups(constructionGroups),
@@ -8899,6 +8912,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             SizedBox(height: r.h(9)),
             _buildSectionFabricWeights(fabricWeights),
           ],
+          if (sectionKey == 'fabric_guide')
+            Image.asset(
+              'assets/images/sleeveless_detail/fixed/03_fabric_weight_quick_spec_original_71163.png',
+              width: double.infinity,
+              fit: BoxFit.fitWidth,
+              filterQuality: FilterQuality.high,
+            ),
           if (images.isNotEmpty) ...[
             SizedBox(height: r.h(18)),
             isAdmin
