@@ -985,17 +985,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               ],
             ),
           ),
-        _buildSleevelessNativeSection(
-          title: '제품을 오래 입기 위한 세탁 안내',
-          englishTitle: 'WASHING & CARE',
-          description: '제품을 오래 입기 위한 세탁 및 관리 방법입니다.',
-          child: _buildSleevelessCareGuide(),
+        Image.asset(
+          'assets/images/singlet_detail/fixed/07_washing.webp',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
         ),
-        _buildSleevelessNativeSection(
-          title: '판매처 및 이용 안내',
-          englishTitle: 'NOTICE',
-          description: '배송, 교환·반품 및 고객센터 이용 안내입니다.',
-          child: _buildShippingReturnNotice(product),
+        Image.asset(
+          'assets/images/singlet_detail/fixed/08_seller_notice.webp',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
+        ),
+        Image.asset(
+          'assets/images/singlet_detail/fixed/09_customer_center.webp',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
         ),
       ],
     );
@@ -1155,66 +1161,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               .toList(),
         ),
       ],
-    );
-  }
-
-  Widget _buildSleevelessCareGuide() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _buildSleevelessBulletRows([
-          '세제를 풀어 놓은 물에 담가 두지 마시고 찬물 세탁을 권장합니다.',
-          '땀과 물에 젖었을 경우 즉시 세탁하십시오.',
-          '세탁 시 지퍼나 단추를 잠근 상태에서 세탁하여 주세요.',
-          '흰색 제품과 유색 제품은 반드시 구분하여 별도 세탁하십시오.',
-          '색상이 있는 옷은 단독 세탁을 권장하며 표백제 사용을 피해주세요.',
-          '탈수 후 뭉친 상태로 두지 말고 바로 건조해 주세요.',
-          '열풍 건조는 제품 수축의 원인이 될 수 있으므로 피해주세요.',
-        ]),
-      ],
-    );
-  }
-
-  Widget _buildSleevelessBulletRows(List<String> rows) {
-    final r = Responsive.of(context);
-    return Column(
-      children: rows
-          .asMap()
-          .entries
-          .map(
-            (entry) => Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(vertical: r.h(11)),
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: AppColors.border)),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    (entry.key + 1).toString().padLeft(2, '0'),
-                    style: TextStyle(
-                      color: AppColors.accent,
-                      fontSize: r.detailSp(10),
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  SizedBox(width: r.w(10)),
-                  Expanded(
-                    child: Text(
-                      entry.value,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: r.detailSp(12),
-                        height: 1.6,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          )
-          .toList(),
     );
   }
 
