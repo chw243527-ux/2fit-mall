@@ -1213,7 +1213,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: blue.copyWith(color: AppColors.textPrimary)),
+                  Text(
+                    title,
+                    style: blue.copyWith(color: AppColors.textPrimary),
+                  ),
                   SizedBox(height: r.h(3)),
                   Text(description, style: body),
                 ],
@@ -1239,13 +1242,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               final isHeader = row.key == 0;
               return Container(
                 alignment: Alignment.center,
-                padding: EdgeInsets.symmetric(vertical: r.h(9), horizontal: r.w(2)),
+                padding: EdgeInsets.symmetric(
+                  vertical: r.h(9),
+                  horizontal: r.w(2),
+                ),
                 decoration: BoxDecoration(
                   color: isHeader
                       ? const Color(0xffc8ebf5)
                       : item.key == 0
-                          ? const Color(0xfff4f7f8)
-                          : Colors.white,
+                      ? const Color(0xfff4f7f8)
+                      : Colors.white,
                   border: Border.all(color: const Color(0xffd7e0e3)),
                 ),
                 child: Text(
@@ -1316,7 +1322,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('신체 둘레 측정 안내', style: heading.copyWith(fontSize: r.detailSp(16))),
+                Text(
+                  '신체 둘레 측정 안내',
+                  style: heading.copyWith(fontSize: r.detailSp(16)),
+                ),
                 SizedBox(height: r.h(5)),
                 Text('줄자를 몸에 한 바퀴 둘러 측정해 주세요.', style: body),
                 SizedBox(height: r.h(14)),
@@ -1371,16 +1380,28 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('구매 전 확인해 주세요', style: heading.copyWith(fontSize: r.detailSp(16))),
+                Text(
+                  '구매 전 확인해 주세요',
+                  style: heading.copyWith(fontSize: r.detailSp(16)),
+                ),
                 SizedBox(height: r.h(8)),
-                Text('가슴·허리·엉덩이는 신체 둘레 기준이며, 옷을 펼쳐 잰 단면 수치가 아닙니다.', style: body),
+                Text(
+                  '가슴·허리·엉덩이는 신체 둘레 기준이며, 옷을 펼쳐 잰 단면 수치가 아닙니다.',
+                  style: body,
+                ),
                 SizedBox(height: r.h(5)),
-                Text('체형과 선호하는 핏에 따라 착용감이 달라질 수 있습니다. 실측 표기를 함께 확인해 주세요.', style: body),
+                Text(
+                  '체형과 선호하는 핏에 따라 착용감이 달라질 수 있습니다. 실측 표기를 함께 확인해 주세요.',
+                  style: body,
+                ),
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: r.h(9)),
                   child: const Divider(height: 1, color: Color(0xffdbe7ea)),
                 ),
-                Text('표에 없는 사이즈는 판매처에 문의해 주세요. 해당 사이즈 주문 시 2~3주가 소요될 수 있습니다.', style: body),
+                Text(
+                  '표에 없는 사이즈는 판매처에 문의해 주세요. 해당 사이즈 주문 시 2~3주가 소요될 수 있습니다.',
+                  style: body,
+                ),
               ],
             ),
           ),
