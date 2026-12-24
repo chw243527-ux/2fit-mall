@@ -945,12 +945,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildSleevelessNativeIntro(r, product, isAdmin),
-        _buildSleevelessNativeSection(
-          title: '슬리브리스 패턴',
-          englishTitle: 'SLEEVELESS PATTERN',
-          description: '앞면·뒷면 패턴을 확인해 주세요.',
-          child: _buildSleevelessPatternGrid(),
+        _buildDesignImageSection(product, isAdmin),
+        Image.asset(
+          'assets/images/sleeveless_detail/fixed/01_spec_pattern_original_71157.png',
+          width: double.infinity,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.high,
         ),
         if (!_hasRegisteredDetailSection('s3'))
           _buildSleevelessNativeSection(
