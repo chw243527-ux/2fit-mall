@@ -1018,7 +1018,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           filterQuality: FilterQuality.high,
         ),
         Image.asset(
-          'assets/images/roundtee_detail/fixed/02_sewing_finish_clean.png',
+          'assets/images/roundtee_detail/fixed/02_sewing_original_71142.png',
           width: double.infinity,
           fit: BoxFit.fitWidth,
           filterQuality: FilterQuality.high,
