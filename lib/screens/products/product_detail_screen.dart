@@ -6911,34 +6911,80 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   Widget _buildSectionFabricWeights(List<String> weights) {
     final r = Responsive.of(context);
-    return Wrap(
-      spacing: r.w(8),
-      runSpacing: r.h(8),
-      children: weights
-          .map(
-            (weight) => Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: r.w(13),
-                vertical: r.h(9),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: r.w(14), vertical: r.h(12)),
+          decoration: BoxDecoration(
+            color: const Color(0xffeaf8fb),
+            border: Border.all(color: AppColors.accent, width: 1.2),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.straighten_rounded,
+                color: AppColors.accent,
+                size: r.detailSp(18),
               ),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppColors.accent.withValues(alpha: 0.35),
+              SizedBox(width: r.w(8)),
+              Expanded(
+                child: RichText(
+                  text: TextSpan(
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: r.detailSp(12),
+                      height: 1.45,
+                    ),
+                    children: const [
+                      TextSpan(
+                        text: '원단 무게 기준\n',
+                        style: TextStyle(fontWeight: FontWeight.w900),
+                      ),
+                      TextSpan(
+                        text: '80g·90g은 가로 90cm × 세로 90cm 기준 한 마의 무게입니다.',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              child: Text(
-                weight,
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: r.detailSp(13),
-                  fontWeight: FontWeight.w700,
+            ],
+          ),
+        ),
+        SizedBox(height: r.h(10)),
+        Wrap(
+          spacing: r.w(8),
+          runSpacing: r.h(8),
+          children: weights
+              .map(
+                (weight) => Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: r.w(13),
+                    vertical: r.h(9),
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.accent.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Text(
+                    weight,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: r.detailSp(13),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          )
-          .toList(),
+              )
+              .toList(),
+        ),
+      ],
     );
   }
 
@@ -7018,6 +7064,30 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   ),
                 ],
                 SizedBox(height: r.h(14)),
+              ],
+              if (title == '원단 무게') ...[
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: r.w(14),
+                    vertical: r.h(12),
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xffeaf8fb),
+                    border: Border.all(color: AppColors.accent, width: 1.2),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '원단 무게 기준\n80g·90g은 가로 90cm × 세로 90cm 기준 한 마의 무게입니다.',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: r.detailSp(12),
+                      fontWeight: FontWeight.w700,
+                      height: 1.45,
+                    ),
+                  ),
+                ),
+                SizedBox(height: r.h(12)),
               ],
               ...items.asMap().entries.map((itemEntry) {
                 final item = itemEntry.value;
