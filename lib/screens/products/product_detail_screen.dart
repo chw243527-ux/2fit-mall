@@ -1024,12 +1024,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           filterQuality: FilterQuality.high,
         ),
         _buildRoundTeeColorCodeGuide(),
-        Image.asset(
-          'assets/images/roundtee_detail/fixed/04_size_chart.png',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
-        ),
+        _buildRoundTeeSizeGuide(),
         Image.asset(
           'assets/images/singlet_detail/fixed/07_washing.webp',
           width: double.infinity,
@@ -1180,6 +1175,213 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               '※ 색상코드 안내\n1번 이미지에 작성한 메인 색상과 로고 색상을 기준으로 2번 디자인이 3번 디자인처럼 변경됩니다.\n검정 티셔츠 색상코드 예시: 메인 색상 #141213 · 로고 색상 #FFFFFF',
               textAlign: TextAlign.center,
               style: bodyStyle.copyWith(fontSize: r.detailSp(10)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoundTeeSizeGuide() {
+    final r = Responsive.of(context);
+    final body = TextStyle(
+      color: AppColors.textSecondary,
+      fontSize: r.detailSp(11),
+      height: 1.5,
+    );
+    final heading = TextStyle(
+      color: AppColors.textPrimary,
+      fontSize: r.detailSp(20),
+      fontWeight: FontWeight.w900,
+      height: 1.2,
+    );
+    final blue = TextStyle(
+      color: const Color(0xff4e8392),
+      fontSize: r.detailSp(11),
+      fontWeight: FontWeight.w900,
+    );
+
+    Widget measureItem(String number, String title, String description) {
+      return SizedBox(
+        width: (MediaQuery.sizeOf(context).width - r.w(76)) / 2,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(number, style: blue),
+            SizedBox(width: r.w(8)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: blue.copyWith(color: AppColors.textPrimary)),
+                  SizedBox(height: r.h(3)),
+                  Text(description, style: body),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget table(List<List<String>> rows) {
+      return Table(
+        columnWidths: const {
+          0: FlexColumnWidth(.9),
+          1: FlexColumnWidth(1.25),
+          2: FlexColumnWidth(1.25),
+          3: FlexColumnWidth(1.35),
+          4: FlexColumnWidth(1.2),
+        },
+        children: rows.asMap().entries.map((row) {
+          return TableRow(
+            children: row.value.asMap().entries.map((item) {
+              final isHeader = row.key == 0;
+              return Container(
+                alignment: Alignment.center,
+                padding: EdgeInsets.symmetric(vertical: r.h(9), horizontal: r.w(2)),
+                decoration: BoxDecoration(
+                  color: isHeader
+                      ? const Color(0xffc8ebf5)
+                      : item.key == 0
+                          ? const Color(0xfff4f7f8)
+                          : Colors.white,
+                  border: Border.all(color: const Color(0xffd7e0e3)),
+                ),
+                child: Text(
+                  item.value,
+                  textAlign: TextAlign.center,
+                  style: isHeader
+                      ? blue.copyWith(color: const Color(0xff17323b))
+                      : TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: r.detailSp(11),
+                          fontWeight: FontWeight.w600,
+                        ),
+                ),
+              );
+            }).toList(),
+          );
+        }).toList(),
+      );
+    }
+
+    Widget sectionTitle(String number, String title, String english) {
+      return Row(
+        children: [
+          Text(number, style: blue),
+          SizedBox(width: r.w(8)),
+          Text(title, style: heading.copyWith(fontSize: r.detailSp(19))),
+          SizedBox(width: r.w(8)),
+          Text(english, style: blue.copyWith(letterSpacing: 1.2)),
+        ],
+      );
+    }
+
+    return Container(
+      color: Colors.white,
+      padding: EdgeInsets.fromLTRB(r.w(18), r.h(28), r.w(18), r.h(30)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Text(
+              'SIZE GUIDE',
+              style: TextStyle(
+                color: const Color(0xff74868d),
+                fontSize: r.detailSp(10),
+                fontWeight: FontWeight.w900,
+                letterSpacing: 3,
+              ),
+            ),
+          ),
+          SizedBox(height: r.h(8)),
+          Center(child: Text('사이즈 측정표', style: heading)),
+          SizedBox(height: r.h(8)),
+          Center(child: Text('민소매 상의 · 숏팬츠   신체치수 기준 · 단위 cm', style: blue)),
+          SizedBox(height: r.h(10)),
+          Text(
+            '아래 표는 신체 둘레와 권장 키 기준이며, 의류의 단면·총장 실측값과는 다릅니다.',
+            textAlign: TextAlign.center,
+            style: body,
+          ),
+          SizedBox(height: r.h(20)),
+          Container(
+            padding: EdgeInsets.all(r.w(14)),
+            decoration: BoxDecoration(
+              color: const Color(0xfff8fcfd),
+              border: Border.all(color: const Color(0xffdbe9ec)),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('신체 둘레 측정 안내', style: heading.copyWith(fontSize: r.detailSp(16))),
+                SizedBox(height: r.h(5)),
+                Text('줄자를 몸에 한 바퀴 둘러 측정해 주세요.', style: body),
+                SizedBox(height: r.h(14)),
+                Wrap(
+                  spacing: r.w(8),
+                  runSpacing: r.h(12),
+                  children: [
+                    measureItem('01', '가슴둘레', '가슴의 가장 넓은 부분을 수평으로 한 바퀴 측정'),
+                    measureItem('02', '허리둘레', '허리의 가장 잘록한 부분을 편안하게 한 바퀴 측정'),
+                    measureItem('03', '엉덩이둘레', '엉덩이의 가장 넓은 부분을 수평으로 한 바퀴 측정'),
+                    measureItem('04', '키', '신발을 벗고 똑바로 서서 머리끝부터 발바닥까지 측정'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: r.h(24)),
+          sectionTitle('01', '성인 사이즈', 'ADULT'),
+          SizedBox(height: r.h(8)),
+          table([
+            ['사이즈', '가슴둘레', '허리둘레', '엉덩이둘레', '권장 키'],
+            ['S', '84–88', '64–68', '88–92', '160–165'],
+            ['M', '88–92', '68–72', '92–96', '165–170'],
+            ['L', '92–96', '72–76', '96–100', '170–175'],
+            ['XL', '96–100', '76–80', '100–104', '175–180'],
+            ['XXL', '100–104', '80–84', '104–108', '180–185'],
+            ['XXXL', '104–108', '84–88', '108–112', '185+'],
+          ]),
+          SizedBox(height: r.h(6)),
+          Text('※ 185+는 키 185cm 이상을 의미합니다.', style: body),
+          SizedBox(height: r.h(22)),
+          sectionTitle('02', '주니어 사이즈', 'JUNIOR'),
+          SizedBox(height: r.h(8)),
+          table([
+            ['사이즈', '가슴둘레', '허리둘레', '엉덩이둘레', '권장 키'],
+            ['XXS', '68–72', '52–56', '72–76', '120–130'],
+            ['XS', '72–76', '56–60', '76–80', '130–140'],
+            ['S', '76–80', '60–64', '80–84', '140–150'],
+            ['M', '80–84', '64–68', '84–88', '150–155'],
+            ['L', '84–88', '68–72', '88–92', '155–165'],
+          ]),
+          SizedBox(height: r.h(6)),
+          Text('※ 성인과 주니어는 같은 사이즈여도 적용되는 신체치수가 다릅니다.', style: body),
+          SizedBox(height: r.h(20)),
+          Container(
+            padding: EdgeInsets.all(r.w(14)),
+            decoration: BoxDecoration(
+              color: const Color(0xfff5fbfd),
+              border: Border.all(color: const Color(0xffcfe3e8)),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('구매 전 확인해 주세요', style: heading.copyWith(fontSize: r.detailSp(16))),
+                SizedBox(height: r.h(8)),
+                Text('가슴·허리·엉덩이는 신체 둘레 기준이며, 옷을 펼쳐 잰 단면 수치가 아닙니다.', style: body),
+                SizedBox(height: r.h(5)),
+                Text('체형과 선호하는 핏에 따라 착용감이 달라질 수 있습니다. 실측 표기를 함께 확인해 주세요.', style: body),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: r.h(9)),
+                  child: const Divider(height: 1, color: Color(0xffdbe7ea)),
+                ),
+                Text('표에 없는 사이즈는 판매처에 문의해 주세요. 해당 사이즈 주문 시 2~3주가 소요될 수 있습니다.', style: body),
+              ],
             ),
           ),
         ],
