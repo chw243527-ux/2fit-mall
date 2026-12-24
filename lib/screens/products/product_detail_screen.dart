@@ -1130,7 +1130,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               ),
               child: Column(
                 children: [
-                  Text('색상 변경 요청 방법', style: titleStyle.copyWith(fontSize: r.detailSp(15))),
+                  Text(
+                    '색상 변경 요청 방법',
+                    style: titleStyle.copyWith(fontSize: r.detailSp(15)),
+                  ),
                   SizedBox(height: r.h(6)),
                   Text(
                     '1번 이미지처럼 변경을 원하는 부위에 색상을 표시하고, HEX 색상코드를 함께 작성해 보내주세요.\n코드가 정확할수록 원하는 색상에 가깝게 제작할 수 있습니다.',
@@ -1142,7 +1145,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           ),
           SizedBox(height: r.h(18)),
-          Text('01  색상코드를 표시해서 보내는 예시', style: titleStyle.copyWith(fontSize: r.detailSp(14))),
+          Text(
+            '01  색상코드를 표시해서 보내는 예시',
+            style: titleStyle.copyWith(fontSize: r.detailSp(14)),
+          ),
           SizedBox(height: r.h(8)),
           outlined(
             Image.asset(
@@ -1153,7 +1159,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           ),
           SizedBox(height: r.h(18)),
-          Text('02  작성한 코드로 색상이 변경되는 예시', style: titleStyle.copyWith(fontSize: r.detailSp(14))),
+          Text(
+            '02  작성한 코드로 색상이 변경되는 예시',
+            style: titleStyle.copyWith(fontSize: r.detailSp(14)),
+          ),
           SizedBox(height: r.h(8)),
           outlined(
             Image.asset(
