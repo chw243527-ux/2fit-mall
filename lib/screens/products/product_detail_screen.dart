@@ -1057,56 +1057,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  Widget _buildSleevelessNativeIntro(
-    Responsive r,
-    ProductModel product,
-    bool isAdmin,
-  ) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(r.w(20), r.h(22), r.w(20), r.h(20)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildDesignImageSection(product, isAdmin),
-          if ((_sectionImages['design'] ?? const <String>[]).isNotEmpty) ...[
-            SizedBox(height: r.h(18)),
-          ],
-          Text(
-            'FABRIC & CONSTRUCTION · 05',
-            style: TextStyle(
-              color: AppColors.accent,
-              fontSize: r.detailSp(10),
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.7,
-            ),
-          ),
-          SizedBox(height: r.h(8)),
-          Text(
-            '슬리브리스 제작사양안내',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: r.detailSp(25),
-              fontWeight: FontWeight.w900,
-              height: 1.15,
-              letterSpacing: -1,
-            ),
-          ),
-          SizedBox(height: r.h(10)),
-          Text(
-            '슬리브리스 패턴과 원단·봉제 마감을 확인하고\n간편주문 제작 사양을 선택해보세요.',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: r.detailSp(13),
-              height: 1.65,
-            ),
-          ),
-          SizedBox(height: r.h(18)),
-          const Divider(height: 1, color: AppColors.border),
-        ],
-      ),
-    );
-  }
-
   Widget _buildSleevelessNativeSection({
     required String title,
     required String englishTitle,
@@ -1128,15 +1078,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           child,
         ],
       ),
-    );
-  }
-
-  Widget _buildSleevelessPatternGrid() {
-    return Image.asset(
-      'assets/images/sleeveless_pattern_front_back.png',
-      width: double.infinity,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.high,
     );
   }
 
