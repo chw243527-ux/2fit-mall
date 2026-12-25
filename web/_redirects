@@ -1,4 +1,72 @@
-/flutter_service_worker.js /404.html 404
-/AssetManifest.json /404.html 404
-/AssetManifest.bin.json /404.html 404
-/* /index.html 200
+# Cloudflare Pages 라우팅 규칙
+#
+# 주의: Pages는 _redirects에서 404 상태 코드를 지원하지 않고,
+# '/* /index.html 200' 규칙은 무한 루프로 판단해 무시합니다.
+# 또 최상위 404.html이 있으면 Pages의 자동 SPA fallback이 꺼지므로,
+# 앱 라우트마다 루트(/)로 프록시(200)해 직접 주소·새로고침이 동작하게 합니다.
+# 앱은 브라우저 주소의 경로를 읽어 해당 화면을 엽니다. (lib/main.dart)
+# 규칙에 없는 주소는 기존처럼 404.html이 404로 응답합니다.
+
+# 사이트맵에 있던 옛 영문 카테고리 주소 -> 실제 카테고리명 주소
+/category/top /category/%EC%83%81%EC%9D%98 301
+/category/bottom /category/%ED%95%98%EC%9D%98 301
+/category/set /category/%EC%84%B8%ED%8A%B8 301
+
+# 카테고리·상품 상세 직접 주소
+/category / 200
+/category/* / 200
+/product / 200
+/product/* / 200
+/payment/* / 200
+
+# 앱 직접 라우트
+/home / 200
+/home/ / 200
+/products / 200
+/products/ / 200
+/login / 200
+/login/ / 200
+/cart / 200
+/cart/ / 200
+/checkout / 200
+/checkout/ / 200
+/group-order / 200
+/group-order/ / 200
+/group-guide / 200
+/group-guide/ / 200
+/group-form / 200
+/group-form/ / 200
+/bulk-order / 200
+/bulk-order/ / 200
+/group-only / 200
+/group-only/ / 200
+/group-custom-order / 200
+/group-custom-order/ / 200
+/group-order-form / 200
+/group-order-form/ / 200
+/order-guide / 200
+/order-guide/ / 200
+/custom-guide / 200
+/custom-guide/ / 200
+/our-designs / 200
+/our-designs/ / 200
+/chat / 200
+/chat/ / 200
+/privacy-policy / 200
+/privacy-policy/ / 200
+/terms-of-service / 200
+/terms-of-service/ / 200
+/refund-policy / 200
+/refund-policy/ / 200
+/cart-tab / 200
+/cart-tab/ / 200
+/mypage / 200
+/mypage/ / 200
+/signup / 200
+/signup/ / 200
+/size-profile / 200
+/size-profile/ / 200
+/notifications / 200
+/notifications/ / 200
+/admin / 200
+/admin/ / 200

@@ -216,6 +216,17 @@ class _WebInitialRoute {
 /// MaterialApp에 `home`이 지정되어 있으면 Flutter가 브라우저의 최초 path를
 /// 자동으로 onGenerateRoute에 전달하지 않을 수 있으므로, 초기화 완료 후
 /// _AppInit에서 이 값을 pushNamed합니다.
+/// URL 경로 조각의 퍼센트 인코딩을 풉니다. (예: %EC%83%81%EC%9D%98 -> 상의)
+/// Uri.base.path는 인코딩된 형태라, 풀지 않으면 한글 카테고리명이
+/// 카테고리 목록과 일치하지 않아 직접 주소가 NotFound로 떨어집니다.
+String _decodeSegment(String segment) {
+  try {
+    return Uri.decodeComponent(segment);
+  } catch (_) {
+    return segment;
+  }
+}
+
 _WebInitialRoute? _readWebInitialRoute() {
   if (!kIsWeb) return null;
 
@@ -243,13 +254,19 @@ _WebInitialRoute? _readWebInitialRoute() {
       return _WebInitialRoute('/product', {'id': query['id']!});
     }
     if (segments.length == 2 && segments.first == 'product') {
-      return _WebInitialRoute('/product', {'id': segments.last});
+      return _WebInitialRoute(
+        '/product',
+        {'id': _decodeSegment(segments.last)},
+      );
     }
     if (path == '/category' && query['name']?.isNotEmpty == true) {
       return _WebInitialRoute('/category', {'name': query['name']!});
     }
     if (segments.length == 2 && segments.first == 'category') {
-      return _WebInitialRoute('/category', {'name': segments.last});
+      return _WebInitialRoute(
+        '/category',
+        {'name': _decodeSegment(segments.last)},
+      );
     }
     if (path.startsWith('/payment/group/')) {
       // 결제 링크 라우트는 onGenerateRoute가 path/query 전체를 해석합니다.
@@ -268,6 +285,7 @@ _WebInitialRoute? _readWebInitialRoute() {
       '/bulk-order',
       '/group-only',
       '/group-custom-order',
+      '/group-order-form',
       '/order-guide',
       '/custom-guide',
       '/our-designs',
@@ -908,3 +926,4 @@ class _WebBackButtonHandlerState extends State<_WebBackButtonHandler> {
     return widget.child;
   }
 }
+
