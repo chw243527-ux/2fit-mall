@@ -254,19 +254,17 @@ _WebInitialRoute? _readWebInitialRoute() {
       return _WebInitialRoute('/product', {'id': query['id']!});
     }
     if (segments.length == 2 && segments.first == 'product') {
-      return _WebInitialRoute(
-        '/product',
-        {'id': _decodeSegment(segments.last)},
-      );
+      return _WebInitialRoute('/product', {
+        'id': _decodeSegment(segments.last),
+      });
     }
     if (path == '/category' && query['name']?.isNotEmpty == true) {
       return _WebInitialRoute('/category', {'name': query['name']!});
     }
     if (segments.length == 2 && segments.first == 'category') {
-      return _WebInitialRoute(
-        '/category',
-        {'name': _decodeSegment(segments.last)},
-      );
+      return _WebInitialRoute('/category', {
+        'name': _decodeSegment(segments.last),
+      });
     }
     if (path.startsWith('/payment/group/')) {
       // 결제 링크 라우트는 onGenerateRoute가 path/query 전체를 해석합니다.
@@ -926,4 +924,3 @@ class _WebBackButtonHandlerState extends State<_WebBackButtonHandler> {
     return widget.child;
   }
 }
-
