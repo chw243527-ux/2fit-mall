@@ -1,5 +1,5 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -89,7 +89,7 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
   }
 
   String _hex(Color color) {
-    final value = color.value.toRadixString(16).substring(2).toUpperCase();
+    final value = color.toARGB32().toRadixString(16).substring(2).toUpperCase();
     return '#$value';
   }
 
