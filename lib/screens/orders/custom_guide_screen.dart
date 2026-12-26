@@ -31,27 +31,27 @@ class CustomGuideScreen extends StatelessWidget {
               _hero(context),
               const SizedBox(height: 24),
               if (!showDesignGallery) ...[
-                _sectionTitle('단체주문하기', '상품을 선택하고 카테고리별 주문서를 작성하는 방법'),
+                _sectionTitle('단체주문하기', '상품을 선택하고 내 디자인을 미리 확인한 뒤 상담하는 방법'),
                 const SizedBox(height: 12),
                 _step(
                   1,
                   '단체주문 상품 선택',
-                  '등록된 단체주문 상품을 선택합니다. 단체 주문은 최소 5장부터 가능합니다. 싱글렛·라운드티는 판매자 상담 후 결제하고, 그 외 카테고리는 쇼핑몰에서 주문서 작성 후 바로 결제합니다.',
+                  '등록된 단체주문 상품을 선택합니다. 단체 주문은 최소 5장부터 가능합니다. 싱글렛·타이즈·라운드티·슬리브리스·나시는 상품 상세에서 구매자 디자인 스튜디오를 엽니다.',
                 ),
                 _step(
                   2,
                   '단체주문서 작성',
-                  '등록 상품은 상품을 선택한 뒤, 등록되지 않은 상품은 사이드바의 단체주문하기에서 작성합니다. 최소 5장 이상 수량을 선택한 후 팀명, 담당자 이름·연락처, 상품별 수량, 색상·색상코드, 사이즈별 수량, 성별, 사이즈표 외 사이즈, 키·몸무게, 로고·디자인 요구사항, 배송지와 기타 요청사항을 입력합니다.',
+                  '상품 상세에서 앞면·뒷면 디자인 파일(PNG/JPG/JPEG/WEBP)을 첨부하고, 의류 색상·HEX 색상코드·팀명·문구를 미리 확인합니다. 기본 사이즈가 없으면 키·몸무게와 줄이고 싶은 기장을 함께 준비합니다.',
                 ),
                 _step(
                   3,
                   '카테고리별 주문 진행',
-                  '싱글렛·라운드티는 주문서 작성 후 파일을 다운로드해 카카오채널로 전달합니다. 그 외 카테고리는 쇼핑몰에서 주문서를 작성한 뒤 바로 결제합니다.',
+                  '미리보기 화면에서 디자인 파일을 공유하거나 상담 문구를 복사해 카카오채널로 전달합니다. 수량·옵션은 상담 후 최종 제작 내용을 확인합니다.',
                 ),
                 _step(
                   4,
                   '싱글렛·라운드티 주문서 전달',
-                  '주문서를 주문날짜와 팀명 기준의 파일명으로 저장한 후, 필요한 로고·디자인 파일과 함께 카카오채널로 전송합니다. 판매자가 주문 내용과 금액을 확인합니다.',
+                  '카카오채널 상담 시 앞면·뒷면 참고자료, 그림, 원하는 HEX 색상코드, 팀명·문구, 구성원별 사이즈·수량을 함께 전송합니다.',
                 ),
                 _step(
                   5,
@@ -194,12 +194,12 @@ class CustomGuideScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            '등록된 디자인으로 주문하고 싶다면',
+            '등록된 디자인 또는 내 파일로 미리보고 싶다면',
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 7),
           const Text(
-            '등록 상품을 선택해도 일반 단체주문과 동일한 카테고리별 주문서를 작성합니다. 싱글렛·라운드티는 파일을 다운로드하고, 그 외 상품은 쇼핑몰에서 바로 결제합니다.',
+            '단체주문 상품 상세에서 등록 디자인을 확인하거나 구매자가 직접 앞면·뒷면 디자인 파일을 첨부해 미리볼 수 있습니다. 상담 후 최종 제작 내용을 확인하고 결제합니다.',
             style: TextStyle(
               fontSize: 12,
               height: 1.55,
@@ -215,7 +215,7 @@ class CustomGuideScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (_) => const GroupOrderOnlyScreen()),
               ),
               icon: const Icon(Icons.checkroom_rounded, size: 17),
-              label: const Text('등록 디자인 단체주문 상품 보기'),
+              label: const Text('단체주문 상품에서 디자인 미리보기'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 side: const BorderSide(color: AppColors.primary),

@@ -3,7 +3,6 @@ import '../../widgets/net_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:convert';
-import 'dart:math';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -29,6 +28,7 @@ import '../../utils/web_refresh_state.dart'
 import '../main_screen.dart';
 import '../chat/chat_screen.dart';
 import '../orders/group_custom_order_screen.dart';
+import '../orders/buyer_design_studio_screen.dart';
 import '../../utils/responsive.dart';
 import '../not_found_screen.dart';
 
@@ -235,9 +235,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         label.contains('singletset');
   }
 
-  /// 단체주문 시 판매자 문의로 처리하는 상품군입니다.
-  /// 싱글렛과 라운드티만 이 흐름을 사용하고, 나머지는 쇼핑몰 내부
-  /// 주문서와 결제로 진행합니다.
+  /// 구매자 디자인 첨부·상담으로 처리하는 단체주문 상품군입니다.
   bool _usesSellerInquiryForGroupOrder(ProductModel product) {
     final label =
         '${product.name} ${product.category} '
@@ -250,10 +248,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         label.contains('roundtee') ||
         label.contains('roundt-shirt') ||
         label.contains('roundtshirt');
+    final isTights = label.contains('타이즈') || label.contains('tights');
+    final isSleeveless =
+        label.contains('슬리브리스') || label.contains('sleeveless');
+    final isNashi = label.contains('나시') || label.contains('tanktop');
+    final isWindbreaker =
+        label.contains('바람막이') || label.contains('windbreaker');
     return (product.isGroupOnly ||
             product.isGroup ||
             widget.groupOrderContext) &&
-        (isSinglet || isRoundTee);
+        (isSinglet ||
+            isTights ||
+            isRoundTee ||
+            isSleeveless ||
+            isNashi ||
+            isWindbreaker);
   }
 
   /// 기존 에디토리얼 본문을 유지할 상품군입니다.
@@ -2702,12 +2711,17 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   /// 상품 상세에서 쇼핑몰 내부 단체주문서를 엽니다.
   Future<void> _openGroupOrderForm(ProductModel product) async {
-    final quantity = await _selectGroupOrderQuantity();
-    if (quantity == null || !mounted) return;
     if (_usesSellerInquiryForGroupOrder(product)) {
-      await _openKakaoChannelInquiry(product, quantity: quantity);
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => BuyerDesignStudioScreen(product: product),
+        ),
+      );
       return;
     }
+    final quantity = await _selectGroupOrderQuantity();
+    if (quantity == null || !mounted) return;
     if (!context.read<UserProvider>().isLoggedIn) {
       await Navigator.pushNamed(context, '/login');
       if (!mounted || !context.read<UserProvider>().isLoggedIn) return;
@@ -2823,66 +2837,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     );
     controller.dispose();
     return result;
-  }
-
-  /// 싱글렛·라운드티 단체주문은 쇼핑몰 내부 주문서 대신 카카오채널에서
-  /// 수량·디자인·제작 가능 여부를 상담합니다.
-  String _createGroupInquiryOrderNumber() {
-    final now = DateTime.now();
-    final date =
-        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
-    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    final random = Random.secure();
-    final suffix = List.generate(
-      6,
-      (_) => alphabet[random.nextInt(alphabet.length)],
-    ).join();
-    return 'GO-$date-$suffix';
-  }
-
-  Future<void> _openKakaoChannelInquiry(
-    ProductModel product, {
-    required int quantity,
-  }) async {
-    const channelUrl = 'https://pf.kakao.com/_MQxjXX/chat';
-    final orderNumber = _createGroupInquiryOrderNumber();
-    final message = [
-      'NEXTR 단체주문 문의',
-      '상품명: ${product.name}',
-      '주문번호: $orderNumber',
-      '주문 수량: $quantity장',
-      '',
-      '주문 수량, 팀명, 로고 파일, 디자인 참고이미지 앞면·뒷면을 함께 보내 주세요.',
-      '원하는 색상이 있으면 참고이미지에 HEX 색상코드(#RRGGBB)를 표시해 주세요.',
-      '참고이미지와 색상·디자인은 저작권 보호를 위해 완전히 동일하게 제작할 수 없습니다.',
-    ].join('\n');
-
-    await Clipboard.setData(ClipboardData(text: message));
-    final uri = Uri.parse(channelUrl);
-    final opened =
-        await canLaunchUrl(uri) &&
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (opened) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.loc.t('카카오채널연결완료', '카카오채널이 열렸습니다. 상담 안내문구가 복사되었습니다.'),
-            ),
-          ),
-        );
-      }
-      return;
-    }
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.loc.t('카카오채널연결실패복사완료', '카카오채널을 열 수 없어 안내문구를 복사했습니다.'),
-          ),
-        ),
-      );
-    }
   }
 
   // ══ 라이트박스 ══
@@ -5806,7 +5760,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     SizedBox(height: r.h(4)),
                     Text(
                       _usesSellerInquiryForGroupOrder(product)
-                          ? context.loc.t('판매자에게문의하기', '판매자에게 문의하기')
+                          ? context.loc.t('내디자인미리보기', '내 디자인 미리보기')
                           : context.loc.t('단체주문하기', '단체주문하기'),
                       style: TextStyle(
                         color: Colors.white,
@@ -5816,7 +5770,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     ),
                     Text(
                       _usesSellerInquiryForGroupOrder(product)
-                          ? context.loc.t('카카오채널수량디자인상담', '카카오채널에서 수량·디자인 상담')
+                          ? context.loc.t('앞뒤면첨부후상담', '앞·뒷면 첨부 후 카카오채널 상담')
                           : context.loc.t('주문서작성후쇼핑몰결제', '주문서 작성 후 쇼핑몰에서 결제'),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.7),
