@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXTR 고객 안내 문구 미리보기</title>
+  <style>
+    :root { --ink:#17232a; --muted:#6c7b82; --line:#dce8e8; --soft:#f5f8f8; --teal:#397f8d; --navy:#122b3b; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#eef2f3; color:var(--ink); font-family:Arial,"Noto Sans KR",sans-serif; }
+    .page { max-width:1120px; margin:0 auto; padding:28px 18px 56px; }
+    .heading { margin-bottom:22px; }
+    .eyebrow { color:var(--teal); font-size:12px; font-weight:800; letter-spacing:.12em; }
+    h1 { margin:8px 0 6px; font-size:28px; letter-spacing:-.04em; }
+    .heading p { margin:0; color:var(--muted); font-size:14px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+    .section { background:white; border:1px solid #e1e7e8; border-radius:16px; overflow:hidden; box-shadow:0 8px 24px #1c34400c; }
+    .label { padding:13px 16px; background:#fafcfc; border-bottom:1px solid #edf1f1; color:var(--teal); font-size:12px; font-weight:800; }
+    .content { padding:20px; }
+    .popup { max-width:380px; margin:auto; border-radius:18px; overflow:hidden; box-shadow:0 14px 34px #0f293833; }
+    .popup-top { background:var(--navy); color:white; padding:24px 22px 20px; }
+    .popup-top small { color:#b8d0d6; font-weight:700; }
+    .popup-top h2 { margin:12px 0 8px; font-size:22px; letter-spacing:-.05em; }
+    .popup-top p { margin:0; color:#e5f0f1; font-size:13px; line-height:1.65; }
+    .popup-body { padding:18px 22px 20px; background:white; }
+    .popup-body p { margin:0 0 14px; font-size:14px; line-height:1.6; }
+    button { border:0; border-radius:8px; padding:12px 15px; font-weight:800; cursor:default; }
+    .primary { background:var(--teal); color:white; width:100%; }
+    .subtle { background:#edf4f4; color:var(--teal); }
+    .banner { border:1px solid #cfe0e1; background:linear-gradient(110deg,#f2f8f8,#fbfdfd); border-radius:12px; padding:18px 20px; }
+    .banner strong { display:block; color:var(--navy); font-size:17px; letter-spacing:-.04em; }
+    .banner span { display:block; margin-top:7px; color:var(--muted); font-size:13px; }
+    .list { margin-top:16px; border:1px solid #e8eeee; border-radius:10px; padding:15px; }
+    .list .notice { color:var(--teal); font-size:13px; line-height:1.55; font-weight:700; }
+    .product { margin-top:16px; border:1px solid #e5ebec; border-radius:12px; padding:16px; }
+    .product-title { font-weight:800; font-size:16px; }
+    .product-caption { margin-top:5px; color:var(--muted); font-size:12px; }
+    .price-box { margin-top:14px; background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:14px; }
+    .price-box h3 { margin:0; color:var(--teal); font-size:15px; }
+    .price-box p { margin:4px 0 10px; color:var(--muted); font-size:11px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    td { padding:7px 0; border-top:1px solid #e2ecec; }
+    td:last-child { text-align:right; font-weight:900; }
+    .faq { margin-top:18px; background:var(--navy); color:white; border-radius:14px; padding:18px 20px; }
+    .faq h3 { margin:0 0 10px; font-size:16px; }
+    .faq p { margin:7px 0; color:#dcecee; font-size:12px; line-height:1.6; }
+    .faq b { color:white; }
+    @media (max-width:760px) { .grid { grid-template-columns:1fr; } h1 { font-size:24px; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="heading">
+      <div class="eyebrow">NEXTR CUSTOMER NOTICE PREVIEW</div>
+      <h1>상품 가격 안내 문구 미리보기</h1>
+      <p>운영 반영 전 확인용 화면입니다. 이 파일은 실제 쇼핑몰에 배포되지 않습니다.</p>
+    </header>
+
+    <div class="grid">
+      <section class="section">
+        <div class="label">홈 화면 팝업</div>
+        <div class="content">
+          <div class="popup">
+            <div class="popup-top">
+              <small>NEXTR PRICE GUIDE</small>
+              <h2>상품 가격 안내가<br>변경되었습니다</h2>
+              <p>상품별 가격은 상세페이지에서 확인해 주세요.</p>
+            </div>
+            <div class="popup-body">
+              <p>상품별 가격은 상세페이지에서 확인해 주세요.<br>5장 이상, 10장 이상, 20장 이상 주문 시 수량별 가격이 적용됩니다.</p>
+              <button class="primary">상품 보러가기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="label">홈 화면 배너</div>
+        <div class="content">
+          <div class="banner">
+            <strong>상품별 가격은 상세페이지에서 확인해 주세요</strong>
+            <span>상품별 가격은 상세페이지에서 확인해 주세요. 5장 이상, 10장 이상, 20장 이상 주문 시 수량별 가격 적용</span>
+            <button class="subtle" style="margin-top:14px">상품 보러가기</button>
+          </div>
+          <div class="faq">
+            <h3>단체 주문 가격 안내</h3>
+            <p><b>싱글렛·나시</b> 5장 이상, 10장 이상, 20장 이상 주문 시 수량별 가격 적용</p>
+            <p><b>라운드티</b> 5장 이상, 10장 이상, 20장 이상 주문 시 수량별 가격 적용</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="label">상품 목록 상단</div>
+        <div class="content">
+          <div class="list">
+            <div class="notice">상품별 가격은 상세페이지에서 확인해 주세요.</div>
+            <div style="margin-top:5px;color:#6c7b82;font-size:12px;line-height:1.55">상품별 가격은 상세페이지에서 확인해 주세요. 싱글렛·나시와 라운드티는 수량별 가격을 확인하실 수 있습니다.</div>
+          </div>
+          <div class="product">
+            <div class="product-title">NEXTR 싱글렛</div>
+            <div class="product-caption">상세페이지에서 수량별 가격과 상품 정보를 확인해 주세요.</div>
+            <button class="primary" style="margin-top:14px">상세페이지 보기</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="label">상품 상세페이지</div>
+        <div class="content">
+          <div class="product">
+            <div class="product-title">NEXTR 싱글렛</div>
+            <div class="product-caption">수량별 단체 가격</div>
+            <div class="price-box">
+              <h3>싱글렛 / 나시(슬리브리스)</h3>
+              <p>5장 이상, 10장 이상, 20장 이상 주문 시 수량별 가격 적용</p>
+              <table>
+                <tr><td>5장 이상</td><td>42,000원</td></tr>
+                <tr><td>10장 이상</td><td>40,000원</td></tr>
+                <tr><td>20장 이상</td><td>38,000원</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="product">
+            <div class="product-title">NEXTR 라운드티</div>
+            <div class="price-box">
+              <h3>라운드티</h3>
+              <p>5장 이상, 10장 이상, 20장 이상 주문 시 수량별 가격 적용</p>
+              <table>
+                <tr><td>5장</td><td>27,000원</td></tr>
+                <tr><td>10장</td><td>25,000원</td></tr>
+                <tr><td>20장</td><td>22,000원</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
