@@ -18,6 +18,7 @@ import '../products/product_detail_screen.dart';
 import '../products/category_detail_screen.dart';
 import '../orders/group_order_only_screen.dart';
 import '../orders/order_guide_screen.dart';
+import '../orders/custom_guide_screen.dart';
 import '../admin/admin_screen.dart';
 import '../../services/analytics_service.dart';
 import '../../services/recent_product_service.dart';
@@ -5229,7 +5230,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (action == 2) {
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => const ProductListScreen(initialCategory: '단체주문'),
+          builder: (_) => const CustomGuideScreen(),
         ),
       );
       return;
@@ -5237,7 +5238,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (action == 4) {
       Navigator.of(
         context,
-      ).push(MaterialPageRoute(builder: (_) => const OrderGuideScreen()));
+      ).push(MaterialPageRoute(builder: (_) => const CustomGuideScreen()));
       return;
     }
     if (action == 5 || action == 7) {

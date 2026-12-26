@@ -687,29 +687,34 @@ class _OrderGuideScreenState extends State<OrderGuideScreen> {
         'desc': context.loc.t('원하는_상품과_카테고리_선택', '원하는 상품과 카테고리 선택'),
       },
       {
-        'icon': Icons.tune_rounded,
-        'title': context.loc.t('옵션_선택', '옵션 선택'),
-        'desc': context.loc.t('사이즈_컬러_커스텀_옵션_선택', '사이즈, 컬러, 커스텀 옵션 선택'),
+        'icon': Icons.chat_rounded,
+        'title': context.loc.t('상담_진행', '카카오채널·전화 상담'),
+        'desc': context.loc.t('카카오채널_전화_상담', '수량, 팀 정보, 제작 가능 여부 상담'),
       },
       {
         'icon': Icons.assignment_rounded,
-        'title': context.loc.t('주문서_작성', '주문서 작성'),
-        'desc': context.loc.t('주문자_정보_및_배송지_입력', '주문자 정보 및 배송지 입력'),
+        'title': context.loc.t('구성원_정보_전달', '팀·구성원 정보 전달'),
+        'desc': context.loc.t('구성원_사이즈_수량_카카오전달', '구성원별 사이즈·수량을 카카오채널로 전달'),
+      },
+      {
+        'icon': Icons.design_services_rounded,
+        'title': context.loc.t('제작_내용_확인', '최종 제작 내용 확인'),
+        'desc': context.loc.t('디자인_사이즈_최종확인', '디자인·사이즈·기장·색상 최종 확인'),
       },
       {
         'icon': Icons.payment_rounded,
-        'title': context.loc.t('결제', '결제'),
-        'desc': context.loc.t('다양한_결제_수단_지원', '다양한 결제 수단 지원'),
+        'title': context.loc.t('결제', '최종 확인 후 결제'),
+        'desc': context.loc.t('최종_확인_후_결제', '제작 내용 확정 후 결제 진행'),
       },
       {
-        'icon': Icons.local_shipping_rounded,
-        'title': context.loc.t('제작_배송', '제작 & 배송'),
-        'desc': context.loc.t('커스텀_14_21일_소요', '커스텀 14~21일 소요'),
+        'icon': Icons.factory_rounded,
+        'title': context.loc.t('제작_검수', '제작·검수'),
+        'desc': context.loc.t('커스텀_14_21일_소요', '커스텀 제작 및 출고 전 검수'),
       },
       {
         'icon': Icons.check_circle_rounded,
-        'title': context.loc.t('수령', '수령'),
-        'desc': context.loc.t('배송_완료_후_검수', '배송 완료 후 검수'),
+        'title': context.loc.t('배송_수령', '배송·수령 확인'),
+        'desc': context.loc.t('배송_완료_후_검수', '상품 수령 후 수량·사이즈·디자인 확인'),
       },
     ];
 

@@ -30,6 +30,7 @@ import 'screens/orders/group_order_only_screen.dart';
 import 'screens/orders/order_guide_screen.dart';
 import 'screens/orders/custom_guide_screen.dart';
 import 'screens/orders/group_custom_order_screen.dart';
+import 'screens/orders/buyer_design_studio_screen.dart';
 import 'models/models.dart';
 import 'screens/auth/login_screen.dart';
 import 'services/category_service.dart';
@@ -268,6 +269,7 @@ _WebInitialRoute? _readWebInitialRoute() {
       '/bulk-order',
       '/group-only',
       '/group-custom-order',
+      '/buyer-design-studio',
       '/order-guide',
       '/custom-guide',
       '/our-designs',
@@ -520,6 +522,18 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
               if (product is ProductModel) {
                 return MaterialPageRoute(
                   builder: (_) => GroupCustomOrderScreen(product: product),
+                  settings: settings,
+                );
+              }
+              return MaterialPageRoute(
+                builder: (_) => const GroupOrderOnlyScreen(),
+                settings: settings,
+              );
+            case '/buyer-design-studio':
+              final product = settings.arguments;
+              if (product is ProductModel) {
+                return MaterialPageRoute(
+                  builder: (_) => BuyerDesignStudioScreen(product: product),
                   settings: settings,
                 );
               }

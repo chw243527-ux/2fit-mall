@@ -490,7 +490,7 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                 Text(
                   context.loc.t(
                     '10인_이상_팀_맞춤_제작__bb552f',
-                    '10인 이상 팀 맞춤 제작 · 무료배송',
+                    '팀 맞춤 제작 · 상담 후 결제',
                   ),
                   style: const TextStyle(color: Colors.white70, fontSize: 11),
                 ),
@@ -567,11 +567,11 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
                             ),
                           ),
                           const SizedBox(height: 6),
-                          Text(
-                            context.loc.t(
-                              '10인_이상_팀_맞춤_제작__d95012',
-                              '10인 이상 팀 맞춤 제작 전용 · 무료배송 · 14~21일 제작',
-                            ),
+                            Text(
+                              context.loc.t(
+                                '10인_이상_팀_맞춤_제작__d95012',
+                                '팀 맞춤 제작 전용 · 상담 후 결제 · 제작·검수 진행',
+                              ),
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 13,
@@ -1085,8 +1085,13 @@ class _GroupOrderOnlyScreenState extends State<GroupOrderOnlyScreen>
   }
 
   Future<void> _openKakaoConsult() async {
-    const message =
-        '단체주문 상담을 요청합니다.\n원하는 상품명, 상품 ID, 상품 유형, 상담 수량, 팀명과 로고 파일을 함께 전달해 주세요.';
+    const message = '''NEXTR 단체주문 상담을 요청합니다.
+원하는 상품명, 상품 ID, 상품 유형을 알려 주세요.
+팀 정보와 구성원별 사이즈·수량은 상담 연결 후 전달하겠습니다.
+기본 사이즈가 없으면 키·몸무게와 줄이고 싶은 기장(cm)을 알려드리겠습니다.
+정면·후면 디자인 이미지와 그림, 원하는 HEX 색상코드(#RRGGBB)를 함께 전달하겠습니다.
+상담 후 최종 제작 내용을 확인하고 결제하겠습니다.
+디자인 수정은 2회까지 가능하며, 디자인 수정 시작 후 취소할 수 없음을 확인했습니다.''';
     await Clipboard.setData(const ClipboardData(text: message));
     final appUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
     final webUrl = Uri.parse('https://pf.kakao.com/_MQxjXX/chat');
