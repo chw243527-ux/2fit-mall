@@ -110,7 +110,9 @@ class _SavedDesignDraftsScreenState extends State<SavedDesignDraftsScreen> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -252,9 +254,19 @@ class _SavedDesignDraftsScreenState extends State<SavedDesignDraftsScreen> {
                       spacing: 5,
                       runSpacing: 4,
                       children: [
-                        _statusChip('앞면 디자인', _hasBytes(draft.data['frontBytes'])),
-                        _statusChip('뒷면 디자인', _hasBytes(draft.data['backBytes'])),
-                        _statusChip('로고', _hasBytes(draft.data['frontLogoBytes']) || _hasBytes(draft.data['backLogoBytes'])),
+                        _statusChip(
+                          '앞면 디자인',
+                          _hasBytes(draft.data['frontBytes']),
+                        ),
+                        _statusChip(
+                          '뒷면 디자인',
+                          _hasBytes(draft.data['backBytes']),
+                        ),
+                        _statusChip(
+                          '로고',
+                          _hasBytes(draft.data['frontLogoBytes']) ||
+                              _hasBytes(draft.data['backLogoBytes']),
+                        ),
                       ],
                     ),
                   ],
@@ -318,30 +330,30 @@ class _SavedDesignDraftsScreenState extends State<SavedDesignDraftsScreen> {
   }
 
   Widget _emptyThumbnail(String hex) => Icon(
-        Icons.checkroom_rounded,
-        size: 38,
-        color: _parseColor(hex).withValues(alpha: 0.7),
-      );
+    Icons.checkroom_rounded,
+    size: 38,
+    color: _parseColor(hex).withValues(alpha: 0.7),
+  );
 
   bool _hasBytes(Object? value) => _bytesFromDraft(value) != null;
 
   Widget _statusChip(String label, bool active) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(
-          color: active
-              ? AppColors.primary.withValues(alpha: 0.1)
-              : AppColors.background,
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: Text(
-          active ? '✓ $label' : label,
-          style: TextStyle(
-            fontSize: 10,
-            color: active ? AppColors.primary : AppColors.textSecondary,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+    decoration: BoxDecoration(
+      color: active
+          ? AppColors.primary.withValues(alpha: 0.1)
+          : AppColors.background,
+      borderRadius: BorderRadius.circular(5),
+    ),
+    child: Text(
+      active ? '✓ $label' : label,
+      style: TextStyle(
+        fontSize: 10,
+        color: active ? AppColors.primary : AppColors.textSecondary,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
 
   Uint8List? _bytesFromDraft(Object? value) {
     if (value is Uint8List) return value;
@@ -352,7 +364,9 @@ class _SavedDesignDraftsScreenState extends State<SavedDesignDraftsScreen> {
   Color _parseColor(String value) {
     final normalized = value.replaceFirst('#', '');
     final parsed = int.tryParse(normalized, radix: 16);
-    return parsed == null ? const Color(0xFF17324D) : Color(0xFF000000 | parsed);
+    return parsed == null
+        ? const Color(0xFF17324D)
+        : Color(0xFF000000 | parsed);
   }
 
   String _formatDate(DateTime value) {
@@ -374,6 +388,7 @@ class _SavedDesignDraft {
 
   DateTime get savedAt {
     final raw = data['savedAt']?.toString();
-    return DateTime.tryParse(raw ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0);
+    return DateTime.tryParse(raw ?? '') ??
+        DateTime.fromMillisecondsSinceEpoch(0);
   }
 }
