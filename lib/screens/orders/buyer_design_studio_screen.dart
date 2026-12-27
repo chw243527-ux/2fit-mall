@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
+import 'package:hive/hive.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -137,6 +138,104 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
     super.initState();
     _hexController = TextEditingController(text: '#17324D');
     _teamTextController = TextEditingController();
+    _loadDesignDraft();
+  }
+
+  String get _draftKey => 'buyer_design_draft_${widget.product.id}';
+
+  Future<void> _loadDesignDraft() async {
+    try {
+      final box = await Hive.openBox('buyer_design_drafts');
+      final raw = box.get(_draftKey);
+      if (!mounted || raw is! Map) return;
+      final draft = Map<String, dynamic>.from(raw);
+      final hex = draft['hex']?.toString();
+      final color = hex == null ? null : _colorFromHex(hex);
+      setState(() {
+        _frontBytes = _bytesFromDraft(draft['frontBytes']);
+        _backBytes = _bytesFromDraft(draft['backBytes']);
+        _frontLogoBytes = _bytesFromDraft(draft['frontLogoBytes']);
+        _backLogoBytes = _bytesFromDraft(draft['backLogoBytes']);
+        _frontName = draft['frontName']?.toString() ?? '';
+        _backName = draft['backName']?.toString() ?? '';
+        _frontLogoName = draft['frontLogoName']?.toString() ?? '';
+        _backLogoName = draft['backLogoName']?.toString() ?? '';
+        _frontLogoPosition = _offsetFromDraft(draft['frontLogoPosition']);
+        _backLogoPosition = _offsetFromDraft(draft['backLogoPosition']);
+        _logoScale = (draft['logoScale'] as num?)?.toDouble() ?? 1;
+        _teamTextController.text = draft['teamText']?.toString() ?? '';
+        if (color != null) {
+          _garmentColor = color;
+          final hsv = HSVColor.fromColor(color);
+          _hue = hsv.hue;
+          _saturation = hsv.saturation;
+          _brightness = hsv.value;
+          _hexController.text = _hex(color);
+        }
+      });
+    } catch (_) {
+      // 저장소를 사용할 수 없는 환경에서도 미리보기 기능은 계속 동작합니다.
+    }
+  }
+
+  Uint8List? _bytesFromDraft(Object? value) {
+    if (value is Uint8List) return value;
+    if (value is List) return Uint8List.fromList(value.cast<int>());
+    return null;
+  }
+
+  Offset _offsetFromDraft(Object? value) {
+    if (value is Map) {
+      return Offset(
+        (value['x'] as num?)?.toDouble() ?? 0,
+        (value['y'] as num?)?.toDouble() ?? 0,
+      );
+    }
+    return Offset.zero;
+  }
+
+  Color? _colorFromHex(String value) {
+    final normalized = value.trim().replaceFirst('#', '');
+    if (normalized.length != 6) return null;
+    final parsed = int.tryParse(normalized, radix: 16);
+    return parsed == null ? null : Color(0xFF000000 | parsed);
+  }
+
+  Future<void> _saveDesignDraft() async {
+    try {
+      final box = await Hive.openBox('buyer_design_drafts');
+      await box.put(_draftKey, {
+        'frontBytes': _frontBytes,
+        'backBytes': _backBytes,
+        'frontLogoBytes': _frontLogoBytes,
+        'backLogoBytes': _backLogoBytes,
+        'frontName': _frontName,
+        'backName': _backName,
+        'frontLogoName': _frontLogoName,
+        'backLogoName': _backLogoName,
+        'frontLogoPosition': {
+          'x': _frontLogoPosition.dx,
+          'y': _frontLogoPosition.dy,
+        },
+        'backLogoPosition': {
+          'x': _backLogoPosition.dx,
+          'y': _backLogoPosition.dy,
+        },
+        'logoScale': _logoScale,
+        'hex': _hex(_garmentColor),
+        'teamText': _teamTextController.text.trim(),
+        'savedAt': DateTime.now().toIso8601String(),
+      });
+      if (mounted) _showMessage('디자인 초안을 저장했습니다.');
+    } catch (_) {
+      if (mounted) _showMessage('디자인을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    }
+  }
+
+  Future<void> _saveAndOpenOrderConsultation() async {
+    await _saveDesignDraft();
+    if (!mounted) return;
+    await _openKakao();
   }
 
   @override
@@ -398,6 +497,8 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
                 children: [
                   _buildProductHeader(),
                   const SizedBox(height: 14),
+                  _buildGuideCard(),
+                  const SizedBox(height: 14),
                   _buildPreviewCard(),
                   const SizedBox(height: 14),
                   _buildUploadCard(),
@@ -444,6 +545,108 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
                   style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGuideCard() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.touch_app_rounded, color: AppColors.primary),
+              SizedBox(width: 8),
+              Text(
+                '이렇게 사용하세요',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _guideStep(
+            1,
+            '앞면·뒷면 선택',
+            '확인할 면을 먼저 선택하세요. 앞면과 뒷면 디자인은 각각 따로 관리됩니다.',
+          ),
+          _guideStep(
+            2,
+            '디자인 파일 첨부',
+            '앞면·뒷면 파일을 각각 올리면 흰색 배경을 제거한 뒤 의류 위에 미리 표시합니다.',
+          ),
+          _guideStep(
+            3,
+            '로고 위치 조절',
+            '로고를 올린 뒤 미리보기의 로고를 손가락으로 드래그하세요. 아래 크기 조절기로 확대·축소할 수 있습니다.',
+          ),
+          _guideStep(
+            4,
+            '색상 선택',
+            'HEX 코드를 직접 입력하거나 색조·채도·밝기 조절기로 원하는 색상을 선택하세요.',
+          ),
+          _guideStep(
+            5,
+            '상담 연결',
+            '디자인과 색상을 확인한 뒤 파일 공유 또는 카카오채널 상담 연결을 선택하세요.',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _guideStep(int number, String title, String description) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppColors.primary,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              '$number',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: RichText(
+              text: TextSpan(
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 12,
+                  height: 1.45,
+                ),
+                children: [
+                  TextSpan(
+                    text: '$title\n',
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                  TextSpan(
+                    text: description,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -842,6 +1045,24 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        OutlinedButton.icon(
+          onPressed: _saveDesignDraft,
+          icon: const Icon(Icons.save_outlined),
+          label: const Text('디자인 저장'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+          ),
+        ),
+        const SizedBox(height: 9),
+        FilledButton.icon(
+          onPressed: _saveAndOpenOrderConsultation,
+          icon: const Icon(Icons.shopping_bag_outlined),
+          label: const Text('이 디자인으로 주문 상담 연결'),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+          ),
+        ),
+        const SizedBox(height: 9),
         FilledButton.icon(
           onPressed: _shareFiles,
           icon: const Icon(Icons.share_rounded),
