@@ -23334,7 +23334,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '첫 번째 이미지가 대표 이미지입니다. ↑ 버튼으로 순서 변경',
+                        '첫 번째 이미지=앞면·대표 이미지, 두 번째 이미지=뒷면 미리보기입니다. ↑ 버튼으로 순서를 변경하세요.',
                         style: TextStyle(fontSize: 11, color: Colors.grey[500]),
                       ),
                     ] else ...[

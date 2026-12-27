@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -37,6 +38,85 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
   Uint8List? get _activeBytes => _frontSide ? _frontBytes : _backBytes;
   String get _activeName => _frontSide ? _frontName : _backName;
 
+  /// 상품 이미지 순서로 의류 앞·뒷면 목업을 구분합니다.
+  /// 첫 번째 이미지는 앞면, 두 번째 이미지는 뒷면이며,
+  /// 뒷면 이미지가 없으면 앞면 이미지를 대체 이미지로 사용합니다.
+  String? get _activeGarmentImage {
+    final images = widget.product.images;
+    if (images.isEmpty) return null;
+    if (_frontSide || images.length < 2) return images.first;
+    return images[1];
+  }
+
+  /// 업로드 이미지 가장자리와 연결된 흰색 배경만 투명하게 만듭니다.
+  ///
+  /// 가장자리에서 시작하는 flood-fill을 사용하므로, 디자인 내부에
+  /// 갇힌 흰색 글자·도형은 제거하지 않습니다. JPEG의 미세한 흰색
+  /// 압축 노이즈도 함께 처리해 의류 위에 흰색 사각형이 남지 않게 합니다.
+  Uint8List? _removeWhiteBackground(Uint8List bytes) {
+    final decoded = img.decodeImage(bytes);
+    if (decoded == null) return null;
+
+    final image = img.bakeOrientation(decoded);
+    final width = image.width;
+    final height = image.height;
+    if (width == 0 || height == 0) return null;
+
+    const whiteThreshold = 238;
+    const channelSpread = 24;
+    bool isBackgroundPixel(img.Pixel pixel) {
+      final r = pixel.r.toInt();
+      final g = pixel.g.toInt();
+      final b = pixel.b.toInt();
+      return r >= whiteThreshold &&
+          g >= whiteThreshold &&
+          b >= whiteThreshold &&
+          (r - g).abs() <= channelSpread &&
+          (r - b).abs() <= channelSpread &&
+          (g - b).abs() <= channelSpread;
+    }
+
+    final visited = List<bool>.filled(width * height, false);
+    final queue = <int>[];
+    void enqueue(int x, int y) {
+      if (x < 0 || x >= width || y < 0 || y >= height) return;
+      final index = y * width + x;
+      if (visited[index] || !isBackgroundPixel(image.getPixel(x, y))) return;
+      visited[index] = true;
+      queue.add(index);
+    }
+
+    for (var x = 0; x < width; x++) {
+      enqueue(x, 0);
+      enqueue(x, height - 1);
+    }
+    for (var y = 1; y < height - 1; y++) {
+      enqueue(0, y);
+      enqueue(width - 1, y);
+    }
+
+    for (var cursor = 0; cursor < queue.length; cursor++) {
+      final index = queue[cursor];
+      final x = index % width;
+      final y = index ~/ width;
+      final pixel = image.getPixel(x, y);
+      image.setPixelRgba(
+        x,
+        y,
+        pixel.r.toInt(),
+        pixel.g.toInt(),
+        pixel.b.toInt(),
+        0,
+      );
+      enqueue(x - 1, y);
+      enqueue(x + 1, y);
+      enqueue(x, y - 1);
+      enqueue(x, y + 1);
+    }
+
+    return Uint8List.fromList(img.encodePng(image, level: 6));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -67,17 +147,24 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
       _showMessage('이미지는 10MB 이하로 선택해 주세요.');
       return;
     }
+    final transparentBytes = _removeWhiteBackground(bytes);
+    if (transparentBytes == null || transparentBytes.isEmpty) {
+      _showMessage('이미지 배경을 처리할 수 없습니다. PNG 또는 JPG 파일을 다시 선택해 주세요.');
+      return;
+    }
+    final transparentName = file.name.replaceFirst(RegExp(r'\.[^.]+$'), '.png');
     setState(() {
       if (front) {
-        _frontBytes = bytes;
-        _frontName = file.name;
+        _frontBytes = transparentBytes;
+        _frontName = transparentName;
         _frontSide = true;
       } else {
-        _backBytes = bytes;
-        _backName = file.name;
+        _backBytes = transparentBytes;
+        _backName = transparentName;
         _frontSide = false;
       }
     });
+    _showMessage('흰색 배경을 제거한 투명 PNG로 변환했습니다.');
   }
 
   void _applyHex(String value) {
@@ -226,9 +313,7 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
   }
 
   Widget _buildPreviewCard() {
-    final baseImage = widget.product.images.isNotEmpty
-        ? widget.product.images.first
-        : null;
+    final baseImage = _activeGarmentImage;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
