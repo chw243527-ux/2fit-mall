@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/theme.dart';
@@ -105,6 +106,7 @@ class _PatternDesignCanvasState extends State<PatternDesignCanvas> {
   late List<PatternStroke> _backStrokes;
   bool _frontSide = true;
   PatternStroke? _activeStroke;
+  bool _canvasFrameScheduled = false;
 
   @override
   void initState() {
@@ -198,6 +200,21 @@ class _PatternDesignCanvasState extends State<PatternDesignCanvas> {
     );
   }
 
+  void _scheduleCanvasRebuild() {
+    if (_canvasFrameScheduled || !mounted) return;
+    _canvasFrameScheduled = true;
+    SchedulerBinding.instance.scheduleFrameCallback((_) {
+      _canvasFrameScheduled = false;
+      if (mounted) setState(() {});
+    });
+  }
+
+  bool _isFarEnough(Offset next, List<Offset> points) {
+    if (points.isEmpty) return true;
+    // 정규화 좌표 기준 약 0.35% 미만의 이동은 버려 포인트 수를 제한합니다.
+    return (next - points.last).distance >= 0.0035;
+  }
+
   void _startStroke(DragStartDetails details, Size size) {
     final point = _toNormalized(details.localPosition, size);
     _activeStroke = PatternStroke(
@@ -205,17 +222,19 @@ class _PatternDesignCanvasState extends State<PatternDesignCanvas> {
       color: widget.drawingColor,
       width: widget.brushWidth,
     );
-    setState(() {});
+    _scheduleCanvasRebuild();
   }
 
   void _updateStroke(DragUpdateDetails details, Size size) {
     final current = _activeStroke;
     if (current == null) return;
+    final point = _toNormalized(details.localPosition, size);
+    if (!_isFarEnough(point, current.points)) return;
     final next = current.copyWith(
-      points: [...current.points, _toNormalized(details.localPosition, size)],
+      points: [...current.points, point],
     );
     _activeStroke = next;
-    setState(() {});
+    _scheduleCanvasRebuild();
   }
 
   void _finishStroke() {
@@ -279,17 +298,21 @@ class _PatternDesignCanvasState extends State<PatternDesignCanvas> {
           onPanStart: (details) => _startStroke(details, size),
           onPanUpdate: (details) => _updateStroke(details, size),
           onPanEnd: (_) => _finishStroke(),
-          child: SizedBox(
-            width: size.width,
-            height: size.height,
-            child: CustomPaint(
-              painter: _PatternDesignPainter(
-                pattern: _activePattern,
-                mask: _activeMask,
-                strokes: [
-                  ..._activeStrokes,
-                  if (_activeStroke != null) _activeStroke!,
-                ],
+          child: RepaintBoundary(
+            child: SizedBox(
+              width: size.width,
+              height: size.height,
+              child: CustomPaint(
+                isComplex: true,
+                willChange: true,
+                painter: _PatternDesignPainter(
+                  pattern: _activePattern,
+                  mask: _activeMask,
+                  strokes: [
+                    ..._activeStrokes,
+                    if (_activeStroke != null) _activeStroke!,
+                  ],
+                ),
               ),
             ),
           ),
