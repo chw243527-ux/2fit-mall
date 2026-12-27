@@ -1,7 +1,7 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -114,7 +114,7 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
       enqueue(x, y + 1);
     }
 
-    return Uint8List.fromList(img.encodePng(image, level: 6));
+    return Uint8List.fromList(img.encodePng(image));
   }
 
   @override
