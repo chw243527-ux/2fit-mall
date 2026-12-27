@@ -931,10 +931,10 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              Expanded(
+              const Expanded(
                 child: Text(
                   '색상 조절기로 선택하면 HEX 코드가 자동으로 바뀝니다.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                     height: 1.4,
