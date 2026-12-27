@@ -49,8 +49,7 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
   String get _activeName => _frontSide ? _frontName : _backName;
   Uint8List? get _activeLogoBytes =>
       _frontSide ? _frontLogoBytes : _backLogoBytes;
-  String get _activeLogoName =>
-      _frontSide ? _frontLogoName : _backLogoName;
+  String get _activeLogoName => _frontSide ? _frontLogoName : _backLogoName;
   Offset get _activeLogoPosition =>
       _frontSide ? _frontLogoPosition : _backLogoPosition;
 
@@ -515,7 +514,8 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
                         _activeLogoPosition.dy,
                       ),
                       child: GestureDetector(
-                        onPanUpdate: (details) => _moveActiveLogo(details.delta),
+                        onPanUpdate: (details) =>
+                            _moveActiveLogo(details.delta),
                         child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
@@ -641,9 +641,7 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => _pickLogo(front: true),
                   icon: const Icon(Icons.upload_file_rounded),
-                  label: Text(
-                    _frontLogoBytes == null ? '앞면 로고' : '앞면 로고 교체',
-                  ),
+                  label: Text(_frontLogoBytes == null ? '앞면 로고' : '앞면 로고 교체'),
                 ),
               ),
               const SizedBox(width: 10),
@@ -651,9 +649,7 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => _pickLogo(front: false),
                   icon: const Icon(Icons.upload_file_rounded),
-                  label: Text(
-                    _backLogoBytes == null ? '뒷면 로고' : '뒷면 로고 교체',
-                  ),
+                  label: Text(_backLogoBytes == null ? '뒷면 로고' : '뒷면 로고 교체'),
                 ),
               ),
             ],
@@ -662,10 +658,7 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
             const SizedBox(height: 8),
             const Text(
               '미리보기의 로고를 손가락으로 드래그해 원하는 위치에 놓으세요.',
-              style: TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             Row(
               children: [
@@ -673,10 +666,7 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
                   width: 42,
                   child: Text(
                     '크기',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),
                 Expanded(
@@ -686,8 +676,7 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
                     max: 2,
                     divisions: 30,
                     activeColor: AppColors.primary,
-                    onChanged: (value) =>
-                        setState(() => _logoScale = value),
+                    onChanged: (value) => setState(() => _logoScale = value),
                   ),
                 ),
                 Text('${(_logoScale * 100).round()}%'),
