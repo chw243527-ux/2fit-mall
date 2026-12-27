@@ -28,15 +28,31 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
 
   Uint8List? _frontBytes;
   Uint8List? _backBytes;
+  Uint8List? _frontLogoBytes;
+  Uint8List? _backLogoBytes;
   String _frontName = '';
   String _backName = '';
+  String _frontLogoName = '';
+  String _backLogoName = '';
   bool _frontSide = true;
+  Offset _frontLogoPosition = Offset.zero;
+  Offset _backLogoPosition = Offset.zero;
+  double _logoScale = 1;
   Color _garmentColor = const Color(0xFF17324D);
+  double _hue = 210;
+  double _saturation = 0.70;
+  double _brightness = 0.30;
   late final TextEditingController _hexController;
   late final TextEditingController _teamTextController;
 
   Uint8List? get _activeBytes => _frontSide ? _frontBytes : _backBytes;
   String get _activeName => _frontSide ? _frontName : _backName;
+  Uint8List? get _activeLogoBytes =>
+      _frontSide ? _frontLogoBytes : _backLogoBytes;
+  String get _activeLogoName =>
+      _frontSide ? _frontLogoName : _backLogoName;
+  Offset get _activeLogoPosition =>
+      _frontSide ? _frontLogoPosition : _backLogoPosition;
 
   /// 상품 이미지 순서로 의류 앞·뒷면 목업을 구분합니다.
   /// 첫 번째 이미지는 앞면, 두 번째 이미지는 뒷면이며,
@@ -167,12 +183,111 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
     _showMessage('흰색 배경을 제거한 투명 PNG로 변환했습니다.');
   }
 
+  Future<void> _pickLogo({required bool front}) async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp'],
+    );
+    if (!mounted || result.isEmpty) return;
+    final file = result.single;
+    final bytes = await file.readAsBytes();
+    if (!mounted || bytes.isEmpty) {
+      _showMessage('로고 파일을 읽을 수 없습니다. 다시 선택해 주세요.');
+      return;
+    }
+    if (bytes.length > _maxFileBytes) {
+      _showMessage('로고 이미지는 10MB 이하로 선택해 주세요.');
+      return;
+    }
+    final transparentBytes = _removeWhiteBackground(bytes);
+    if (transparentBytes == null || transparentBytes.isEmpty) {
+      _showMessage('로고 배경을 처리할 수 없습니다. PNG 또는 JPG 파일을 다시 선택해 주세요.');
+      return;
+    }
+    final transparentName = file.name.replaceFirst(RegExp(r'\.[^.]+$'), '.png');
+    setState(() {
+      if (front) {
+        _frontLogoBytes = transparentBytes;
+        _frontLogoName = transparentName;
+        _frontSide = true;
+        _frontLogoPosition = Offset.zero;
+      } else {
+        _backLogoBytes = transparentBytes;
+        _backLogoName = transparentName;
+        _frontSide = false;
+        _backLogoPosition = Offset.zero;
+      }
+    });
+    _showMessage('로고를 투명 PNG로 변환했습니다. 미리보기에서 드래그해 위치를 조절하세요.');
+  }
+
+  void _moveActiveLogo(Offset delta) {
+    final next = Offset(
+      (_activeLogoPosition.dx + delta.dx / 180).clamp(-1.0, 1.0).toDouble(),
+      (_activeLogoPosition.dy + delta.dy / 260).clamp(-1.0, 1.0).toDouble(),
+    );
+    setState(() {
+      if (_frontSide) {
+        _frontLogoPosition = next;
+      } else {
+        _backLogoPosition = next;
+      }
+    });
+  }
+
+  void _resetActiveLogoPosition() {
+    setState(() {
+      if (_frontSide) {
+        _frontLogoPosition = Offset.zero;
+      } else {
+        _backLogoPosition = Offset.zero;
+      }
+    });
+  }
+
   void _applyHex(String value) {
     final normalized = value.trim().replaceFirst('#', '');
     if (normalized.length != 6) return;
     final parsed = int.tryParse(normalized, radix: 16);
     if (parsed == null) return;
-    setState(() => _garmentColor = Color(0xFF000000 | parsed));
+    final color = Color(0xFF000000 | parsed);
+    final hsv = HSVColor.fromColor(color);
+    setState(() {
+      _garmentColor = color;
+      _hue = hsv.hue;
+      _saturation = hsv.saturation;
+      _brightness = hsv.value;
+      _hexController.value = _hexController.value.copyWith(
+        text: _hex(color),
+        selection: TextSelection.collapsed(offset: _hex(color).length),
+      );
+    });
+  }
+
+  void _updateColorFromPicker({
+    double? hue,
+    double? saturation,
+    double? brightness,
+  }) {
+    final nextHue = hue ?? _hue;
+    final nextSaturation = saturation ?? _saturation;
+    final nextBrightness = brightness ?? _brightness;
+    final color = HSVColor.fromAHSV(
+      1,
+      nextHue,
+      nextSaturation,
+      nextBrightness,
+    ).toColor();
+    setState(() {
+      _hue = nextHue;
+      _saturation = nextSaturation;
+      _brightness = nextBrightness;
+      _garmentColor = color;
+      _hexController.value = _hexController.value.copyWith(
+        text: _hex(color),
+        selection: TextSelection.collapsed(offset: _hex(color).length),
+      );
+    });
   }
 
   String _hex(Color color) {
@@ -196,6 +311,11 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
         '팀명·문구: ${_teamTextController.text.trim()}',
       '앞면 파일: ${_frontName.isEmpty ? '미첨부' : _frontName}',
       '뒷면 파일: ${_backName.isEmpty ? '미첨부' : _backName}',
+      '앞면 로고: ${_frontLogoName.isEmpty ? '미첨부' : _frontLogoName}',
+      '뒷면 로고: ${_backLogoName.isEmpty ? '미첨부' : _backLogoName}',
+      '앞면 로고 위치: X ${_frontLogoPosition.dx.toStringAsFixed(2)}, Y ${_frontLogoPosition.dy.toStringAsFixed(2)}',
+      '뒷면 로고 위치: X ${_backLogoPosition.dx.toStringAsFixed(2)}, Y ${_backLogoPosition.dy.toStringAsFixed(2)}',
+      '로고 크기: ${(_logoScale * 100).round()}%',
       '',
       '구성원별 사이즈·수량은 카카오채널 연결 후 전달하겠습니다.',
       '기본 사이즈가 없으면 키·몸무게와 줄이고 싶은 기장(cm)을 함께 전달하겠습니다.',
@@ -227,6 +347,24 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
     if (_backBytes != null) {
       files.add(
         XFile.fromData(_backBytes!, name: _backName, mimeType: 'image/*'),
+      );
+    }
+    if (_frontLogoBytes != null) {
+      files.add(
+        XFile.fromData(
+          _frontLogoBytes!,
+          name: _frontLogoName,
+          mimeType: 'image/*',
+        ),
+      );
+    }
+    if (_backLogoBytes != null) {
+      files.add(
+        XFile.fromData(
+          _backLogoBytes!,
+          name: _backLogoName,
+          mimeType: 'image/*',
+        ),
       );
     }
     if (files.isEmpty) {
@@ -264,6 +402,8 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
                   _buildPreviewCard(),
                   const SizedBox(height: 14),
                   _buildUploadCard(),
+                  const SizedBox(height: 14),
+                  _buildLogoCard(),
                   const SizedBox(height: 14),
                   _buildSettingsCard(),
                   const SizedBox(height: 14),
@@ -368,6 +508,32 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
                       padding: const EdgeInsets.all(28),
                       child: Image.memory(_activeBytes!, fit: BoxFit.contain),
                     ),
+                  if (_activeLogoBytes != null)
+                    Align(
+                      alignment: Alignment(
+                        _activeLogoPosition.dx,
+                        _activeLogoPosition.dy,
+                      ),
+                      child: GestureDetector(
+                        onPanUpdate: (details) => _moveActiveLogo(details.delta),
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: AppColors.primary.withValues(alpha: 0.7),
+                              width: 1.5,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Image.memory(
+                            _activeLogoBytes!,
+                            width: 110 * _logoScale,
+                            height: 110 * _logoScale,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                    ),
                   if (_teamTextController.text.trim().isNotEmpty)
                     Positioned(
                       bottom: 28,
@@ -423,6 +589,16 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
               ),
             ),
           ],
+          if (_activeLogoName.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              '로고: $_activeLogoName · 드래그해서 위치 조절',
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -453,6 +629,84 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
     );
   }
 
+  Widget _buildLogoCard() {
+    return _card(
+      title: '로고 배치',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _pickLogo(front: true),
+                  icon: const Icon(Icons.upload_file_rounded),
+                  label: Text(
+                    _frontLogoBytes == null ? '앞면 로고' : '앞면 로고 교체',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _pickLogo(front: false),
+                  icon: const Icon(Icons.upload_file_rounded),
+                  label: Text(
+                    _backLogoBytes == null ? '뒷면 로고' : '뒷면 로고 교체',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (_activeLogoBytes != null) ...[
+            const SizedBox(height: 8),
+            const Text(
+              '미리보기의 로고를 손가락으로 드래그해 원하는 위치에 놓으세요.',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            Row(
+              children: [
+                const SizedBox(
+                  width: 42,
+                  child: Text(
+                    '크기',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: _logoScale,
+                    min: 0.5,
+                    max: 2,
+                    divisions: 30,
+                    activeColor: AppColors.primary,
+                    onChanged: (value) =>
+                        setState(() => _logoScale = value),
+                  ),
+                ),
+                Text('${(_logoScale * 100).round()}%'),
+              ],
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _resetActiveLogoPosition,
+                icon: const Icon(Icons.center_focus_strong_rounded, size: 17),
+                label: const Text('위치 초기화'),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildSettingsCard() {
     return _card(
       title: '색상·팀 문구 설정',
@@ -472,6 +726,56 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
             ),
             onSubmitted: _applyHex,
           ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: _garmentColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.border, width: 2),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  '색상 조절기로 선택하면 HEX 코드가 자동으로 바뀝니다.',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _colorSlider(
+            label: '색조',
+            value: _hue,
+            min: 0,
+            max: 360,
+            divisions: 360,
+            onChanged: (value) => _updateColorFromPicker(hue: value),
+          ),
+          _colorSlider(
+            label: '채도',
+            value: _saturation,
+            min: 0,
+            max: 1,
+            divisions: 100,
+            onChanged: (value) => _updateColorFromPicker(saturation: value),
+          ),
+          _colorSlider(
+            label: '밝기',
+            value: _brightness,
+            min: 0,
+            max: 1,
+            divisions: 100,
+            onChanged: (value) => _updateColorFromPicker(brightness: value),
+          ),
           const SizedBox(height: 10),
           TextField(
             controller: _teamTextController,
@@ -485,6 +789,48 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _colorSlider({
+    required String label,
+    required double value,
+    required double min,
+    required double max,
+    required int divisions,
+    required ValueChanged<double> onChanged,
+  }) {
+    final displayValue = label == '색조'
+        ? '${value.round()}°'
+        : '${(value * 100).round()}%';
+    return Row(
+      children: [
+        SizedBox(
+          width: 42,
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
+        Expanded(
+          child: Slider(
+            value: value,
+            min: min,
+            max: max,
+            divisions: divisions,
+            activeColor: _garmentColor,
+            onChanged: onChanged,
+          ),
+        ),
+        SizedBox(
+          width: 42,
+          child: Text(
+            displayValue,
+            textAlign: TextAlign.right,
+            style: const TextStyle(fontSize: 11),
+          ),
+        ),
+      ],
     );
   }
 
