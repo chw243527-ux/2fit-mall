@@ -25,6 +25,7 @@ class BuyerDesignStudioScreen extends StatefulWidget {
 
 class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
   static const _maxFileBytes = 10 * 1024 * 1024;
+  static const _maxImagePixels = 16 * 1024 * 1024;
   static const _kakaoUrl = 'https://pf.kakao.com/_MQxjXX/chat';
 
   Uint8List? _frontBytes;
@@ -45,6 +46,8 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
   double _brightness = 0.30;
   late final TextEditingController _hexController;
   late final TextEditingController _teamTextController;
+  bool _saving = false;
+  bool _consulting = false;
 
   Uint8List? get _activeBytes => _frontSide ? _frontBytes : _backBytes;
   String get _activeName => _frontSide ? _frontName : _backName;
@@ -76,7 +79,9 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
     final image = img.bakeOrientation(decoded);
     final width = image.width;
     final height = image.height;
-    if (width == 0 || height == 0) return null;
+    if (width == 0 || height == 0 || width * height > _maxImagePixels) {
+      return null;
+    }
 
     const whiteThreshold = 238;
     const channelSpread = 24;
@@ -201,7 +206,9 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
     return parsed == null ? null : Color(0xFF000000 | parsed);
   }
 
-  Future<void> _saveDesignDraft() async {
+  Future<bool> _saveDesignDraft() async {
+    if (_saving) return false;
+    if (mounted) setState(() => _saving = true);
     try {
       final box = await Hive.openBox('buyer_design_drafts');
       await box.put(_draftKey, {
@@ -227,15 +234,25 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
         'savedAt': DateTime.now().toIso8601String(),
       });
       if (mounted) _showMessage('디자인 초안을 저장했습니다.');
+      return true;
     } catch (_) {
       if (mounted) _showMessage('디자인을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      return false;
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
   Future<void> _saveAndOpenOrderConsultation() async {
-    await _saveDesignDraft();
-    if (!mounted) return;
-    await _openKakao();
+    if (_consulting) return;
+    if (mounted) setState(() => _consulting = true);
+    try {
+      final saved = await _saveDesignDraft();
+      if (!saved || !mounted) return;
+      await _openKakao();
+    } finally {
+      if (mounted) setState(() => _consulting = false);
+    }
   }
 
   @override
@@ -251,8 +268,14 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
       allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp'],
     );
     if (!mounted || result.isEmpty) return;
-    final file = result.single;
-    final bytes = await file.readAsBytes();
+    final file = result.files.first;
+    Uint8List bytes;
+    try {
+      bytes = await file.readAsBytes();
+    } catch (_) {
+      if (mounted) _showMessage('파일을 읽을 수 없습니다. 이미지 파일을 다시 선택해 주세요.');
+      return;
+    }
     if (!mounted || bytes.isEmpty) {
       _showMessage('파일을 읽을 수 없습니다. 이미지 파일을 다시 선택해 주세요.');
       return;
@@ -261,7 +284,13 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
       _showMessage('이미지는 10MB 이하로 선택해 주세요.');
       return;
     }
-    final transparentBytes = _removeWhiteBackground(bytes);
+    Uint8List? transparentBytes;
+    try {
+      transparentBytes = _removeWhiteBackground(bytes);
+    } catch (_) {
+      if (mounted) _showMessage('이미지를 처리하지 못했습니다. 다른 파일을 선택해 주세요.');
+      return;
+    }
     if (transparentBytes == null || transparentBytes.isEmpty) {
       _showMessage('이미지 배경을 처리할 수 없습니다. PNG 또는 JPG 파일을 다시 선택해 주세요.');
       return;
@@ -287,8 +316,14 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
       allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp'],
     );
     if (!mounted || result.isEmpty) return;
-    final file = result.single;
-    final bytes = await file.readAsBytes();
+    final file = result.files.first;
+    Uint8List bytes;
+    try {
+      bytes = await file.readAsBytes();
+    } catch (_) {
+      if (mounted) _showMessage('로고 파일을 읽을 수 없습니다. 다시 선택해 주세요.');
+      return;
+    }
     if (!mounted || bytes.isEmpty) {
       _showMessage('로고 파일을 읽을 수 없습니다. 다시 선택해 주세요.');
       return;
@@ -297,7 +332,13 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
       _showMessage('로고 이미지는 10MB 이하로 선택해 주세요.');
       return;
     }
-    final transparentBytes = _removeWhiteBackground(bytes);
+    Uint8List? transparentBytes;
+    try {
+      transparentBytes = _removeWhiteBackground(bytes);
+    } catch (_) {
+      if (mounted) _showMessage('로고 이미지를 처리하지 못했습니다. 다른 파일을 선택해 주세요.');
+      return;
+    }
     if (transparentBytes == null || transparentBytes.isEmpty) {
       _showMessage('로고 배경을 처리할 수 없습니다. PNG 또는 JPG 파일을 다시 선택해 주세요.');
       return;
@@ -422,11 +463,15 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
   }
 
   Future<void> _openKakao() async {
-    await Clipboard.setData(ClipboardData(text: _consultationMessage()));
-    final uri = Uri.parse(_kakaoUrl);
-    final opened =
-        await canLaunchUrl(uri) &&
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
+    var opened = false;
+    try {
+      await Clipboard.setData(ClipboardData(text: _consultationMessage()));
+      final uri = Uri.parse(_kakaoUrl);
+      opened = await canLaunchUrl(uri) &&
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
     if (!mounted) return;
     _showMessage(
       opened
@@ -469,9 +514,13 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
       _showMessage('먼저 앞면 또는 뒷면 디자인 파일을 첨부해 주세요.');
       return;
     }
-    await SharePlus.instance.share(
-      ShareParams(files: files, text: _consultationMessage()),
-    );
+    try {
+      await SharePlus.instance.share(
+        ShareParams(files: files, text: _consultationMessage()),
+      );
+    } catch (_) {
+      if (mounted) _showMessage('파일을 공유하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    }
   }
 
   @override
@@ -1046,7 +1095,7 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OutlinedButton.icon(
-          onPressed: _saveDesignDraft,
+          onPressed: _saving || _consulting ? null : _saveDesignDraft,
           icon: const Icon(Icons.save_outlined),
           label: const Text('디자인 저장'),
           style: OutlinedButton.styleFrom(
@@ -1055,7 +1104,9 @@ class _BuyerDesignStudioScreenState extends State<BuyerDesignStudioScreen> {
         ),
         const SizedBox(height: 9),
         FilledButton.icon(
-          onPressed: _saveAndOpenOrderConsultation,
+          onPressed: _saving || _consulting
+              ? null
+              : _saveAndOpenOrderConsultation,
           icon: const Icon(Icons.shopping_bag_outlined),
           label: const Text('이 디자인으로 주문 상담 연결'),
           style: FilledButton.styleFrom(

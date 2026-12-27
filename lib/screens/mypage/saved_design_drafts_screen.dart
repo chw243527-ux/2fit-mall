@@ -22,6 +22,7 @@ class _SavedDesignDraftsScreenState extends State<SavedDesignDraftsScreen> {
   static const _keyPrefix = 'buyer_design_draft_';
 
   bool _loading = true;
+  bool _requestInFlight = false;
   List<_SavedDesignDraft> _drafts = const [];
 
   @override
@@ -31,6 +32,12 @@ class _SavedDesignDraftsScreenState extends State<SavedDesignDraftsScreen> {
   }
 
   Future<void> _loadDrafts() async {
+    if (_requestInFlight) return;
+    _requestInFlight = true;
+    if (!mounted) {
+      _requestInFlight = false;
+      return;
+    }
     setState(() => _loading = true);
     try {
       final box = await Hive.openBox(_boxName);
@@ -42,7 +49,12 @@ class _SavedDesignDraftsScreenState extends State<SavedDesignDraftsScreen> {
         final raw = box.get(key);
         if (raw is! Map) continue;
         final data = Map<String, dynamic>.from(raw);
-        final product = await ProductService.getProductById(productId);
+        ProductModel? product;
+        try {
+          product = await ProductService.getProductById(productId);
+        } catch (_) {
+          // 상품 하나의 조회 실패가 전체 초안 목록을 막지 않도록 합니다.
+        }
         drafts.add(
           _SavedDesignDraft(
             productId: productId,
@@ -64,6 +76,8 @@ class _SavedDesignDraftsScreenState extends State<SavedDesignDraftsScreen> {
         _loading = false;
       });
       _showMessage('저장된 디자인 초안을 불러오지 못했습니다.');
+    } finally {
+      _requestInFlight = false;
     }
   }
 
@@ -88,10 +102,14 @@ class _SavedDesignDraftsScreenState extends State<SavedDesignDraftsScreen> {
       ),
     );
     if (confirmed != true) return;
-    final box = await Hive.openBox(_boxName);
-    await box.delete('$_keyPrefix${draft.productId}');
-    await _loadDrafts();
-    if (mounted) _showMessage('디자인 초안을 삭제했습니다.');
+    try {
+      final box = await Hive.openBox(_boxName);
+      await box.delete('$_keyPrefix${draft.productId}');
+      await _loadDrafts();
+      if (mounted) _showMessage('디자인 초안을 삭제했습니다.');
+    } catch (_) {
+      if (mounted) _showMessage('디자인 초안을 삭제하지 못했습니다.');
+    }
   }
 
   Future<void> _resumeDraft(_SavedDesignDraft draft) async {
@@ -310,7 +328,11 @@ class _SavedDesignDraftsScreenState extends State<SavedDesignDraftsScreen> {
     if (previewBytes != null) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(9),
-        child: Image.memory(previewBytes, fit: BoxFit.contain),
+        child: Image.memory(
+          previewBytes,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => _emptyThumbnail(hex),
+        ),
       );
     }
     final imageUrl = draft.product?.images.isNotEmpty == true
