@@ -973,24 +973,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
           child: _buildSection6SizeChart(product),
         ),
-        _buildSleevelessNativeSection(
-          title: '제품을 오래 입기 위한 세탁 안내',
-          englishTitle: 'WASHING & CARE',
-          description: '케어라벨을 우선 확인하고 아래 방법으로 관리해 주세요.',
-          child: _buildSleevelessCareGuide(),
-        ),
-        _buildSleevelessNativeSection(
-          title: '판매처 및 이용 안내',
-          englishTitle: 'NOTICE',
-          description: '배송, 교환·반품 및 제작 상품 이용 전 안내입니다.',
-          child: _buildSleevelessSellerNotice(),
-        ),
-        _buildSleevelessNativeSection(
-          title: '고객센터',
-          englishTitle: 'CUSTOMER CARE',
-          description: '상품 문의와 주문 상담이 필요하면 고객센터로 연락해 주세요.',
-          child: _buildSleevelessCustomerCenter(),
-        ),
       ],
     );
   }
