@@ -121,10 +121,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         label.contains('tank');
     if (isExplicitSleeveless) return true;
 
-    // 싱글렛 상품만 기존 싱글렛 상세페이지를 유지하고, 그 외 상품에는
-    // 요청한 네이티브 상세 콘텐츠를 적용합니다.
-    final isSinglet = label.contains('싱글렛') || label.contains('singlet');
-    return !isSinglet;
+    // 네이티브 상세는 슬리브리스 계열과 라운드티에만 적용합니다.
+    // 타이즈·바람막이·카라티 등 다른 상품이 싱글렛 상세로 잘못
+    // 진입하지 않도록 '싱글렛이 아닌 모든 상품'을 대상으로 삼지 않습니다.
+    return isExplicitSleeveless || _isRoundTeeProduct(product);
   }
 
   static const _seamlessPatternAsset =
