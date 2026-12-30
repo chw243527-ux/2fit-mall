@@ -931,18 +931,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   Widget _buildNativeSleevelessDetail(ProductModel product) {
     final r = Responsive.of(context);
     final isRoundTee = _isRoundTeeProduct(product);
-    final patternImages = isRoundTee
-        ? const <String>[]
-        : const <String>[
-            'assets/images/nextr_sportswear_pattern_a_male_front.png',
-            'assets/images/nextr_sportswear_pattern_a_male_back.png',
-            'assets/images/nextr_sportswear_pattern_a_female_front.png',
-            'assets/images/nextr_sportswear_pattern_a_female_back.png',
-            'assets/images/nextr_sportswear_pattern_b_male_front.png',
-            'assets/images/nextr_sportswear_pattern_b_male_back.png',
-            'assets/images/nextr_sportswear_pattern_b_female_front.png',
-            'assets/images/nextr_sportswear_pattern_b_female_back.png',
-          ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -955,7 +943,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               : '앞면·뒷면과 남성·여성 공용 패턴을 비교해 원하는 핏을 선택하세요.',
           child: isRoundTee
               ? _buildRoundTeePatternContent()
-              : _buildSleevelessPatternGrid(patternImages),
+              : _buildSportswearImage(
+                  'assets/images/sleeveless_detail/fixed/01_spec_pattern_original_71157.png',
+                ),
         ),
         _buildSleevelessNativeSection(
           title: '봉제 마감',
@@ -965,19 +955,38 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               : '피부에 닿는 마감과 활동성을 확인하고 제작 방식을 선택하세요.',
           child: isRoundTee
               ? _buildRoundTeeConstructionContent()
-              : _buildSleevelessFinishCards(),
+              : _buildSportswearImage(
+                  'assets/images/sleeveless_detail/fixed/02_sewing_fabric_original.png',
+                ),
         ),
+        if (!isRoundTee)
+          _buildSleevelessNativeSection(
+            title: '원단 무게 및 제작 사양',
+            englishTitle: 'FABRIC WEIGHT',
+            description: '90cm × 90cm 기준 한 마 무게와 원단 사양을 확인해 주세요.',
+            child: _buildSportswearImage(
+              'assets/images/sleeveless_detail/fixed/03_fabric_weight_quick_spec_original_71163.png',
+            ),
+          ),
         _buildSleevelessNativeSection(
           title: '정확한 색상 변경을 위한 색상코드 안내',
           englishTitle: 'COLOR CHANGE GUIDE',
           description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
-          child: _buildSleevelessColorGuide(product),
+          child: isRoundTee
+              ? _buildSleevelessColorGuide(product)
+              : _buildSportswearImage(
+                  'assets/images/sleeveless_detail/fixed/04_color_code_original_71168.png',
+                ),
         ),
         _buildSleevelessNativeSection(
           title: '사이즈 측정표',
           englishTitle: 'SIZE CHART',
           description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
-          child: _buildSection6SizeChart(product),
+          child: isRoundTee
+              ? _buildSection6SizeChart(product)
+              : _buildSportswearImage(
+                  'assets/images/sleeveless_detail/fixed/04_size_chart_original_71165.png',
+                ),
         ),
         _buildSleevelessNativeSection(
           title: '제품을 오래 입기 위한 세탁 안내',
