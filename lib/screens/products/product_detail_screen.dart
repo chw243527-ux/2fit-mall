@@ -112,8 +112,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       product.middleCategory,
       product.subCategory,
     ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
-    // 싱글렛 상품만 기존 상세페이지를 유지하고, 그 외 상품에는
-    // 요청한 네이티브 슬리브리스 상세 콘텐츠를 적용합니다.
+    // 상품명·카테고리에 싱글렛 표기가 함께 있어도 명시적인
+    // 슬리브리스/나시 표기를 우선하여 슬리브리스 상세를 사용합니다.
+    final isExplicitSleeveless = label.contains('슬리브리스') ||
+        label.contains('나시') ||
+        label.contains('민소매') ||
+        label.contains('sleeveless') ||
+        label.contains('tank');
+    if (isExplicitSleeveless) return true;
+
+    // 싱글렛 상품만 기존 싱글렛 상세페이지를 유지하고, 그 외 상품에는
+    // 요청한 네이티브 상세 콘텐츠를 적용합니다.
     final isSinglet = label.contains('싱글렛') || label.contains('singlet');
     return !isSinglet;
   }
@@ -939,7 +948,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       children: [
         _buildSleevelessNativeIntro(r, isRoundTee: isRoundTee),
         _buildSleevelessNativeSection(
-          title: isRoundTee ? '라운드티 패턴' : '싱글렛 패턴',
+          title: isRoundTee ? '라운드티 패턴' : '슬리브리스 패턴',
           englishTitle: isRoundTee ? 'ROUND TEE PATTERN' : 'SLEEVELESS PATTERN',
           description: isRoundTee
               ? '라운드 넥과 반팔 소매가 적용된 앞면·뒷면 패턴을 확인해 주세요.'
