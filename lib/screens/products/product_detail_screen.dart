@@ -940,7 +940,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           englishTitle: isRoundTee ? 'ROUND TEE PATTERN' : 'SLEEVELESS PATTERN',
           description: isRoundTee
               ? '라운드 넥과 반팔 소매가 적용된 앞면·뒷면 패턴을 확인해 주세요.'
-              : '앞면·뒷면과 남성·여성 공용 패턴을 비교해 원하는 핏을 선택하세요.',
+              : '앞면·뒷면을 확인하고 남성용 패턴 1 또는 여성용 패턴 2를 선택해 주세요.',
           child: isRoundTee
               ? _buildRoundTeePatternContent()
               : _buildSleevelessPatternSummary(),
@@ -1049,11 +1049,69 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   Widget _buildSleevelessPatternSummary() {
-    return Row(
+    final r = Responsive.of(context);
+    return Column(
       children: [
-        Expanded(child: _buildRoundTeePatternLabel('앞면', '남성·여성 공용 슬리브리스 패턴')),
-        SizedBox(width: Responsive.of(context).w(12)),
-        Expanded(child: _buildRoundTeePatternLabel('뒷면', 'A·B 타입 패턴과 착용 핏을 상담으로 선택')),
+        _buildSleevelessPatternOption(
+          title: '남성용 패턴 1',
+          subtitle: '앞면 · 뒷면',
+          fitted: false,
+        ),
+        SizedBox(height: r.h(12)),
+        _buildSleevelessPatternOption(
+          title: '여성용 패턴 2',
+          subtitle: '앞면 · 뒷면',
+          fitted: true,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSleevelessPatternOption({
+    required String title,
+    required String subtitle,
+    required bool fitted,
+  }) {
+    final r = Responsive.of(context);
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(r.w(12), r.h(14), r.w(12), r.h(12)),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        children: [
+          Text(title, style: TextStyle(fontSize: r.sp(17), fontWeight: FontWeight.w900)),
+          SizedBox(height: r.h(4)),
+          Text(subtitle, style: TextStyle(fontSize: r.sp(12), color: AppColors.textSecondary)),
+          SizedBox(height: r.h(10)),
+          Row(
+            children: [
+              Expanded(child: _buildNativeGarmentDiagram('앞면', fitted: fitted)),
+              SizedBox(width: r.w(10)),
+              Expanded(child: _buildNativeGarmentDiagram('뒷면', fitted: fitted, back: true)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNativeGarmentDiagram(String label, {required bool fitted, bool back = false}) {
+    final r = Responsive.of(context);
+    return Column(
+      children: [
+        SizedBox(
+          height: r.h(118),
+          child: CustomPaint(
+            painter: _SleevelessPatternPainter(fitted: fitted, back: back),
+            child: const SizedBox.expand(),
+          ),
+        ),
+        SizedBox(height: r.h(4)),
+        Text(label, style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary)),
       ],
     );
   }
@@ -1124,7 +1182,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               .toList(),
         ),
         SizedBox(height: r.h(18)),
-        Text('원단 무게 한눈에 비교', style: TextStyle(fontSize: r.sp(18), fontWeight: FontWeight.w900)),
+        Text('원단 무게 안내', style: TextStyle(fontSize: r.sp(18), fontWeight: FontWeight.w900)),
         SizedBox(height: r.h(8)),
         Row(
           children: [
@@ -1134,7 +1192,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ],
         ),
         SizedBox(height: r.h(8)),
-        Text('※ 80g·90g은 가로 90cm × 세로 90cm(한 마) 기준의 원단 무게입니다.', style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary)),
+        Text('※ 80g·90g은 가로 90cm × 세로 90cm(한 마) 기준의 원단 무게입니다.', style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary, height: 1.5)),
       ],
     );
   }
@@ -18901,4 +18959,42 @@ class _GroupOrderGuideSheetState extends State<_GroupOrderGuideSheet> {
       ),
     );
   }
+}
+
+class _SleevelessPatternPainter extends CustomPainter {
+  final bool fitted;
+  final bool back;
+
+  const _SleevelessPatternPainter({required this.fitted, required this.back});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFF37474F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeJoin = StrokeJoin.round;
+    final center = size.width / 2;
+    final top = size.height * .08;
+    final shoulder = fitted ? size.width * .27 : size.width * .24;
+    final side = fitted ? size.width * .33 : size.width * .37;
+    final hem = size.height * .92;
+    final path = Path()
+      ..moveTo(center - shoulder, top + 8)
+      ..lineTo(center - size.width * .12, top)
+      ..quadraticBezierTo(center, top + (back ? 13 : 7), center + size.width * .12, top)
+      ..lineTo(center + shoulder, top + 8)
+      ..quadraticBezierTo(center + side, top + size.height * .22, center + side * .86, top + size.height * .42)
+      ..lineTo(center + side * .82, hem - size.height * .04)
+      ..quadraticBezierTo(center, hem + (fitted ? 5 : 0), center - side * .82, hem - size.height * .04)
+      ..lineTo(center - side * .86, top + size.height * .42)
+      ..quadraticBezierTo(center - side, top + size.height * .22, center - shoulder, top + 8)
+      ..close();
+    canvas.drawPath(path, paint);
+    canvas.drawLine(Offset(center - side * .82, hem - size.height * .04), Offset(center + side * .82, hem - size.height * .04), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SleevelessPatternPainter oldDelegate) =>
+      oldDelegate.fitted != fitted || oldDelegate.back != back;
 }
