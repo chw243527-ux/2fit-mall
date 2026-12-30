@@ -3024,15 +3024,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     ProductModel product, {
     int? quantity,
   }) async {
-    final userProvider = context.read<UserProvider>();
-    if (!userProvider.isLoggedIn) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.loc.loginRequired)));
-      await Navigator.pushNamed(context, '/login');
-      return;
-    }
-
     final productType = product.middleCategory.isNotEmpty
         ? product.middleCategory
         : product.category;

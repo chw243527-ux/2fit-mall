@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../utils/theme.dart';
 import '../../utils/constants.dart';
@@ -10,8 +12,10 @@ import '../../providers/providers.dart';
 import '../../services/notification_service.dart';
 import '../../services/chat_service.dart';
 import '../../services/email_service.dart';
+import '../../services/guest_inquiry_storage.dart';
 import '../../utils/navigation_helper.dart';
 import '../../widgets/overseas_rate_sheet.dart';
+import 'guest_inquiry_history_screen.dart';
 
 class ChatMessage {
   final String text;
@@ -46,6 +50,15 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   // 기존 내부 채팅 코드는 관리자 이전 데이터 호환을 위해 남겨두되 고객 화면에는 노출하지 않습니다.
   static const bool _useKakaoChannelOnly = true;
+  static const _guestNameKey = 'guest_inquiry_name';
+  static const _guestPhoneKey = 'guest_inquiry_phone';
+  static const _guestEmailKey = 'guest_inquiry_email';
+  static const _guestAutoCompleteNotice =
+      '다음 문의 시 자동으로 입력됩니다. 자동완성 정보는 언제든 삭제할 수 있습니다.';
+  static const _guestStorageOptions = AndroidOptions(
+    encryptedSharedPreferences: true,
+  );
+  final FlutterSecureStorage _guestSecureStorage = const FlutterSecureStorage();
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final List<ChatMessage> _messages = [];
@@ -56,6 +69,7 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _isChatCompleted = false; // 상담 완료 여부
   bool _initialMessageSent = false;
   bool _isOpeningKakao = false;
+  bool _showPassword = false;
 
   // ── Firestore 실시간 채팅
   String? _roomId;
@@ -63,6 +77,75 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _isLoadingRoom = true;
 
   AppLocalizations get _loc => context.watch<LanguageProvider>().loc;
+
+  Future<String?> _readGuestValue(String key) async {
+    try {
+      return await _guestSecureStorage.read(
+        key: key,
+        aOptions: _guestStorageOptions,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _saveGuestAutoComplete(
+    String name,
+    String phone,
+    String email,
+  ) async {
+    try {
+      await _guestSecureStorage.write(
+        key: _guestNameKey,
+        value: name,
+        aOptions: _guestStorageOptions,
+      );
+      await _guestSecureStorage.write(
+        key: _guestPhoneKey,
+        value: phone,
+        aOptions: _guestStorageOptions,
+      );
+      await _guestSecureStorage.write(
+        key: _guestEmailKey,
+        value: email,
+        aOptions: _guestStorageOptions,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_guestNameKey);
+      await prefs.remove(_guestPhoneKey);
+      await prefs.remove(_guestEmailKey);
+    } catch (_) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_guestNameKey, name);
+        await prefs.setString(_guestPhoneKey, phone);
+        await prefs.setString(_guestEmailKey, email);
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _clearGuestAutoComplete() async {
+    try {
+      await _guestSecureStorage.delete(
+        key: _guestNameKey,
+        aOptions: _guestStorageOptions,
+      );
+      await _guestSecureStorage.delete(
+        key: _guestPhoneKey,
+        aOptions: _guestStorageOptions,
+      );
+      await _guestSecureStorage.delete(
+        key: _guestEmailKey,
+        aOptions: _guestStorageOptions,
+      );
+    } catch (_) {}
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_guestNameKey);
+      await prefs.remove(_guestPhoneKey);
+      await prefs.remove(_guestEmailKey);
+    } catch (_) {}
+  }
 
   @override
   void initState() {
@@ -76,16 +159,308 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
+  Future<String?> _showGuestInquiryForm() async {
+    final formKey = GlobalKey<FormState>();
+    final nameController = TextEditingController();
+    final phoneController = TextEditingController();
+    final emailController = TextEditingController();
+    final passwordController = TextEditingController();
+    final passwordConfirmController = TextEditingController();
+    _showPassword = false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      nameController.text =
+          await _readGuestValue(_guestNameKey) ??
+          prefs.getString(_guestNameKey) ??
+          '';
+      phoneController.text =
+          await _readGuestValue(_guestPhoneKey) ??
+          prefs.getString(_guestPhoneKey) ??
+          '';
+      emailController.text =
+          await _readGuestValue(_guestEmailKey) ??
+          prefs.getString(_guestEmailKey) ??
+          '';
+    } catch (_) {
+      // 로컬 저장소를 사용할 수 없는 환경에서도 문의는 계속할 수 있습니다.
+    }
+
+    try {
+      return await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('문의자 정보 입력'),
+            content: Form(
+              key: formKey,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      '* 표시는 필수 입력 항목입니다. 입력한 정보는 이 기기의 보안 저장소에 저장됩니다.',
+                      style: TextStyle(fontSize: 12, height: 1.45),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      '로그인하지 않은 문의는 답변을 받을 연락처가 필요합니다.',
+                      style: TextStyle(fontSize: 13, height: 1.45),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: nameController,
+                      autofocus: true,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: '이름 *',
+                        hintText: '홍길동',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? '이름을 입력해 주세요.'
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: phoneController,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: '연락처 *',
+                        hintText: '010-1234-5678',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        final phone = value?.trim() ?? '';
+                        if (phone.isEmpty) return '연락처를 입력해 주세요.';
+                        final normalizedPhone = phone.replaceAll(
+                          RegExp(r'[\s-]'),
+                          '',
+                        );
+                        final phonePattern = RegExp(
+                          r'^(?:01[016789]\d{7,8}|0[2-9]\d{7,8}|\+82[1-9]\d{7,9})$',
+                        );
+                        if (!phonePattern.hasMatch(normalizedPhone)) {
+                          return '연락처 형식을 확인해 주세요.';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.done,
+                      decoration: const InputDecoration(
+                        labelText: '이메일 (선택)',
+                        hintText: '답변 받을 이메일 주소',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        final email = value?.trim() ?? '';
+                        if (email.isEmpty) return null;
+                        final emailPattern = RegExp(
+                          r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$',
+                        );
+                        final invalidEmail =
+                            email.length > 254 ||
+                            email.startsWith('.') ||
+                            email.endsWith('.') ||
+                            email.contains('..') ||
+                            !emailPattern.hasMatch(email);
+                        if (invalidEmail) return '이메일 형식을 확인해 주세요.';
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      _guestAutoCompleteNotice,
+                      style: TextStyle(fontSize: 11, color: Colors.black54),
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: passwordController,
+                      obscureText: !_showPassword,
+                      textInputAction: TextInputAction.done,
+                      decoration: InputDecoration(
+                        labelText: '문의 내역 조회 비밀번호 *',
+                        hintText: '4자 이상 입력해 주세요',
+                        border: OutlineInputBorder(),
+                        suffixIcon: IconButton(
+                          tooltip: _showPassword ? '비밀번호 숨기기' : '비밀번호 보기',
+                          onPressed: () => setDialogState(
+                            () => _showPassword = !_showPassword,
+                          ),
+                          icon: Icon(
+                            _showPassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                          ),
+                        ),
+                      ),
+                      validator: (value) {
+                        final password = value ?? '';
+                        if (password.length < 4) {
+                          return '문의 내역 조회 비밀번호를 4자 이상 입력해 주세요.';
+                        }
+                        if (password.length > 64) {
+                          return '비밀번호는 64자 이하로 입력해 주세요.';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: passwordConfirmController,
+                      obscureText: !_showPassword,
+                      textInputAction: TextInputAction.done,
+                      decoration: const InputDecoration(
+                        labelText: '비밀번호 확인 *',
+                        hintText: '같은 비밀번호를 다시 입력해 주세요',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        if (value != passwordController.text) {
+                          return '비밀번호가 일치하지 않습니다.';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      '비밀번호를 잊으면 복구할 수 없습니다. 재설정하려면 저장된 문의 내역을 모두 삭제해야 합니다.',
+                      style: TextStyle(fontSize: 11, color: Colors.black54),
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton.icon(
+                      onPressed: () async {
+                        final confirmed = await showDialog<bool>(
+                          context: dialogContext,
+                          builder: (confirmContext) => AlertDialog(
+                            title: const Text('자동완성 정보 초기화'),
+                            content: const Text(
+                              '저장된 이름·연락처·이메일과 현재 입력값을 모두 삭제할까요?',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () =>
+                                    Navigator.pop(confirmContext, false),
+                                child: const Text('취소'),
+                              ),
+                              FilledButton(
+                                onPressed: () =>
+                                    Navigator.pop(confirmContext, true),
+                                child: const Text('삭제하기'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirmed != true) return;
+                        await _clearGuestAutoComplete();
+                        nameController.clear();
+                        phoneController.clear();
+                        emailController.clear();
+                        passwordController.clear();
+                        passwordConfirmController.clear();
+                        formKey.currentState?.reset();
+                        setDialogState(() {});
+                      },
+                      icon: const Icon(Icons.delete_outline_rounded, size: 17),
+                      label: const Text('자동완성 정보 초기화'),
+                    ),
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.pop(dialogContext);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const GuestInquiryHistoryScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.history_rounded, size: 17),
+                      label: const Text('문의 내역 보기'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('취소'),
+              ),
+              FilledButton.icon(
+                onPressed: () async {
+                  if (!formKey.currentState!.validate()) return;
+                  final name = nameController.text.trim();
+                  final phone = phoneController.text.trim();
+                  final email = emailController.text.trim();
+                  final password = passwordController.text;
+                  await _saveGuestAutoComplete(name, phone, email);
+                  try {
+                    await GuestInquiryStorage.add(
+                      name: name,
+                      phone: phone,
+                      email: email,
+                      message: widget.initialMessage?.trim().isNotEmpty == true
+                          ? widget.initialMessage!.trim()
+                          : '일반 판매자 문의',
+                      password: password,
+                    );
+                  } catch (_) {
+                    // 문의 내역 저장에 실패해도 카카오채널 문의는 계속 진행합니다.
+                  }
+                  final contact = [
+                    '--- 비회원 문의자 정보 ---',
+                    '이름: $name',
+                    '연락처: $phone',
+                    if (email.isNotEmpty) '이메일: $email',
+                  ].join('\n');
+                  Navigator.pop(dialogContext, contact);
+                },
+                icon: const Icon(Icons.open_in_new_rounded, size: 17),
+                label: const Text('문의 계속하기'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } finally {
+      nameController.dispose();
+      phoneController.dispose();
+      emailController.dispose();
+      passwordController.dispose();
+      passwordConfirmController.dispose();
+    }
+  }
+
   /// 쇼핑몰 내부 채팅은 사용하지 않고 모든 상담을 카카오채널로 연결합니다.
   /// 상품 상담처럼 전달할 문구가 있으면 카카오채널에 붙여넣을 수 있도록 복사합니다.
   Future<void> _openKakaoChannel() async {
     if (!mounted || _isOpeningKakao) return;
     _isOpeningKakao = true;
 
-    final initialMessage = widget.initialMessage?.trim();
+    final isLoggedIn = context.read<UserProvider>().isLoggedIn;
+    final guestInfo = isLoggedIn ? null : await _showGuestInquiryForm();
+    if (!mounted) return;
+    if (!isLoggedIn && guestInfo == null) {
+      setState(() => _isOpeningKakao = false);
+      return;
+    }
+
+    final messageParts = <String>[
+      if (widget.initialMessage?.trim().isNotEmpty == true)
+        widget.initialMessage!.trim(),
+      if (guestInfo != null) guestInfo,
+    ];
+    final initialMessage = messageParts.join('\n\n');
     var opened = false;
     try {
-      if (initialMessage != null && initialMessage.isNotEmpty) {
+      if (initialMessage.isNotEmpty) {
         await Clipboard.setData(ClipboardData(text: initialMessage));
       }
 
@@ -97,10 +472,12 @@ class _ChatScreenState extends State<ChatScreen> {
     if (!mounted) return;
 
     setState(() => _isOpeningKakao = false);
-    final message = initialMessage != null && initialMessage.isNotEmpty
+    final message = initialMessage.isNotEmpty
         ? opened
-              ? '상담 내용이 복사되었습니다. 카카오채널에 붙여넣어 보내주세요.'
-              : '상담 내용은 복사되었습니다. 아래 버튼으로 카카오채널을 열어주세요.'
+              ? '이름·연락처와 상담 내용이 클립보드에 복사되었습니다. '
+                    '카카오채널에 붙여넣어 직접 보내주세요.'
+              : '이름·연락처와 상담 내용은 클립보드에 복사되었습니다. '
+                    '카카오채널을 열어 직접 붙여넣어 보내주세요.'
         : opened
         ? '카카오채널을 열었습니다.'
         : '카카오채널을 열지 못했습니다. 아래 버튼을 눌러 다시 시도해 주세요.';
@@ -1386,7 +1763,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     const SizedBox(height: 10),
                     Text(
                       hasCopiedMessage
-                          ? '상담 내용이 클립보드에 복사되었습니다.\n카카오채널에서 붙여넣어 보내주세요.'
+                          ? '상담 내용이 클립보드에 복사되었습니다.\n카카오채널에서 붙여넣어 직접 보내주세요.'
                           : '상품 문의, 단체주문, 배송 및 교환·반품 상담을\n카카오채널로 빠르게 문의해 주세요.',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
@@ -1410,6 +1787,17 @@ class _ChatScreenState extends State<ChatScreen> {
                           ),
                         ),
                       ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const GuestInquiryHistoryScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.history_rounded, size: 18),
+                      label: const Text('비회원 문의 내역 조회'),
                     ),
                   ],
                 ),
