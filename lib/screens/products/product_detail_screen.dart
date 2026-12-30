@@ -930,75 +930,45 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  /// 첨부 시안의 내용을 이미지 한 장으로 붙이지 않고, 텍스트·도식·표·
-  /// 사진을 각각 쇼핑몰 위젯으로 조합한 슬리브리스 상세페이지입니다.
-  /// 각 도식 이미지는 원본의 작은 구성 요소만 사용하며, 제목·설명·순서와
-  /// 사이즈/관리 안내는 실제 HTML/Flutter 텍스트로 렌더링됩니다.
+  /// 사용자가 제공한 라운드티·슬리브리스 상세 시안의 패널을 원본 순서대로
+  /// 표시합니다. 임의의 CustomPainter 도식이나 별도 문구를 섞지 않습니다.
   Widget _buildNativeSleevelessDetail(ProductModel product) {
-    final r = Responsive.of(context);
     final isRoundTee = _isRoundTeeProduct(product);
+    final assets = isRoundTee
+        ? const [
+            'assets/images/roundtee_detail/fixed/01_pattern_original_71139.png',
+            'assets/images/roundtee_detail/fixed/02_sewing_original_71142.png',
+            'assets/images/roundtee_detail/fixed/03_color_code_original_71097.png',
+            'assets/images/roundtee_detail/fixed/04_size_chart_original_71102.png',
+            'assets/images/singlet_detail/fixed/07_washing.webp',
+            'assets/images/singlet_detail/fixed/08_seller_notice.webp',
+            'assets/images/singlet_detail/fixed/09_customer_center.webp',
+          ]
+        : const [
+            'assets/images/sleeveless_detail/fixed/01_spec_pattern_original_71157.png',
+            'assets/images/sleeveless_detail/fixed/02_sewing_fabric_original.png',
+            'assets/images/sleeveless_detail/fixed/03_fabric_weight_quick_spec_original_71163.png',
+            'assets/images/sleeveless_detail/fixed/04_color_code_original_71168.png',
+            'assets/images/sleeveless_detail/fixed/04_size_chart_original_71165.png',
+            'assets/images/singlet_detail/fixed/07_washing.webp',
+            'assets/images/singlet_detail/fixed/08_seller_notice.webp',
+            'assets/images/singlet_detail/fixed/09_customer_center.webp',
+          ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _buildSleevelessNativeIntro(r, isRoundTee: isRoundTee),
-        _buildSleevelessNativeSection(
-          title: isRoundTee ? '라운드티 패턴' : '슬리브리스 패턴',
-          englishTitle: isRoundTee ? 'ROUND TEE PATTERN' : 'SLEEVELESS PATTERN',
-          description: isRoundTee
-              ? '라운드 넥과 반팔 소매가 적용된 앞면·뒷면 패턴을 확인해 주세요.'
-              : '앞면·뒷면을 확인하고 남성용 패턴 1 또는 여성용 패턴 2를 선택해 주세요.',
-          child: isRoundTee
-              ? _buildRoundTeePatternContent()
-              : _buildSleevelessPatternSummary(),
-        ),
-        _buildSleevelessNativeSection(
-          title: '봉제 마감',
-          englishTitle: 'SEWING FINISH',
-          description: isRoundTee
-              ? '안정적인 일반 봉제로 라운드티의 형태와 내구성을 유지합니다.'
-              : '피부에 닿는 마감과 활동성을 확인하고 제작 방식을 선택하세요.',
-          child: isRoundTee
-              ? _buildRoundTeeConstructionContent()
-              : _buildSleevelessConstructionSummary(),
-        ),
-        _buildSleevelessNativeSection(
-          title: '정확한 색상 변경을 위한 색상코드 안내',
-          englishTitle: 'COLOR CHANGE GUIDE',
-          description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
-          child: _buildColorCodeSummary(isRoundTee: isRoundTee),
-        ),
-        _buildSleevelessNativeSection(
-          title: '사이즈 측정표',
-          englishTitle: 'SIZE CHART',
-          description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
-          child: Column(
-            children: [
-              _buildNativeMeasurementDiagram(roundTee: isRoundTee),
-              _buildSection6SizeChart(product),
-            ],
-          ),
-        ),
-        _buildSleevelessNativeSection(
-          title: '제품을 오래 입기 위한 세탁 안내',
-          englishTitle: 'WASHING & CARE',
-          description: '케어라벨을 우선 확인하고 아래 방법으로 관리해 주세요.',
-          child: _buildSleevelessCareGuide(),
-        ),
-        _buildSleevelessNativeSection(
-          title: '판매처 및 이용 안내',
-          englishTitle: 'NOTICE',
-          description: '배송, 교환·반품 및 제작 상품 이용 전 안내입니다.',
-          child: _buildSleevelessSellerNotice(),
-        ),
-        _buildSleevelessNativeSection(
-          title: '고객센터',
-          englishTitle: 'CUSTOMER CARE',
-          description: '상품 문의와 주문 상담이 필요하면 고객센터로 연락해 주세요.',
-          child: _buildSleevelessCustomerCenter(),
-        ),
-      ],
+      children: assets.map(_buildExactDetailImage).toList(),
     );
   }
+
+  Widget _buildExactDetailImage(String assetPath) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Image.asset(
+      assetPath,
+      width: double.infinity,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+    ),
+  );
 
   Widget _buildSleevelessNativeIntro(Responsive r, {bool isRoundTee = false}) {
     return Padding(
