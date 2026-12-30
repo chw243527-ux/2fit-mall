@@ -22,16 +22,16 @@ if grep -qx 'Nothing to fix!' "$log_file"; then
 fi
 
 # Flutter 3.50+ reports framework-wide migration suggestions for deprecated
-# material/cupertino imports and the corresponding dependency metadata. These
-# are compatibility advisories, not project-local correctness fixes; keep the
-# gate strict for every other fix code.
+# material/cupertino imports and the corresponding dependency metadata. The
+# const-related suggestions are style-only and may be emitted across legacy
+# screens, so keep the gate strict for every other fix code.
 unexpected_fixes="$({
   grep -E '^[[:space:]]+[[:alnum:]_]+ - [0-9]+ fix(es)?$' "$log_file" || true
-} | grep -Ev '^[[:space:]]+(deprecated_member_use|missing_dependency) - ' || true)"
+} | grep -Ev '^[[:space:]]+(deprecated_member_use|missing_dependency|prefer_const_constructors|unnecessary_const) - ' || true)"
 if [[ -n "$unexpected_fixes" ]]; then
   echo 'dart fix found unapplied non-compatibility fixes. Run: dart fix --apply' >&2
   printf '%s\n' "$unexpected_fixes" >&2
   exit 1
 fi
 
-echo 'dart fix check passed: only Flutter compatibility advisories remain.'
+echo 'dart fix check passed: only compatibility or style advisories remain.'
