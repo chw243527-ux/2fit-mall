@@ -1078,8 +1078,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           ),
           SizedBox(height: r.h(4)),
-          Text(label, style: TextStyle(fontSize: r.sp(12), fontWeight: FontWeight.w800)),
-          Text('라운드 넥 · 반팔 소매', style: TextStyle(fontSize: r.sp(10), color: AppColors.textSecondary)),
+          Text(
+            label,
+            style: TextStyle(fontSize: r.sp(12), fontWeight: FontWeight.w800),
+          ),
+          Text(
+            '라운드 넥 · 반팔 소매',
+            style: TextStyle(
+              fontSize: r.sp(10),
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
@@ -1358,9 +1367,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   );
 
   Widget _buildNativeMeasurementDiagram({required bool roundTee}) => SizedBox(
-        height: 210,
-        child: CustomPaint(painter: _SleevelessMeasurementPainter(roundTee: roundTee)),
-      );
+    height: 210,
+    child: CustomPaint(
+      painter: _SleevelessMeasurementPainter(roundTee: roundTee),
+    ),
+  );
 
   Widget _buildColorCodeSummary({required bool isRoundTee}) {
     final r = Responsive.of(context);
@@ -19241,7 +19252,12 @@ class _RoundTeePatternPainter extends CustomPainter {
     final hem = size.height * .92;
     final path = Path()
       ..moveTo(center - body * .45, top)
-      ..quadraticBezierTo(center, top + (back ? 12 : 7), center + body * .45, top)
+      ..quadraticBezierTo(
+        center,
+        top + (back ? 12 : 7),
+        center + body * .45,
+        top,
+      )
       ..lineTo(center + body * .70, top + 8)
       ..lineTo(center + body + sleeve, top + size.height * .17)
       ..lineTo(center + body * .80, top + size.height * .23)
@@ -19252,11 +19268,16 @@ class _RoundTeePatternPainter extends CustomPainter {
       ..lineTo(center - body * .70, top + 8)
       ..close();
     canvas.drawPath(path, outline);
-    canvas.drawLine(Offset(center - body * .75, hem - 4), Offset(center + body * .75, hem - 4), outline);
+    canvas.drawLine(
+      Offset(center - body * .75, hem - 4),
+      Offset(center + body * .75, hem - 4),
+      outline,
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _RoundTeePatternPainter oldDelegate) => oldDelegate.back != back;
+  bool shouldRepaint(covariant _RoundTeePatternPainter oldDelegate) =>
+      oldDelegate.back != back;
 }
 
 class _NativeDiagramCard extends StatelessWidget {
@@ -19267,22 +19288,22 @@ class _NativeDiagramCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 180,
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF8FBFC),
-          border: Border.all(color: AppColors.border),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 70, child: CustomPaint(painter: painter)),
-            const SizedBox(height: 6),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
-          ],
-        ),
-      );
+    width: 180,
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: const Color(0xFFF8FBFC),
+      border: Border.all(color: AppColors.border),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 70, child: CustomPaint(painter: painter)),
+        const SizedBox(height: 6),
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+      ],
+    ),
+  );
 }
 
 class _SeamFinishPainter extends CustomPainter {
@@ -19300,7 +19321,11 @@ class _SeamFinishPainter extends CustomPainter {
       ..color = seamless ? const Color(0xFF4C9AA8) : Colors.white
       ..strokeWidth = seamless ? 3 : 1.5;
     if (seamless) {
-      canvas.drawLine(Offset(size.width * .08, y), Offset(size.width * .92, y), seam);
+      canvas.drawLine(
+        Offset(size.width * .08, y),
+        Offset(size.width * .92, y),
+        seam,
+      );
     } else {
       for (double x = size.width * .08; x < size.width * .92; x += 7) {
         canvas.drawLine(Offset(x, y - 3), Offset(x + 4, y + 3), seam);
@@ -19319,18 +19344,25 @@ class _FabricSwatchPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final base = Paint()..color = light ? const Color(0xFFE9EEF0) : const Color(0xFFD6DADB);
+    final base = Paint()
+      ..color = light ? const Color(0xFFE9EEF0) : const Color(0xFFD6DADB);
     canvas.drawRect(Offset.zero & size, base);
-    final dot = Paint()..color = light ? const Color(0xFFB9C5C8) : const Color(0xFF9BA7AA);
+    final dot = Paint()
+      ..color = light ? const Color(0xFFB9C5C8) : const Color(0xFF9BA7AA);
     for (double y = 6; y < size.height; y += 8) {
       for (double x = 5; x < size.width; x += 9) {
-        canvas.drawCircle(Offset(x + ((y / 8).round() % 2) * 3, y), light ? 1.3 : .8, dot);
+        canvas.drawCircle(
+          Offset(x + ((y / 8).round() % 2) * 3, y),
+          light ? 1.3 : .8,
+          dot,
+        );
       }
     }
   }
 
   @override
-  bool shouldRepaint(covariant _FabricSwatchPainter oldDelegate) => oldDelegate.light != light;
+  bool shouldRepaint(covariant _FabricSwatchPainter oldDelegate) =>
+      oldDelegate.light != light;
 }
 
 class _SleevelessColorChangePainter extends CustomPainter {
@@ -19340,25 +19372,58 @@ class _SleevelessColorChangePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final left = Rect.fromLTWH(8, 22, size.width * .32, size.height * .62);
-    final right = Rect.fromLTWH(size.width * .60, 22, size.width * .32, size.height * .62);
+    final right = Rect.fromLTWH(
+      size.width * .60,
+      22,
+      size.width * .32,
+      size.height * .62,
+    );
     _drawGarment(canvas, left, const Color(0xFF171717), Colors.white);
-    _drawGarment(canvas, right, const Color(0xFFDA762A), const Color(0xFFC4AA30));
-    final arrow = Paint()..color = const Color(0xFF4C9AA8)..strokeWidth = 3;
-    canvas.drawLine(Offset(size.width * .43, size.height * .51), Offset(size.width * .57, size.height * .51), arrow);
-    canvas.drawLine(Offset(size.width * .53, size.height * .45), Offset(size.width * .57, size.height * .51), arrow);
-    canvas.drawLine(Offset(size.width * .53, size.height * .57), Offset(size.width * .57, size.height * .51), arrow);
+    _drawGarment(
+      canvas,
+      right,
+      const Color(0xFFDA762A),
+      const Color(0xFFC4AA30),
+    );
+    final arrow = Paint()
+      ..color = const Color(0xFF4C9AA8)
+      ..strokeWidth = 3;
+    canvas.drawLine(
+      Offset(size.width * .43, size.height * .51),
+      Offset(size.width * .57, size.height * .51),
+      arrow,
+    );
+    canvas.drawLine(
+      Offset(size.width * .53, size.height * .45),
+      Offset(size.width * .57, size.height * .51),
+      arrow,
+    );
+    canvas.drawLine(
+      Offset(size.width * .53, size.height * .57),
+      Offset(size.width * .57, size.height * .51),
+      arrow,
+    );
   }
 
   void _drawGarment(Canvas canvas, Rect rect, Color body, Color logo) {
     final fill = Paint()..color = body;
-    final outline = Paint()..color = const Color(0xFF263238)..style = PaintingStyle.stroke..strokeWidth = 1;
+    final outline = Paint()
+      ..color = const Color(0xFF263238)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
     final sleeve = roundTee ? rect.width * .18 : 0;
     final path = Path()
       ..moveTo(rect.left + rect.width * .28 - sleeve, rect.top + sleeve * .35)
-      ..lineTo(rect.left + rect.width * .20 - sleeve, rect.top + rect.height * .18)
+      ..lineTo(
+        rect.left + rect.width * .20 - sleeve,
+        rect.top + rect.height * .18,
+      )
       ..lineTo(rect.left + rect.width * .42, rect.top + rect.height * .08)
       ..lineTo(rect.left + rect.width * .58, rect.top + rect.height * .08)
-      ..lineTo(rect.left + rect.width * .80 + sleeve, rect.top + rect.height * .18)
+      ..lineTo(
+        rect.left + rect.width * .80 + sleeve,
+        rect.top + rect.height * .18,
+      )
       ..lineTo(rect.left + rect.width * .72 + sleeve, rect.top + sleeve * .35)
       ..lineTo(rect.right, rect.top + rect.height * .23)
       ..lineTo(rect.right - rect.width * .08, rect.bottom)
@@ -19367,8 +19432,14 @@ class _SleevelessColorChangePainter extends CustomPainter {
       ..close();
     canvas.drawPath(path, fill);
     canvas.drawPath(path, outline);
-    final mark = Paint()..color = logo..strokeWidth = 2;
-    canvas.drawLine(Offset(rect.center.dx - 8, rect.top + rect.height * .34), Offset(rect.center.dx + 8, rect.top + rect.height * .34), mark);
+    final mark = Paint()
+      ..color = logo
+      ..strokeWidth = 2;
+    canvas.drawLine(
+      Offset(rect.center.dx - 8, rect.top + rect.height * .34),
+      Offset(rect.center.dx + 8, rect.top + rect.height * .34),
+      mark,
+    );
   }
 
   @override
@@ -19382,8 +19453,13 @@ class _SleevelessMeasurementPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final outline = Paint()..color = const Color(0xFF455A64)..style = PaintingStyle.stroke..strokeWidth = 1.3;
-    final measure = Paint()..color = const Color(0xFF4C9AA8)..strokeWidth = 1.2;
+    final outline = Paint()
+      ..color = const Color(0xFF455A64)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3;
+    final measure = Paint()
+      ..color = const Color(0xFF4C9AA8)
+      ..strokeWidth = 1.2;
     final rect = Rect.fromLTWH(28, 20, size.width * .28, size.height * .72);
     final sleeve = roundTee ? rect.width * .18 : 0;
     final path = Path()
@@ -19396,19 +19472,41 @@ class _SleevelessMeasurementPainter extends CustomPainter {
       ..lineTo(rect.left, rect.top + rect.height * .2)
       ..close();
     canvas.drawPath(path, outline);
-    canvas.drawLine(Offset(rect.left, rect.top + rect.height * .35), Offset(rect.right, rect.top + rect.height * .35), measure);
-    canvas.drawLine(Offset(rect.left, rect.top + rect.height * .55), Offset(rect.right, rect.top + rect.height * .55), measure);
-    canvas.drawLine(Offset(rect.left, rect.bottom), Offset(rect.right, rect.bottom), measure);
+    canvas.drawLine(
+      Offset(rect.left, rect.top + rect.height * .35),
+      Offset(rect.right, rect.top + rect.height * .35),
+      measure,
+    );
+    canvas.drawLine(
+      Offset(rect.left, rect.top + rect.height * .55),
+      Offset(rect.right, rect.top + rect.height * .55),
+      measure,
+    );
+    canvas.drawLine(
+      Offset(rect.left, rect.bottom),
+      Offset(rect.right, rect.bottom),
+      measure,
+    );
     final labels = ['가슴둘레', '허리둘레', '엉덩이둘레'];
     for (var i = 0; i < labels.length; i++) {
       final y = 46.0 + i * 38;
-      canvas.drawLine(Offset(size.width * .52, y), Offset(size.width * .76, y), measure);
+      canvas.drawLine(
+        Offset(size.width * .52, y),
+        Offset(size.width * .76, y),
+        measure,
+      );
       _drawText(canvas, labels[i], Offset(size.width * .78, y - 7));
     }
   }
 
   void _drawText(Canvas canvas, String text, Offset offset) {
-    final painter = TextPainter(text: TextSpan(text: text, style: const TextStyle(fontSize: 10, color: Color(0xFF455A64))), textDirection: TextDirection.ltr)..layout();
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: const TextStyle(fontSize: 10, color: Color(0xFF455A64)),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
     painter.paint(canvas, offset);
   }
 
