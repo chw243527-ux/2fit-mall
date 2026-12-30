@@ -971,7 +971,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           title: '사이즈 측정표',
           englishTitle: 'SIZE CHART',
           description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
-          child: _buildSection6SizeChart(product),
+          child: Column(
+            children: [
+              if (!isRoundTee) _buildNativeMeasurementDiagram(),
+              _buildSection6SizeChart(product),
+            ],
+          ),
         ),
         _buildSleevelessNativeSection(
           title: '제품을 오래 입기 위한 세탁 안내',
@@ -1197,6 +1202,27 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (sleeveless)
+          Wrap(
+            spacing: r.w(10),
+            runSpacing: r.h(10),
+            children: const [
+              _NativeDiagramCard(
+                title: '심리스 봉제',
+                painter: _SeamFinishPainter(seamless: true),
+              ),
+              _NativeDiagramCard(
+                title: '일반 봉제',
+                painter: _SeamFinishPainter(seamless: false),
+              ),
+            ],
+          ),
+        if (!sleeveless)
+          const _NativeDiagramCard(
+            title: '일반 봉제',
+            painter: _SeamFinishPainter(seamless: false),
+          ),
+        SizedBox(height: r.h(10)),
         Wrap(
           spacing: r.w(10),
           runSpacing: r.h(10),
@@ -1223,6 +1249,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               child: _buildFabricWeightCard(
                 '80g · 경량 원단',
                 '가볍고 산뜻한 착용감\n빠른 움직임과 여름철 운동에 적합합니다.',
+                painter: const _FabricSwatchPainter(light: true),
               ),
             ),
             SizedBox(width: r.w(10)),
@@ -1230,6 +1257,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               child: _buildFabricWeightCard(
                 '90g · 밸런스 원단',
                 '가벼움과 안정적인 형태감을 균형 있게 갖춰\n다양한 운동에 활용하기 좋습니다.',
+                painter: const _FabricSwatchPainter(light: false),
               ),
             ),
           ],
@@ -1270,7 +1298,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     ),
   );
 
-  Widget _buildFabricWeightCard(String title, String body) => Container(
+  Widget _buildFabricWeightCard(
+    String title,
+    String body, {
+    CustomPainter? painter,
+  }) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: const Color(0xFFF7FBFC),
@@ -1279,6 +1311,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (painter != null)
+          SizedBox(
+            height: 58,
+            width: double.infinity,
+            child: CustomPaint(painter: painter),
+          ),
         Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
         const SizedBox(height: 6),
         Text(
@@ -1292,6 +1330,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       ],
     ),
   );
+
+  Widget _buildNativeMeasurementDiagram() => const SizedBox(
+        height: 210,
+        child: CustomPaint(painter: _SleevelessMeasurementPainter()),
+      );
 
   Widget _buildColorCodeSummary({required bool isRoundTee}) {
     final r = Responsive.of(context);
@@ -1322,6 +1365,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           ],
         ),
+        if (!isRoundTee) ...[
+          SizedBox(height: r.h(12)),
+          const SizedBox(
+            height: 210,
+            child: CustomPaint(painter: _SleevelessColorChangePainter()),
+          ),
+        ],
         SizedBox(height: r.h(10)),
         Text(
           '메인 색상과 로고 색상을 각각 표시하면 원하는 색상으로 정확하게 제작할 수 있습니다.',
@@ -19145,4 +19195,153 @@ class _SleevelessPatternPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SleevelessPatternPainter oldDelegate) =>
       oldDelegate.fitted != fitted || oldDelegate.back != back;
+}
+
+class _NativeDiagramCard extends StatelessWidget {
+  final String title;
+  final CustomPainter painter;
+
+  const _NativeDiagramCard({required this.title, required this.painter});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 180,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8FBFC),
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 70, child: CustomPaint(painter: painter)),
+            const SizedBox(height: 6),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+          ],
+        ),
+      );
+}
+
+class _SeamFinishPainter extends CustomPainter {
+  final bool seamless;
+  const _SeamFinishPainter({required this.seamless});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fabric = Paint()..color = const Color(0xFFE9EDF0);
+    final dark = Paint()..color = const Color(0xFF263238);
+    canvas.drawRect(Offset.zero & size, fabric);
+    final y = size.height * .58;
+    canvas.drawRect(Rect.fromLTWH(0, y, size.width, size.height - y), dark);
+    final seam = Paint()
+      ..color = seamless ? const Color(0xFF4C9AA8) : Colors.white
+      ..strokeWidth = seamless ? 3 : 1.5;
+    if (seamless) {
+      canvas.drawLine(Offset(size.width * .08, y), Offset(size.width * .92, y), seam);
+    } else {
+      for (double x = size.width * .08; x < size.width * .92; x += 7) {
+        canvas.drawLine(Offset(x, y - 3), Offset(x + 4, y + 3), seam);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SeamFinishPainter oldDelegate) =>
+      oldDelegate.seamless != seamless;
+}
+
+class _FabricSwatchPainter extends CustomPainter {
+  final bool light;
+  const _FabricSwatchPainter({required this.light});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final base = Paint()..color = light ? const Color(0xFFE9EEF0) : const Color(0xFFD6DADB);
+    canvas.drawRect(Offset.zero & size, base);
+    final dot = Paint()..color = light ? const Color(0xFFB9C5C8) : const Color(0xFF9BA7AA);
+    for (double y = 6; y < size.height; y += 8) {
+      for (double x = 5; x < size.width; x += 9) {
+        canvas.drawCircle(Offset(x + ((y / 8).round() % 2) * 3, y), light ? 1.3 : .8, dot);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _FabricSwatchPainter oldDelegate) => oldDelegate.light != light;
+}
+
+class _SleevelessColorChangePainter extends CustomPainter {
+  const _SleevelessColorChangePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final left = Rect.fromLTWH(8, 22, size.width * .32, size.height * .62);
+    final right = Rect.fromLTWH(size.width * .60, 22, size.width * .32, size.height * .62);
+    _drawTank(canvas, left, const Color(0xFF171717), Colors.white);
+    _drawTank(canvas, right, const Color(0xFFDA762A), const Color(0xFFC4AA30));
+    final arrow = Paint()..color = const Color(0xFF4C9AA8)..strokeWidth = 3;
+    canvas.drawLine(Offset(size.width * .43, size.height * .51), Offset(size.width * .57, size.height * .51), arrow);
+    canvas.drawLine(Offset(size.width * .53, size.height * .45), Offset(size.width * .57, size.height * .51), arrow);
+    canvas.drawLine(Offset(size.width * .53, size.height * .57), Offset(size.width * .57, size.height * .51), arrow);
+  }
+
+  void _drawTank(Canvas canvas, Rect rect, Color body, Color logo) {
+    final fill = Paint()..color = body;
+    final outline = Paint()..color = const Color(0xFF263238)..style = PaintingStyle.stroke..strokeWidth = 1;
+    final path = Path()
+      ..moveTo(rect.left + rect.width * .28, rect.top)
+      ..lineTo(rect.left + rect.width * .42, rect.top + rect.height * .08)
+      ..lineTo(rect.left + rect.width * .58, rect.top + rect.height * .08)
+      ..lineTo(rect.left + rect.width * .72, rect.top)
+      ..lineTo(rect.right, rect.top + rect.height * .23)
+      ..lineTo(rect.right - rect.width * .08, rect.bottom)
+      ..lineTo(rect.left + rect.width * .08, rect.bottom)
+      ..lineTo(rect.left, rect.top + rect.height * .23)
+      ..close();
+    canvas.drawPath(path, fill);
+    canvas.drawPath(path, outline);
+    final mark = Paint()..color = logo..strokeWidth = 2;
+    canvas.drawLine(Offset(rect.center.dx - 8, rect.top + rect.height * .34), Offset(rect.center.dx + 8, rect.top + rect.height * .34), mark);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SleevelessColorChangePainter oldDelegate) => false;
+}
+
+class _SleevelessMeasurementPainter extends CustomPainter {
+  const _SleevelessMeasurementPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outline = Paint()..color = const Color(0xFF455A64)..style = PaintingStyle.stroke..strokeWidth = 1.3;
+    final measure = Paint()..color = const Color(0xFF4C9AA8)..strokeWidth = 1.2;
+    final rect = Rect.fromLTWH(28, 20, size.width * .28, size.height * .72);
+    final path = Path()
+      ..moveTo(rect.left + rect.width * .25, rect.top)
+      ..lineTo(rect.left + rect.width * .75, rect.top)
+      ..lineTo(rect.right, rect.top + rect.height * .2)
+      ..lineTo(rect.right - 5, rect.bottom)
+      ..lineTo(rect.left + 5, rect.bottom)
+      ..lineTo(rect.left, rect.top + rect.height * .2)
+      ..close();
+    canvas.drawPath(path, outline);
+    canvas.drawLine(Offset(rect.left, rect.top + rect.height * .35), Offset(rect.right, rect.top + rect.height * .35), measure);
+    canvas.drawLine(Offset(rect.left, rect.top + rect.height * .55), Offset(rect.right, rect.top + rect.height * .55), measure);
+    canvas.drawLine(Offset(rect.left, rect.bottom), Offset(rect.right, rect.bottom), measure);
+    final labels = ['가슴둘레', '허리둘레', '엉덩이둘레'];
+    for (var i = 0; i < labels.length; i++) {
+      final y = 46.0 + i * 38;
+      canvas.drawLine(Offset(size.width * .52, y), Offset(size.width * .76, y), measure);
+      _drawText(canvas, labels[i], Offset(size.width * .78, y - 7));
+    }
+  }
+
+  void _drawText(Canvas canvas, String text, Offset offset) {
+    final painter = TextPainter(text: TextSpan(text: text, style: const TextStyle(fontSize: 10, color: Color(0xFF455A64))), textDirection: TextDirection.ltr)..layout();
+    painter.paint(canvas, offset);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SleevelessMeasurementPainter oldDelegate) => false;
 }
