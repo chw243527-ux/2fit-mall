@@ -1047,20 +1047,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
   Widget _buildRoundTeePatternContent() {
     final r = Responsive.of(context);
-    return Container(
-      padding: EdgeInsets.all(r.w(16)),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF9FBFB),
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          Expanded(child: _buildRoundTeePatternLabel('앞면', '라운드 넥 · 반팔 소매')),
-          SizedBox(width: r.w(12)),
-          Expanded(child: _buildRoundTeePatternLabel('뒷면', '기본 라운드티 실루엣')),
-        ],
-      ),
+    return Column(
+      children: [
+        _buildSportswearImage(
+          'assets/images/roundtee_detail/fixed/01_round_tee_pattern_clean.png',
+        ),
+        SizedBox(height: r.h(10)),
+        const Text(
+          '앞면·뒷면 라운드티 패턴',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ],
     );
   }
 
@@ -1099,11 +1097,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   Widget _buildRoundTeeConstructionContent() {
-    return _buildSleevelessBulletRows([
-      '일반 봉제 방식으로 목둘레와 소매, 밑단의 형태를 안정적으로 마감합니다.',
-      '봉제선과 마감 상태는 생산 시기와 제작 사양에 따라 달라질 수 있습니다.',
-      '실제 제작 전 색상과 디자인 수정 사항을 상담으로 확인해 주세요.',
-    ]);
+    return _buildSportswearImage(
+      'assets/images/roundtee_detail/fixed/02_sewing_finish_clean.png',
+    );
   }
 
   Widget _buildSleevelessNativeSection({
