@@ -203,15 +203,6 @@ class _AppDrawerState extends State<AppDrawer> {
                     Navigator.pushNamed(context, '/custom-guide');
                   },
                 ),
-                _buildMenuTile(
-                  context,
-                  icon: Icons.auto_awesome_rounded,
-                  label: 'OUR TEAMS',
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, '/our-designs');
-                  },
-                ),
                 _nikeRule(),
                 _sectionLabel('SUPPORT'),
                 _buildMenuTile(

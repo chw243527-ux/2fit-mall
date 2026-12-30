@@ -114,7 +114,6 @@ class _SplashScreenState extends State<SplashScreen>
           '/group-custom-order',
           '/order-guide',
           '/custom-guide',
-          '/our-designs',
           '/signup',
           '/login',
           '/payment/success',
@@ -265,9 +264,8 @@ class _SplashScreenState extends State<SplashScreen>
       // 주문 가이드
       case '/order-guide':
         return _DeepLink(path, q, requiresAuth: false);
-      // 커스텀 안내 및 기존 디자인 갤러리
+      // 커스텀 안내
       case '/custom-guide':
-      case '/our-designs':
         return _DeepLink(path, q, requiresAuth: false);
       // 채팅
       case '/chat':
@@ -399,9 +397,6 @@ class _SplashScreenState extends State<SplashScreen>
           break;
         case '/custom-guide':
           target = const CustomGuideScreen();
-          break;
-        case '/our-designs':
-          target = const CustomGuideScreen(showDesignGallery: true);
           break;
         case '/chat':
           target = const ChatScreen();

@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../utils/navigation_helper.dart';
 import '../../utils/theme.dart';
 import 'group_order_only_screen.dart';
 
 class CustomGuideScreen extends StatelessWidget {
-  final bool showDesignGallery;
-
-  const CustomGuideScreen({super.key, this.showDesignGallery = false});
+  const CustomGuideScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +14,7 @@ class CustomGuideScreen extends StatelessWidget {
       Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          title: Text(showDesignGallery ? 'OUR TEAMS' : '단체주문하기'),
+          title: const Text('단체주문하기'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
             onPressed: () => goBackOrHome(context),
@@ -30,85 +27,70 @@ class CustomGuideScreen extends StatelessWidget {
             children: [
               _hero(context),
               const SizedBox(height: 24),
-              if (!showDesignGallery) ...[
-                _sectionTitle('단체주문하기', '상품을 선택하고 단체주문서를 작성하는 방법'),
-                const SizedBox(height: 12),
-                _step(
-                  1,
-                  '단체주문 상품 선택',
-                  '등록된 단체주문 상품을 선택합니다. 단체 주문은 최소 5장부터 가능하며 상품 상세의 단체주문하기 버튼을 이용합니다.',
-                ),
-                _step(
-                  2,
-                  '단체주문서 작성',
-                  '상품 상세에서 단체주문서를 작성합니다. 팀명·문구·수량·사이즈와 필요한 디자인 참고자료를 준비하고, 기본 사이즈가 없으면 키·몸무게와 줄이고 싶은 기장을 함께 전달합니다.',
-                ),
-                _step(
-                  3,
-                  '카테고리별 주문 진행',
-                  '주문서에 필요한 내용을 입력한 뒤 상담을 진행합니다. 최종 제작 내용과 금액을 확인한 후 결제를 진행합니다.',
-                ),
-                _step(
-                  4,
-                  '싱글렛·라운드티 주문서 전달',
-                  '카카오채널 상담 시 앞면·뒷면 참고자료, 그림, 원하는 HEX 색상코드, 팀명·문구, 구성원별 사이즈·수량을 함께 전송합니다. 판매자가 주문 내용과 금액을 확인합니다.',
-                ),
-                _step(
-                  5,
-                  '상담완료 및 결제',
-                  '상담이 완료되면 최종 제작 내용과 금액을 확인하고 결제를 진행합니다. 디자인 수정은 최대 2회까지 가능하며, 디자인 수정이 시작되면 취소할 수 없습니다.',
-                ),
-                _step(
-                  6,
-                  '결제 확인 및 디자인 수정중',
-                  '결제 후 판매자가 최종 디자인과 수량을 확인하고 제작을 진행합니다. 디자인 검토가 시작되면 주문 취소가 불가합니다.',
-                ),
-                _step(
-                  7,
-                  '디자인 검토 및 수정',
-                  '카카오채널에서 수정 요청 내용을 전달해 주세요. 디자인 수정은 최대 2회까지 가능하며, 최종 디자인이 확정되면 제작을 시작합니다.',
-                ),
-                _step(
-                  8,
-                  '상품 제작',
-                  '디자인 확정 후 일반적으로 약 2~3주가 소요됩니다. 원단·색상, 사이즈·수량, 로고·팀명 위치, 인쇄·자수·전사 상태, 봉제와 포장 수량을 확인합니다.',
-                ),
-                _step(
-                  9,
-                  '배송 준비 및 구매확정',
-                  '제작 완료 후 검수·포장하여 발송합니다. 주문 상태는 제작·준비 중 → 배송 중 → 배송 완료로 변경되며, 운송장 번호가 등록되면 마이페이지에서 배송 조회가 가능합니다. 상품 수령 후 구매 확정을 진행합니다.',
-                ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(4, 0, 4, 0),
-                  child: Text(
-                    '※ 색상 변경은 무료이며, 심리스 등 별도 유료 옵션만 최종 금액에 반영됩니다. 디자인 수정은 최대 2회까지 가능합니다.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                _flowSummaryCard(),
-                const SizedBox(height: 14),
-                _quantityPolicyCard(),
-                const SizedBox(height: 20),
-                _groupOrderButton(context),
-              ] else ...[
-                _sectionTitle('OUR TEAMS', '우리 쇼핑몰에서 구매한 팀들의 실제 착용 사진'),
-                const SizedBox(height: 12),
-                const Text(
-                  'NEXTR와 함께한 팀들의 사진을 소개합니다. 단체주문 상담은 상품 상세페이지의 판매자에게 문의하기를 이용해 주세요.',
+              _sectionTitle('단체주문하기', '상품을 선택하고 단체주문서를 작성하는 방법'),
+              const SizedBox(height: 12),
+              _step(
+                1,
+                '단체주문 상품 선택',
+                '등록된 단체주문 상품을 선택합니다. 단체 주문은 최소 5장부터 가능하며 상품 상세의 단체주문하기 버튼을 이용합니다.',
+              ),
+              _step(
+                2,
+                '단체주문서 작성',
+                '상품 상세에서 단체주문서를 작성합니다. 팀명·문구·수량·사이즈와 필요한 디자인 참고자료를 준비하고, 기본 사이즈가 없으면 키·몸무게와 줄이고 싶은 기장을 함께 전달합니다.',
+              ),
+              _step(
+                3,
+                '카테고리별 주문 진행',
+                '주문서에 필요한 내용을 입력한 뒤 상담을 진행합니다. 최종 제작 내용과 금액을 확인한 후 결제를 진행합니다.',
+              ),
+              _step(
+                4,
+                '싱글렛·라운드티 주문서 전달',
+                '카카오채널 상담 시 앞면·뒷면 참고자료, 그림, 원하는 HEX 색상코드, 팀명·문구, 구성원별 사이즈·수량을 함께 전송합니다. 판매자가 주문 내용과 금액을 확인합니다.',
+              ),
+              _step(
+                5,
+                '상담완료 및 결제',
+                '상담이 완료되면 최종 제작 내용과 금액을 확인하고 결제를 진행합니다. 디자인 수정은 최대 2회까지 가능하며, 디자인 수정이 시작되면 취소할 수 없습니다.',
+              ),
+              _step(
+                6,
+                '결제 확인 및 디자인 수정중',
+                '결제 후 판매자가 최종 디자인과 수량을 확인하고 제작을 진행합니다. 디자인 검토가 시작되면 주문 취소가 불가합니다.',
+              ),
+              _step(
+                7,
+                '디자인 검토 및 수정',
+                '카카오채널에서 수정 요청 내용을 전달해 주세요. 디자인 수정은 최대 2회까지 가능하며, 최종 디자인이 확정되면 제작을 시작합니다.',
+              ),
+              _step(
+                8,
+                '상품 제작',
+                '디자인 확정 후 일반적으로 약 2~3주가 소요됩니다. 원단·색상, 사이즈·수량, 로고·팀명 위치, 인쇄·자수·전사 상태, 봉제와 포장 수량을 확인합니다.',
+              ),
+              _step(
+                9,
+                '배송 준비 및 구매확정',
+                '제작 완료 후 검수·포장하여 발송합니다. 주문 상태는 제작·준비 중 → 배송 중 → 배송 완료로 변경되며, 운송장 번호가 등록되면 마이페이지에서 배송 조회가 가능합니다. 상품 수령 후 구매 확정을 진행합니다.',
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(4, 0, 4, 0),
+                child: Text(
+                  '※ 색상 변경은 무료이며, 심리스 등 별도 유료 옵션만 최종 금액에 반영됩니다. 디자인 수정은 최대 2회까지 가능합니다.',
                   style: TextStyle(
-                    fontSize: 13,
-                    height: 1.6,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 16),
-                _teamGallery(),
-              ],
+              ),
+              const SizedBox(height: 18),
+              _flowSummaryCard(),
+              const SizedBox(height: 14),
+              _quantityPolicyCard(),
+              const SizedBox(height: 20),
+              _groupOrderButton(context),
             ],
           ),
         ),
@@ -301,102 +283,6 @@ class CustomGuideScreen extends StatelessWidget {
               fontSize: 12,
               height: 1.6,
               fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _teamGallery() {
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance.collection('team_gallery').snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return const Text('팀 사진을 불러오지 못했습니다.');
-        }
-        if (!snapshot.hasData) {
-          return const Padding(
-            padding: EdgeInsets.all(24),
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
-        final docs = [...snapshot.data!.docs]
-          ..sort(
-            (a, b) => (b.data()['sortOrder'] as num? ?? 0).compareTo(
-              a.data()['sortOrder'] as num? ?? 0,
-            ),
-          );
-        if (docs.isEmpty) {
-          return Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Text(
-              '등록된 구매 팀 사진을 준비 중입니다.\n우리 팀 사진 등록은 쇼핑몰 내부 상담을 통해 문의해 주세요.',
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.6,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          );
-        }
-        return Column(children: docs.map(_teamGalleryCard).toList());
-      },
-    );
-  }
-
-  Widget _teamGalleryCard(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final item = doc.data() ?? const <String, dynamic>{};
-    final imageUrl = item['imageUrl']?.toString() ?? '';
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Image.network(
-            imageUrl,
-            width: double.infinity,
-            height: 190,
-            fit: BoxFit.cover,
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item['title']?.toString() ?? 'NEXTR 구매 팀',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  item['caption']?.toString() ?? 'NEXTR와 함께한 팀의 실제 착용 사진입니다.',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
             ),
           ),
         ],

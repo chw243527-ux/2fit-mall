@@ -270,7 +270,6 @@ _WebInitialRoute? _readWebInitialRoute() {
       '/group-custom-order',
       '/order-guide',
       '/custom-guide',
-      '/our-designs',
       '/chat',
       '/privacy-policy',
       '/account-deletion',
@@ -504,12 +503,6 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
             case '/custom-guide':
               return MaterialPageRoute(
                 builder: (_) => const CustomGuideScreen(),
-                settings: settings,
-              );
-            case '/our-designs':
-              return MaterialPageRoute(
-                builder: (_) =>
-                    const CustomGuideScreen(showDesignGallery: true),
                 settings: settings,
               );
             case '/group-custom-order':
