@@ -973,7 +973,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
           child: Column(
             children: [
-              if (!isRoundTee) _buildNativeMeasurementDiagram(),
+              _buildNativeMeasurementDiagram(roundTee: isRoundTee),
               _buildSection6SizeChart(product),
             ],
           ),
@@ -1050,12 +1050,38 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       children: [
         Row(
           children: [
-            Expanded(child: _buildRoundTeePatternLabel('앞면', '라운드 넥 · 반팔 소매')),
+            Expanded(child: _buildNativeRoundTeeDiagram('앞면')),
             SizedBox(width: r.w(12)),
-            Expanded(child: _buildRoundTeePatternLabel('뒷면', '기본 라운드티 실루엣')),
+            Expanded(child: _buildNativeRoundTeeDiagram('뒷면', back: true)),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildNativeRoundTeeDiagram(String label, {bool back = false}) {
+    final r = Responsive.of(context);
+    return Container(
+      padding: EdgeInsets.all(r.w(10)),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        children: [
+          SizedBox(
+            height: r.h(150),
+            child: CustomPaint(
+              painter: _RoundTeePatternPainter(back: back),
+              child: const SizedBox.expand(),
+            ),
+          ),
+          SizedBox(height: r.h(4)),
+          Text(label, style: TextStyle(fontSize: r.sp(12), fontWeight: FontWeight.w800)),
+          Text('라운드 넥 · 반팔 소매', style: TextStyle(fontSize: r.sp(10), color: AppColors.textSecondary)),
+        ],
+      ),
     );
   }
 
@@ -1331,9 +1357,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     ),
   );
 
-  Widget _buildNativeMeasurementDiagram() => const SizedBox(
+  Widget _buildNativeMeasurementDiagram({required bool roundTee}) => SizedBox(
         height: 210,
-        child: CustomPaint(painter: _SleevelessMeasurementPainter()),
+        child: CustomPaint(painter: _SleevelessMeasurementPainter(roundTee: roundTee)),
       );
 
   Widget _buildColorCodeSummary({required bool isRoundTee}) {
@@ -1365,13 +1391,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ),
           ],
         ),
-        if (!isRoundTee) ...[
-          SizedBox(height: r.h(12)),
-          const SizedBox(
-            height: 210,
-            child: CustomPaint(painter: _SleevelessColorChangePainter()),
+        SizedBox(height: r.h(12)),
+        SizedBox(
+          height: 210,
+          child: CustomPaint(
+            painter: _SleevelessColorChangePainter(roundTee: isRoundTee),
           ),
-        ],
+        ),
         SizedBox(height: r.h(10)),
         Text(
           '메인 색상과 로고 색상을 각각 표시하면 원하는 색상으로 정확하게 제작할 수 있습니다.',
@@ -19197,6 +19223,42 @@ class _SleevelessPatternPainter extends CustomPainter {
       oldDelegate.fitted != fitted || oldDelegate.back != back;
 }
 
+class _RoundTeePatternPainter extends CustomPainter {
+  final bool back;
+  const _RoundTeePatternPainter({required this.back});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outline = Paint()
+      ..color = const Color(0xFF37474F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeJoin = StrokeJoin.round;
+    final center = size.width / 2;
+    final top = size.height * .08;
+    final body = size.width * .28;
+    final sleeve = size.width * .18;
+    final hem = size.height * .92;
+    final path = Path()
+      ..moveTo(center - body * .45, top)
+      ..quadraticBezierTo(center, top + (back ? 12 : 7), center + body * .45, top)
+      ..lineTo(center + body * .70, top + 8)
+      ..lineTo(center + body + sleeve, top + size.height * .17)
+      ..lineTo(center + body * .80, top + size.height * .23)
+      ..lineTo(center + body * .75, hem)
+      ..lineTo(center - body * .75, hem)
+      ..lineTo(center - body * .80, top + size.height * .23)
+      ..lineTo(center - body - sleeve, top + size.height * .17)
+      ..lineTo(center - body * .70, top + 8)
+      ..close();
+    canvas.drawPath(path, outline);
+    canvas.drawLine(Offset(center - body * .75, hem - 4), Offset(center + body * .75, hem - 4), outline);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RoundTeePatternPainter oldDelegate) => oldDelegate.back != back;
+}
+
 class _NativeDiagramCard extends StatelessWidget {
   final String title;
   final CustomPainter painter;
@@ -19272,28 +19334,32 @@ class _FabricSwatchPainter extends CustomPainter {
 }
 
 class _SleevelessColorChangePainter extends CustomPainter {
-  const _SleevelessColorChangePainter();
+  final bool roundTee;
+  const _SleevelessColorChangePainter({required this.roundTee});
 
   @override
   void paint(Canvas canvas, Size size) {
     final left = Rect.fromLTWH(8, 22, size.width * .32, size.height * .62);
     final right = Rect.fromLTWH(size.width * .60, 22, size.width * .32, size.height * .62);
-    _drawTank(canvas, left, const Color(0xFF171717), Colors.white);
-    _drawTank(canvas, right, const Color(0xFFDA762A), const Color(0xFFC4AA30));
+    _drawGarment(canvas, left, const Color(0xFF171717), Colors.white);
+    _drawGarment(canvas, right, const Color(0xFFDA762A), const Color(0xFFC4AA30));
     final arrow = Paint()..color = const Color(0xFF4C9AA8)..strokeWidth = 3;
     canvas.drawLine(Offset(size.width * .43, size.height * .51), Offset(size.width * .57, size.height * .51), arrow);
     canvas.drawLine(Offset(size.width * .53, size.height * .45), Offset(size.width * .57, size.height * .51), arrow);
     canvas.drawLine(Offset(size.width * .53, size.height * .57), Offset(size.width * .57, size.height * .51), arrow);
   }
 
-  void _drawTank(Canvas canvas, Rect rect, Color body, Color logo) {
+  void _drawGarment(Canvas canvas, Rect rect, Color body, Color logo) {
     final fill = Paint()..color = body;
     final outline = Paint()..color = const Color(0xFF263238)..style = PaintingStyle.stroke..strokeWidth = 1;
+    final sleeve = roundTee ? rect.width * .18 : 0;
     final path = Path()
-      ..moveTo(rect.left + rect.width * .28, rect.top)
+      ..moveTo(rect.left + rect.width * .28 - sleeve, rect.top + sleeve * .35)
+      ..lineTo(rect.left + rect.width * .20 - sleeve, rect.top + rect.height * .18)
       ..lineTo(rect.left + rect.width * .42, rect.top + rect.height * .08)
       ..lineTo(rect.left + rect.width * .58, rect.top + rect.height * .08)
-      ..lineTo(rect.left + rect.width * .72, rect.top)
+      ..lineTo(rect.left + rect.width * .80 + sleeve, rect.top + rect.height * .18)
+      ..lineTo(rect.left + rect.width * .72 + sleeve, rect.top + sleeve * .35)
       ..lineTo(rect.right, rect.top + rect.height * .23)
       ..lineTo(rect.right - rect.width * .08, rect.bottom)
       ..lineTo(rect.left + rect.width * .08, rect.bottom)
@@ -19306,20 +19372,24 @@ class _SleevelessColorChangePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _SleevelessColorChangePainter oldDelegate) => false;
+  bool shouldRepaint(covariant _SleevelessColorChangePainter oldDelegate) =>
+      oldDelegate.roundTee != roundTee;
 }
 
 class _SleevelessMeasurementPainter extends CustomPainter {
-  const _SleevelessMeasurementPainter();
+  final bool roundTee;
+  const _SleevelessMeasurementPainter({required this.roundTee});
 
   @override
   void paint(Canvas canvas, Size size) {
     final outline = Paint()..color = const Color(0xFF455A64)..style = PaintingStyle.stroke..strokeWidth = 1.3;
     final measure = Paint()..color = const Color(0xFF4C9AA8)..strokeWidth = 1.2;
     final rect = Rect.fromLTWH(28, 20, size.width * .28, size.height * .72);
+    final sleeve = roundTee ? rect.width * .18 : 0;
     final path = Path()
       ..moveTo(rect.left + rect.width * .25, rect.top)
       ..lineTo(rect.left + rect.width * .75, rect.top)
+      ..lineTo(rect.right + sleeve, rect.top + rect.height * .2)
       ..lineTo(rect.right, rect.top + rect.height * .2)
       ..lineTo(rect.right - 5, rect.bottom)
       ..lineTo(rect.left + 5, rect.bottom)
@@ -19343,5 +19413,6 @@ class _SleevelessMeasurementPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _SleevelessMeasurementPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _SleevelessMeasurementPainter oldDelegate) =>
+      oldDelegate.roundTee != roundTee;
 }
