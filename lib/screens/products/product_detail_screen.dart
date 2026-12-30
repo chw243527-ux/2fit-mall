@@ -943,9 +943,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               : '앞면·뒷면과 남성·여성 공용 패턴을 비교해 원하는 핏을 선택하세요.',
           child: isRoundTee
               ? _buildRoundTeePatternContent()
-              : _buildSportswearImage(
-                  'assets/images/sleeveless_detail/fixed/01_spec_pattern_original_71157.png',
-                ),
+              : _buildSleevelessPatternSummary(),
         ),
         _buildSleevelessNativeSection(
           title: '봉제 마감',
@@ -955,38 +953,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               : '피부에 닿는 마감과 활동성을 확인하고 제작 방식을 선택하세요.',
           child: isRoundTee
               ? _buildRoundTeeConstructionContent()
-              : _buildSportswearImage(
-                  'assets/images/sleeveless_detail/fixed/02_sewing_fabric_original.png',
-                ),
+              : _buildSleevelessConstructionSummary(),
         ),
-        if (!isRoundTee)
-          _buildSleevelessNativeSection(
-            title: '원단 무게 및 제작 사양',
-            englishTitle: 'FABRIC WEIGHT',
-            description: '90cm × 90cm 기준 한 마 무게와 원단 사양을 확인해 주세요.',
-            child: _buildSportswearImage(
-              'assets/images/sleeveless_detail/fixed/03_fabric_weight_quick_spec_original_71163.png',
-            ),
-          ),
         _buildSleevelessNativeSection(
           title: '정확한 색상 변경을 위한 색상코드 안내',
           englishTitle: 'COLOR CHANGE GUIDE',
           description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
-          child: isRoundTee
-              ? _buildSleevelessColorGuide(product)
-              : _buildSportswearImage(
-                  'assets/images/sleeveless_detail/fixed/04_color_code_original_71168.png',
-                ),
+          child: _buildColorCodeSummary(isRoundTee: isRoundTee),
         ),
         _buildSleevelessNativeSection(
           title: '사이즈 측정표',
           englishTitle: 'SIZE CHART',
           description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
-          child: isRoundTee
-              ? _buildSection6SizeChart(product)
-              : _buildSportswearImage(
-                  'assets/images/sleeveless_detail/fixed/04_size_chart_original_71165.png',
-                ),
+          child: _buildSection6SizeChart(product),
         ),
         _buildSleevelessNativeSection(
           title: '제품을 오래 입기 위한 세탁 안내',
@@ -1058,15 +1037,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     final r = Responsive.of(context);
     return Column(
       children: [
-        _buildSportswearImage(
-          'assets/images/roundtee_detail/fixed/01_round_tee_pattern_clean.png',
+        Row(
+          children: [
+            Expanded(child: _buildRoundTeePatternLabel('앞면', '라운드 넥 · 반팔 소매')),
+            SizedBox(width: r.w(12)),
+            Expanded(child: _buildRoundTeePatternLabel('뒷면', '기본 라운드티 실루엣')),
+          ],
         ),
-        SizedBox(height: r.h(10)),
-        const Text(
-          '앞면·뒷면 라운드티 패턴',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontWeight: FontWeight.w800),
-        ),
+      ],
+    );
+  }
+
+  Widget _buildSleevelessPatternSummary() {
+    return Row(
+      children: [
+        Expanded(child: _buildRoundTeePatternLabel('앞면', '남성·여성 공용 슬리브리스 패턴')),
+        SizedBox(width: Responsive.of(context).w(12)),
+        Expanded(child: _buildRoundTeePatternLabel('뒷면', 'A·B 타입 패턴과 착용 핏을 상담으로 선택')),
       ],
     );
   }
@@ -1106,10 +1093,92 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   Widget _buildRoundTeeConstructionContent() {
-    return _buildSportswearImage(
-      'assets/images/roundtee_detail/fixed/02_sewing_finish_clean.png',
+    return _buildSewingAndFabricSummary(sleeveless: false);
+  }
+
+  Widget _buildSleevelessConstructionSummary() {
+    return _buildSewingAndFabricSummary(sleeveless: true);
+  }
+
+  Widget _buildSewingAndFabricSummary({required bool sleeveless}) {
+    final r = Responsive.of(context);
+    final cards = sleeveless
+        ? const [
+            ('심리스 봉제', '봉제선 없이 원단을 접어 안쪽에서 본딩 처리해 피부 자극을 줄이고 깔끔하게 마감합니다.'),
+            ('일반 봉제', '안정적인 봉제선으로 형태를 잡아주며 깔끔한 실루엣과 내구성을 갖춥니다.'),
+          ]
+        : const [
+            ('일반 봉제', '안정적인 봉제선으로 형태를 잡아주며 깔끔한 실루엣과 내구성을 갖춥니다.'),
+          ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: r.w(10),
+          runSpacing: r.h(10),
+          children: cards
+              .map((card) => SizedBox(
+                    width: sleeveless ? (MediaQuery.sizeOf(context).width - r.w(50)) / 2 : double.infinity,
+                    child: _buildInfoCard(card.$1, card.$2),
+                  ))
+              .toList(),
+        ),
+        SizedBox(height: r.h(18)),
+        Text('원단 무게 한눈에 비교', style: TextStyle(fontSize: r.sp(18), fontWeight: FontWeight.w900)),
+        SizedBox(height: r.h(8)),
+        Row(
+          children: [
+            Expanded(child: _buildFabricWeightCard('80g · 경량 원단', '가볍고 산뜻한 착용감\n빠른 움직임과 여름철 운동에 적합합니다.')),
+            SizedBox(width: r.w(10)),
+            Expanded(child: _buildFabricWeightCard('90g · 밸런스 원단', '가벼움과 안정적인 형태감을 균형 있게 갖춰\n다양한 운동에 활용하기 좋습니다.')),
+          ],
+        ),
+        SizedBox(height: r.h(8)),
+        Text('※ 80g·90g은 가로 90cm × 세로 90cm(한 마) 기준의 원단 무게입니다.', style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary)),
+      ],
     );
   }
+
+  Widget _buildInfoCard(String title, String body) => Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: const Color(0xFFF7FBFC), border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(8)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          Text(body, style: const TextStyle(color: AppColors.textSecondary, height: 1.55)),
+        ]),
+      );
+
+  Widget _buildFabricWeightCard(String title, String body) => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: const Color(0xFFF7FBFC), border: Border(left: BorderSide(color: AppColors.accent, width: 3))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+          const SizedBox(height: 6),
+          Text(body, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, height: 1.5)),
+        ]),
+      );
+
+  Widget _buildColorCodeSummary({required bool isRoundTee}) {
+    final r = Responsive.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('원하는 부위에 색상을 표시하고 HEX 색상코드를 함께 전달해 주세요.', style: TextStyle(fontSize: r.sp(13), color: AppColors.textSecondary, height: 1.5)),
+      SizedBox(height: r.h(12)),
+      Row(children: [
+        Expanded(child: _buildColorCodeChip('메인 색상', isRoundTee ? '#141213' : '#DA762A', const Color(0xFF141213))),
+        SizedBox(width: r.w(10)),
+        Expanded(child: _buildColorCodeChip('로고 색상', '#FFFFFF', Colors.white)),
+      ]),
+      SizedBox(height: r.h(10)),
+      Text('메인 색상과 로고 색상을 각각 표시하면 원하는 색상으로 정확하게 제작할 수 있습니다.', style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary)),
+    ]);
+  }
+
+  Widget _buildColorCodeChip(String label, String code, Color color) => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(8)),
+        child: Row(children: [Container(width: 26, height: 26, decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: AppColors.border))), const SizedBox(width: 8), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: const TextStyle(fontWeight: FontWeight.w800)), Text(code, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary))]))]),
+      );
 
   Widget _buildSleevelessNativeSection({
     required String title,
