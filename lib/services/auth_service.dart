@@ -236,6 +236,19 @@ class AuthService {
     }
   }
 
+  /// 비회원 주문에 사용할 Firebase 익명 세션을 보장합니다.
+  /// 기존 회원 세션은 변경하지 않고, 인증 세션이 없을 때만 익명 계정을 만듭니다.
+  static Future<User?> ensureAnonymousSession() async {
+    final current = _auth.currentUser;
+    if (current != null) return current;
+    try {
+      return (await _auth.signInAnonymously()).user;
+    } catch (e) {
+      if (kDebugMode) debugPrint('anonymous_checkout_auth_failed');
+      return null;
+    }
+  }
+
   // ────────────────────────────────────────────
   // 전화번호 SMS 인증 - 코드 발송
   // ────────────────────────────────────────────

@@ -1852,7 +1852,29 @@ exports.createSecureOrder = onRequest({ cors: PAYMENT_CORS }, async (req, res) =
   if (!decoded) return;
   if (!(await enforceRateLimit(req, res, `create-order:${decoded.uid}`, { limit: 10, windowMs: 10 * 60 * 1000 }))) return;
   try {
-    const payload = _readCheckoutPayload(req.body);
+    const isAnonymous = decoded.firebase?.sign_in_provider === 'anonymous';
+    const rawPayload = _readCheckoutPayload(req.body);
+    const payload = isAnonymous
+      ? { ...rawPayload, couponIds: [], couponId: '', usedPoints: 0 }
+      : rawPayload;
+    if (isAnonymous) {
+      const guestRef = db.collection('users').doc(decoded.uid);
+      const guestSnap = await guestRef.get();
+      if (!guestSnap.exists) {
+        await guestRef.set({
+          id: decoded.uid,
+          name: payload.customerName || '비회원',
+          email: payload.customerEmail || '',
+          phone: payload.customerPhone || '',
+          isAdmin: false,
+          isGuest: true,
+          grade: 'guest',
+          points: 0,
+          wishlist: [],
+          createdAt: FieldValue.serverTimestamp(),
+        });
+      }
+    }
     const prepared = await _prepareOrderFromServerData(decoded.uid, payload);
     if (prepared.isBankTransfer) {
       await _finalizeBankTransferOrder(decoded.uid, prepared);
@@ -3647,6 +3669,7 @@ function _readCheckoutPayload(body) {
   if (!deliveryAddress || deliveryAddress.length > 500) throw new Error('Invalid delivery address');
   const customerName = String(body?.customerName || '').trim().slice(0, 100);
   const customerPhone = String(body?.customerPhone || '').trim().slice(0, 40);
+  const customerEmail = String(body?.customerEmail || '').trim().toLowerCase().slice(0, 254);
   const paymentMethod = String(body?.paymentMethod || '').trim().slice(0, 60);
   if (!paymentMethod) throw new Error('Invalid payment method');
   const rawCouponIds = Array.isArray(body?.couponIds)
@@ -3661,6 +3684,7 @@ function _readCheckoutPayload(body) {
     deliveryAddress,
     customerName,
     customerPhone,
+    customerEmail,
     paymentMethod,
     memo: String(body?.memo || '').trim().slice(0, 500),
     couponIds,
@@ -3821,7 +3845,7 @@ async function _prepareOrderFromServerData(uid, payload) {
   if (!Number.isSafeInteger(totalAmount) || totalAmount < 0) throw new Error('Invalid payment amount');
   const orderId = `${isGroup ? 'GRP' : 'ORD'}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
   const ordererPhone = String(payload.customerPhone || user.phone || '').slice(0, 40);
-  const order = { id: orderId, userId: uid, userName: payload.customerName || String(user.name || '고객').slice(0, 100), userEmail: String(user.email || '').slice(0, 254), userPhone: ordererPhone, ordererPhone, userAddress: payload.deliveryAddress, items, subtotal, totalAmount, shippingFee, couponId: coupons.ids[0] || null, couponIds: coupons.ids, couponDiscount: coupons.discount, couponDiscounts: coupons.discounts, usedPoints: payload.usedPoints, pointDiscount: payload.usedPoints, paymentMethod: payload.paymentMethod, status: 'pending', orderType: isGroup ? 'group' : 'regular', memo: payload.memo || null };
+  const order = { id: orderId, userId: uid, userName: payload.customerName || String(user.name || '고객').slice(0, 100), userEmail: payload.customerEmail || String(user.email || '').slice(0, 254), userPhone: ordererPhone, ordererPhone, userAddress: payload.deliveryAddress, items, subtotal, totalAmount, shippingFee, couponId: coupons.ids[0] || null, couponIds: coupons.ids, couponDiscount: coupons.discount, couponDiscounts: coupons.discounts, usedPoints: payload.usedPoints, pointDiscount: payload.usedPoints, paymentMethod: payload.paymentMethod, status: 'pending', orderType: isGroup ? 'group' : 'regular', memo: payload.memo || null };
   return { orderId, order, orderName: `${items[0].productName}${items.length > 1 ? ` 외 ${items.length - 1}건` : ''}`, couponId: coupons.ids[0] || '', couponIds: coupons.ids, usedPoints: payload.usedPoints, isBankTransfer: payload.paymentMethod.includes('무통장') };
 }
 

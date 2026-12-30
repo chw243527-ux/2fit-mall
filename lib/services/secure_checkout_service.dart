@@ -12,6 +12,7 @@ class SecureCheckoutService {
     required String paymentMethod,
     String? customerName,
     String? customerPhone,
+    String? customerEmail,
     String? memo,
     List<String> couponIds = const [],
     String? couponId,
@@ -25,6 +26,7 @@ class SecureCheckoutService {
         'paymentMethod': paymentMethod,
         'customerName': customerName ?? '',
         'customerPhone': customerPhone ?? '',
+        'customerEmail': customerEmail ?? '',
         'memo': memo ?? '',
         'couponIds': couponIds.isNotEmpty
             ? couponIds

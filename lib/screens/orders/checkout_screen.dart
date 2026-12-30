@@ -13,7 +13,6 @@ import '../../services/secure_checkout_service.dart';
 import '../../services/point_service.dart';
 import '../../services/analytics_service.dart';
 import '../main_screen.dart';
-import '../auth/login_screen.dart';
 import '../../widgets/address_search_widget.dart';
 import '../../widgets/pc_layout.dart';
 import '../../utils/navigation_helper.dart';
@@ -110,21 +109,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (mounted) setState(() => _cartRestored = true);
     });
     final user = Provider.of<UserProvider>(context, listen: false).user;
-    if (user == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (_) => const LoginScreen(redirectPath: '/cart'),
-          ),
-        );
-      });
-      return;
+    if (user != null) {
+      _ordererNameController.text = user.name;
+      _ordererPhoneController.text = user.phone;
+      _ordererEmailController.text = user.email;
     }
-
-    _ordererNameController.text = user.name;
-    _ordererPhoneController.text = user.phone;
-    _ordererEmailController.text = user.email;
 
     // 주문 저장 실패 감지 → 사용자 알림
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -3352,20 +3341,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
 
     final user = Provider.of<UserProvider>(context, listen: false).user;
-
-    // 비로그인 상태 주문 차단
-    if (user == null) {
+    final firebaseUser = user == null
+        ? await AuthService.ensureAnonymousSession()
+        : null;
+    if (user == null && firebaseUser == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(loc.t('login_required_to_order', '주문하려면 먼저 로그인해 주세요.')),
+          content: Text(loc.t('guest_order_auth_failed', '비회원 주문 인증을 준비하지 못했습니다. 잠시 후 다시 시도해 주세요.')),
           backgroundColor: AppColors.error,
-          action: SnackBarAction(
-            label: loc.t('login', '로그인'),
-            textColor: Colors.white,
-            onPressed: () {
-              Navigator.of(context).pushNamed('/login');
-            },
-          ),
         ),
       );
       setState(() => _isProcessing = false);
@@ -3387,7 +3370,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final customerPhone = _ordererPhoneController.text.trim();
     final customerEmail = _ordererEmailController.text.trim().isNotEmpty
         ? _ordererEmailController.text.trim()
-        : user.email;
+        : (user?.email ?? '');
     if (customerName.isEmpty || customerPhone.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -3436,8 +3419,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       paymentMethod: _selectedPayment,
       customerName: customerName,
       customerPhone: customerPhone,
+      customerEmail: customerEmail,
       memo: _memoController.text.trim(),
-      couponIds: _appliedCoupons.map((coupon) => coupon.id).toList(),
+      couponIds: user == null
+          ? const <String>[]
+          : _appliedCoupons.map((coupon) => coupon.id).toList(),
       usedPoints: 0,
     );
     if (!mounted) return;

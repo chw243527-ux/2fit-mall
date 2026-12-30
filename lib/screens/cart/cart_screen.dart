@@ -926,23 +926,7 @@ class CartScreen extends StatelessWidget {
   }
 
   void _showCheckoutSheet(BuildContext context, CartProvider cart) {
-    // 로그인 체크
-    final user = context.read<UserProvider>().user;
-    final loc = context.read<LanguageProvider>().loc;
-    if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(loc.loginRequired),
-          backgroundColor: AppColors.error,
-          action: SnackBarAction(
-            label: loc.login,
-            textColor: Colors.white,
-            onPressed: () => Navigator.pushNamed(context, '/login'),
-          ),
-        ),
-      );
-      return;
-    }
+    // 회원은 기존 세션을 사용하고, 비회원은 체크아웃에서 익명 세션을 생성합니다.
     // 쿠폰·포인트 입력과 주문 저장이 연결된 전체 결제 화면으로 이동합니다.
     // 레거시 주문 시트는 할인 입력란이 없어 장바구니 결제 진입에서 사용하지 않습니다.
     Navigator.pushNamed(context, '/checkout');
