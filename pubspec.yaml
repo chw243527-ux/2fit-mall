@@ -14,18 +14,16 @@ dependencies:
   shared_preferences: ^2.5.5
   hive: 2.2.3
   hive_flutter: 1.1.0
-  http: ^1.6.0
+  http: 1.5.0
   archive: 3.6.1
   cached_network_image: ^3.3.1
-  image: ^4.3.0
   carousel_slider: ^5.0.0
   flutter_svg: ^2.0.9
   intl: ^0.19.0
   uuid: ^4.4.0
   badges: ^3.1.2
   image_picker: ^1.1.2
-  file_picker: ^13.6.3
-  share_plus: ^13.3.1
+  share_plus: ^12.0.1
   url_launcher: ^6.3.0
   app_links: ^6.4.0
   webview_flutter: 4.13.0
@@ -40,8 +38,8 @@ dependencies:
   firebase_messaging: 15.1.3
   firebase_crashlytics: 4.1.3
   flutter_local_notifications: ^18.0.1
-  flutter_secure_storage: ^10.3.4
-  package_info_plus: ^10.2.2
+  flutter_secure_storage: ^9.2.4
+  package_info_plus: ^8.3.1
   in_app_update: ^4.2.5
 
   # ── 차트/그래프 ──────────────────────────────
@@ -50,7 +48,7 @@ dependencies:
   # ── 엑셀 다운로드 ────────────────────────────
   csv: ^6.0.0
   excel: ^4.0.6
-  pdf: ^3.12.0
+  pdf: ^3.11.1
   printing: ^5.13.4
   path_provider: ^2.1.0
 
@@ -62,9 +60,6 @@ dependencies:
 
   # ── 네이버 소셜 로그인 ───────────────────────
 
-  # ── JS interop (웹 네이버 OAuth) ─────────────
-  js: ^0.6.7
-
   # ── 동영상 플레이어 ───────────────────────────
   video_player: ^2.9.2
 
@@ -72,8 +67,6 @@ dependencies:
   barcode_widget: ^2.0.4
   web: ^1.1.1
 
-  cupertino_ui: any
-  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -85,9 +78,6 @@ flutter:
   uses-material-design: true
 
   fonts:
-    - family: SUIT
-      fonts:
-        - asset: assets/fonts/SUIT-Variable.ttf
     - family: NotoSansKR
       fonts:
         - asset: assets/fonts/NotoSansKR.ttf
@@ -100,11 +90,6 @@ flutter:
     - assets/images/banners/
     - assets/images/singlet_detail/
     - assets/images/singlet_detail/fixed/
-    - assets/images/sleeveless_detail/
-    - assets/images/sleeveless_detail/fixed/
-    - assets/images/roundtee_detail/
-    - assets/images/roundtee_detail/reference/
-    - assets/images/roundtee_detail/fixed/
     - assets/images/winter/
     - assets/group_order_forms/
     - assets/winter_banner/winter_design_source_65108.png

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../widgets/net_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
@@ -15,7 +15,6 @@ import '../../providers/providers.dart';
 import '../../widgets/color_picker_widget.dart';
 import '../../widgets/image_lightbox.dart';
 import '../../widgets/store_notice_card.dart';
-import '../../widgets/bulk_pricing_banner.dart';
 import '../../utils/app_localizations.dart';
 import '../../services/analytics_service.dart';
 import '../../services/category_service.dart';
@@ -28,16 +27,8 @@ import '../../utils/web_refresh_state.dart'
 import '../main_screen.dart';
 import '../chat/chat_screen.dart';
 import '../orders/group_custom_order_screen.dart';
-import '../orders/buyer_design_studio_screen.dart';
 import '../../utils/responsive.dart';
 import '../not_found_screen.dart';
-
-/// 상품 상세페이지 전용 타이포그래피 스케일입니다.
-/// 상세 본문·표·안내 문구가 모바일에서도 충분히 읽히도록 기본 크기를
-/// 12% 확대하고, Responsive의 기기별 스케일링은 그대로 유지합니다.
-extension _ProductDetailTypography on Responsive {
-  double detailSp(double designFontSize) => sp(designFontSize * 1.28);
-}
 
 /// 주니어 사이즈 판별 (J- 접두어 또는 2~3자리 숫자)
 /// 예: J-S, J-M, J-L, J-XL, J-2XL, 060, 065, 070 등
@@ -121,14 +112,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       product.middleCategory,
       product.subCategory,
     ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
-    // 싱글렛은 별도 상세페이지를 사용합니다. 첨부 시안 상세는 나시·
-    // 슬리브리스 상품에만 연결하고, 싱글렛이 함께 표기된 상품도 기존
-    // 싱글렛 상세로 유지합니다.
-    if (label.contains('싱글렛') || label.contains('singlet')) return false;
-    return label.contains('슬리브리스') ||
-        label.contains('sleeveless') ||
-        label.contains('나시') ||
-        label.contains('민소매');
+    // 싱글렛 상품만 기존 상세페이지를 유지하고, 그 외 상품에는
+    // 요청한 네이티브 슬리브리스 상세 콘텐츠를 적용합니다.
+    final isSinglet = label.contains('싱글렛') || label.contains('singlet');
+    return !isSinglet;
   }
 
   static const _seamlessPatternAsset =
@@ -233,36 +220,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         label.contains('singlet') ||
         label.contains('싱글렛세트') ||
         label.contains('singletset');
-  }
-
-  /// 구매자 디자인 첨부·상담으로 처리하는 단체주문 상품군입니다.
-  bool _usesSellerInquiryForGroupOrder(ProductModel product) {
-    final label =
-        '${product.name} ${product.category} '
-                '${product.middleCategory} ${product.subCategory}'
-            .toLowerCase()
-            .replaceAll(' ', '');
-    final isSinglet = label.contains('싱글렛') || label.contains('singlet');
-    final isRoundTee =
-        label.contains('라운드티') ||
-        label.contains('roundtee') ||
-        label.contains('roundt-shirt') ||
-        label.contains('roundtshirt');
-    final isTights = label.contains('타이즈') || label.contains('tights');
-    final isSleeveless =
-        label.contains('슬리브리스') || label.contains('sleeveless');
-    final isNashi = label.contains('나시') || label.contains('tanktop');
-    final isWindbreaker =
-        label.contains('바람막이') || label.contains('windbreaker');
-    return (product.isGroupOnly ||
-            product.isGroup ||
-            widget.groupOrderContext) &&
-        (isSinglet ||
-            isTights ||
-            isRoundTee ||
-            isSleeveless ||
-            isNashi ||
-            isWindbreaker);
   }
 
   /// 기존 에디토리얼 본문을 유지할 상품군입니다.
@@ -690,9 +647,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
-    // 슬리브리스 상품군은 첨부 시안 기반 네이티브 상세 화면을 사용합니다.
-    if (_isSleevelessNativeDetailProduct(product) ||
-        _isRoundTeeProduct(product)) {
+    // 싱글렛 표기가 없는 상품은 요청한 네이티브 슬리브리스 상세 화면을 사용합니다.
+    if (_isSleevelessNativeDetailProduct(product)) {
       return _buildNineImageOnlyDetailLayout(product, isAdmin);
     }
     return _buildFullEditorialDetailLayout(context, product, isAdmin);
@@ -706,6 +662,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       return _buildPcNineImageDetailLayout(product, isAdmin);
     }
     final r = Responsive.of(context);
+    final designImages = _sectionImages['design'] ?? const <String>[];
     return wrapWithPopScope(
       context,
       Scaffold(
@@ -722,7 +679,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             '상품 상세',
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: r.detailSp(15),
+              fontSize: r.sp(15),
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -731,14 +688,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           children: [
             ListView(
               controller: _scrollCtrl,
-              padding: EdgeInsets.only(
-                bottom: 132 + MediaQuery.paddingOf(context).bottom,
-              ),
+              padding: EdgeInsets.only(bottom: r.h(112)),
               children: [
                 _buildImageSlider(product),
                 _buildThumbnailBar(product),
                 _buildBasicInfo(product),
-                _buildNativeSleevelessDetail(product, isAdmin),
+                if (designImages.isNotEmpty)
+                  _buildVerticalDesignImages(
+                    designImages,
+                    isAdmin,
+                    product,
+                    displayScale: 0.72,
+                    displayHeightScale: 1.08,
+                    itemGap: 6,
+                  ),
+                _buildNativeSleevelessDetail(product),
               ],
             ),
             Align(
@@ -840,6 +804,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
   Widget _buildPcNineImageDetailLayout(ProductModel product, bool isAdmin) {
     final r = Responsive.of(context);
+    final designImages = _sectionImages['design'] ?? const <String>[];
     return wrapWithPopScope(
       context,
       Scaffold(
@@ -907,6 +872,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                                       _buildBasicInfo(product),
                                       const SizedBox(height: 18),
                                       _buildBottomBar(product),
+                                      if (designImages.isNotEmpty) ...[
+                                        const SizedBox(height: 18),
+                                        _buildVerticalDesignImages(
+                                          designImages,
+                                          isAdmin,
+                                          product,
+                                          displayScale: 0.9,
+                                          displayHeightScale: 1,
+                                          itemGap: 8,
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ),
@@ -928,7 +904,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                     color: Colors.white,
                     margin: const EdgeInsets.only(bottom: 48),
                     padding: EdgeInsets.symmetric(vertical: r.h(8)),
-                    child: _buildNativeSleevelessDetail(product, isAdmin),
+                    child: _buildNativeSleevelessDetail(product),
                   ),
                 ),
               ),
@@ -943,126 +919,516 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 사진을 각각 쇼핑몰 위젯으로 조합한 슬리브리스 상세페이지입니다.
   /// 각 도식 이미지는 원본의 작은 구성 요소만 사용하며, 제목·설명·순서와
   /// 사이즈/관리 안내는 실제 HTML/Flutter 텍스트로 렌더링됩니다.
-  /// 라운드티는 기존 하드코딩 상세를 사용하지 않고,
-  /// 참조 본문은 항상 표시하고, 상품별 디자인 이미지만 상세페이지에서 관리합니다.
-  Widget _buildNativeSleevelessDetail(ProductModel product, bool isAdmin) {
-    if (_isRoundTeeProduct(product)) {
-      return _buildRoundTeeNativeDetail(product, isAdmin);
-    }
-
+  Widget _buildNativeSleevelessDetail(ProductModel product) {
+    final r = Responsive.of(context);
+    final isRoundTee = _isRoundTeeProduct(product);
+    final patternImages = isRoundTee
+        ? const <String>[]
+        : const <String>[
+            'assets/images/nextr_sportswear_pattern_a_male_front.png',
+            'assets/images/nextr_sportswear_pattern_a_male_back.png',
+            'assets/images/nextr_sportswear_pattern_a_female_front.png',
+            'assets/images/nextr_sportswear_pattern_a_female_back.png',
+            'assets/images/nextr_sportswear_pattern_b_male_front.png',
+            'assets/images/nextr_sportswear_pattern_b_male_back.png',
+            'assets/images/nextr_sportswear_pattern_b_female_front.png',
+            'assets/images/nextr_sportswear_pattern_b_female_back.png',
+          ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildDesignImageSection(product, isAdmin),
-        Image.asset(
-          'assets/images/sleeveless_detail/fixed/01_spec_pattern_original_71157.png',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
+        _buildSleevelessNativeIntro(r, isRoundTee: isRoundTee),
+        _buildSleevelessNativeSection(
+          title: isRoundTee ? '라운드티 패턴' : '싱글렛 패턴',
+          englishTitle: isRoundTee ? 'ROUND TEE PATTERN' : 'SLEEVELESS PATTERN',
+          description: isRoundTee
+              ? '라운드 넥과 반팔 소매가 적용된 앞면·뒷면 패턴을 확인해 주세요.'
+              : '앞면·뒷면과 남성·여성 공용 패턴을 비교해 원하는 핏을 선택하세요.',
+          child: isRoundTee
+              ? _buildRoundTeePatternContent()
+              : _buildSleevelessPatternGrid(patternImages),
         ),
-        Image.asset(
-          'assets/images/sleeveless_detail/fixed/02_sewing_fabric_original.png',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
+        _buildSleevelessNativeSection(
+          title: '봉제 마감',
+          englishTitle: 'SEWING FINISH',
+          description: isRoundTee
+              ? '안정적인 일반 봉제로 라운드티의 형태와 내구성을 유지합니다.'
+              : '피부에 닿는 마감과 활동성을 확인하고 제작 방식을 선택하세요.',
+          child: isRoundTee
+              ? _buildRoundTeeConstructionContent()
+              : _buildSleevelessFinishCards(),
         ),
-        Image.asset(
-          'assets/images/sleeveless_detail/fixed/03_fabric_weight_quick_spec_original_71163.png',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
+        _buildSleevelessNativeSection(
+          title: '정확한 색상 변경을 위한 색상코드 안내',
+          englishTitle: 'COLOR CHANGE GUIDE',
+          description: '변경을 원하는 부위의 색상명 또는 HEX 색상코드를 함께 전달해 주세요.',
+          child: _buildSleevelessColorGuide(product),
         ),
-        Image.asset(
-          'assets/images/sleeveless_detail/fixed/04_color_code_original_71168.png',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
+        _buildSleevelessNativeSection(
+          title: '사이즈 측정표',
+          englishTitle: 'SIZE CHART',
+          description: '신체 치수와 완성 제품 실측을 함께 확인해 주세요.',
+          child: _buildSection6SizeChart(product),
         ),
-        Image.asset(
-          'assets/images/sleeveless_detail/fixed/04_size_chart_original_71165.png',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
+        _buildSleevelessNativeSection(
+          title: '제품을 오래 입기 위한 세탁 안내',
+          englishTitle: 'WASHING & CARE',
+          description: '케어라벨을 우선 확인하고 아래 방법으로 관리해 주세요.',
+          child: _buildSleevelessCareGuide(),
         ),
-        Image.asset(
-          'assets/images/singlet_detail/fixed/07_washing.webp',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
+        _buildSleevelessNativeSection(
+          title: '판매처 및 이용 안내',
+          englishTitle: 'NOTICE',
+          description: '배송, 교환·반품 및 제작 상품 이용 전 안내입니다.',
+          child: _buildSleevelessSellerNotice(),
         ),
-        Image.asset(
-          'assets/images/singlet_detail/fixed/08_seller_notice.webp',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
-        ),
-        Image.asset(
-          'assets/images/singlet_detail/fixed/09_customer_center.webp',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
+        _buildSleevelessNativeSection(
+          title: '고객센터',
+          englishTitle: 'CUSTOMER CARE',
+          description: '상품 문의와 주문 상담이 필요하면 고객센터로 연락해 주세요.',
+          child: _buildSleevelessCustomerCenter(),
         ),
       ],
     );
   }
 
-  /// 제공된 라운드티 참조의 원본 구간을 순서대로 한 번만 표시한다.
-  /// 파란 기본 의류 사진이 있는 첫 구간은 제외하고, 상품별 디자인 이미지는
-  /// 상세페이지 자체 등록 영역에서 별도로 표시한다.
-  Widget _buildRoundTeeNativeDetail(ProductModel product, bool isAdmin) {
+  Widget _buildSleevelessNativeIntro(Responsive r, {bool isRoundTee = false}) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(r.w(20), r.h(22), r.w(20), r.h(20)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'FABRIC & CONSTRUCTION · 05',
+            style: TextStyle(
+              color: AppColors.accent,
+              fontSize: r.sp(10),
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.7,
+            ),
+          ),
+          SizedBox(height: r.h(8)),
+          Text(
+            isRoundTee ? '라운드티 제작사양안내' : '슬리브리스 제작사양안내',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: r.sp(25),
+              fontWeight: FontWeight.w900,
+              height: 1.15,
+              letterSpacing: -1,
+            ),
+          ),
+          SizedBox(height: r.h(10)),
+          Text(
+            isRoundTee
+                ? '라운드티 패턴과 원단·봉제 마감을 확인하고\n간편주문 제작 사양을 선택해보세요.'
+                : '슬리브리스 패턴과 원단·봉제 마감을 확인하고\n간편주문 제작 사양을 선택해보세요.',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: r.sp(13),
+              height: 1.65,
+            ),
+          ),
+          SizedBox(height: r.h(18)),
+          const Divider(height: 1, color: AppColors.border),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoundTeePatternContent() {
+    final r = Responsive.of(context);
+    return Container(
+      padding: EdgeInsets.all(r.w(16)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF9FBFB),
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Expanded(child: _buildRoundTeePatternLabel('앞면', '라운드 넥 · 반팔 소매')),
+          SizedBox(width: r.w(12)),
+          Expanded(child: _buildRoundTeePatternLabel('뒷면', '기본 라운드티 실루엣')),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoundTeePatternLabel(String title, String description) {
+    final r = Responsive.of(context);
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: r.h(18), horizontal: r.w(10)),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Column(
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: r.sp(15),
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          SizedBox(height: r.h(6)),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: r.sp(11),
+              height: 1.45,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoundTeeConstructionContent() {
+    return _buildSleevelessBulletRows([
+      '일반 봉제 방식으로 목둘레와 소매, 밑단의 형태를 안정적으로 마감합니다.',
+      '봉제선과 마감 상태는 생산 시기와 제작 사양에 따라 달라질 수 있습니다.',
+      '실제 제작 전 색상과 디자인 수정 사항을 상담으로 확인해 주세요.',
+    ]);
+  }
+
+  Widget _buildSleevelessNativeSection({
+    required String title,
+    required String englishTitle,
+    required String description,
+    required Widget child,
+  }) {
+    final r = Responsive.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(r.w(20), r.h(24), r.w(20), r.h(30)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildSportswearSectionHeader(
+            title,
+            englishTitle,
+            description: description,
+          ),
+          SizedBox(height: r.h(18)),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSleevelessPatternGrid(List<String> assets) {
+    final r = Responsive.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildDesignImageSection(product, isAdmin),
-        Image.asset(
-          'assets/images/roundtee_detail/fixed/01_pattern_original_71139.png',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
+        _buildSleevelessPatternGroup('A TYPE', assets.take(4).toList()),
+        SizedBox(height: r.h(18)),
+        _buildSleevelessPatternGroup('B TYPE', assets.skip(4).toList()),
+      ],
+    );
+  }
+
+  Widget _buildSleevelessPatternGroup(String label, List<String> assets) {
+    final r = Responsive.of(context);
+    return Column(
+      children: [
+        Row(
+          children: [
+            const Expanded(child: Divider(color: AppColors.border)),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: r.w(10)),
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: r.w(16),
+                  vertical: r.h(6),
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.accent,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: r.sp(11),
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ),
+            const Expanded(child: Divider(color: AppColors.border)),
+          ],
         ),
-        Image.asset(
-          'assets/images/roundtee_detail/fixed/02_sewing_original_71142.png',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
-        ),
-        Image.asset(
-          'assets/images/sleeveless_detail/fixed/03_fabric_weight_quick_spec_original_71163.png',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
-        ),
-        Image.asset(
-          'assets/images/roundtee_detail/fixed/03_color_code_original_71097.png',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
-        ),
-        Image.asset(
-          'assets/images/roundtee_detail/fixed/04_size_chart_original_71102.png',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
-        ),
-        Image.asset(
-          'assets/images/singlet_detail/fixed/07_washing.webp',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
-        ),
-        Image.asset(
-          'assets/images/singlet_detail/fixed/08_seller_notice.webp',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
-        ),
-        Image.asset(
-          'assets/images/singlet_detail/fixed/09_customer_center.webp',
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
+        SizedBox(height: r.h(10)),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: assets.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: r.w(8),
+            mainAxisSpacing: r.h(8),
+            childAspectRatio: 1.18,
+          ),
+          itemBuilder: (_, index) => _buildSportswearImage(assets[index]),
         ),
       ],
+    );
+  }
+
+  Widget _buildSleevelessFinishCards() {
+    return _buildSleevelessImageTextCards([
+      (
+        '심리스 봉제',
+        '봉제선 자극을 줄이고 안쪽 본딩으로 깔끔하게 마감합니다.',
+        'assets/images/nextr_sportswear_seamless_finish.png',
+      ),
+      (
+        '일반 봉제',
+        '안정적인 봉제선으로 형태를 잡고 내구성을 높입니다.',
+        'assets/images/nextr_sportswear_standard_finish.png',
+      ),
+    ]);
+  }
+
+  Widget _buildSleevelessImageTextCards(List<(String, String, String)> items) {
+    final r = Responsive.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gap = r.w(10);
+        final width = (constraints.maxWidth - gap) / 2;
+        return Wrap(
+          spacing: gap,
+          runSpacing: r.h(12),
+          children: items.map((item) {
+            return SizedBox(
+              width: width,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF8FBFB),
+                  border: Border(
+                    left: BorderSide(color: AppColors.accent, width: 3),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSportswearImage(item.$3, height: width * .72),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        r.w(10),
+                        r.h(10),
+                        r.w(10),
+                        r.h(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.$1,
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: r.sp(14),
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          SizedBox(height: r.h(6)),
+                          Text(
+                            item.$2,
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: r.sp(11),
+                              height: 1.55,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+
+  Widget _buildSleevelessColorGuide(ProductModel product) {
+    final r = Responsive.of(context);
+    final colors = product.colors.isEmpty
+        ? const ['블랙', '화이트', '네이비', '원하는 색상 상담']
+        : product.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(r.w(14)),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF7F8),
+            border: Border.all(color: AppColors.accent.withValues(alpha: .35)),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            '색상 변경 요청 방법\n변경을 원하는 부위에 색상을 표시하고, HEX 색상코드를 함께 작성해 보내주세요.\n모니터와 원단에 따라 실제 색상은 달라질 수 있습니다.',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: r.sp(12),
+              height: 1.6,
+            ),
+          ),
+        ),
+        SizedBox(height: r.h(14)),
+        Wrap(
+          spacing: r.w(8),
+          runSpacing: r.h(8),
+          children: colors
+              .map(
+                (color) => Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: r.w(12),
+                    vertical: r.h(9),
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF4F8F8),
+                    border: Border.all(
+                      color: AppColors.accent.withValues(alpha: .35),
+                    ),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    color,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: r.sp(12),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSleevelessCareGuide() {
+    return _buildSleevelessBulletRows([
+      '세제를 풀어 놓은 물에 담가 두지 마시고 찬물 세탁을 권장합니다.',
+      '땀과 물에 젖었을 경우 즉시 세탁하십시오.',
+      '세탁 시 지퍼나 단추를 잠근 상태에서 세탁하여 주세요.',
+      '흰색 제품과 유색 제품은 반드시 구분하여 별도 세탁하십시오.',
+      '색상이 있는 옷은 단독 세탁을 권장하며 표백제 사용을 피해주세요.',
+      '탈수 후 뭉친 상태로 두지 말고 바로 건조해 주세요.',
+      '열풍 건조는 제품 수축의 원인이 될 수 있으므로 피해주세요.',
+    ]);
+  }
+
+  Widget _buildSleevelessSellerNotice() {
+    return _buildSleevelessBulletRows([
+      '상호: 넥스트알(NEXTR) · 대표자: 최혜원',
+      '상품 준비 기간은 재고와 제작 사양에 따라 달라질 수 있습니다.',
+      '배송비와 무료배송 기준은 쇼핑몰 결제 화면의 현재 정책을 적용합니다.',
+      '상품 수령 후 7일 이내, 상품 훼손·사용 전 교환·반품을 신청해 주세요.',
+      '제작 상품은 상담 및 제작 진행 후 단순 변심에 의한 취소가 제한될 수 있습니다.',
+      '색상은 화면 설정과 원단 생산 시기에 따라 실제와 다르게 보일 수 있습니다.',
+    ]);
+  }
+
+  Widget _buildSleevelessCustomerCenter() {
+    final r = Responsive.of(context);
+    return Container(
+      padding: EdgeInsets.all(r.w(16)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFA),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'NEXTR 고객센터',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: r.sp(16),
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          SizedBox(height: r.h(10)),
+          Text(
+            '상품·단체주문·색상 변경 상담',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: r.sp(12),
+            ),
+          ),
+          SizedBox(height: r.h(6)),
+          Text(
+            '평일 10:00–17:00 · 점심 12:00–13:00',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: r.sp(12),
+            ),
+          ),
+          SizedBox(height: r.h(6)),
+          Text(
+            '채널톡 또는 상품 상세의 상담 버튼을 이용해 주세요.',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: r.sp(12),
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSleevelessBulletRows(List<String> rows) {
+    final r = Responsive.of(context);
+    return Column(
+      children: rows
+          .asMap()
+          .entries
+          .map(
+            (entry) => Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(vertical: r.h(11)),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: AppColors.border)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    (entry.key + 1).toString().padLeft(2, '0'),
+                    style: TextStyle(
+                      color: AppColors.accent,
+                      fontSize: r.sp(10),
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  SizedBox(width: r.w(10)),
+                  Expanded(
+                    child: Text(
+                      entry.value,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: r.sp(12),
+                        height: 1.6,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+          .toList(),
     );
   }
 
@@ -1201,7 +1567,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               description,
               style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: r.detailSp(15),
+                fontSize: r.sp(15),
                 height: 1.65,
               ),
             ),
@@ -1243,8 +1609,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         body: Stack(
           children: [
             CustomScrollView(
-              scrollCacheExtent: const ScrollCacheExtent.pixels(900),
               controller: _scrollCtrl,
+              cacheExtent: 900,
               slivers: [
                 _buildSliverAppBarOnly(product),
                 SliverPersistentHeader(
@@ -1350,7 +1716,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: AppColors.accent,
-            fontSize: r.detailSp(10),
+            fontSize: r.sp(10),
             fontWeight: FontWeight.w900,
             letterSpacing: 1.55,
           ),
@@ -1360,7 +1726,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           '상품 상세 안내',
           style: TextStyle(
             color: AppColors.textPrimary,
-            fontSize: r.detailSp(24),
+            fontSize: r.sp(24),
             fontWeight: FontWeight.w900,
             height: 1.15,
             letterSpacing: -0.75,
@@ -1371,7 +1737,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           '디자인과 소재, 사이즈 및 구매 전 안내사항을 순서대로 확인해 보세요.',
           style: TextStyle(
             color: AppColors.textSecondary,
-            fontSize: r.detailSp(13),
+            fontSize: r.sp(13),
             height: 1.6,
             letterSpacing: -0.1,
           ),
@@ -1399,7 +1765,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             eyebrow,
             style: TextStyle(
               color: AppColors.accent,
-              fontSize: r.detailSp(11),
+              fontSize: r.sp(11),
               fontWeight: FontWeight.w900,
               letterSpacing: 2.2,
             ),
@@ -1409,7 +1775,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             title,
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: r.detailSp(24),
+              fontSize: r.sp(24),
               fontWeight: FontWeight.w900,
               letterSpacing: -0.8,
             ),
@@ -1436,7 +1802,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             '첨부된 사이즈 측정표는 신체 치수 기준입니다. 아래 표에서 상품별 판매 사이즈를 확인해 주세요.',
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
               height: 1.6,
             ),
           ),
@@ -1478,18 +1844,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   Widget _buildFixedSingletInfoRow({
     required String label,
     required String value,
-    bool emphasized = false,
   }) {
     final r = Responsive.of(context);
     return Container(
-      padding: EdgeInsets.symmetric(
-        vertical: r.h(emphasized ? 11 : 10),
-        horizontal: r.w(emphasized ? 8 : 0),
-      ),
-      decoration: BoxDecoration(
-        color: emphasized ? AppColors.accentSoft : Colors.transparent,
-        border: const Border(bottom: BorderSide(color: AppColors.border)),
-        borderRadius: emphasized ? BorderRadius.circular(6) : null,
+      padding: EdgeInsets.symmetric(vertical: r.h(10)),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1499,12 +1859,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             child: Text(
               label,
               style: TextStyle(
-                color: emphasized
-                    ? AppColors.textPrimary
-                    : AppColors.textSecondary,
-                fontSize: r.detailSp(12),
-                fontWeight: FontWeight.w700,
-                height: 1.6,
+                color: AppColors.textSecondary,
+                fontSize: r.sp(12),
+                height: 1.5,
               ),
             ),
           ),
@@ -1513,9 +1870,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               value,
               style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: r.detailSp(emphasized ? 13 : 12),
-                fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
-                height: 1.65,
+                fontSize: r.sp(12),
+                height: 1.5,
               ),
             ),
           ),
@@ -1606,21 +1962,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                     group.$1,
                     style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: r.detailSp(17),
+                      fontSize: r.sp(17),
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                   SizedBox(height: r.h(8)),
                   ...group.$2.map(
-                    (row) => _buildFixedSingletInfoRow(
-                      label: row.$1,
-                      value: row.$2,
-                      emphasized:
-                          group.$1 == '교환·환불·반품 안내' &&
-                              (row.$1 == '신청 기간' || row.$1 == '주의사항') ||
-                          group.$1 == '고객센터' &&
-                              (row.$1 == '전화' || row.$1 == '이메일'),
-                    ),
+                    (row) =>
+                        _buildFixedSingletInfoRow(label: row.$1, value: row.$2),
                   ),
                 ],
               );
@@ -1648,7 +1997,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               '00 / ${profile.sectionLabel}',
               style: TextStyle(
                 color: AppColors.accent,
-                fontSize: r.detailSp(10),
+                fontSize: r.sp(10),
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.3,
               ),
@@ -1658,7 +2007,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             copy.headline,
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: r.detailSp(30),
+              fontSize: r.sp(30),
               fontWeight: FontWeight.w900,
               height: 1.03,
               letterSpacing: -1.1,
@@ -1669,7 +2018,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             description.isNotEmpty ? description : profile.leadCopy,
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: r.detailSp(14),
+              fontSize: r.sp(14),
               height: 1.75,
             ),
           ),
@@ -1696,7 +2045,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               '06 / SIZE CONSIDERED',
               style: TextStyle(
                 color: AppColors.accent,
-                fontSize: r.detailSp(10),
+                fontSize: r.sp(10),
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.3,
               ),
@@ -1706,7 +2055,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             profile.sizeHeadline,
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: r.detailSp(25),
+              fontSize: r.sp(25),
               fontWeight: FontWeight.w900,
               height: 1.08,
               letterSpacing: -0.9,
@@ -1717,7 +2066,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             profile.sizeAdvice,
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: r.detailSp(13),
+              fontSize: r.sp(13),
               height: 1.65,
             ),
           ),
@@ -1764,7 +2113,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         Text(
           '신체 둘레 측정 안내',
           style: TextStyle(
-            fontSize: r.detailSp(20),
+            fontSize: r.sp(20),
             fontWeight: FontWeight.w900,
             color: AppColors.textPrimary,
           ),
@@ -1773,7 +2122,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         Text(
           '줄자를 옷이 아닌 몸에 한 바퀴 둘러 측정해 주세요.',
           style: TextStyle(
-            fontSize: r.detailSp(12),
+            fontSize: r.sp(12),
             color: AppColors.textSecondary,
             height: 1.55,
           ),
@@ -1796,7 +2145,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                           Text(
                             item.$1,
                             style: TextStyle(
-                              fontSize: r.detailSp(11),
+                              fontSize: r.sp(11),
                               fontWeight: FontWeight.w900,
                               color: AppColors.accent,
                             ),
@@ -1809,7 +2158,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                                 Text(
                                   item.$2,
                                   style: TextStyle(
-                                    fontSize: r.detailSp(14),
+                                    fontSize: r.sp(14),
                                     fontWeight: FontWeight.w900,
                                     color: AppColors.textPrimary,
                                   ),
@@ -1818,7 +2167,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                                 Text(
                                   item.$3,
                                   style: TextStyle(
-                                    fontSize: r.detailSp(11),
+                                    fontSize: r.sp(11),
                                     color: AppColors.textSecondary,
                                     height: 1.45,
                                   ),
@@ -1845,7 +2194,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           child: Text(
             '도해의 고리는 줄자를 신체에 한 바퀴 둘러 재는 위치를 나타냅니다. 표의 수치는 신체 둘레이며, 옷의 단면·총장 실측값이 아닙니다.',
             style: TextStyle(
-              fontSize: r.detailSp(11),
+              fontSize: r.sp(11),
               color: AppColors.textSecondary,
               height: 1.55,
             ),
@@ -1870,8 +2219,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         body: Stack(
           children: [
             CustomScrollView(
-              scrollCacheExtent: const ScrollCacheExtent.pixels(600),
               controller: _scrollCtrl,
+              cacheExtent: 600,
               slivers: [
                 _buildSliverAppBarOnly(product),
                 SliverToBoxAdapter(child: _buildImageSlider(product)),
@@ -1968,8 +2317,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         body: Stack(
           children: [
             CustomScrollView(
-              scrollCacheExtent: const ScrollCacheExtent.pixels(600),
               controller: _scrollCtrl,
+              cacheExtent: 600,
               slivers: [
                 _buildSliverAppBarOnly(product),
                 // 콘텐츠 영역 maxWidth 720 중앙 정렬
@@ -2150,10 +2499,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         child: Stack(
                           children: [
                             CustomScrollView(
-                              scrollCacheExtent: const ScrollCacheExtent.pixels(
-                                600,
-                              ),
                               controller: _scrollCtrl,
+                              cacheExtent: 600,
                               slivers: [
                                 SliverToBoxAdapter(
                                   child: Container(
@@ -2419,7 +2766,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                     '${_mainImageIndex + 1} / $imgCount',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: r.detailSp(11),
+                      fontSize: r.sp(11),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -2449,7 +2796,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         ),
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: r.detailSp(10),
+                          fontSize: r.sp(10),
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.1,
                         ),
@@ -2462,7 +2809,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         ),
                         style: TextStyle(
                           color: const Color(0xFFFFD966),
-                          fontSize: r.detailSp(10),
+                          fontSize: r.sp(10),
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.1,
                         ),
@@ -2490,8 +2837,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     final r = Responsive.of(context);
 
     final productUrl = 'https://nextr.co.kr/#/product/${product.id}';
+    final price = product.price > 0
+        ? '₩${product.price.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}원'
+        : '';
     final text =
         '''[NEXTR] ${product.name}
+$price
 $productUrl
 
 NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
@@ -2519,10 +2870,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             SizedBox(height: r.h(16)),
             Text(
               context.loc.t('공유하기', '공유하기'),
-              style: TextStyle(
-                fontSize: r.detailSp(17),
-                fontWeight: FontWeight.w800,
-              ),
+              style: TextStyle(fontSize: r.sp(17), fontWeight: FontWeight.w800),
             ),
             SizedBox(height: r.h(20)),
             Row(
@@ -2624,7 +2972,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             label,
             style: TextStyle(
-              fontSize: r.detailSp(11),
+              fontSize: r.sp(11),
               fontWeight: FontWeight.w400,
               color: AppColors.textPrimary,
             ),
@@ -2711,15 +3059,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   /// 상품 상세에서 쇼핑몰 내부 단체주문서를 엽니다.
   Future<void> _openGroupOrderForm(ProductModel product) async {
-    if (_usesSellerInquiryForGroupOrder(product)) {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => BuyerDesignStudioScreen(product: product),
-        ),
-      );
-      return;
-    }
     final quantity = await _selectGroupOrderQuantity();
     if (quantity == null || !mounted) return;
     if (!context.read<UserProvider>().isLoggedIn) {
@@ -3008,7 +3347,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           child: Text(
             matched[1],
             style: TextStyle(
-              fontSize: r.detailSp(11),
+              fontSize: r.sp(11),
               color: AppColors.info,
               fontWeight: FontWeight.w600,
             ),
@@ -3025,7 +3364,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             child: Text(
               matched[2],
               style: TextStyle(
-                fontSize: r.detailSp(11),
+                fontSize: r.sp(11),
                 color: AppColors.info,
                 fontWeight: FontWeight.w600,
               ),
@@ -3038,26 +3377,12 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   // ═══════════════════════════════════════
   // 기본 정보 (탑텐 스타일)
   // ═══════════════════════════════════════
-  Widget _buildProductBulkPricingBanner(ProductModel product) {
-    final category = bulkPricingCategoryForProduct(product);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        Responsive.of(context).w(16),
-        Responsive.of(context).h(12),
-        Responsive.of(context).w(16),
-        0,
-      ),
-      child: BulkPricingBanner(
-        showSingletSleeveless:
-            category == BulkPricingCategory.singletSleeveless,
-        showRoundTee: category == BulkPricingCategory.roundTee,
-        compact: MediaQuery.of(context).size.width < 600,
-      ),
-    );
-  }
-
   Widget _buildBasicInfo(ProductModel product) {
     final r = Responsive.of(context);
+    final discount =
+        product.originalPrice != null && product.originalPrice! > product.price
+        ? ((1 - product.price / product.originalPrice!) * 100).round()
+        : 0;
     return Container(
       color: Colors.white,
       child: Column(
@@ -3115,7 +3440,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       Text(
                         'NEXTR',
                         style: TextStyle(
-                          fontSize: r.detailSp(13),
+                          fontSize: r.sp(13),
                           fontWeight: FontWeight.w700,
                           color: AppColors.primary,
                           letterSpacing: 0.3,
@@ -3155,7 +3480,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 Text(
                   product.category,
                   style: TextStyle(
-                    fontSize: r.detailSp(14),
+                    fontSize: r.sp(14),
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
@@ -3167,7 +3492,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: r.detailSp(24),
+                    fontSize: r.sp(24),
                     fontWeight: FontWeight.w900,
                     color: AppColors.primary,
                     height: 1.35,
@@ -3177,8 +3502,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               ],
             ),
           ),
-
-          _buildProductBulkPricingBanner(product),
 
           // ═══════════════════════════════════════════════
           // 탑텐 스타일: 별점 + 리뷰건수 >
@@ -3200,7 +3523,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         ? product.rating.toStringAsFixed(1)
                         : '4.8',
                     style: TextStyle(
-                      fontSize: r.detailSp(13),
+                      fontSize: r.sp(13),
                       fontWeight: FontWeight.w800,
                       color: AppColors.primary,
                     ),
@@ -3209,7 +3532,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   Text(
                     '리뷰 ${product.reviewCount > 0 ? product.reviewCount : 0}건',
                     style: TextStyle(
-                      fontSize: r.detailSp(15),
+                      fontSize: r.sp(15),
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
@@ -3221,6 +3544,75 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   ),
                 ],
               ),
+            ),
+          ),
+
+          // ═══════════════════════════════════════════════
+          // 탑텐 스타일: 가격 영역 (파란 할인율 + 현재가 + 취소선)
+          // ═══════════════════════════════════════════════
+          Padding(
+            padding: EdgeInsets.fromLTRB(r.w(16), r.h(10), r.w(16), r.h(0)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (product.originalPrice != null &&
+                    product.originalPrice! > product.price) ...[
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        // 파란색 할인율
+                        Text(
+                          '$discount%',
+                          style: TextStyle(
+                            fontSize: r.sp(26),
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFF1976D2),
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        SizedBox(width: r.w(8)),
+                        // 현재가
+                        Text(
+                          '${_fmt(product.price)}${loc.wonUnit}',
+                          style: TextStyle(
+                            fontSize: r.sp(26),
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.primary,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        SizedBox(width: r.w(8)),
+                        // 취소선 원가
+                        Text(
+                          _fmt(product.originalPrice!),
+                          style: TextStyle(
+                            fontSize: r.sp(14),
+                            color: AppColors.textHint,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: AppColors.textHint,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ] else ...[
+                  Text(
+                    '${_fmt(product.price)}${loc.wonUnit}',
+                    style: TextStyle(
+                      fontSize: r.sp(26),
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.primary,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
 
@@ -3247,7 +3639,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: r.detailSp(11),
+                    fontSize: r.sp(11),
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
@@ -3256,7 +3648,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 Text(
                   '시즌 : SS26  |  상품번호 : ${product.productCode.isNotEmpty ? product.productCode.toUpperCase() : product.id.toUpperCase()}',
                   style: TextStyle(
-                    fontSize: r.detailSp(11),
+                    fontSize: r.sp(11),
                     color: AppColors.textHint,
                     fontWeight: FontWeight.w400,
                   ),
@@ -3305,7 +3697,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       child: Text(
         label,
         style: TextStyle(
-          fontSize: r.detailSp(12),
+          fontSize: r.sp(12),
           fontWeight: FontWeight.w800,
           color: selected ? accent : AppColors.textSecondary,
           letterSpacing: 0.2,
@@ -3349,7 +3741,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   Text(
                     context.loc.t('색상', '색상'),
                     style: TextStyle(
-                      fontSize: r.detailSp(13),
+                      fontSize: r.sp(13),
                       fontWeight: FontWeight.w700,
                       color: AppColors.primary,
                     ),
@@ -3358,7 +3750,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   Text(
                     selectedColor,
                     style: TextStyle(
-                      fontSize: r.detailSp(13),
+                      fontSize: r.sp(13),
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w400,
                     ),
@@ -3408,7 +3800,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         '화면에 표시된 색상은 모니터 환경에 따라 실제 제품과 약간의 차이가 있을 수 있습니다.',
                       ),
                       style: TextStyle(
-                        fontSize: r.detailSp(10),
+                        fontSize: r.sp(10),
                         color: AppColors.textHint,
                         height: 1.45,
                       ),
@@ -3429,7 +3821,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     return Text(
       label,
       style: TextStyle(
-        fontSize: r.detailSp(12),
+        fontSize: r.sp(12),
         color: AppColors.textSecondary,
         fontWeight: FontWeight.w400,
       ),
@@ -3452,7 +3844,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 child: Text(
                   context.loc.t('배송비', '배송비'),
                   style: TextStyle(
-                    fontSize: r.detailSp(13),
+                    fontSize: r.sp(13),
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
@@ -3470,7 +3862,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                               '4,000원 (300,000원 이상 구매시 무료)',
                             ),
                       style: TextStyle(
-                        fontSize: r.detailSp(13),
+                        fontSize: r.sp(13),
                         color: product.isFreeShipping
                             ? AppColors.success
                             : AppColors.primary,
@@ -3486,7 +3878,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           '(도서산간 배송시 3,000원 추가)',
                         ),
                         style: TextStyle(
-                          fontSize: r.detailSp(11),
+                          fontSize: r.sp(11),
                           color: AppColors.textHint,
                         ),
                       ),
@@ -3533,7 +3925,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       'NEXTR PERFORMANCE',
                       style: TextStyle(
                         fontFamily: AppTheme.brandFontFamily,
-                        fontSize: r.detailSp(14),
+                        fontSize: r.sp(14),
                         fontWeight: FontWeight.w800,
                         color: AppColors.primary,
                         letterSpacing: -0.3,
@@ -3542,7 +3934,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     Text(
                       'NEXTR',
                       style: TextStyle(
-                        fontSize: r.detailSp(11),
+                        fontSize: r.sp(11),
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w400,
                         letterSpacing: 0.5,
@@ -3575,7 +3967,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     Text(
                       (up.user?.wishlist.length ?? 0).toString(),
                       style: TextStyle(
-                        fontSize: r.detailSp(11),
+                        fontSize: r.sp(11),
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w500,
                       ),
@@ -3650,7 +4042,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     Text(
                       label,
                       style: TextStyle(
-                        fontSize: r.detailSp(13),
+                        fontSize: r.sp(13),
                         fontWeight: sel ? FontWeight.w700 : FontWeight.w400,
                         color: sel
                             ? AppColors.primary
@@ -3825,7 +4217,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 '01',
                 style: TextStyle(
-                  fontSize: r.detailSp(10),
+                  fontSize: r.sp(10),
                   color: AppColors.accent,
                   fontWeight: FontWeight.w900,
                 ),
@@ -3835,7 +4227,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 child: Text(
                   '${context.loc.t('19가지_기본_색상_외에도_제작_가능', '19가지 기본 색상 외에도 제작 가능')}\n${context.loc.t('원하시는_색상이_있다면_주문_시_별도로_알려주세요', '원하시는 색상이 있다면 주문 시 별도로 알려주세요.')}',
                   style: TextStyle(
-                    fontSize: r.detailSp(11),
+                    fontSize: r.sp(11),
                     color: AppColors.textSecondary,
                     height: 1.55,
                   ),
@@ -3860,7 +4252,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           : Text(
               context.loc.t('등록된_색상_정보가_없습니다', '등록된 색상 정보가 없습니다.'),
               style: TextStyle(
-                fontSize: r.detailSp(12),
+                fontSize: r.sp(12),
                 color: AppColors.textSecondary,
               ),
             );
@@ -3918,7 +4310,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             content: Text(
               product.localizedDescription(_lang),
               style: TextStyle(
-                fontSize: r.detailSp(13),
+                fontSize: r.sp(13),
                 color: AppColors.textSecondary,
                 height: 1.85,
                 fontWeight: FontWeight.w400,
@@ -3954,7 +4346,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             content: Text(
               materialText,
               style: TextStyle(
-                fontSize: r.detailSp(13),
+                fontSize: r.sp(13),
                 color: AppColors.textSecondary,
                 height: 1.85,
                 fontWeight: FontWeight.w400,
@@ -3989,7 +4381,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           '$label ·',
           style: TextStyle(
             color: labelColor,
-            fontSize: r.detailSp(10),
+            fontSize: r.sp(10),
             fontWeight: FontWeight.w900,
             letterSpacing: 0.5,
           ),
@@ -3999,7 +4391,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           child: Text(
             text,
             style: TextStyle(
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
               color: AppColors.textSecondary,
               height: 1.55,
             ),
@@ -4144,7 +4536,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             Text(
               c.toUpperCase(),
               style: TextStyle(
-                fontSize: r.detailSp(9),
+                fontSize: r.sp(9),
                 fontWeight: FontWeight.w700,
                 color: AppColors.textSecondary,
                 letterSpacing: 0.3,
@@ -4203,7 +4595,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     child: Text(
                       row.$1.toUpperCase(),
                       style: TextStyle(
-                        fontSize: r.detailSp(10),
+                        fontSize: r.sp(10),
                         fontWeight: FontWeight.w800,
                         color: AppColors.textHint,
                         letterSpacing: 0.5,
@@ -4214,7 +4606,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     child: Text(
                       row.$2,
                       style: TextStyle(
-                        fontSize: r.detailSp(12),
+                        fontSize: r.sp(12),
                         fontWeight: FontWeight.w500,
                         color: AppColors.textPrimary,
                         height: 1.45,
@@ -4304,7 +4696,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             'WASHING TIP',
             style: TextStyle(
-              fontSize: r.detailSp(11),
+              fontSize: r.sp(11),
               fontWeight: FontWeight.w900,
               letterSpacing: 1.4,
               color: AppColors.accent,
@@ -4329,7 +4721,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         guide.$2,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: r.detailSp(10),
+                          fontSize: r.sp(10),
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
                         ),
@@ -4339,7 +4731,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         guide.$3,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: r.detailSp(9),
+                          fontSize: r.sp(9),
                           color: AppColors.textSecondary,
                           height: 1.35,
                         ),
@@ -4362,7 +4754,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       Text(
                         (entry.key + 1).toString().padLeft(2, '0'),
                         style: TextStyle(
-                          fontSize: r.detailSp(10),
+                          fontSize: r.sp(10),
                           color: AppColors.accent,
                           fontWeight: FontWeight.w900,
                         ),
@@ -4372,7 +4764,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         child: Text(
                           entry.value,
                           style: TextStyle(
-                            fontSize: r.detailSp(12),
+                            fontSize: r.sp(12),
                             color: AppColors.textSecondary,
                             height: 1.65,
                           ),
@@ -4394,7 +4786,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               '재고는 조기 소진될 수 있으며, 소비자 부주의로 인한 제품 손상은 보상이 되지 않으므로 위의 세탁 방법을 반드시 준수 바랍니다.',
             ),
             style: TextStyle(
-              fontSize: r.detailSp(11),
+              fontSize: r.sp(11),
               color: AppColors.textSecondary,
               height: 1.65,
             ),
@@ -4415,7 +4807,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         Text(
           title,
           style: TextStyle(
-            fontSize: r.detailSp(11),
+            fontSize: r.sp(11),
             fontWeight: FontWeight.w800,
             color: AppColors.primary,
             letterSpacing: 1.2,
@@ -4439,7 +4831,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             child: Text(
               label,
               style: TextStyle(
-                fontSize: r.detailSp(12),
+                fontSize: r.sp(12),
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w500,
                 letterSpacing: 0.1,
@@ -4456,7 +4848,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             child: Text(
               value,
               style: TextStyle(
-                fontSize: r.detailSp(12),
+                fontSize: r.sp(12),
                 color: const Color(0xFF222222),
                 fontWeight: FontWeight.w500,
               ),
@@ -4486,7 +4878,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             label,
             style: TextStyle(
-              fontSize: r.detailSp(11),
+              fontSize: r.sp(11),
               fontWeight: FontWeight.w700,
               color: color,
             ),
@@ -4559,7 +4951,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 child: Text(
                   item['label'] as String,
                   style: TextStyle(
-                    fontSize: r.detailSp(12),
+                    fontSize: r.sp(12),
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
@@ -4569,7 +4961,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 child: Text(
                   item['value'] as String,
                   style: TextStyle(
-                    fontSize: r.detailSp(12),
+                    fontSize: r.sp(12),
                     color: isHighlight
                         ? AppColors.success
                         : AppColors.textPrimary,
@@ -4598,7 +4990,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           child: Text(
             label,
             style: TextStyle(
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
@@ -4608,7 +5000,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           child: Text(
             value,
             style: TextStyle(
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w500,
             ),
@@ -4641,7 +5033,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           child: Text(
             label,
             style: TextStyle(
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
               fontWeight: FontWeight.w800,
               color: highlight ? const Color(0xFFFFD54F) : Colors.white70,
             ),
@@ -4651,7 +5043,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           child: Text(
             desc,
             style: TextStyle(
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
               fontWeight: highlight ? FontWeight.w700 : FontWeight.w500,
               color: highlight ? Colors.white : Colors.white70,
               height: 1.3,
@@ -4737,7 +5129,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       child: Text(
                         label,
                         style: TextStyle(
-                          fontSize: r.detailSp(10),
+                          fontSize: r.sp(10),
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
                         ),
@@ -4747,7 +5139,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     Text(
                       context.loc.t('하의_색상_선택', '하의 색상 선택'),
                       style: TextStyle(
-                        fontSize: r.detailSp(13),
+                        fontSize: r.sp(13),
                         fontWeight: FontWeight.w800,
                         color: AppColors.info,
                       ),
@@ -4758,7 +5150,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 Text(
                   subtitle,
                   style: TextStyle(
-                    fontSize: r.detailSp(11),
+                    fontSize: r.sp(11),
                     color: AppColors.textSecondary,
                     height: 1.4,
                   ),
@@ -4784,7 +5176,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         text,
         style: TextStyle(
           color: Colors.white,
-          fontSize: r.detailSp(10),
+          fontSize: r.sp(10),
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -4838,7 +5230,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 Text(
                   loc.bottomLengthTitle,
                   style: TextStyle(
-                    fontSize: r.detailSp(13),
+                    fontSize: r.sp(13),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -4858,7 +5250,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   child: Text(
                     loc.genderAutoFix,
                     style: TextStyle(
-                      fontSize: r.detailSp(10),
+                      fontSize: r.sp(10),
                       color: AppColors.primary,
                       fontWeight: FontWeight.w700,
                     ),
@@ -4903,7 +5295,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   Text(
                     '하의 기장 ${_singletGender == "남" ? "5부 (~55cm)" : "2.5부 (~30cm)"} 확정',
                     style: TextStyle(
-                      fontSize: r.detailSp(12),
+                      fontSize: r.sp(12),
                       fontWeight: FontWeight.w700,
                       color: AppColors.primaryLight,
                     ),
@@ -4937,7 +5329,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 loc.bottomLengthSelectTitle,
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -4958,7 +5350,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   child: Text(
                     loc.restrictedLabel,
                     style: TextStyle(
-                      fontSize: r.detailSp(10),
+                      fontSize: r.sp(10),
                       color: AppColors.info,
                       fontWeight: FontWeight.w700,
                     ),
@@ -5025,7 +5417,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       Text(
                         label,
                         style: TextStyle(
-                          fontSize: r.detailSp(12),
+                          fontSize: r.sp(12),
                           fontWeight: FontWeight.w800,
                           color: !isAllowed
                               ? AppColors.textHint
@@ -5044,7 +5436,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             SizedBox(height: r.h(6)),
             Text(
               '* ${loc.productAllowedLengthNote}: ${allowedLengths.join("·")}',
-              style: TextStyle(fontSize: r.detailSp(10), color: AppColors.info),
+              style: TextStyle(fontSize: r.sp(10), color: AppColors.info),
             ),
           ],
         ],
@@ -5090,7 +5482,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   fontWeight: FontWeight.w800,
                   color: isSel ? Colors.white : AppColors.textPrimary,
                 ),
@@ -5100,7 +5492,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 Text(
                   subLabel,
                   style: TextStyle(
-                    fontSize: r.detailSp(11),
+                    fontSize: r.sp(11),
                     color: isSel
                         ? Colors.white.withValues(alpha: 0.8)
                         : AppColors.textSecondary,
@@ -5136,7 +5528,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             label,
             style: TextStyle(
-              fontSize: r.detailSp(15),
+              fontSize: r.sp(15),
               fontWeight: FontWeight.w800,
               color: Colors.white,
             ),
@@ -5145,7 +5537,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             desc,
             style: TextStyle(
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
               color: Colors.white.withValues(alpha: 0.75),
             ),
           ),
@@ -5160,7 +5552,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               loc.confirmLabel,
               style: TextStyle(
                 color: Colors.white,
-                fontSize: r.detailSp(10),
+                fontSize: r.sp(10),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -5200,7 +5592,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 type,
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   fontWeight: FontWeight.w800,
                   color: sel ? Colors.white : AppColors.primary,
                 ),
@@ -5210,7 +5602,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 subLabel,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: r.detailSp(10),
+                  fontSize: r.sp(10),
                   color: sel
                       ? Colors.white.withValues(alpha: 0.7)
                       : AppColors.textSecondary,
@@ -5340,7 +5732,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                   ? context.loc.t('하의 색상 선택 안내', '하의 색상 선택 안내')
                                   : '기성품 색상 안내',
                               style: TextStyle(
-                                fontSize: r.detailSp(14),
+                                fontSize: r.sp(14),
                                 fontWeight: FontWeight.w900,
                                 color: Colors.white,
                                 letterSpacing: 0.2,
@@ -5359,7 +5751,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             child: Text(
                               context.loc.t('기성품', '기성품'),
                               style: TextStyle(
-                                fontSize: r.detailSp(11),
+                                fontSize: r.sp(11),
                                 fontWeight: FontWeight.w800,
                                 color: Colors.white,
                               ),
@@ -5400,7 +5792,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                     '상의 색상 — 변경 불가',
                                   ),
                                   style: TextStyle(
-                                    fontSize: r.detailSp(13),
+                                    fontSize: r.sp(13),
                                     fontWeight: FontWeight.w900,
                                     color: const Color(0xFFBF360C),
                                   ),
@@ -5412,7 +5804,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                     '디자인 색상 그대로 제작됩니다',
                                   ),
                                   style: TextStyle(
-                                    fontSize: r.detailSp(11),
+                                    fontSize: r.sp(11),
                                     color: const Color(
                                       0xFFBF360C,
                                     ).withValues(alpha: 0.8),
@@ -5434,7 +5826,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             child: Text(
                               context.loc.t('고정', '고정'),
                               style: TextStyle(
-                                fontSize: r.detailSp(11),
+                                fontSize: r.sp(11),
                                 fontWeight: FontWeight.w900,
                                 color: Colors.white,
                               ),
@@ -5477,7 +5869,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                     '하의 색상 — 선택 가능',
                                   ),
                                   style: TextStyle(
-                                    fontSize: r.detailSp(13),
+                                    fontSize: r.sp(13),
                                     fontWeight: FontWeight.w900,
                                     color: const Color(0xFF1B5E20),
                                   ),
@@ -5494,7 +5886,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                           '19가지 색상 중 자유롭게 선택하세요',
                                         ),
                                   style: TextStyle(
-                                    fontSize: r.detailSp(11),
+                                    fontSize: r.sp(11),
                                     color: const Color(
                                       0xFF1B5E20,
                                     ).withValues(alpha: 0.8),
@@ -5516,7 +5908,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             child: Text(
                               context.loc.t('선택', '선택'),
                               style: TextStyle(
-                                fontSize: r.detailSp(11),
+                                fontSize: r.sp(11),
                                 fontWeight: FontWeight.w900,
                                 color: Colors.white,
                               ),
@@ -5547,7 +5939,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                 '하의 색상 선택은 장바구니 / 바로구매 버튼을 눌러 진행하세요',
                               ),
                               style: TextStyle(
-                                fontSize: r.detailSp(10.5),
+                                fontSize: r.sp(10.5),
                                 color: AppColors.textSecondary,
                                 height: 1.4,
                               ),
@@ -5606,7 +5998,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         Text(
                           loc.bottomAutoApplyTitle,
                           style: TextStyle(
-                            fontSize: r.detailSp(12),
+                            fontSize: r.sp(12),
                             fontWeight: FontWeight.w800,
                             color: AppColors.primaryLight,
                           ),
@@ -5615,7 +6007,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         Text(
                           loc.bottomAutoApplyDesc,
                           style: TextStyle(
-                            fontSize: r.detailSp(11),
+                            fontSize: r.sp(11),
                             color: AppColors.primary,
                             fontWeight: FontWeight.w600,
                           ),
@@ -5665,7 +6057,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         Text(
                           loc.bottomFixedTitle,
                           style: TextStyle(
-                            fontSize: r.detailSp(12),
+                            fontSize: r.sp(12),
                             fontWeight: FontWeight.w800,
                             color: AppColors.primaryLight,
                           ),
@@ -5674,7 +6066,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         Text(
                           loc.bottomFixedDesc,
                           style: TextStyle(
-                            fontSize: r.detailSp(11),
+                            fontSize: r.sp(11),
                             color: AppColors.primary,
                             fontWeight: FontWeight.w600,
                           ),
@@ -5692,7 +6084,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             Text(
               loc.purchaseType,
               style: TextStyle(
-                fontSize: r.detailSp(13),
+                fontSize: r.sp(13),
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,
               ),
@@ -5708,7 +6100,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             Text(
               context.loc.t('원단_선택', '원단 선택'),
               style: TextStyle(
-                fontSize: r.detailSp(13),
+                fontSize: r.sp(13),
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,
               ),
@@ -5751,30 +6143,24 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      _usesSellerInquiryForGroupOrder(product)
-                          ? Icons.chat_bubble_outline_rounded
-                          : Icons.description_outlined,
+                      Icons.description_outlined,
                       color: Colors.white,
                       size: 18,
                     ),
                     SizedBox(height: r.h(4)),
                     Text(
-                      _usesSellerInquiryForGroupOrder(product)
-                          ? context.loc.t('내디자인미리보기', '내 디자인 미리보기')
-                          : context.loc.t('단체주문하기', '단체주문하기'),
+                      context.loc.t('단체주문하기', '단체주문하기'),
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: r.detailSp(13),
+                        fontSize: r.sp(13),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     Text(
-                      _usesSellerInquiryForGroupOrder(product)
-                          ? context.loc.t('앞뒤면첨부후상담', '앞·뒷면 첨부 후 카카오채널 상담')
-                          : context.loc.t('주문서작성후쇼핑몰결제', '주문서 작성 후 쇼핑몰에서 결제'),
+                      context.loc.t('주문서작성후쇼핑몰결제', '주문서 작성 후 쇼핑몰에서 결제'),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: r.detailSp(10),
+                        fontSize: r.sp(10),
                       ),
                     ),
                   ],
@@ -5804,7 +6190,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       loc.readyMadeLabel,
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: r.detailSp(13),
+                        fontSize: r.sp(13),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -5812,7 +6198,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       loc.buyNow,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: r.detailSp(10),
+                        fontSize: r.sp(10),
                       ),
                     ),
                   ],
@@ -5829,7 +6215,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             Text(
               loc.gender,
               style: TextStyle(
-                fontSize: r.detailSp(13),
+                fontSize: r.sp(13),
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,
               ),
@@ -5859,7 +6245,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 loc.bottomLengthTitle,
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary,
                 ),
@@ -5886,7 +6272,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 loc.bottomLengthTitle,
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary,
                 ),
@@ -5925,7 +6311,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           Text(
                             label,
                             style: TextStyle(
-                              fontSize: r.detailSp(13),
+                              fontSize: r.sp(13),
                               fontWeight: FontWeight.w800,
                               color: sel ? Colors.white : AppColors.primary,
                             ),
@@ -5934,7 +6320,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           Text(
                             desc,
                             style: TextStyle(
-                              fontSize: r.detailSp(10),
+                              fontSize: r.sp(10),
                               color: sel
                                   ? Colors.white.withValues(alpha: 0.75)
                                   : AppColors.textSecondary,
@@ -5956,7 +6342,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 loc.bottomLengthTitle,
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary,
                 ),
@@ -5978,7 +6364,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     Text(
                       loc.productShorter9,
                       style: TextStyle(
-                        fontSize: r.detailSp(13),
+                        fontSize: r.sp(13),
                         fontWeight: FontWeight.w800,
                         color: Colors.white,
                       ),
@@ -5987,7 +6373,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     Text(
                       loc.fixedLabel,
                       style: TextStyle(
-                        fontSize: r.detailSp(10),
+                        fontSize: r.sp(10),
                         color: Colors.white70,
                       ),
                     ),
@@ -6058,7 +6444,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 Text(
                   loc.productLengthRefImg,
                   style: TextStyle(
-                    fontSize: r.detailSp(12),
+                    fontSize: r.sp(12),
                     fontWeight: FontWeight.w800,
                     color: AppColors.accentStrong,
                   ),
@@ -6102,7 +6488,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     Text(
                       context.loc.t('왼쪽부터', '왼쪽부터'),
                       style: TextStyle(
-                        fontSize: r.detailSp(11),
+                        fontSize: r.sp(11),
                         fontWeight: FontWeight.w700,
                         color: AppColors.textSecondary,
                       ),
@@ -6140,7 +6526,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                               child: Text(
                                 label,
                                 style: TextStyle(
-                                  fontSize: r.detailSp(11),
+                                  fontSize: r.sp(11),
                                   fontWeight: FontWeight.w600,
                                   color: label == context.loc.t('숏사각', '숏사각')
                                       ? AppColors.accent
@@ -6175,7 +6561,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       child: Text(
                         context.loc.t('숏사각', '숏사각'),
                         style: TextStyle(
-                          fontSize: r.detailSp(11),
+                          fontSize: r.sp(11),
                           fontWeight: FontWeight.w800,
                           color: AppColors.accent,
                         ),
@@ -6186,7 +6572,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       child: Text(
                         context.loc.t('주머니_추가_불가', '주머니 추가 불가'),
                         style: TextStyle(
-                          fontSize: r.detailSp(12),
+                          fontSize: r.sp(12),
                           color: AppColors.accent,
                           height: 1.5,
                           fontWeight: FontWeight.w600,
@@ -6214,7 +6600,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       child: Text(
                         context.loc.t('남성', '남성'),
                         style: TextStyle(
-                          fontSize: r.detailSp(11),
+                          fontSize: r.sp(11),
                           fontWeight: FontWeight.w800,
                           color: AppColors.info,
                         ),
@@ -6228,7 +6614,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           '9부 · 5부 · 4부 · 3부까지 적용 가능',
                         ),
                         style: TextStyle(
-                          fontSize: r.detailSp(12),
+                          fontSize: r.sp(12),
                           color: AppColors.textSecondary,
                           height: 1.5,
                         ),
@@ -6253,7 +6639,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       child: Text(
                         context.loc.t('여성', '여성'),
                         style: TextStyle(
-                          fontSize: r.detailSp(11),
+                          fontSize: r.sp(11),
                           fontWeight: FontWeight.w800,
                           color: const Color(0xFFC62828),
                         ),
@@ -6267,7 +6653,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           '9부 · 5부 · 4부 · 3부 · 2.5부 · 숏사각까지 적용 가능',
                         ),
                         style: TextStyle(
-                          fontSize: r.detailSp(12),
+                          fontSize: r.sp(12),
                           color: AppColors.textSecondary,
                           height: 1.5,
                         ),
@@ -6324,7 +6710,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             label,
             style: TextStyle(
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
               fontWeight: FontWeight.w800,
               color: color,
             ),
@@ -6586,7 +6972,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         ? Icon(
                             Icons.image_outlined,
                             color: AppColors.textHint,
-                            size: r.detailSp(24),
+                            size: r.sp(24),
                           )
                         : NetImage(
                             imageUrl,
@@ -6618,7 +7004,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           itemTitle,
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: r.detailSp(14),
+                            fontSize: r.sp(14),
                             fontWeight: FontWeight.w800,
                             height: 1.35,
                             letterSpacing: -0.2,
@@ -6634,7 +7020,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           color: itemTitle.isNotEmpty
                               ? AppColors.textSecondary
                               : AppColors.textPrimary,
-                          fontSize: r.detailSp(itemTitle.isNotEmpty ? 12 : 14),
+                          fontSize: r.sp(itemTitle.isNotEmpty ? 12 : 14),
                           fontWeight: FontWeight.w500,
                           height: 1.55,
                           letterSpacing: -0.1,
@@ -6663,80 +7049,34 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
 
   Widget _buildSectionFabricWeights(List<String> weights) {
     final r = Responsive.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: r.w(14), vertical: r.h(12)),
-          decoration: BoxDecoration(
-            color: const Color(0xffeaf8fb),
-            border: Border.all(color: AppColors.accent, width: 1.2),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.straighten_rounded,
-                color: AppColors.accent,
-                size: r.detailSp(18),
+    return Wrap(
+      spacing: r.w(8),
+      runSpacing: r.h(8),
+      children: weights
+          .map(
+            (weight) => Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: r.w(13),
+                vertical: r.h(9),
               ),
-              SizedBox(width: r.w(8)),
-              Expanded(
-                child: RichText(
-                  text: TextSpan(
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: r.detailSp(12),
-                      height: 1.45,
-                    ),
-                    children: const [
-                      TextSpan(
-                        text: '원단 무게 기준\n',
-                        style: TextStyle(fontWeight: FontWeight.w900),
-                      ),
-                      TextSpan(
-                        text: '80g·90g은 가로 90cm × 세로 90cm 기준 한 마의 무게입니다.',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ],
-                  ),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.accent.withValues(alpha: 0.35),
                 ),
               ),
-            ],
-          ),
-        ),
-        SizedBox(height: r.h(10)),
-        Wrap(
-          spacing: r.w(8),
-          runSpacing: r.h(8),
-          children: weights
-              .map(
-                (weight) => Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: r.w(13),
-                    vertical: r.h(9),
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppColors.accent.withValues(alpha: 0.35),
-                    ),
-                  ),
-                  child: Text(
-                    weight,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: r.detailSp(13),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+              child: Text(
+                weight,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: r.sp(13),
+                  fontWeight: FontWeight.w700,
                 ),
-              )
-              .toList(),
-        ),
-      ],
+              ),
+            ),
+          )
+          .toList(),
     );
   }
 
@@ -6797,7 +7137,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.primary,
-                    fontSize: r.detailSp(22),
+                    fontSize: r.sp(22),
                     fontWeight: FontWeight.w900,
                     height: 1.15,
                   ),
@@ -6809,37 +7149,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.textHint,
-                      fontSize: r.detailSp(10),
+                      fontSize: r.sp(10),
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.1,
                     ),
                   ),
                 ],
                 SizedBox(height: r.h(14)),
-              ],
-              if (title == '원단 무게') ...[
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: r.w(14),
-                    vertical: r.h(12),
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xffeaf8fb),
-                    border: Border.all(color: AppColors.accent, width: 1.2),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '원단 무게 기준\n80g·90g은 가로 90cm × 세로 90cm 기준 한 마의 무게입니다.',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: r.detailSp(12),
-                      fontWeight: FontWeight.w700,
-                      height: 1.45,
-                    ),
-                  ),
-                ),
-                SizedBox(height: r.h(12)),
               ],
               ...items.asMap().entries.map((itemEntry) {
                 final item = itemEntry.value;
@@ -6876,7 +7192,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             ? Icon(
                                 Icons.image_outlined,
                                 color: AppColors.textHint,
-                                size: r.detailSp(28),
+                                size: r.sp(28),
                               )
                             : NetImage(
                                 imageUrl,
@@ -6921,7 +7237,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                   itemTitle,
                                   style: TextStyle(
                                     color: AppColors.textPrimary,
-                                    fontSize: r.detailSp(15),
+                                    fontSize: r.sp(15),
                                     fontWeight: FontWeight.w800,
                                     height: 1.25,
                                   ),
@@ -6933,7 +7249,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                   description,
                                   style: TextStyle(
                                     color: AppColors.textSecondary,
-                                    fontSize: r.detailSp(11.5),
+                                    fontSize: r.sp(11.5),
                                     height: 1.5,
                                   ),
                                 ),
@@ -6992,7 +7308,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   Text(
                     loc.dragToReorder,
                     style: TextStyle(
-                      fontSize: r.detailSp(11),
+                      fontSize: r.sp(11),
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -7003,7 +7319,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             ReorderableListView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              onReorderItem: (oldIndex, newIndex) {
+              onReorder: (oldIndex, newIndex) {
+                if (newIndex > oldIndex) newIndex--;
                 final newList = List<String>.from(imgs);
                 final item = newList.removeAt(oldIndex);
                 newList.insert(newIndex, item);
@@ -7194,7 +7511,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   ? '[관리자] $sectionLabel 이미지 업로드'
                   : '[관리자] $sectionLabel 이미지 추가 (현재 ${existingImgs.length}장)',
               style: TextStyle(
-                fontSize: r.detailSp(13),
+                fontSize: r.sp(13),
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,
               ),
@@ -7472,9 +7789,12 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   Widget _buildDesignImageSection(ProductModel product, bool isAdmin) {
     final r = Responsive.of(context);
     final imgs = _sectionImages['design'] ?? [];
-    // 디자인 이미지는 상세페이지 자체에서 관리하는 상품별 콘텐츠입니다.
-    // 공통 섹션 카탈로그에서 삭제되어도 등록된 상품 이미지는 유지·표시합니다.
-    if (!isAdmin && imgs.isEmpty) {
+    // 레거시 design 키는 섹션관리 카탈로그에 등록된 경우에만 고객에게
+    // 표시합니다. 섹션관리 밖의 기본 디자인 영역은 더 이상 노출하지 않습니다.
+    if (!isAdmin &&
+        (!_sectionCatalogLoaded ||
+            !_activeSectionKeys.contains('design') ||
+            imgs.isEmpty)) {
       return const SizedBox.shrink();
     }
 
@@ -7488,7 +7808,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               '섹션 0',
               style: TextStyle(
                 color: AppColors.accent,
-                fontSize: r.detailSp(11),
+                fontSize: r.sp(11),
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.1,
               ),
@@ -7509,7 +7829,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             Text(
               context.loc.t('디자인_이미지', '디자인 이미지'),
               style: TextStyle(
-                fontSize: r.detailSp(13),
+                fontSize: r.sp(13),
                 fontWeight: FontWeight.w800,
                 color: AppColors.primary,
                 letterSpacing: -0.2,
@@ -7529,7 +7849,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 child: Text(
                   context.loc.t('관리자', '관리자'),
                   style: TextStyle(
-                    fontSize: r.detailSp(9),
+                    fontSize: r.sp(9),
                     color: AppColors.primaryLight,
                     fontWeight: FontWeight.w700,
                   ),
@@ -7567,7 +7887,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             : '${context.loc.t('이미지_추가', '이미지 추가')} (${imgs.length}장)',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: r.detailSp(11),
+                          fontSize: r.sp(11),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -7607,7 +7927,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 Text(
                   context.loc.t('디자인_이미지를_업로드하세요', '디자인 이미지를 업로드하세요'),
                   style: TextStyle(
-                    fontSize: r.detailSp(12),
+                    fontSize: r.sp(12),
                     color: const Color(0xFF9E9E9E),
                   ),
                 ),
@@ -7685,7 +8005,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             engSub,
             style: TextStyle(
-              fontSize: r.detailSp(10),
+              fontSize: r.sp(10),
               fontWeight: FontWeight.w900,
               color: AppColors.accent,
               letterSpacing: 1.35,
@@ -7695,7 +8015,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             engTitle,
             style: TextStyle(
-              fontSize: r.detailSp(26),
+              fontSize: r.sp(26),
               fontWeight: FontWeight.w900,
               color: AppColors.textPrimary,
               letterSpacing: -0.5,
@@ -7709,7 +8029,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 ? _sectionDescriptions[sectionKey]!
                 : korSub,
             style: TextStyle(
-              fontSize: r.detailSp(11),
+              fontSize: r.sp(11),
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w400,
               letterSpacing: 0.2,
@@ -7753,7 +8073,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             'SINGLET TYPE GUIDE',
             style: TextStyle(
               color: AppColors.textHint,
-              fontSize: r.detailSp(10),
+              fontSize: r.sp(10),
               fontWeight: FontWeight.w800,
               letterSpacing: 1.5,
             ),
@@ -7763,7 +8083,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             '싱글렛 타입 안내',
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: r.detailSp(20),
+              fontSize: r.sp(20),
               fontWeight: FontWeight.w800,
               letterSpacing: -0.3,
             ),
@@ -7793,7 +8113,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             row.$1,
                             style: TextStyle(
                               color: AppColors.textPrimary,
-                              fontSize: r.detailSp(14),
+                              fontSize: r.sp(14),
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -7802,7 +8122,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             row.$2,
                             style: TextStyle(
                               color: AppColors.textSecondary,
-                              fontSize: r.detailSp(12),
+                              fontSize: r.sp(12),
                             ),
                           ),
                         ],
@@ -7869,11 +8189,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           (key) =>
               !_sectionCatalogConfigured ||
               _activeSectionKeys.contains(key) ||
-              const {
-                'washing_guide',
-                'seller_notice',
-                'customer_center',
-              }.contains(key) ||
               (_isGroupOrderGuideProduct(product) &&
                   (runflexOrder.contains(key) || key == 'singlet_hero')) ||
               (key == 'pattern_guide' && _isSeamlessProduct(product)),
@@ -7943,11 +8258,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           (key) =>
               !_sectionCatalogConfigured ||
               _activeSectionKeys.contains(key) ||
-              const {
-                'washing_guide',
-                'seller_notice',
-                'customer_center',
-              }.contains(key) ||
               (_isGroupOrderGuideProduct(product) && key == 'singlet_hero') ||
               (key == 'pattern_guide' && _isSeamlessProduct(product)),
         )
@@ -7989,7 +8299,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               'FABRIC & CONSTRUCTION · 05',
               style: TextStyle(
                 color: AppColors.accent,
-                fontSize: r.detailSp(10),
+                fontSize: r.sp(10),
                 fontWeight: FontWeight.w900,
                 letterSpacing: 2.0,
               ),
@@ -8001,7 +8311,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               'NEXTR DETAIL PAGE',
               style: TextStyle(
                 color: AppColors.textHint,
-                fontSize: r.detailSp(9),
+                fontSize: r.sp(9),
                 fontWeight: FontWeight.w700,
                 letterSpacing: 2.2,
               ),
@@ -8012,7 +8322,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             text: TextSpan(
               style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: r.detailSp(27),
+                fontSize: r.sp(27),
                 fontWeight: FontWeight.w900,
                 height: 1.15,
                 letterSpacing: -1.1,
@@ -8031,7 +8341,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             leadDescription,
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: r.detailSp(13),
+              fontSize: r.sp(13),
               height: 1.7,
             ),
           ),
@@ -8043,7 +8353,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               '구매 전 확인: 원단 무게·봉제 방식에 따라 질감, 비침, 착용감이 달라질 수 있습니다. 색상은 모니터 환경에 따라 실제와 다르게 보일 수 있습니다.',
               style: TextStyle(
                 color: AppColors.textHint,
-                fontSize: r.detailSp(11),
+                fontSize: r.sp(11),
                 height: 1.55,
               ),
             ),
@@ -8084,7 +8394,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       choice.title,
                       style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: r.detailSp(12),
+                        fontSize: r.sp(12),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -8093,7 +8403,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       choice.detail,
                       style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: r.detailSp(10),
+                        fontSize: r.sp(10),
                       ),
                     ),
                   ],
@@ -8122,7 +8432,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 title,
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: r.detailSp(24),
+                  fontSize: r.sp(24),
                   fontWeight: FontWeight.w900,
                   height: 1.1,
                   letterSpacing: -0.8,
@@ -8135,7 +8445,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 englishTitle,
                 style: TextStyle(
                   color: AppColors.accent,
-                  fontSize: r.detailSp(10),
+                  fontSize: r.sp(10),
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.5,
                 ),
@@ -8151,7 +8461,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             description,
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: r.detailSp(13),
+              fontSize: r.sp(13),
               height: 1.65,
             ),
           ),
@@ -8245,7 +8555,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           entry.key,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: r.detailSp(11),
+                            fontSize: r.sp(11),
                             fontWeight: FontWeight.w900,
                             letterSpacing: .8,
                           ),
@@ -8306,7 +8616,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             Text(
                               title,
                               style: TextStyle(
-                                fontSize: r.detailSp(16),
+                                fontSize: r.sp(16),
                                 fontWeight: FontWeight.w900,
                                 color: AppColors.textPrimary,
                               ),
@@ -8316,7 +8626,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             Text(
                               description,
                               style: TextStyle(
-                                fontSize: r.detailSp(12),
+                                fontSize: r.sp(12),
                                 color: AppColors.textSecondary,
                                 height: 1.6,
                               ),
@@ -8418,7 +8728,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 '남성·여성 공용 패턴을 비교해보세요.',
                 style: TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                 ),
               ),
             ),
@@ -8433,7 +8743,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               '원하는 색상과 색상코드를 상담 시 함께 전달해 주세요.',
               style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: r.detailSp(13),
+                fontSize: r.sp(13),
                 height: 1.6,
               ),
             ),
@@ -8457,7 +8767,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       child: Text(
                         color,
                         style: TextStyle(
-                          fontSize: r.detailSp(12),
+                          fontSize: r.sp(12),
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
@@ -8477,20 +8787,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               '원단 무게에 따라 질감과 착용감이 달라집니다.',
               style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: r.detailSp(13),
+                fontSize: r.sp(13),
                 height: 1.6,
               ),
             ),
             SizedBox(height: r.h(10)),
             _buildSectionFabricWeights(fabricWeights),
           ],
-          if (sectionKey == 'fabric_guide')
-            Image.asset(
-              'assets/images/sleeveless_detail/fixed/03_fabric_weight_quick_spec_original_71163.png',
-              width: double.infinity,
-              fit: BoxFit.fitWidth,
-              filterQuality: FilterQuality.high,
-            ),
           if (constructionGroups.isNotEmpty) ...[
             SizedBox(height: r.h(18)),
             _buildSectionConstructionGroups(constructionGroups),
@@ -8501,27 +8804,6 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   }
 
   Widget? _buildManagedOnlySection(String sectionKey, bool isAdmin) {
-    if (!isAdmin &&
-        const {
-          'washing_guide',
-          'seller_notice',
-          'customer_center',
-        }.contains(sectionKey)) {
-      final commonAsset = switch (sectionKey) {
-        'washing_guide' => _fixedSingletDetailAssets[6],
-        'seller_notice' => _fixedSingletDetailAssets[7],
-        _ => _fixedSingletDetailAssets[8],
-      };
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 1),
-        child: Image.asset(
-          commonAsset,
-          width: double.infinity,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.high,
-        ),
-      );
-    }
     final storedImages = _sectionImages[sectionKey] ?? const <String>[];
     final hasExplicitImageList = _sectionImages.containsKey(sectionKey);
     final useSeamlessPatternFallback =
@@ -8628,7 +8910,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     sectionNumber,
                     style: TextStyle(
                       color: AppColors.accent,
-                      fontSize: r.detailSp(24),
+                      fontSize: r.sp(24),
                       fontWeight: FontWeight.w900,
                       height: 1,
                     ),
@@ -8642,7 +8924,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.textHint,
-                      fontSize: r.detailSp(10),
+                      fontSize: r.sp(10),
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.2,
                     ),
@@ -8657,7 +8939,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             title,
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: r.detailSp(22),
+              fontSize: r.sp(22),
               fontWeight: FontWeight.w800,
               height: 1.2,
               letterSpacing: -0.35,
@@ -8669,7 +8951,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               subtitle,
               style: TextStyle(
                 color: AppColors.accent,
-                fontSize: r.detailSp(10),
+                fontSize: r.sp(10),
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.35,
               ),
@@ -8681,7 +8963,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               description,
               style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: r.detailSp(13),
+                fontSize: r.sp(13),
                 fontWeight: FontWeight.w400,
                 height: 1.7,
                 letterSpacing: -0.05,
@@ -8698,20 +8980,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               '원단 무게',
               style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: r.detailSp(14),
+                fontSize: r.sp(14),
                 fontWeight: FontWeight.w800,
               ),
             ),
             SizedBox(height: r.h(9)),
             _buildSectionFabricWeights(fabricWeights),
           ],
-          if (sectionKey == 'fabric_guide')
-            Image.asset(
-              'assets/images/sleeveless_detail/fixed/03_fabric_weight_quick_spec_original_71163.png',
-              width: double.infinity,
-              fit: BoxFit.fitWidth,
-              filterQuality: FilterQuality.high,
-            ),
           if (images.isNotEmpty) ...[
             SizedBox(height: r.h(18)),
             isAdmin
@@ -8727,10 +9002,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               padding: EdgeInsets.only(top: r.h(18)),
               child: Text(
                 '이미지를 등록하면 이 위치에 상세 이미지가 세로로 표시됩니다.',
-                style: TextStyle(
-                  color: AppColors.textHint,
-                  fontSize: r.detailSp(12),
-                ),
+                style: TextStyle(color: AppColors.textHint, fontSize: r.sp(12)),
               ),
             ),
         ],
@@ -8789,7 +9061,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   heroCopy.label,
                   style: TextStyle(
                     color: AppColors.accent,
-                    fontSize: r.detailSp(10),
+                    fontSize: r.sp(10),
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.25,
                   ),
@@ -8799,7 +9071,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   heroCopy.headline,
                   style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: r.detailSp(28),
+                    fontSize: r.sp(28),
                     fontWeight: FontWeight.w800,
                     height: 1.08,
                     letterSpacing: -1.0,
@@ -8810,7 +9082,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   heroCopy.accent,
                   style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: r.detailSp(12),
+                    fontSize: r.sp(12),
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.35,
                   ),
@@ -8822,7 +9094,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   heroCopy.copy,
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: r.detailSp(13),
+                    fontSize: r.sp(13),
                     height: 1.65,
                   ),
                 ),
@@ -8849,7 +9121,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   'PRODUCT STORY',
                   style: TextStyle(
                     color: AppColors.accent,
-                    fontSize: r.detailSp(10),
+                    fontSize: r.sp(10),
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.15,
                   ),
@@ -8881,7 +9153,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   Text(
                     'DETAIL / SPEC',
                     style: TextStyle(
-                      fontSize: r.detailSp(18),
+                      fontSize: r.sp(18),
                       fontWeight: FontWeight.w800,
                       color: AppColors.textPrimary,
                       letterSpacing: -0.3,
@@ -9229,7 +9501,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             'PRODUCT POINT',
             style: TextStyle(
               color: AppColors.accent,
-              fontSize: r.detailSp(10),
+              fontSize: r.sp(10),
               fontWeight: FontWeight.w800,
               letterSpacing: 1.15,
             ),
@@ -9245,7 +9517,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     point.$1,
                     style: TextStyle(
                       color: AppColors.accent,
-                      fontSize: r.detailSp(10),
+                      fontSize: r.sp(10),
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -9258,7 +9530,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           point.$2,
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: r.detailSp(12),
+                            fontSize: r.sp(12),
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -9267,7 +9539,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           point.$3,
                           style: TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: r.detailSp(11),
+                            fontSize: r.sp(11),
                             height: 1.5,
                           ),
                         ),
@@ -9284,7 +9556,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             'LAUNDRY GUIDE',
             style: TextStyle(
               color: AppColors.accent,
-              fontSize: r.detailSp(10),
+              fontSize: r.sp(10),
               fontWeight: FontWeight.w800,
               letterSpacing: 1.15,
             ),
@@ -9294,7 +9566,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             '드라이클리닝은 피하고 30℃ 이하 찬물 단독 손세탁을 권장합니다. 세탁기 사용 시 지퍼를 끝까지 채우고 세탁망·울코스로 단독 세탁해 주세요. 표백제와 강력 효소 세제는 사용하지 마세요. 건조기는 사용하지 말고 그늘진 평평한 곳에서 자연 건조한 뒤 가볍게 두드려 다운의 볼륨을 회복해 주세요.',
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
               height: 1.65,
             ),
           ),
@@ -9325,7 +9597,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   Text(
                     heading,
                     style: TextStyle(
-                      fontSize: r.detailSp(12),
+                      fontSize: r.sp(12),
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.8,
                       height: 1.25,
@@ -9337,7 +9609,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     Text(
                       body,
                       style: TextStyle(
-                        fontSize: r.detailSp(14),
+                        fontSize: r.sp(14),
                         fontWeight: FontWeight.w400,
                         color: AppColors.textSecondary,
                         height: 1.65,
@@ -9396,7 +9668,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 productType,
                 style: TextStyle(
                   color: AppColors.accent,
-                  fontSize: r.detailSp(10),
+                  fontSize: r.sp(10),
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.45,
                 ),
@@ -9406,7 +9678,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 heroCopy.headline,
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: r.detailSp(36),
+                  fontSize: r.sp(36),
                   fontWeight: FontWeight.w900,
                   height: 0.94,
                   letterSpacing: -1.8,
@@ -9417,7 +9689,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 heroCopy.accent,
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: r.detailSp(12),
+                  fontSize: r.sp(12),
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.75,
                 ),
@@ -9429,7 +9701,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 heroCopy.copy,
                 style: TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   height: 1.72,
                 ),
               ),
@@ -9452,7 +9724,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'MADE TO\nKEEP MOVING.',
                 style: TextStyle(
-                  fontSize: r.detailSp(24),
+                  fontSize: r.sp(24),
                   fontWeight: FontWeight.w900,
                   height: 1.04,
                   letterSpacing: -1.15,
@@ -9465,7 +9737,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 '좋은 스포츠웨어는 움직임을 돕되, 움직임을 대신하지 않습니다. NEXTR은 오래 입고 오래 움직일 수 있는 균형을 고민합니다.',
                 style: TextStyle(
-                  fontSize: r.detailSp(15),
+                  fontSize: r.sp(15),
                   color: AppColors.textSecondary,
                   height: 1.72,
                 ),
@@ -9494,7 +9766,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       ? '01 / CUSTOM OPTIONS'
                       : '01 / MATERIAL & DETAIL',
                   style: TextStyle(
-                    fontSize: r.detailSp(11),
+                    fontSize: r.sp(11),
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.15,
                     color: AppColors.accent,
@@ -9506,7 +9778,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     ? 'YOUR TEAM.\nYOUR DESIGN.'
                     : 'FORM, FUNCTION,\nAND MOVEMENT.',
                 style: TextStyle(
-                  fontSize: r.detailSp(26),
+                  fontSize: r.sp(26),
                   fontWeight: FontWeight.w900,
                   height: 1.03,
                   letterSpacing: -1.0,
@@ -9519,7 +9791,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     ? '수량, 색상, 디자인 등 팀에 필요한 주문 조건을 상담으로 확인할 수 있습니다.'
                     : '상품마다 다른 원단과 디테일을 적용해, 활용 목적에 맞는 편안한 착용감을 제안합니다.',
                 style: TextStyle(
-                  fontSize: r.detailSp(14),
+                  fontSize: r.sp(14),
                   color: AppColors.textSecondary,
                   height: 1.7,
                 ),
@@ -9558,7 +9830,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     ? 'ONE TEAM, ONE IDENTITY.'
                     : 'ONE PIECE, YOUR PACE.',
                 style: TextStyle(
-                  fontSize: r.detailSp(23),
+                  fontSize: r.sp(23),
                   fontWeight: FontWeight.w900,
                   letterSpacing: -0.6,
                   color: AppColors.textPrimary,
@@ -9570,7 +9842,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     ? '함께 달리는 팀의 정체성을 더 분명하게 보여줄 수 있도록.'
                     : '운동을 위한 한 장. 그리고 당신의 일상에 자연스럽게 더해질 한 장.',
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   color: AppColors.textSecondary,
                   height: 1.65,
                 ),
@@ -9588,7 +9860,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'DETAIL / SPEC',
                 style: TextStyle(
-                  fontSize: r.detailSp(24),
+                  fontSize: r.sp(24),
                   fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
                   letterSpacing: -0.8,
@@ -9602,7 +9874,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'NEXTR SPORTSWEAR\n$productType',
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   color: AppColors.textSecondary,
                   height: 1.8,
                 ),
@@ -9622,7 +9894,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 isGroupOrder ? 'ORDER GUIDE' : 'PURCHASE GUIDE',
                 style: TextStyle(
-                  fontSize: r.detailSp(11),
+                  fontSize: r.sp(11),
                   fontWeight: FontWeight.w900,
                   color: AppColors.accent,
                   letterSpacing: 1.35,
@@ -9664,7 +9936,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'NEXTR\nSPORTSWEAR',
                 style: TextStyle(
-                  fontSize: r.detailSp(26),
+                  fontSize: r.sp(26),
                   fontWeight: FontWeight.w900,
                   height: 1.03,
                   letterSpacing: -1.1,
@@ -9675,7 +9947,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'NEXTR은 움직임을 멈추지 않는 사람들을 위한 스포츠웨어를 제안합니다. 목적과 취향에 맞는 한 장이 더 나은 움직임으로 이어진다고 믿습니다.',
                 style: TextStyle(
-                  fontSize: r.detailSp(14),
+                  fontSize: r.sp(14),
                   color: AppColors.textSecondary,
                   height: 1.72,
                 ),
@@ -9706,7 +9978,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 'LIMITED RUNNING COLLECTION',
                 style: TextStyle(
                   color: AppColors.accent,
-                  fontSize: r.detailSp(10),
+                  fontSize: r.sp(10),
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.5,
                 ),
@@ -9716,7 +9988,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 'ONLY\n200',
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: r.detailSp(56),
+                  fontSize: r.sp(56),
                   fontWeight: FontWeight.w900,
                   height: 0.78,
                   letterSpacing: -3.2,
@@ -9727,7 +9999,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 '200 PIECES. 200 RUNNERS.',
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: r.detailSp(12),
+                  fontSize: r.sp(12),
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.8,
                 ),
@@ -9739,7 +10011,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 '이 디자인은 단 200명만 구매할 수 있습니다. 모두를 위한 대량 생산 대신, 자신만의 페이스로 달리는 200명의 러너를 위해 만듭니다.',
                 style: TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   height: 1.72,
                 ),
               ),
@@ -9762,7 +10034,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'NOT MASS-MADE.\nMADE MEANINGFUL.',
                 style: TextStyle(
-                  fontSize: r.detailSp(24),
+                  fontSize: r.sp(24),
                   fontWeight: FontWeight.w900,
                   height: 1.04,
                   letterSpacing: -1.15,
@@ -9775,7 +10047,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 '더 많이 만들기보다, 선택한 200명에게 오래 남을 디자인을 만듭니다. 달리는 방식은 모두 다릅니다. 입는 디자인도 그래야 하니까.',
                 style: TextStyle(
-                  fontSize: r.detailSp(15),
+                  fontSize: r.sp(15),
                   color: AppColors.textSecondary,
                   height: 1.72,
                 ),
@@ -9798,7 +10070,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 Text(
                   '01 / SEAMLESS DESIGN',
                   style: TextStyle(
-                    fontSize: r.detailSp(11),
+                    fontSize: r.sp(11),
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.15,
                     color: AppColors.accent,
@@ -9808,7 +10080,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'SEAMLESS,\nBY DESIGN.',
                 style: TextStyle(
-                  fontSize: r.detailSp(26),
+                  fontSize: r.sp(26),
                   fontWeight: FontWeight.w900,
                   height: 1.03,
                   letterSpacing: -1.0,
@@ -9819,7 +10091,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 '불필요한 선은 덜고, 움직임을 위한 매끄러운 실루엣을 완성했습니다.',
                 style: TextStyle(
-                  fontSize: r.detailSp(14),
+                  fontSize: r.sp(14),
                   color: AppColors.textSecondary,
                   height: 1.7,
                 ),
@@ -9842,7 +10114,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'MATERIAL',
                 style: TextStyle(
-                  fontSize: r.detailSp(11),
+                  fontSize: r.sp(11),
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.5,
                   color: AppColors.accent,
@@ -9852,7 +10124,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'POLYESTER 92%\nLYCRA 8%',
                 style: TextStyle(
-                  fontSize: r.detailSp(24),
+                  fontSize: r.sp(24),
                   fontWeight: FontWeight.w900,
                   height: 1.03,
                   letterSpacing: -1.2,
@@ -9863,7 +10135,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 '가볍게 입고 오래 움직일 수 있도록, 폴리에스터의 경쾌함에 라이크라의 유연함을 더했습니다. 몸의 움직임에 자연스럽게 대응하는 소재 구성입니다.',
                 style: TextStyle(
-                  fontSize: r.detailSp(14),
+                  fontSize: r.sp(14),
                   color: AppColors.textSecondary,
                   height: 1.72,
                 ),
@@ -9874,7 +10146,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 material,
                 style: TextStyle(
-                  fontSize: r.detailSp(12),
+                  fontSize: r.sp(12),
                   color: AppColors.textSecondary,
                   height: 1.5,
                 ),
@@ -9899,7 +10171,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'ONE PIECE, YOUR PACE.',
                 style: TextStyle(
-                  fontSize: r.detailSp(23),
+                  fontSize: r.sp(23),
                   fontWeight: FontWeight.w900,
                   letterSpacing: -0.6,
                   color: AppColors.textPrimary,
@@ -9909,7 +10181,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 '러닝을 위한 한 장. 그리고 당신의 일상에 자연스럽게 더해질 한 장.',
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   color: AppColors.textSecondary,
                   height: 1.65,
                 ),
@@ -9927,7 +10199,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'DETAIL / FABRIC',
                 style: TextStyle(
-                  fontSize: r.detailSp(24),
+                  fontSize: r.sp(24),
                   fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
                   letterSpacing: -0.8,
@@ -9944,7 +10216,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'Polyester 92% · Lycra 8%\nSeamless Design\nLimited to 200 Pieces per Design\nMade for 200 Runners',
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   color: AppColors.textSecondary,
                   height: 1.8,
                 ),
@@ -9964,7 +10236,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'LIMITED RELEASE POLICY',
                 style: TextStyle(
-                  fontSize: r.detailSp(10),
+                  fontSize: r.sp(10),
                   fontWeight: FontWeight.w900,
                   color: AppColors.accent,
                   letterSpacing: 1.35,
@@ -9992,7 +10264,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'NEXTR LIMITED\nRUNNING COLLECTION',
                 style: TextStyle(
-                  fontSize: r.detailSp(26),
+                  fontSize: r.sp(26),
                   fontWeight: FontWeight.w900,
                   height: 1.03,
                   letterSpacing: -1.1,
@@ -10003,7 +10275,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'NEXTR은 더 많은 수량보다, 더 분명한 기준을 선택합니다. 한 디자인은 단 200장. 자신만의 기준과 취향으로 달리는 러너를 위해 만듭니다.',
                 style: TextStyle(
-                  fontSize: r.detailSp(14),
+                  fontSize: r.sp(14),
                   color: AppColors.textSecondary,
                   height: 1.72,
                 ),
@@ -10057,7 +10329,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 sectionNumber,
                 style: TextStyle(
                   color: AppColors.accent,
-                  fontSize: r.detailSp(11),
+                  fontSize: r.sp(11),
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.1,
                 ),
@@ -10104,7 +10376,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       child: Text(
         '- $text',
         style: TextStyle(
-          fontSize: r.detailSp(16),
+          fontSize: r.sp(16),
           color: AppColors.textSecondary,
           height: 1.55,
         ),
@@ -10124,7 +10396,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             child: Text(
               number,
               style: TextStyle(
-                fontSize: r.detailSp(11),
+                fontSize: r.sp(11),
                 fontWeight: FontWeight.w900,
                 color: AppColors.accent,
               ),
@@ -10134,7 +10406,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             child: Text(
               text,
               style: TextStyle(
-                fontSize: r.detailSp(13),
+                fontSize: r.sp(13),
                 color: AppColors.textSecondary,
                 height: 1.6,
               ),
@@ -10174,7 +10446,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 notice.$1,
                 style: TextStyle(
-                  fontSize: r.detailSp(11),
+                  fontSize: r.sp(11),
                   fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
                   letterSpacing: 1.1,
@@ -10184,7 +10456,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 notice.$2,
                 style: TextStyle(
-                  fontSize: r.detailSp(12.5),
+                  fontSize: r.sp(12.5),
                   color: AppColors.textSecondary,
                   height: 1.72,
                 ),
@@ -10264,7 +10536,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       child: Text(
         description,
         style: TextStyle(
-          fontSize: r.detailSp(12.5),
+          fontSize: r.sp(12.5),
           color: AppColors.textSecondary,
           height: 1.65,
         ),
@@ -10374,7 +10646,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                               child: Text(
                                 '0${i + 1}',
                                 style: TextStyle(
-                                  fontSize: r.detailSp(11),
+                                  fontSize: r.sp(11),
                                   fontWeight: FontWeight.w900,
                                   color: AppColors.border,
                                   letterSpacing: 1,
@@ -10399,7 +10671,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                     child: Text(
                                       t['label']!,
                                       style: TextStyle(
-                                        fontSize: r.detailSp(9),
+                                        fontSize: r.sp(9),
                                         fontWeight: FontWeight.w800,
                                         color: AppColors.textSecondary,
                                         letterSpacing: 1.2,
@@ -10410,7 +10682,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                   Text(
                                     t['desc']!,
                                     style: TextStyle(
-                                      fontSize: r.detailSp(14),
+                                      fontSize: r.sp(14),
                                       fontWeight: FontWeight.w800,
                                       color: AppColors.primary,
                                       height: 1.3,
@@ -10420,7 +10692,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                   Text(
                                     t['sub']!,
                                     style: TextStyle(
-                                      fontSize: r.detailSp(12),
+                                      fontSize: r.sp(12),
                                       color: const Color(0xFF777777),
                                       height: 1.6,
                                       fontWeight: FontWeight.w400,
@@ -10533,7 +10805,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: r.detailSp(12),
+                  fontSize: r.sp(12),
                   fontWeight: FontWeight.w800,
                   color: color,
                 ),
@@ -10542,7 +10814,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 '이미지 ${imgs.length}장',
                 style: TextStyle(
-                  fontSize: r.detailSp(11),
+                  fontSize: r.sp(11),
                   fontWeight: FontWeight.w500,
                   color: color.withValues(alpha: 0.7),
                 ),
@@ -10678,7 +10950,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           child: Text(
                             '0${i + 1}',
                             style: TextStyle(
-                              fontSize: r.detailSp(11),
+                              fontSize: r.sp(11),
                               fontWeight: FontWeight.w900,
                               color: AppColors.border,
                               letterSpacing: 1,
@@ -10701,7 +10973,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                 child: Text(
                                   p['tag']!,
                                   style: TextStyle(
-                                    fontSize: r.detailSp(9),
+                                    fontSize: r.sp(9),
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.primary,
                                     letterSpacing: 1.2,
@@ -10712,7 +10984,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                               Text(
                                 p['title']!,
                                 style: TextStyle(
-                                  fontSize: r.detailSp(15),
+                                  fontSize: r.sp(15),
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.primary,
                                   height: 1.3,
@@ -10722,7 +10994,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                               Text(
                                 p['desc']!,
                                 style: TextStyle(
-                                  fontSize: r.detailSp(12),
+                                  fontSize: r.sp(12),
                                   color: const Color(0xFF777777),
                                   height: 1.6,
                                   fontWeight: FontWeight.w400,
@@ -10846,7 +11118,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'SIZE\nCHART',
                 style: TextStyle(
-                  fontSize: r.detailSp(32),
+                  fontSize: r.sp(32),
                   fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
                   height: 1.0,
@@ -10858,7 +11130,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 'NEXTR\n${context.loc.t('투핏_사이즈_조건표_기준', 'NEXTR 사이즈 조건표 기준')}',
                 textAlign: TextAlign.right,
                 style: TextStyle(
-                  fontSize: r.detailSp(10),
+                  fontSize: r.sp(10),
                   fontWeight: FontWeight.w700,
                   color: AppColors.textSecondary,
                   letterSpacing: 0.3,
@@ -10886,7 +11158,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     (entry.key + 1).toString().padLeft(2, '0'),
                     style: TextStyle(
                       color: AppColors.accent,
-                      fontSize: r.detailSp(10),
+                      fontSize: r.sp(10),
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -10895,7 +11167,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     child: Text(
                       entry.value,
                       style: TextStyle(
-                        fontSize: r.detailSp(11),
+                        fontSize: r.sp(11),
                         color: AppColors.textSecondary,
                         height: 1.55,
                       ),
@@ -11045,7 +11317,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             'SIZE\nCHART',
             style: TextStyle(
-              fontSize: r.detailSp(32),
+              fontSize: r.sp(32),
               fontWeight: FontWeight.w900,
               color: AppColors.textPrimary,
               height: 1.0,
@@ -11060,7 +11332,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 ? '다양한 이너 위에 여유롭게 걸치는 핏'
                 : '패딩·롱패딩 공통 성인 사이즈 기준',
             style: TextStyle(
-              fontSize: r.detailSp(11),
+              fontSize: r.sp(11),
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w700,
             ),
@@ -11070,7 +11342,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             Text(
               '맨투맨·후드티·플리스 위에도 편하게 입을 수 있도록 품과 암홀에 여유를 더한 레귤러 여유핏입니다.\n단위: cm · 가슴은 단면 기준',
               style: TextStyle(
-                fontSize: r.detailSp(12),
+                fontSize: r.sp(12),
                 color: AppColors.textSecondary,
                 height: 1.6,
               ),
@@ -11102,7 +11374,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     (entry.key + 1).toString().padLeft(2, '0'),
                     style: TextStyle(
                       color: AppColors.accent,
-                      fontSize: r.detailSp(10),
+                      fontSize: r.sp(10),
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -11111,7 +11383,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     child: Text(
                       entry.value,
                       style: TextStyle(
-                        fontSize: r.detailSp(11),
+                        fontSize: r.sp(11),
                         color: AppColors.textSecondary,
                         height: 1.55,
                       ),
@@ -11167,53 +11439,35 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         ? '주문 확정 후 제작·검수, 14~21일 소요'
         : '재고에 따라 2일에서 7일 소요';
 
-    Widget row(String label, String value) {
-      final emphasized =
-          label == '신청 기간' ||
-          label == '주의사항' ||
-          label == '전화' ||
-          label == '이메일' ||
-          label == '고객센터';
-      return Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(
-          vertical: r.h(emphasized ? 8 : 6),
-          horizontal: r.w(emphasized ? 8 : 0),
-        ),
-        decoration: BoxDecoration(
-          color: emphasized ? AppColors.accentSoft : Colors.transparent,
-          borderRadius: emphasized ? BorderRadius.circular(6) : null,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: r.w(92),
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: r.detailSp(13),
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                  height: 1.6,
-                ),
+    Widget row(String label, String value) => Padding(
+      padding: EdgeInsets.symmetric(vertical: r.h(6)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: r.w(92),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: r.sp(12),
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            Expanded(
-              child: Text(
-                value,
-                style: TextStyle(
-                  fontSize: r.detailSp(emphasized ? 14 : 13),
-                  color: AppColors.textPrimary,
-                  fontWeight: emphasized ? FontWeight.w700 : FontWeight.w600,
-                  height: 1.65,
-                ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: r.sp(12),
+                color: AppColors.textPrimary,
+                height: 1.5,
               ),
             ),
-          ],
-        ),
-      );
-    }
+          ),
+        ],
+      ),
+    );
 
     Widget card(String title, List<Widget> children) => Container(
       margin: EdgeInsets.only(bottom: r.h(12)),
@@ -11231,7 +11485,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             title,
             style: TextStyle(
-              fontSize: r.detailSp(16),
+              fontSize: r.sp(16),
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
             ),
@@ -11251,7 +11505,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             'NOTICE',
             style: TextStyle(
-              fontSize: r.detailSp(11),
+              fontSize: r.sp(11),
               fontWeight: FontWeight.w900,
               letterSpacing: 1.5,
               color: AppColors.accent,
@@ -11261,7 +11515,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             '판매처 및 이용 안내',
             style: TextStyle(
-              fontSize: r.detailSp(23),
+              fontSize: r.sp(23),
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
             ),
@@ -11324,7 +11578,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             'Q&A',
             style: TextStyle(
-              fontSize: r.detailSp(11),
+              fontSize: r.sp(11),
               fontWeight: FontWeight.w800,
               letterSpacing: 1.4,
               color: AppColors.accent,
@@ -11334,7 +11588,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             '상품 문의',
             style: TextStyle(
-              fontSize: r.detailSp(22),
+              fontSize: r.sp(22),
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
             ),
@@ -11343,7 +11597,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             '${product.name}의 사이즈, 소재, 배송 일정 등 궁금한 점을 상담해 주세요.',
             style: TextStyle(
-              fontSize: r.detailSp(13),
+              fontSize: r.sp(13),
               height: 1.6,
               color: AppColors.textSecondary,
             ),
@@ -11382,7 +11636,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 'REVIEW / ${reviews.length}',
                 style: TextStyle(
-                  fontSize: r.detailSp(11),
+                  fontSize: r.sp(11),
                   fontWeight: FontWeight.w500,
                   color: AppColors.textSecondary,
                   letterSpacing: 1.25,
@@ -11392,7 +11646,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 loc.productReviewLabel,
                 style: TextStyle(
-                  fontSize: r.detailSp(22),
+                  fontSize: r.sp(22),
                   fontWeight: FontWeight.w500,
                   color: AppColors.textPrimary,
                 ),
@@ -11404,7 +11658,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     Text(
                       avg.toStringAsFixed(1),
                       style: TextStyle(
-                        fontSize: r.detailSp(40),
+                        fontSize: r.sp(40),
                         fontWeight: FontWeight.w500,
                         color: AppColors.textPrimary,
                       ),
@@ -11429,7 +11683,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         Text(
                           '${reviews.length}개 리뷰',
                           style: TextStyle(
-                            fontSize: r.detailSp(12),
+                            fontSize: r.sp(12),
                             color: AppColors.textSecondary,
                           ),
                         ),
@@ -11462,7 +11716,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     Text(
                       context.loc.moreReviews,
                       style: TextStyle(
-                        fontSize: r.detailSp(13),
+                        fontSize: r.sp(13),
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -11492,10 +11746,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       ),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: r.detailSp(10),
-          color: AppColors.textSecondary,
-        ),
+        style: TextStyle(fontSize: r.sp(10), color: AppColors.textSecondary),
       ),
     );
   }
@@ -11528,7 +11779,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             context.loc.t('같은_디자인_다른_색상', '같은 디자인, 다른 색상'),
             style: TextStyle(
-              fontSize: r.detailSp(17),
+              fontSize: r.sp(17),
               fontWeight: FontWeight.w800,
               color: AppColors.primary,
             ),
@@ -11537,7 +11788,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           Text(
             context.loc.t('구매하기_아래_추천', '구매하기 아래에서 다른 색상도 확인해 보세요.'),
             style: TextStyle(
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
               color: AppColors.textSecondary,
             ),
           ),
@@ -11590,7 +11841,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: r.detailSp(12),
+                            fontSize: r.sp(12),
                             fontWeight: FontWeight.w700,
                             color: AppColors.primary,
                           ),
@@ -11599,7 +11850,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         Text(
                           '${_fmt(sibling.price)}원',
                           style: TextStyle(
-                            fontSize: r.detailSp(12),
+                            fontSize: r.sp(12),
                             color: AppColors.textSecondary,
                           ),
                         ),
@@ -11623,7 +11874,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final buyNowLabel = context.loc.t('바로구매', '바로구매');
     final compactTextStyle = TextStyle(
       fontWeight: FontWeight.w500,
-      fontSize: r.detailSp(14),
+      fontSize: r.sp(14),
       letterSpacing: -0.1,
     );
 
@@ -11657,7 +11908,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       '판매자에게 문의하기',
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
-                        fontSize: r.detailSp(15),
+                        fontSize: r.sp(15),
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
@@ -11681,7 +11932,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                       Text(
                         context.loc.t('현재_품절된_상품입니다', '현재 품절된 상품입니다'),
                         style: TextStyle(
-                          fontSize: r.detailSp(12),
+                          fontSize: r.sp(12),
                           color: AppColors.textSecondary,
                         ),
                       ),
@@ -11696,7 +11947,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                           context.loc.t('재입고_알림_신청', '재입고 알림 신청'),
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
-                            fontSize: r.detailSp(14),
+                            fontSize: r.sp(14),
                           ),
                         ),
                         style: TextButton.styleFrom(
@@ -11791,7 +12042,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             label,
             style: TextStyle(
               color: Colors.white70,
-              fontSize: r.detailSp(10),
+              fontSize: r.sp(10),
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -11800,7 +12051,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             value,
             style: TextStyle(
               color: Colors.white,
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
               fontWeight: FontWeight.w800,
               height: 1.4,
             ),
@@ -11884,7 +12135,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 Text(
                   loc.purchaseTypeTitle,
                   style: TextStyle(
-                    fontSize: r.detailSp(18),
+                    fontSize: r.sp(18),
                     fontWeight: FontWeight.w900,
                     color: AppColors.primary,
                   ),
@@ -11893,7 +12144,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                 Text(
                   loc.purchaseTypeSubtitle,
                   style: TextStyle(
-                    fontSize: r.detailSp(13),
+                    fontSize: r.sp(13),
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -11924,7 +12175,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             Text(
                               loc.singletOptionLabel,
                               style: TextStyle(
-                                fontSize: r.detailSp(14),
+                                fontSize: r.sp(14),
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.primary,
                               ),
@@ -11936,7 +12187,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         Text(
                           context.watch<LanguageProvider>().loc.gender,
                           style: TextStyle(
-                            fontSize: r.detailSp(12),
+                            fontSize: r.sp(12),
                             fontWeight: FontWeight.w700,
                             color: AppColors.textSecondary,
                           ),
@@ -11992,7 +12243,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                       Text(
                                         g,
                                         style: TextStyle(
-                                          fontSize: r.detailSp(13),
+                                          fontSize: r.sp(13),
                                           fontWeight: FontWeight.w700,
                                           color: isSelected
                                               ? Colors.white
@@ -12011,7 +12262,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                         Text(
                           loc.styleTypeLabel,
                           style: TextStyle(
-                            fontSize: r.detailSp(12),
+                            fontSize: r.sp(12),
                             fontWeight: FontWeight.w700,
                             color: AppColors.textSecondary,
                           ),
@@ -12061,7 +12312,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                           Text(
                                             t['label']!,
                                             style: TextStyle(
-                                              fontSize: r.detailSp(13),
+                                              fontSize: r.sp(13),
                                               fontWeight: FontWeight.w800,
                                               color: isSelected
                                                   ? Colors.white
@@ -12071,7 +12322,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                           Text(
                                             t['desc']!,
                                             style: TextStyle(
-                                              fontSize: r.detailSp(11),
+                                              fontSize: r.sp(11),
                                               fontWeight: FontWeight.w500,
                                               color: isSelected
                                                   ? Colors.white70
@@ -12144,15 +12395,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     _orderTypeBtn(
                       emoji: product.isReadyMade
                           ? '📦'
-                          : _usesSellerInquiryForGroupOrder(product)
-                          ? '👥'
                           : '📝',
-                      title: _usesSellerInquiryForGroupOrder(product)
-                          ? '판매자에게 문의하기'
-                          : '단체주문하기',
-                      description: _usesSellerInquiryForGroupOrder(product)
-                          ? '카카오채널로 주문 수량과 디자인을 상담합니다.'
-                          : '주문서를 작성하고 쇼핑몰에서 결제합니다.',
+                      title: '단체주문하기',
+                      description: '주문서를 작성하고 쇼핑몰에서 결제합니다.',
                       tags: product.isReadyMade
                           ? ['기성품', context.loc.t('빠른납기', '빠른납기')]
                           : [
@@ -12197,7 +12442,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         ),
         child: Row(
           children: [
-            Text(emoji, style: TextStyle(fontSize: r.detailSp(28))),
+            Text(emoji, style: TextStyle(fontSize: r.sp(28))),
             SizedBox(width: r.w(14)),
             Expanded(
               child: Column(
@@ -12206,7 +12451,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: r.detailSp(15),
+                      fontSize: r.sp(15),
                       fontWeight: FontWeight.w800,
                       color: color,
                     ),
@@ -12215,7 +12460,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                   Text(
                     description,
                     style: TextStyle(
-                      fontSize: r.detailSp(12),
+                      fontSize: r.sp(12),
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -12236,7 +12481,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                             child: Text(
                               t,
                               style: TextStyle(
-                                fontSize: r.detailSp(11),
+                                fontSize: r.sp(11),
                                 color: color,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -12319,7 +12564,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 context.loc.t('재입고_알림_신청_완료', '재입고 알림 신청 완료'),
                 style: TextStyle(
-                  fontSize: r.detailSp(16),
+                  fontSize: r.sp(16),
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -12332,7 +12577,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 product.name,
                 style: TextStyle(
-                  fontSize: r.detailSp(14),
+                  fontSize: r.sp(14),
                   fontWeight: FontWeight.w700,
                 ),
                 overflow: TextOverflow.ellipsis,
@@ -12341,7 +12586,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               Text(
                 '재입고 시 ${email.isNotEmpty ? email : context.loc.t('등록된_연락처', '등록된 연락처')}로 알림을 보내드립니다.',
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   color: AppColors.textSecondary,
                   height: 1.5,
                 ),
@@ -12500,7 +12745,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             Expanded(
               child: Text(
                 loc.addedToCartMsg(bottomLength),
-                style: TextStyle(fontSize: r.detailSp(13)),
+                style: TextStyle(fontSize: r.sp(13)),
               ),
             ),
           ],
@@ -12553,10 +12798,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             SizedBox(height: r.h(16)),
             Text(
               context.watch<LanguageProvider>().loc.sizeGuideTitle,
-              style: TextStyle(
-                fontSize: r.detailSp(17),
-                fontWeight: FontWeight.w800,
-              ),
+              style: TextStyle(fontSize: r.sp(17), fontWeight: FontWeight.w800),
             ),
             SizedBox(height: r.h(16)),
             const Divider(),
@@ -12667,7 +12909,7 @@ class _MeasureRow extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: r.detailSp(12),
+                fontSize: r.sp(12),
                 fontWeight: FontWeight.w700,
                 color: AppColors.textSecondary,
               ),
@@ -12677,7 +12919,7 @@ class _MeasureRow extends StatelessWidget {
             child: Text(
               desc,
               style: TextStyle(
-                fontSize: r.detailSp(12),
+                fontSize: r.sp(12),
                 color: AppColors.textSecondary,
               ),
             ),
@@ -12889,14 +13131,14 @@ class _PickedImagesSheetState extends State<_PickedImagesSheet> {
                           Text(
                             loc.imageUploadLabel,
                             style: TextStyle(
-                              fontSize: r.detailSp(16),
+                              fontSize: r.sp(16),
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                           Text(
                             widget.sectionLabel,
                             style: TextStyle(
-                              fontSize: r.detailSp(12),
+                              fontSize: r.sp(12),
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -12917,7 +13159,7 @@ class _PickedImagesSheetState extends State<_PickedImagesSheet> {
                         '${_allImages.length}장',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: r.detailSp(12),
+                          fontSize: r.sp(12),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -12951,7 +13193,7 @@ class _PickedImagesSheetState extends State<_PickedImagesSheet> {
                   Text(
                     '이미지 변환 중... (${_convertedBase64.length}/${_pendingFiles.length + _convertedBase64.length})',
                     style: TextStyle(
-                      fontSize: r.detailSp(12),
+                      fontSize: r.sp(12),
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -12976,7 +13218,7 @@ class _PickedImagesSheetState extends State<_PickedImagesSheet> {
                           context.watch<LanguageProvider>().loc.noImageSelected,
                           style: TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: r.detailSp(14),
+                            fontSize: r.sp(14),
                           ),
                         ),
                       ],
@@ -13031,7 +13273,7 @@ class _PickedImagesSheetState extends State<_PickedImagesSheet> {
                                     '${i + 1}',
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: r.detailSp(11),
+                                      fontSize: r.sp(11),
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
@@ -13286,7 +13528,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
         Text(
           context.loc.t('성별_선택', '성별 선택'),
           style: TextStyle(
-            fontSize: r.detailSp(16),
+            fontSize: r.sp(16),
             fontWeight: FontWeight.w900,
             color: AppColors.primary,
           ),
@@ -13316,7 +13558,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
                     '남성 → 하의 5부 자동 적용\n여성 → 하의 2.5부 자동 적용',
                   ),
                   style: TextStyle(
-                    fontSize: r.detailSp(12),
+                    fontSize: r.sp(12),
                     color: const Color(0xFF7A5000),
                     height: 1.5,
                   ),
@@ -13359,7 +13601,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
                   ? context.loc.t('성별을 선택해주세요', '성별을 선택해주세요')
                   : '다음  ·  하의 ${_lengthForGender(_gender!)} 확정',
               style: TextStyle(
-                fontSize: r.detailSp(15),
+                fontSize: r.sp(15),
                 fontWeight: FontWeight.w800,
                 color: Colors.white,
               ),
@@ -13400,7 +13642,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
               Text(
                 gender == context.loc.t('남', '남') ? '남성' : '여성',
                 style: TextStyle(
-                  fontSize: r.detailSp(16),
+                  fontSize: r.sp(16),
                   fontWeight: FontWeight.w800,
                   color: sel ? Colors.white : AppColors.primary,
                 ),
@@ -13409,7 +13651,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
               Text(
                 sub,
                 style: TextStyle(
-                  fontSize: r.detailSp(11),
+                  fontSize: r.sp(11),
                   color: sel ? Colors.white70 : AppColors.textSecondary,
                 ),
               ),
@@ -13486,7 +13728,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
                             )
                           : context.loc.t('사이즈_색상_수량_선택', '사이즈 · 색상 · 수량 선택'),
                       style: TextStyle(
-                        fontSize: r.detailSp(15),
+                        fontSize: r.sp(15),
                         fontWeight: FontWeight.w900,
                         color: AppColors.primary,
                       ),
@@ -13523,7 +13765,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
                       '기성품 · 재고에 따라 2일에서 7일 소요',
                     ),
                     style: TextStyle(
-                      fontSize: r.detailSp(12),
+                      fontSize: r.sp(12),
                       fontWeight: FontWeight.w700,
                       color: AppColors.success,
                     ),
@@ -13537,10 +13779,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
           // ── 사이즈 ──
           Text(
             context.loc.t('사이즈', '사이즈'),
-            style: TextStyle(
-              fontSize: r.detailSp(13),
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyle(fontSize: r.sp(13), fontWeight: FontWeight.w700),
           ),
           SizedBox(height: r.h(8)),
           if (hasBoth) ...[
@@ -13556,7 +13795,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
                 Text(
                   context.loc.t('성인', '성인'),
                   style: TextStyle(
-                    fontSize: r.detailSp(11),
+                    fontSize: r.sp(11),
                     fontWeight: FontWeight.w700,
                     color: AppColors.primary,
                   ),
@@ -13614,7 +13853,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
                 Text(
                   context.loc.t('주니어', '주니어'),
                   style: TextStyle(
-                    fontSize: r.detailSp(11),
+                    fontSize: r.sp(11),
                     fontWeight: FontWeight.w700,
                     color: AppColors.info,
                   ),
@@ -13713,10 +13952,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
           // ── 무게 ──
           Text(
             context.loc.t('원단_무게', '원단 무게'),
-            style: TextStyle(
-              fontSize: r.detailSp(13),
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyle(fontSize: r.sp(13), fontWeight: FontWeight.w700),
           ),
           SizedBox(height: r.h(8)),
           Row(
@@ -13745,7 +13981,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
                         Text(
                           w,
                           style: TextStyle(
-                            fontSize: r.detailSp(16),
+                            fontSize: r.sp(16),
                             fontWeight: FontWeight.w800,
                             color: sel ? Colors.white : AppColors.primary,
                           ),
@@ -13756,7 +13992,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
                               ? context.loc.t('가볍고 시원함', '가볍고 시원함')
                               : '두툼하고 탄탄함',
                           style: TextStyle(
-                            fontSize: r.detailSp(10),
+                            fontSize: r.sp(10),
                             color: sel
                                 ? Colors.white70
                                 : AppColors.textSecondary,
@@ -13777,7 +14013,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
               Text(
                 context.loc.t('수량', '수량'),
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -13791,7 +14027,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
               Text(
                 '$_quantity',
                 style: TextStyle(
-                  fontSize: r.detailSp(16),
+                  fontSize: r.sp(16),
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -13827,7 +14063,7 @@ class _ReadyMadePurchaseSheetState extends State<_ReadyMadePurchaseSheet> {
               child: Text(
                 _canConfirm ? context.loc.t('확인', '확인') : '사이즈와 색상을 선택해주세요',
                 style: TextStyle(
-                  fontSize: r.detailSp(15),
+                  fontSize: r.sp(15),
                   fontWeight: FontWeight.w800,
                   color: Colors.white,
                 ),
@@ -13916,7 +14152,7 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
               Text(
                 loc.sizeSelectTitle,
                 style: TextStyle(
-                  fontSize: r.detailSp(18),
+                  fontSize: r.sp(18),
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -13933,7 +14169,7 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
                 child: Text(
                   widget.product.localizedName(_lang),
                   style: TextStyle(
-                    fontSize: r.detailSp(11),
+                    fontSize: r.sp(11),
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -13949,7 +14185,7 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
                   )
                 : context.loc.t('사이즈를_선택하고_장바구니에_담습니다', '사이즈를 선택하고 장바구니에 담습니다'),
             style: TextStyle(
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
               color: AppColors.textSecondary,
             ),
           ),
@@ -13991,7 +14227,7 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
                         child: Text(
                           s,
                           style: TextStyle(
-                            fontSize: r.detailSp(14),
+                            fontSize: r.sp(14),
                             fontWeight: FontWeight.w700,
                             color: sel ? Colors.white : AppColors.primary,
                           ),
@@ -14019,7 +14255,7 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
                         Text(
                           context.loc.t('성인', '성인'),
                           style: TextStyle(
-                            fontSize: r.detailSp(11),
+                            fontSize: r.sp(11),
                             fontWeight: FontWeight.w700,
                             color: AppColors.primary,
                           ),
@@ -14047,7 +14283,7 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
                         Text(
                           context.loc.t('주니어', '주니어'),
                           style: TextStyle(
-                            fontSize: r.detailSp(11),
+                            fontSize: r.sp(11),
                             fontWeight: FontWeight.w700,
                             color: AppColors.info,
                           ),
@@ -14078,7 +14314,7 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
               Text(
                 loc.quantitySelectTitle,
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -14104,7 +14340,7 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
                     child: Text(
                       '$_quantity',
                       style: TextStyle(
-                        fontSize: r.detailSp(16),
+                        fontSize: r.sp(16),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -14145,14 +14381,14 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
                   Text(
                     '${widget.product.localizedName(_lang)} · $_selectedSize',
                     style: TextStyle(
-                      fontSize: r.detailSp(12),
+                      fontSize: r.sp(12),
                       color: AppColors.textSecondary,
                     ),
                   ),
                   Text(
                     '${_fmt((widget.product.price * _quantity).toInt())}원',
                     style: TextStyle(
-                      fontSize: r.detailSp(16),
+                      fontSize: r.sp(16),
                       fontWeight: FontWeight.w900,
                       color: AppColors.primary,
                     ),
@@ -14196,7 +14432,7 @@ class _QuickSizeSelectSheetState extends State<_QuickSizeSelectSheet> {
                               ? context.loc.t('바로 결제하기', '바로 결제하기')
                               : context.loc.t('장바구니에 담기', '장바구니에 담기')),
                     style: TextStyle(
-                      fontSize: r.detailSp(15),
+                      fontSize: r.sp(15),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -14564,7 +14800,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
             style: TextStyle(
               color: selected ? Colors.white : AppColors.primary,
               fontWeight: FontWeight.w700,
-              fontSize: r.detailSp(12),
+              fontSize: r.sp(12),
             ),
           ),
         ),
@@ -14943,7 +15179,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                   ? context.loc.t('바로구매 옵션 선택', '바로구매 옵션 선택')
                                   : '장바구니 옵션 선택',
                               style: TextStyle(
-                                fontSize: r.detailSp(17),
+                                fontSize: r.sp(17),
                                 fontWeight: FontWeight.w900,
                                 color: AppColors.primary,
                               ),
@@ -14955,7 +15191,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                 '옵션을 선택하고 추가하면 한 번에 담을 수 있어요',
                               ),
                               style: TextStyle(
-                                fontSize: r.detailSp(12),
+                                fontSize: r.sp(12),
                                 color: AppColors.textSecondary,
                               ),
                             ),
@@ -15004,7 +15240,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                       children: [
                         Icon(
                           Icons.local_shipping_outlined,
-                          size: r.detailSp(17),
+                          size: r.sp(17),
                           color: AppColors.info,
                         ),
                         SizedBox(width: r.w(7)),
@@ -15015,7 +15251,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                               '배송 안내\n기성품은 재고에 따라 결제 완료 후 영업일 2~7일 소요됩니다. S·M·L·XL 외 사이즈는 주문 후 제작·입고로 약 2~3주 소요될 수 있습니다.',
                             ),
                             style: TextStyle(
-                              fontSize: r.detailSp(11.5),
+                              fontSize: r.sp(11.5),
                               height: 1.45,
                               color: AppColors.info,
                               fontWeight: FontWeight.w600,
@@ -15059,7 +15295,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                               '남성 → 5부 자동선택  •  여성 → 2.5부 자동선택',
                             ),
                             style: TextStyle(
-                              fontSize: r.detailSp(11),
+                              fontSize: r.sp(11),
                               color: const Color(0xFF7A5000),
                               fontWeight: FontWeight.w600,
                             ),
@@ -15111,7 +15347,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                   Text(
                                     g == context.loc.t('남', '남') ? '남성' : '여성',
                                     style: TextStyle(
-                                      fontSize: r.detailSp(14),
+                                      fontSize: r.sp(14),
                                       fontWeight: FontWeight.w700,
                                       color: isSel
                                           ? Colors.white
@@ -15135,7 +15371,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                     child: Text(
                                       '${_autoLength(g)} 자동선택',
                                       style: TextStyle(
-                                        fontSize: r.detailSp(10),
+                                        fontSize: r.sp(10),
                                         color: isSel
                                             ? Colors.white
                                             : AppColors.primary,
@@ -15179,7 +15415,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                             Text(
                               '하의 기장: ${_length!} (고정 · 변경 불가)',
                               style: TextStyle(
-                                fontSize: r.detailSp(13),
+                                fontSize: r.sp(13),
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.success,
                               ),
@@ -15476,7 +15712,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                 '기본 옵션: 주머니 포함\n주머니 제거 선택 시 10,000원 할인됩니다.',
                               ),
                               style: TextStyle(
-                                fontSize: r.detailSp(11),
+                                fontSize: r.sp(11),
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w600,
                                 height: 1.5,
@@ -15520,7 +15756,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                   Text(
                                     context.loc.t('주머니_포함', '주머니 포함'),
                                     style: TextStyle(
-                                      fontSize: r.detailSp(12),
+                                      fontSize: r.sp(12),
                                       fontWeight: FontWeight.w700,
                                       color: !_removePocket
                                           ? Colors.white
@@ -15530,7 +15766,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                   Text(
                                     context.loc.t('기본_옵션', '기본 옵션'),
                                     style: TextStyle(
-                                      fontSize: r.detailSp(10),
+                                      fontSize: r.sp(10),
                                       color: !_removePocket
                                           ? Colors.white70
                                           : AppColors.textSecondary,
@@ -15573,7 +15809,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                   Text(
                                     context.loc.t('주머니_제거', '주머니 제거'),
                                     style: TextStyle(
-                                      fontSize: r.detailSp(12),
+                                      fontSize: r.sp(12),
                                       fontWeight: FontWeight.w700,
                                       color: _removePocket
                                           ? Colors.white
@@ -15583,7 +15819,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                   Text(
                                     '-₩10,000',
                                     style: TextStyle(
-                                      fontSize: r.detailSp(10),
+                                      fontSize: r.sp(10),
                                       fontWeight: FontWeight.w800,
                                       color: _removePocket
                                           ? AppColors.accent
@@ -15675,7 +15911,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                               child: Text(
                                 '$_qty',
                                 style: TextStyle(
-                                  fontSize: r.detailSp(15),
+                                  fontSize: r.sp(15),
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -15749,7 +15985,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                         Text(
                           '선택된 옵션 ${_items.length}가지',
                           style: TextStyle(
-                            fontSize: r.detailSp(13),
+                            fontSize: r.sp(13),
                             fontWeight: FontWeight.w800,
                             color: AppColors.primary,
                           ),
@@ -15758,7 +15994,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                         Text(
                           '총 ${_totalQty()}개 · ${_fmt(_totalPrice())}원',
                           style: TextStyle(
-                            fontSize: r.detailSp(12),
+                            fontSize: r.sp(12),
                             fontWeight: FontWeight.w700,
                             color: AppColors.textSecondary,
                           ),
@@ -15862,7 +16098,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                               child: Text(
                                                 '${item['qty']}',
                                                 style: TextStyle(
-                                                  fontSize: r.detailSp(13),
+                                                  fontSize: r.sp(13),
                                                   fontWeight: FontWeight.w800,
                                                   color: AppColors.primary,
                                                 ),
@@ -15899,7 +16135,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                             '주머니 제거 -10,000원',
                                           ),
                                           style: TextStyle(
-                                            fontSize: r.detailSp(11),
+                                            fontSize: r.sp(11),
                                             color: AppColors.primary,
                                             fontWeight: FontWeight.w700,
                                           ),
@@ -15916,7 +16152,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                 Text(
                                   '${_fmt(itemTotal)}원',
                                   style: TextStyle(
-                                    fontSize: r.detailSp(13),
+                                    fontSize: r.sp(13),
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.primary,
                                   ),
@@ -16008,7 +16244,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.primary,
-                                    fontSize: r.detailSp(13),
+                                    fontSize: r.sp(13),
                                     height: 1.3,
                                   ),
                                 ),
@@ -16039,7 +16275,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                                     : context.loc.t('바로구매', '바로구매'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
-                                  fontSize: r.detailSp(14),
+                                  fontSize: r.sp(14),
                                   color: Colors.white,
                                 ),
                               ),
@@ -16104,10 +16340,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
       children: [
         Text(
           title,
-          style: TextStyle(
-            fontSize: r.detailSp(13),
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontSize: r.sp(13), fontWeight: FontWeight.w700),
         ),
         if (required) ...[
           SizedBox(width: r.w(4)),
@@ -16115,7 +16348,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
             '*',
             style: TextStyle(
               color: AppColors.error,
-              fontSize: r.detailSp(13),
+              fontSize: r.sp(13),
               fontWeight: FontWeight.w900,
             ),
           ),
@@ -16134,7 +16367,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
         Text(
           label,
           style: TextStyle(
-            fontSize: r.detailSp(11),
+            fontSize: r.sp(11),
             fontWeight: FontWeight.w700,
             color: color,
             letterSpacing: 0.3,
@@ -16202,7 +16435,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
               Text(
                 context.loc.t('품절', '품절'),
                 style: TextStyle(
-                  fontSize: r.detailSp(8),
+                  fontSize: r.sp(8),
                   fontWeight: FontWeight.w700,
                   color: AppColors.error,
                   height: 1,
@@ -16226,7 +16459,7 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: r.detailSp(11),
+          fontSize: r.sp(11),
           fontWeight: FontWeight.w700,
           color: color,
         ),
@@ -16354,7 +16587,7 @@ class _QuickSizeColorSelectSheetState
                 Text(
                   loc.optionSelectTitle,
                   style: TextStyle(
-                    fontSize: r.detailSp(18),
+                    fontSize: r.sp(18),
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -16371,7 +16604,7 @@ class _QuickSizeColorSelectSheetState
                   child: Text(
                     widget.product.localizedName(_lang),
                     style: TextStyle(
-                      fontSize: r.detailSp(11),
+                      fontSize: r.sp(11),
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -16382,17 +16615,14 @@ class _QuickSizeColorSelectSheetState
             Text(
               loc.buyNowCheckoutDesc,
               style: TextStyle(
-                fontSize: r.detailSp(12),
+                fontSize: r.sp(12),
                 color: AppColors.textSecondary,
               ),
             ),
             SizedBox(height: r.h(20)),
             Text(
               loc.sizeLabel,
-              style: TextStyle(
-                fontSize: r.detailSp(13),
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyle(fontSize: r.sp(13), fontWeight: FontWeight.w700),
             ),
             SizedBox(height: r.h(10)),
             Builder(
@@ -16430,7 +16660,7 @@ class _QuickSizeColorSelectSheetState
                           child: Text(
                             s,
                             style: TextStyle(
-                              fontSize: r.detailSp(14),
+                              fontSize: r.sp(14),
                               fontWeight: FontWeight.w700,
                               color: sel ? Colors.white : AppColors.primary,
                             ),
@@ -16458,7 +16688,7 @@ class _QuickSizeColorSelectSheetState
                           Text(
                             context.loc.t('성인', '성인'),
                             style: TextStyle(
-                              fontSize: r.detailSp(11),
+                              fontSize: r.sp(11),
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary,
                             ),
@@ -16486,7 +16716,7 @@ class _QuickSizeColorSelectSheetState
                           Text(
                             context.loc.t('주니어', '주니어'),
                             style: TextStyle(
-                              fontSize: r.detailSp(11),
+                              fontSize: r.sp(11),
                               fontWeight: FontWeight.w700,
                               color: AppColors.info,
                             ),
@@ -16528,7 +16758,7 @@ class _QuickSizeColorSelectSheetState
                 Text(
                   loc.quantityLabel,
                   style: TextStyle(
-                    fontSize: r.detailSp(13),
+                    fontSize: r.sp(13),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -16554,7 +16784,7 @@ class _QuickSizeColorSelectSheetState
                       child: Text(
                         '$_quantity',
                         style: TextStyle(
-                          fontSize: r.detailSp(16),
+                          fontSize: r.sp(16),
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -16594,7 +16824,7 @@ class _QuickSizeColorSelectSheetState
                       child: Text(
                         '${widget.product.localizedName(_lang)} · $_selectedSize · $_selectedColor',
                         style: TextStyle(
-                          fontSize: r.detailSp(12),
+                          fontSize: r.sp(12),
                           color: AppColors.textSecondary,
                         ),
                         softWrap: true,
@@ -16603,7 +16833,7 @@ class _QuickSizeColorSelectSheetState
                     Text(
                       '${_fmt(((widget.product.price + _extraPrice) * _quantity).toInt())}원',
                       style: TextStyle(
-                        fontSize: r.detailSp(16),
+                        fontSize: r.sp(16),
                         fontWeight: FontWeight.w900,
                         color: AppColors.primary,
                       ),
@@ -16642,7 +16872,7 @@ class _QuickSizeColorSelectSheetState
                           ? context.loc.t('바로 결제하기', '바로 결제하기')
                           : '사이즈와 컬러를 선택해주세요',
                       style: TextStyle(
-                        fontSize: r.detailSp(15),
+                        fontSize: r.sp(15),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -16725,10 +16955,7 @@ class _ColorSelectionWidgetState extends State<_ColorSelectionWidget> {
           children: [
             Text(
               loc.colorLabel2,
-              style: TextStyle(
-                fontSize: r.detailSp(13),
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyle(fontSize: r.sp(13), fontWeight: FontWeight.w700),
             ),
             if (isTights) ...[
               SizedBox(width: r.w(8)),
@@ -16748,7 +16975,7 @@ class _ColorSelectionWidgetState extends State<_ColorSelectionWidget> {
                 child: Text(
                   loc.productColorExtraNote,
                   style: TextStyle(
-                    fontSize: r.detailSp(10),
+                    fontSize: r.sp(10),
                     color: AppColors.accent,
                     fontWeight: FontWeight.w700,
                   ),
@@ -16782,7 +17009,7 @@ class _ColorSelectionWidgetState extends State<_ColorSelectionWidget> {
                     Text(
                       loc.selectedLabel,
                       style: TextStyle(
-                        fontSize: r.detailSp(12),
+                        fontSize: r.sp(12),
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -16800,7 +17027,7 @@ class _ColorSelectionWidgetState extends State<_ColorSelectionWidget> {
                     Text(
                       widget.hideExtraPrice ? '원디자인 색상과 동일' : col,
                       style: TextStyle(
-                        fontSize: r.detailSp(13),
+                        fontSize: r.sp(13),
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -16809,7 +17036,7 @@ class _ColorSelectionWidgetState extends State<_ColorSelectionWidget> {
                       Text(
                         '+${configuredPrice.toInt()}원',
                         style: TextStyle(
-                          fontSize: r.detailSp(11),
+                          fontSize: r.sp(11),
                           fontWeight: FontWeight.w700,
                           color: const Color(0xFFCC0000),
                         ),
@@ -16852,7 +17079,7 @@ class _ColorSelectionWidgetState extends State<_ColorSelectionWidget> {
                   Text(
                     code,
                     style: TextStyle(
-                      fontSize: r.detailSp(9),
+                      fontSize: r.sp(9),
                       fontWeight: sel ? FontWeight.w800 : FontWeight.w400,
                       color: sel ? AppColors.primary : AppColors.textSecondary,
                     ),
@@ -16863,7 +17090,7 @@ class _ColorSelectionWidgetState extends State<_ColorSelectionWidget> {
                           ? '+${configuredPrice.toInt()}원'
                           : '+₩',
                       style: TextStyle(
-                        fontSize: r.detailSp(8),
+                        fontSize: r.sp(8),
                         color: const Color(0xFFCC0000),
                       ),
                     ),
@@ -16877,7 +17104,7 @@ class _ColorSelectionWidgetState extends State<_ColorSelectionWidget> {
           Text(
             loc.productColorExtraFull,
             style: TextStyle(
-              fontSize: r.detailSp(10),
+              fontSize: r.sp(10),
               color: AppColors.textSecondary,
             ),
           ),
@@ -16990,7 +17217,7 @@ class _SizeChartTabsState extends State<_SizeChartTabs> {
             Text(
               label,
               style: TextStyle(
-                fontSize: r.detailSp(12),
+                fontSize: r.sp(12),
                 fontWeight: FontWeight.w900,
                 color: selected
                     ? AppColors.textPrimary
@@ -17002,7 +17229,7 @@ class _SizeChartTabsState extends State<_SizeChartTabs> {
             Text(
               sublabel,
               style: TextStyle(
-                fontSize: r.detailSp(10),
+                fontSize: r.sp(10),
                 color: selected ? AppColors.textPrimary : AppColors.textHint,
               ),
             ),
@@ -17153,7 +17380,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
                         Text(
                           '리뷰 ${reviews.length}개',
                           style: TextStyle(
-                            fontSize: r.detailSp(18),
+                            fontSize: r.sp(18),
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -17173,7 +17400,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
                             Text(
                               avg.toStringAsFixed(1),
                               style: TextStyle(
-                                fontSize: r.detailSp(14),
+                                fontSize: r.sp(14),
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -17231,7 +17458,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
                                     ? context.loc.t('내 리뷰 수정', '내 리뷰 수정')
                                     : '리뷰 작성',
                                 style: TextStyle(
-                                  fontSize: r.detailSp(12),
+                                  fontSize: r.sp(12),
                                   fontWeight: FontWeight.w400,
                                   color: Colors.white,
                                 ),
@@ -17315,7 +17542,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
                                             : 'U',
                                         style: TextStyle(
                                           color: Colors.white,
-                                          fontSize: r.detailSp(12),
+                                          fontSize: r.sp(12),
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
@@ -17331,7 +17558,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
                                               rev.userName,
                                               style: TextStyle(
                                                 fontWeight: FontWeight.w700,
-                                                fontSize: r.detailSp(13),
+                                                fontSize: r.sp(13),
                                               ),
                                             ),
                                             if (rev.isBest) ...[
@@ -17350,7 +17577,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
                                                 child: Text(
                                                   'BEST',
                                                   style: TextStyle(
-                                                    fontSize: r.detailSp(10),
+                                                    fontSize: r.sp(10),
                                                     color: AppColors.accent,
                                                     fontWeight: FontWeight.w800,
                                                   ),
@@ -17372,7 +17599,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
                                                 child: Text(
                                                   context.loc.t('내_리뷰', '내 리뷰'),
                                                   style: TextStyle(
-                                                    fontSize: r.detailSp(10),
+                                                    fontSize: r.sp(10),
                                                     color:
                                                         AppColors.textPrimary,
                                                     fontWeight: FontWeight.w400,
@@ -17400,7 +17627,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
                                     Text(
                                       '${rev.createdAt.year}.${rev.createdAt.month.toString().padLeft(2, '0')}.${rev.createdAt.day.toString().padLeft(2, '0')}',
                                       style: TextStyle(
-                                        fontSize: r.detailSp(11),
+                                        fontSize: r.sp(11),
                                         color: AppColors.textSecondary,
                                       ),
                                     ),
@@ -17484,7 +17711,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
                                 Text(
                                   rev.content,
                                   style: TextStyle(
-                                    fontSize: r.detailSp(13),
+                                    fontSize: r.sp(13),
                                     height: 1.5,
                                     color: AppColors.textPrimary,
                                   ),
@@ -17510,7 +17737,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
                                         Text(
                                           'NEXTR 답변',
                                           style: TextStyle(
-                                            fontSize: r.detailSp(11),
+                                            fontSize: r.sp(11),
                                             fontWeight: FontWeight.w800,
                                             color: AppColors.info,
                                           ),
@@ -17519,7 +17746,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
                                         Text(
                                           rev.adminReply,
                                           style: TextStyle(
-                                            fontSize: r.detailSp(12),
+                                            fontSize: r.sp(12),
                                             height: 1.5,
                                             color: AppColors.textSecondary,
                                           ),
@@ -17577,7 +17804,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: r.detailSp(12),
+            fontSize: r.sp(12),
             fontWeight: FontWeight.w600,
             color: sel ? Colors.white : AppColors.textSecondary,
           ),
@@ -17596,10 +17823,7 @@ class _AllReviewsSheetState extends State<_AllReviewsSheet> {
       ),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: r.detailSp(11),
-          color: AppColors.textSecondary,
-        ),
+        style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary),
       ),
     );
   }
@@ -17783,7 +18007,7 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
                             ? context.loc.t('리뷰 수정', '리뷰 수정')
                             : '리뷰 작성',
                         style: TextStyle(
-                          fontSize: r.detailSp(18),
+                          fontSize: r.sp(18),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -17809,7 +18033,7 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
                     Text(
                       widget.product.name,
                       style: TextStyle(
-                        fontSize: r.detailSp(14),
+                        fontSize: r.sp(14),
                         color: AppColors.textSecondary,
                       ),
                       maxLines: 1,
@@ -17820,7 +18044,7 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
                     Text(
                       context.loc.t('별점', '별점'),
                       style: TextStyle(
-                        fontSize: r.detailSp(14),
+                        fontSize: r.sp(14),
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -17848,7 +18072,7 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
                         Text(
                           '${_rating.toInt()}점',
                           style: TextStyle(
-                            fontSize: r.detailSp(16),
+                            fontSize: r.sp(16),
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -17859,7 +18083,7 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
                     Text(
                       context.loc.t('리뷰_내용', '리뷰 내용'),
                       style: TextStyle(
-                        fontSize: r.detailSp(14),
+                        fontSize: r.sp(14),
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -17895,7 +18119,7 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
                               Text(
                                 context.loc.t('구매_사이즈__선택', '구매 사이즈 (선택)'),
                                 style: TextStyle(
-                                  fontSize: r.detailSp(13),
+                                  fontSize: r.sp(13),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -17927,7 +18151,7 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
                               Text(
                                 context.loc.t('구매_색상__선택', '구매 색상 (선택)'),
                                 style: TextStyle(
-                                  fontSize: r.detailSp(13),
+                                  fontSize: r.sp(13),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -17985,7 +18209,7 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
                                     ? context.loc.t('리뷰 수정 완료', '리뷰 수정 완료')
                                     : '리뷰 등록',
                                 style: TextStyle(
-                                  fontSize: r.detailSp(16),
+                                  fontSize: r.sp(16),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -18071,7 +18295,7 @@ class _RibTableHeader extends StatelessWidget {
                 entry.value,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: r.detailSp(9.5),
+                  fontSize: r.sp(9.5),
                   fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
                   letterSpacing: 0.45,
@@ -18133,7 +18357,7 @@ class _RibTableRow extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: r.detailSp(isSize ? 10 : 11),
+                  fontSize: r.sp(isSize ? 10 : 11),
                   fontWeight: isSize ? FontWeight.w900 : FontWeight.w500,
                   color: AppColors.textPrimary,
                   letterSpacing: isSize ? 0.25 : 0,
@@ -18352,10 +18576,7 @@ class _Section2FabricTabsWidgetState extends State<_Section2FabricTabsWidget> {
         child: Center(
           child: Text(
             context.loc.t('등록된_이미지가_없습니다', '등록된 이미지가 없습니다.'),
-            style: TextStyle(
-              fontSize: r.detailSp(13),
-              color: AppColors.textHint,
-            ),
+            style: TextStyle(fontSize: r.sp(13), color: AppColors.textHint),
           ),
         ),
       );
@@ -18415,7 +18636,7 @@ class _FabricTab extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: r.detailSp(13),
+                  fontSize: r.sp(13),
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
                   color: isSelected ? activeColor : AppColors.textSecondary,
                   letterSpacing: 0.3,

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../utils/navigation_helper.dart';
@@ -31,42 +31,42 @@ class CustomGuideScreen extends StatelessWidget {
               _hero(context),
               const SizedBox(height: 24),
               if (!showDesignGallery) ...[
-                _sectionTitle('단체주문하기', '상품을 선택하고 내 디자인을 미리 확인한 뒤 상담하는 방법'),
+                _sectionTitle('단체주문하기', '상품을 선택하고 단체주문서를 작성하는 방법'),
                 const SizedBox(height: 12),
                 _step(
                   1,
                   '단체주문 상품 선택',
-                  '등록된 단체주문 상품을 선택합니다. 단체 주문은 최소 5장부터 가능합니다. 싱글렛·타이즈·라운드티·슬리브리스·나시는 상품 상세에서 구매자 디자인 스튜디오를 엽니다.',
+                  '등록된 단체주문 상품을 선택합니다. 단체 주문은 최소 5장부터 가능하며 상품 상세의 단체주문하기 버튼을 이용합니다.',
                 ),
                 _step(
                   2,
                   '단체주문서 작성',
-                  '상품 상세에서 앞면·뒷면 디자인 파일(PNG/JPG/JPEG/WEBP)을 첨부하고, 의류 색상·HEX 색상코드·팀명·문구를 미리 확인합니다. 기본 사이즈가 없으면 키·몸무게와 줄이고 싶은 기장을 함께 준비합니다.',
+                  '상품 상세에서 단체주문서를 작성합니다. 팀명·문구·수량·사이즈와 필요한 디자인 참고자료를 준비하고, 기본 사이즈가 없으면 키·몸무게와 줄이고 싶은 기장을 함께 전달합니다.',
                 ),
                 _step(
                   3,
                   '카테고리별 주문 진행',
-                  '미리보기 화면에서 디자인 파일을 공유하거나 상담 문구를 복사해 카카오채널로 전달합니다. 수량·옵션은 상담 후 최종 제작 내용을 확인합니다.',
+                  '주문서에 필요한 내용을 입력한 뒤 상담을 진행합니다. 최종 제작 내용과 금액을 확인한 후 결제를 진행합니다.',
                 ),
                 _step(
                   4,
                   '싱글렛·라운드티 주문서 전달',
-                  '카카오채널 상담 시 앞면·뒷면 참고자료, 그림, 원하는 HEX 색상코드, 팀명·문구, 구성원별 사이즈·수량을 함께 전송합니다.',
+                  '카카오채널 상담 시 앞면·뒷면 참고자료, 그림, 원하는 HEX 색상코드, 팀명·문구, 구성원별 사이즈·수량을 함께 전송합니다. 판매자가 주문 내용과 금액을 확인합니다.',
                 ),
                 _step(
                   5,
                   '상담완료 및 결제',
-                  '싱글렛·라운드티는 관리자가 상담 완료로 변경하면 결제 링크가 생성됩니다. 구매자는 카카오채널로 받은 링크 또는 마이페이지의 카드 결제하기 버튼으로 토스 결제를 진행합니다. 연락처가 회원 정보와 일치하면 결제 전 주문이 마이페이지에 표시됩니다.',
+                  '상담이 완료되면 최종 제작 내용과 금액을 확인하고 결제를 진행합니다. 디자인 수정은 최대 2회까지 가능하며, 디자인 수정이 시작되면 취소할 수 없습니다.',
                 ),
                 _step(
                   6,
                   '결제 확인 및 디자인 수정중',
-                  '결제가 완료되면 결제 상태는 결제 완료로 기록됩니다. 싱글렛·라운드티는 관리자가 결제를 확인한 후 주문 상태와 상담 상태를 디자인 수정 중으로 직접 변경합니다. 이때부터 디자인 검토가 시작되어 주문 취소가 불가합니다.',
+                  '결제 후 판매자가 최종 디자인과 수량을 확인하고 제작을 진행합니다. 디자인 검토가 시작되면 주문 취소가 불가합니다.',
                 ),
                 _step(
                   7,
                   '디자인 검토 및 수정',
-                  '마이페이지에서 디자인 수정을 누르면 카카오채널로 연결됩니다. 카카오채널에서 수정 요청 내용을 전달해 주세요. 디자인 수정은 최대 2회까지 가능하며, 최종 디자인이 확정되면 제작을 시작합니다.',
+                  '카카오채널에서 수정 요청 내용을 전달해 주세요. 디자인 수정은 최대 2회까지 가능하며, 최종 디자인이 확정되면 제작을 시작합니다.',
                 ),
                 _step(
                   8,
@@ -93,8 +93,6 @@ class CustomGuideScreen extends StatelessWidget {
                 _flowSummaryCard(),
                 const SizedBox(height: 14),
                 _quantityPolicyCard(),
-                const SizedBox(height: 14),
-                _registeredDesignOrderCard(context),
                 const SizedBox(height: 20),
                 _groupOrderButton(context),
               ] else ...[
@@ -175,55 +173,6 @@ class CustomGuideScreen extends StatelessWidget {
           Text(
             '• 10장 이상: 팀원 개인 이름·번호 추가 가능',
             style: TextStyle(fontSize: 12, height: 1.5),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _registeredDesignOrderCard(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '등록된 디자인 또는 내 파일로 미리보고 싶다면',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 7),
-          const Text(
-            '단체주문 상품 상세에서 등록 디자인을 확인하거나 구매자가 직접 앞면·뒷면 디자인 파일을 첨부해 미리볼 수 있습니다. 상담 후 최종 제작 내용을 확인하고 결제합니다.',
-            style: TextStyle(
-              fontSize: 12,
-              height: 1.55,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const GroupOrderOnlyScreen()),
-              ),
-              icon: const Icon(Icons.checkroom_rounded, size: 17),
-              label: const Text('단체주문 상품에서 디자인 미리보기'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(9),
-                ),
-              ),
-            ),
           ),
         ],
       ),

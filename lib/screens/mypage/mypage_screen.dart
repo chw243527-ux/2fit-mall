@@ -37,7 +37,6 @@ import '../../services/nextr_payment_link_service.dart';
 import '../../services/payment_service.dart';
 import '../../widgets/address_search_widget.dart';
 import 'size_profile_screen.dart';
-import 'saved_design_drafts_screen.dart';
 import '../../utils/navigation_helper.dart';
 import '../../utils/responsive.dart';
 import 'package:image_picker/image_picker.dart';
@@ -3805,17 +3804,6 @@ class _PcSettingsTab extends StatelessWidget {
                         ),
                       ),
                     ),
-                    _PcSettingItem(
-                      icon: Icons.design_services_rounded,
-                      title: '저장된 디자인',
-                      subtitle: '저장한 디자인을 다시 편집하거나 삭제',
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const SavedDesignDraftsScreen(),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -6654,17 +6642,6 @@ class _MobileSettingsTab extends StatelessWidget {
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const SizeProfileScreen()),
-              ),
-            ),
-            _MobileSettingItem(
-              icon: Icons.design_services_rounded,
-              title: '저장된 디자인',
-              subtitle: '저장한 디자인을 다시 편집하거나 삭제',
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const SavedDesignDraftsScreen(),
-                ),
               ),
             ),
           ],
