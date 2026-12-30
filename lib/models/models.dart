@@ -1,6 +1,7 @@
 // ignore_for_file: curly_braces_in_flow_control_structures
 import 'package:material_ui/material_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 
@@ -880,9 +881,8 @@ class OrderModel {
     final normalizedId = id.trim().toUpperCase();
     final explicitId =
         RegExp(r'^(?:ADD|ADDITIONAL)(?:[_-]|$)').hasMatch(normalizedId) ||
-        RegExp(
-          r'^(?:GRP|GROUP)[_-].*(?:[_-](?:ADD|ADDITIONAL))(?:[_-]|$)',
-        ).hasMatch(normalizedId);
+        RegExp(r'^(?:GRP|GROUP)[_-].*(?:[_-](?:ADD|ADDITIONAL))(?:[_-]|$)')
+            .hasMatch(normalizedId);
 
     return normalizedType == 'additional' ||
         optionType == 'additional' ||

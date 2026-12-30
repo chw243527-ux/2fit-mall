@@ -35,9 +35,8 @@ void main() {
   });
 
   test('수동 구매확정 상태는 배송일과 무관하게 구매확정이다', () {
-    final order = _deliveredAt(
-      DateTime.now(),
-    ).copyWith(status: OrderStatus.purchaseConfirmed);
+    final order = _deliveredAt(DateTime.now())
+        .copyWith(status: OrderStatus.purchaseConfirmed);
 
     expect(order.isPurchaseConfirmed, isTrue);
   });

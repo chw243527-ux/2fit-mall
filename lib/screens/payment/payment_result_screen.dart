@@ -7,6 +7,7 @@ import '../../utils/theme.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../../providers/providers.dart';
 import '../../services/auth_service.dart';
 import '../../services/secure_checkout_service.dart';

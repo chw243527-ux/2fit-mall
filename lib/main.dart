@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:app_links/app_links.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart' as kakao;
+
 import 'firebase_options.dart';
 import 'services/fcm_service.dart';
 import 'utils/theme.dart';
@@ -384,9 +386,8 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
         builder: (context, child) {
           final sw = MediaQuery.of(context).size.width;
           return MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: clampedTextScaler(context)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: clampedTextScaler(context)),
             child: Theme(
               data: AppTheme.lightTheme(screenWidth: sw),
               child: child!,

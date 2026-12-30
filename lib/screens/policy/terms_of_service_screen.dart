@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../../utils/navigation_helper.dart';
 import '../../utils/app_localizations.dart';
 import '../../providers/providers.dart';

@@ -1,10 +1,14 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+
 import '../../widgets/net_image.dart';
+
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+
 // ignore: unused_import
 import '../main_screen.dart' show kPcBreakpoint;
 import '../../widgets/video_banner_widget.dart';
@@ -1652,8 +1656,7 @@ class _HomeScreenState extends State<HomeScreen>
         'tag': 'NEW SEASON',
         'bg1': const Color(0xFF0D0D0D),
         'bg2': AppColors.primary,
-        'image':
-            'https://images.unsplash.com/photo-1513689125086-6c432170e843?w=1600&auto=format&fit=crop',
+        'image': 'https://images.unsplash.com/photo-1513689125086-6c432170e843?w=1600&auto=format&fit=crop',
         'btnAction': 0,
       },
       {
@@ -1664,8 +1667,7 @@ class _HomeScreenState extends State<HomeScreen>
         'tag': 'POPULAR',
         'bg1': const Color(0xFF1A0000),
         'bg2': const Color(0xFF330000),
-        'image':
-            'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1600&auto=format&fit=crop',
+        'image': 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1600&auto=format&fit=crop',
         'btnAction': 3,
       },
       {'assetImage': 'assets/images/banner_custom_fit.jpg', 'btnAction': 0},
@@ -2143,10 +2145,9 @@ class _HomeScreenState extends State<HomeScreen>
         if (key == 'all') {
           widget.onNavigate?.call(1);
         } else {
-          final matched = getCategories(loc).cast<CategoryData?>().firstWhere(
-            (c) => c?.name == key,
-            orElse: () => null,
-          );
+          final matched = getCategories(loc)
+              .cast<CategoryData?>()
+              .firstWhere((c) => c?.name == key, orElse: () => null);
           if (matched != null) {
             Navigator.push(
               context,
@@ -5208,9 +5209,8 @@ class _HomeScreenState extends State<HomeScreen>
       return;
     }
     if (action == 0) {
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (_) => const ProductListScreen()));
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const ProductListScreen()));
       return;
     }
     if (action == 1 || action == 6) {
@@ -5235,9 +5235,8 @@ class _HomeScreenState extends State<HomeScreen>
       return;
     }
     if (action == 4) {
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (_) => const OrderGuideScreen()));
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const OrderGuideScreen()));
       return;
     }
     if (action == 5 || action == 7) {
@@ -5643,10 +5642,9 @@ class _HomeScreenState extends State<HomeScreen>
         if (key == 'all') {
           widget.onNavigate?.call(1);
         } else {
-          final matched = getCategories(loc).cast<CategoryData?>().firstWhere(
-            (c) => c?.name == key,
-            orElse: () => null,
-          );
+          final matched = getCategories(loc)
+              .cast<CategoryData?>()
+              .firstWhere((c) => c?.name == key, orElse: () => null);
           if (matched != null) {
             Navigator.push(
               context,
@@ -5715,10 +5713,9 @@ class _HomeScreenState extends State<HomeScreen>
         if (key == 'all') {
           widget.onNavigate?.call(1);
         } else {
-          final matched = getCategories(loc).cast<CategoryData?>().firstWhere(
-            (c) => c?.name == key,
-            orElse: () => null,
-          );
+          final matched = getCategories(loc)
+              .cast<CategoryData?>()
+              .firstWhere((c) => c?.name == key, orElse: () => null);
           if (matched != null) {
             Navigator.push(
               context,

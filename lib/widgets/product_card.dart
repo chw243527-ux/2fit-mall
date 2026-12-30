@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'net_image.dart';
+
 import 'package:provider/provider.dart';
+
 import '../models/models.dart';
 import '../providers/providers.dart';
 import '../screens/products/product_detail_screen.dart';

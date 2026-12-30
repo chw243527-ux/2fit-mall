@@ -84,9 +84,9 @@ class _SectionImageCropEditorState extends State<SectionImageCropEditor> {
       }
       final boundary = renderObject;
       final image = await boundary.toImage(
-        pixelRatio: MediaQuery.devicePixelRatioOf(
-          context,
-        ).clamp(1.0, 3.0).toDouble(),
+        pixelRatio: MediaQuery.devicePixelRatioOf(context)
+            .clamp(1.0, 3.0)
+            .toDouble(),
       );
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
@@ -95,9 +95,8 @@ class _SectionImageCropEditorState extends State<SectionImageCropEditor> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isSaving = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('이미지 저장에 실패했습니다: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('이미지 저장에 실패했습니다: $e')));
     }
   }
 

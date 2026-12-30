@@ -1,9 +1,11 @@
 // ignore_for_file: curly_braces_in_flow_control_structures
 // product_service.dart — Firestore 기반 상품 서비스 (로컬 캐시 병행)
 import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/models.dart';
 import 'category_service.dart';
 import 'fcm_service.dart';
@@ -48,12 +50,10 @@ class ProductService {
         'mn': 'NEXTR Тойрог захтай цамц',
       },
       descriptionTranslations: {
-        'en':
-            'Round neck T-shirt made from high-quality nylon/spandex fabric. 4-way stretch for maximum mobility.',
+        'en': 'Round neck T-shirt made from high-quality nylon/spandex fabric. 4-way stretch for maximum mobility.',
         'ja': '高品質ナイロン/スパンデックス素材のラウンドネックTシャツ。4ウェイストレッチで最高の動きやすさ。',
         'zh': '采用高品质尼龙/氨纶面料的圆领T恤。4向弹力设计，提供最佳活动性。',
-        'mn':
-            'Өндөр чанарын нейлон/спандекс даавуугаар хийсэн тойрог захтай цамц. 4 чиглэлтэй сунах чадвартай, хөдөлгөөний чөлөө хамгийн дээд.',
+        'mn': 'Өндөр чанарын нейлон/спандекс даавуугаар хийсэн тойрог захтай цамц. 4 чиглэлтэй сунах чадвартай, хөдөлгөөний чөлөө хамгийн дээд.',
       },
     ),
     ProductModel(
@@ -81,12 +81,10 @@ class ProductService {
         'mn': 'NEXTR Кроп топ',
       },
       descriptionTranslations: {
-        'en':
-            'Slim-fit crop top. Perfect for running, yoga, fitness and various activities.',
+        'en': 'Slim-fit crop top. Perfect for running, yoga, fitness and various activities.',
         'ja': 'スリムフィットクロップトップ。ランニング、ヨガ、フィットネスなど様々な運動に最適。',
         'zh': '修身短款上衣。非常适合跑步、瑜伽、健身等各种运动。',
-        'mn':
-            'Нарийн тохиромжтой кроп топ. Гүйлт, йога, фитнесс болон бусад дасгалд тохиромжтой.',
+        'mn': 'Нарийн тохиромжтой кроп топ. Гүйлт, йога, фитнесс болон бусад дасгалд тохиромжтой.',
       },
     ),
     ProductModel(
@@ -115,12 +113,10 @@ class ProductService {
         'mn': 'NEXTR Худдтай зипп хувцас',
       },
       descriptionTranslations: {
-        'en':
-            'Warm hoodie zip-up. Design optimized for before and after workout.',
+        'en': 'Warm hoodie zip-up. Design optimized for before and after workout.',
         'ja': '温かいフードジップアップ。運動前後の着用に最適化されたデザイン。',
         'zh': '温暖的连帽拉链衫。专为运动前后穿着而优化设计。',
-        'mn':
-            'Дулаан худдтай зипп хувцас. Дасгалын өмнө болон дараа өмсөхөд тохируулан дизайнлагдсан.',
+        'mn': 'Дулаан худдтай зипп хувцас. Дасгалын өмнө болон дараа өмсөхөд тохируулан дизайнлагдсан.',
       },
     ),
     ProductModel(
@@ -174,12 +170,10 @@ class ProductService {
         'mn': 'NEXTR Сингулет А загвар',
       },
       descriptionTranslations: {
-        'en':
-            'Maximum breathability singlet. Ideal for marathons and triathlons.',
+        'en': 'Maximum breathability singlet. Ideal for marathons and triathlons.',
         'ja': '通気性を最大化したシングレット。マラソン・トライアスロンに最適。',
         'zh': '透气性最大化背心。适合马拉松、铁人三项。',
-        'mn':
-            'Агаар нэвтрэх чадварыг дээд зэргээр нэмэгдүүлсэн. Марафон, триатлонд тохиромжтой.',
+        'mn': 'Агаар нэвтрэх чадварыг дээд зэргээр нэмэгдүүлсэн. Марафон, триатлонд тохиромжтой.',
       },
     ),
     ProductModel(
@@ -204,8 +198,7 @@ class ProductService {
         'mn': 'NEXTR Захтай цамц',
       },
       descriptionTranslations: {
-        'en':
-            'Stylish collar design sports shirt. Recommended for golf and tennis.',
+        'en': 'Stylish collar design sports shirt. Recommended for golf and tennis.',
         'ja': 'スタイリッシュなカラーデザインのスポーツシャツ。ゴルフ・テニスにおすすめ。',
         'zh': '时尚领型设计运动衬衫。推荐用于高尔夫和网球。',
         'mn': 'Загварлаг захтай спортын цамц. Гольф, теннист тохиромжтой.',
@@ -236,8 +229,7 @@ class ProductService {
         'mn': 'NEXTR Дасгалын өмд',
       },
       descriptionTranslations: {
-        'en':
-            'Comfortable training pants. Suitable for both indoor and outdoor sports.',
+        'en': 'Comfortable training pants. Suitable for both indoor and outdoor sports.',
         'ja': '快適な着心地のトレーニングパンツ。室内外どちらの運動にも適しています。',
         'zh': '穿着舒适的训练裤。适合室内外运动。',
         'mn': 'Тав тухтай дасгалын өмд. Дотор, гадаа хоёулаа тохиромжтой.',
@@ -266,8 +258,7 @@ class ProductService {
         'mn': 'NEXTR Шорт',
       },
       descriptionTranslations: {
-        'en':
-            'Lightweight and cool sports shorts. Optimized for running and football.',
+        'en': 'Lightweight and cool sports shorts. Optimized for running and football.',
         'ja': '軽くて涼しいスポーツショートパンツ。ランニング・サッカーに最適。',
         'zh': '轻盈凉爽的运动短裤。专为跑步和足球优化。',
         'mn': 'Хөнгөн, сэрүүн спортын шорт. Гүйлт, хөлбөмбөгт оновчтой.',
@@ -298,12 +289,10 @@ class ProductService {
         'mn': 'NEXTR Урт легинс',
       },
       descriptionTranslations: {
-        'en':
-            'Full-length ankle leggings. Perfect balance of compression and elasticity.',
+        'en': 'Full-length ankle leggings. Perfect balance of compression and elasticity.',
         'ja': '足首までのフルレギンス。圧迫感と伸縮性の完璧なバランス。',
         'zh': '全长及踝紧身裤。压缩感与弹性的完美平衡。',
-        'mn':
-            'Бүтэн урт шагайны легинс. Даралт ба уян хатан чанарын төгс тэнцвэр.',
+        'mn': 'Бүтэн урт шагайны легинс. Даралт ба уян хатан чанарын төгс тэнцвэр.',
       },
     ),
     ProductModel(
@@ -328,12 +317,10 @@ class ProductService {
         'mn': 'NEXTR Богино легинс',
       },
       descriptionTranslations: {
-        'en':
-            'Short leggings above the knee. Ideal for cycling and trail running.',
+        'en': 'Short leggings above the knee. Ideal for cycling and trail running.',
         'ja': '膝上までのショートレギンス。自転車・トレイルランニングに最適。',
         'zh': '膝上短紧身裤。适合骑行和越野跑。',
-        'mn':
-            'Өвдөгний дээр хүрэх богино легинс. Дугуй унах, уулын гүйлтэд тохиромжтой.',
+        'mn': 'Өвдөгний дээр хүрэх богино легинс. Дугуй унах, уулын гүйлтэд тохиромжтой.',
       },
     ),
     ProductModel(
@@ -359,8 +346,7 @@ class ProductService {
         'mn': 'NEXTR Дугуй унах шорт',
       },
       descriptionTranslations: {
-        'en':
-            'Cycling shorts with built-in padding. Optimized for long-distance riding.',
+        'en': 'Cycling shorts with built-in padding. Optimized for long-distance riding.',
         'ja': 'パッド内蔵サイクリング専用ショーツ。長距離ライディングに最適。',
         'zh': '内置垫片骑行专用短裤。适合长途骑行。',
         'mn': 'Дотор доторлогоотой дугуй унах шорт. Урт замын унаанд оновчтой.',
@@ -394,12 +380,10 @@ class ProductService {
         'mn': 'NEXTR Богиносгосон топ + богино легинс иж бүрдэл',
       },
       descriptionTranslations: {
-        'en':
-            'Matching set of crop top and short leggings. Ideal for yoga and Pilates.',
+        'en': 'Matching set of crop top and short leggings. Ideal for yoga and Pilates.',
         'ja': 'クロップトップとショートレギンスのマッチングセット。ヨガ・ピラティスに最適。',
         'zh': '短款上衣和短紧身裤的配套套装。适合瑜伽和普拉提。',
-        'mn':
-            'Богиносгосон топ болон богино легинсийн иж бүрдэл. Йога, Пилатест тохиромжтой.',
+        'mn': 'Богиносгосон топ болон богино легинсийн иж бүрдэл. Йога, Пилатест тохиромжтой.',
       },
     ),
     ProductModel(
@@ -488,12 +472,10 @@ class ProductService {
         'mn': 'NEXTR Салхи тэсвэрлэх куртка',
       },
       descriptionTranslations: {
-        'en':
-            'Lightweight windbreaker with windproof and waterproof features. Ideal for running and hiking.',
+        'en': 'Lightweight windbreaker with windproof and waterproof features. Ideal for running and hiking.',
         'ja': '防風・防水機能の軽量ウィンドブレーカー。ランニング・ハイキングに最適。',
         'zh': '具有防风防水功能的轻量防风夹克。适合跑步和徒步。',
-        'mn':
-            'Салхи ба усны тэсвэртэй хөнгөн куртка. Гүйлт, явган аялалд тохиромжтой.',
+        'mn': 'Салхи ба усны тэсвэртэй хөнгөн куртка. Гүйлт, явган аялалд тохиромжтой.',
       },
     ),
     ProductModel(
@@ -608,8 +590,7 @@ class ProductService {
         'mn': 'NEXTR Спортын үс оогуур',
       },
       descriptionTranslations: {
-        'en':
-            'Non-slip coated sports headband. Dedicated for running and tennis.',
+        'en': 'Non-slip coated sports headband. Dedicated for running and tennis.',
         'ja': 'ノンスリップコーティングスポーツヘアバンド。ランニング・テニス専用。',
         'zh': '防滑涂层运动发带。专为跑步和网球设计。',
         'mn':
@@ -676,12 +657,10 @@ class ProductService {
         'mn': 'NEXTR Сингулет А загвар иж бүрдэл (Бүлэг)',
       },
       descriptionTranslations: {
-        'en':
-            'Singlet Type-A + Bottom Set. Exclusively for marathon/triathlon team group orders. Minimum 5 people.',
+        'en': 'Singlet Type-A + Bottom Set. Exclusively for marathon/triathlon team group orders. Minimum 5 people.',
         'ja': 'シングレット Aタイプ＋ボトムセット。マラソン・トライアスロンチームの団体製作専用。5名以上から注文可能。',
         'zh': '背心A型+下装套装。专为马拉松·铁人三项团体定制。最少5人起订。',
-        'mn':
-            'Сингулет А загвар + Доод хэсгийн иж бүрдэл. Марафон·триатлоны баг бүлгийн захиалга. 5-аас дээш хүн захиалах боломжтой.',
+        'mn': 'Сингулет А загвар + Доод хэсгийн иж бүрдэл. Марафон·триатлоны баг бүлгийн захиалга. 5-аас дээш хүн захиалах боломжтой.',
       },
     ),
     ProductModel(
@@ -714,12 +693,10 @@ class ProductService {
         'mn': 'NEXTR Таайтс (Бүлэг)',
       },
       descriptionTranslations: {
-        'en':
-            'High-elasticity 4-way stretch tights. Perfect balance of compression and elasticity. For group orders only.',
+        'en': 'High-elasticity 4-way stretch tights. Perfect balance of compression and elasticity. For group orders only.',
         'ja': '高弾性4ウェイストレッチタイツ。圧迫感と伸縮性の完璧なバランス。団体製作専用。',
         'zh': '高弹4向拉伸紧身裤。压缩感与弹性的完美平衡。仅限团体定制。',
-        'mn':
-            'Өндөр уян хатан 4 чиглэлтэй стретч таайтс. Даралт ба уян хатан чанарын төгс тэнцвэр. Зөвхөн бүлгийн захиалгад.',
+        'mn': 'Өндөр уян хатан 4 чиглэлтэй стретч таайтс. Даралт ба уян хатан чанарын төгс тэнцвэр. Зөвхөн бүлгийн захиалгад.',
       },
     ),
   ];

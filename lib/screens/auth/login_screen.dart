@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../utils/app_localizations.dart';
+
 import 'package:provider/provider.dart';
+
 import '../../utils/theme.dart';
 import '../../providers/providers.dart';
 import '../../services/auth_service.dart';

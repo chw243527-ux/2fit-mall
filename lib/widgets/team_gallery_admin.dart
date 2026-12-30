@@ -40,14 +40,12 @@ class _TeamGalleryAdminState extends State<TeamGalleryAdmin> {
         successCount++;
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$successCount장 등록되었습니다.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('$successCount장 등록되었습니다.')));
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('사진 등록 중 오류가 발생했습니다.')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('사진 등록 중 오류가 발생했습니다.')));
       }
     } finally {
       if (mounted) setState(() => _uploading = false);

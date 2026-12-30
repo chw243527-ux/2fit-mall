@@ -1,9 +1,12 @@
 import '../utils/theme.dart';
+
 // video_banner_stub.dart
 // Android / iOS 네이티브: video_player 패키지로 실제 동영상 재생
 // loop = true → 영상 끝나면 처음부터 반복 재생
 import 'package:material_ui/material_ui.dart';
+
 import 'net_image.dart';
+
 import 'package:video_player/video_player.dart';
 
 /// 네이티브 stub: 웹 전용 함수이므로 no-op

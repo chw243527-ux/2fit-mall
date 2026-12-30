@@ -162,9 +162,10 @@ class CategoryService {
             _cachedSubCatMap?[main] ??
             const [],
       );
-  static List<String> visibleMiddleCatsFor(String main) => middleCatsFor(
-    main,
-  ).where((name) => !isMiddleCategoryHidden(main, name)).toList();
+  static List<String> visibleMiddleCatsFor(String main) =>
+      middleCatsFor(main)
+          .where((name) => !isMiddleCategoryHidden(main, name))
+          .toList();
   static List<String> visibleSubCatsFor(String main, [String middle = '일반']) =>
       subCatsFor(
         main,

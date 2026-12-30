@@ -16,8 +16,10 @@ import '../../utils/theme.dart';
 import 'dart:html' as html;
 // ignore: avoid_web_libraries_in_flutter
 import 'dart:ui_web' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../providers/providers.dart';
 import '../../services/payment_service.dart';
 import '../../services/secure_checkout_service.dart';

@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../widgets/net_image.dart';
+
 import 'package:provider/provider.dart';
+
 import '../../utils/theme.dart';
 import '../../utils/constants.dart';
 import '../../utils/app_localizations.dart';
@@ -3347,7 +3350,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (user == null && firebaseUser == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(loc.t('guest_order_auth_failed', '비회원 주문 인증을 준비하지 못했습니다. 잠시 후 다시 시도해 주세요.')),
+          content: Text(
+            loc.t(
+              'guest_order_auth_failed',
+              '비회원 주문 인증을 준비하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+            ),
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -3459,9 +3467,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (secureOrder.bankTransfer) {
       setState(() => _paymentStage = 'finalizingOrder');
       widget.cart.clearCart();
-      Navigator.of(
-        context,
-      ).pushNamedAndRemoveUntil('/mypage', (route) => false);
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil('/mypage', (route) => false);
       return;
     }
 

@@ -1,5 +1,6 @@
 // analytics_service.dart - GA4 이벤트 트래킹 서비스
 import 'package:flutter/foundation.dart';
+
 import 'analytics_bridge.dart';
 
 /// GA4 이벤트 트래킹 서비스

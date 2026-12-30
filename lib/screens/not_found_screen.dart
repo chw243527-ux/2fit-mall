@@ -1,10 +1,12 @@
 import '../utils/theme.dart';
+
 // not_found_screen.dart
 // ══════════════════════════════════════════════════════════════
 // 404 에러 페이지 — 잘못된 URL 접근 시 표시
 // ══════════════════════════════════════════════════════════════
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../utils/app_localizations.dart';
 import '../providers/providers.dart';
 
@@ -85,9 +87,8 @@ class NotFoundScreen extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: () {
                       // 네비게이터 스택 초기화 후 홈으로
-                      Navigator.of(
-                        context,
-                      ).pushNamedAndRemoveUntil('/', (route) => false);
+                      Navigator.of(context)
+                          .pushNamedAndRemoveUntil('/', (route) => false);
                     },
                     icon: const Icon(Icons.home_rounded, size: 20),
                     label: Text(
@@ -118,9 +119,8 @@ class NotFoundScreen extends StatelessWidget {
                       if (Navigator.of(context).canPop()) {
                         Navigator.of(context).pop();
                       } else {
-                        Navigator.of(
-                          context,
-                        ).pushNamedAndRemoveUntil('/', (route) => false);
+                        Navigator.of(context)
+                            .pushNamedAndRemoveUntil('/', (route) => false);
                       }
                     },
                     icon: const Icon(Icons.arrow_back_rounded, size: 20),

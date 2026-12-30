@@ -1,9 +1,11 @@
 // ignore_for_file: use_build_context_synchronously
 // signup_screen.dart — 보안 강화 v2
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
 import '../../utils/theme.dart';
 import '../../utils/constants.dart';
 import '../../providers/providers.dart';
@@ -1111,9 +1113,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ),
                           validator: (v) {
                             if (v == null ||
-                                !RegExp(
-                                  r'^[\w\.-]+@[\w\.-]+\.\w{2,}$',
-                                ).hasMatch(v.trim())) {
+                                !RegExp(r'^[\w\.-]+@[\w\.-]+\.\w{2,}$')
+                                    .hasMatch(v.trim())) {
                               return loc.signupEmailError;
                             }
                             return null;

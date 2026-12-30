@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
 import '../utils/theme.dart';
 import '../providers/providers.dart';
 import '../utils/app_localizations.dart';
@@ -325,14 +326,12 @@ class _ColorPickerWidgetState extends State<ColorPickerWidget>
         _select(context.loc.t('커스텀 _', '커스텀 (#$raw)'), color);
         Navigator.pop(context);
       } catch (_) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(loc.colorPickerInvalidHex)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(loc.colorPickerInvalidHex)));
       }
     } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(loc.colorPickerHexLength)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(loc.colorPickerHexLength)));
     }
   }
 

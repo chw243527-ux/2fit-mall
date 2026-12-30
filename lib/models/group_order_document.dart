@@ -232,9 +232,8 @@ class GroupOrderDocument {
   bool get exclusiveSelected =>
       boolean(['isExclusive', 'exclusive', 'designExclusive']);
   bool get hasWaistbandDesign =>
-      _list(
-        options['waistbandOptions'],
-      ).any((value) => value.toString() == '1') ||
+      _list(options['waistbandOptions'])
+          .any((value) => value.toString() == '1') ||
       text(['waistbandOption']).contains('디자인');
   List<String> get waistbandDesignBase64 =>
       _strings(_list(options['waistbandRefImages']));

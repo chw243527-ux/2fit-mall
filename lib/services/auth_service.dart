@@ -1,5 +1,6 @@
 // auth_service.dart — Firebase Auth 기반 (이메일/비밀번호)
 import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -9,9 +10,12 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:uuid/uuid.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
+
 import 'dart:convert';
+
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart' as kakao;
+
 import 'kakao_web_login_stub.dart'
     if (dart.library.html) 'kakao_web_login_web.dart'
     as kakao_web;
@@ -783,9 +787,8 @@ class AuthService {
       // 소유자 관리자 계정의 claim이 누락된 경우 서버에서 복구합니다.
       // 관리자 claim 복구는 보조 작업입니다. 이 요청이 지연되거나 실패해도
       // 정상적인 Firebase 이메일 로그인이 화면에서 취소되지 않도록 제한 시간 내에만 기다립니다.
-      await _ensureOwnerAdminClaim(
-        credential.user!,
-      ).timeout(const Duration(seconds: 8), onTimeout: () {});
+      await _ensureOwnerAdminClaim(credential.user!)
+          .timeout(const Duration(seconds: 8), onTimeout: () {});
       // 관리자 custom claim은 로그인 직후 강제 갱신해야 새로 부여된 권한이 반영됩니다.
       final user = await _loadUser(uid, emailKey, forceRefreshAdminClaim: true);
       if (user == null) {
@@ -811,9 +814,8 @@ class AuthService {
   static Future<void> ensureAdminClaimForCurrentUser() async {
     final firebaseUser = _auth.currentUser;
     if (firebaseUser == null) return;
-    await _ensureOwnerAdminClaim(
-      firebaseUser,
-    ).timeout(const Duration(seconds: 8), onTimeout: () {});
+    await _ensureOwnerAdminClaim(firebaseUser)
+        .timeout(const Duration(seconds: 8), onTimeout: () {});
   }
 
   static Future<void> _ensureOwnerAdminClaim(User firebaseUser) async {
@@ -1490,8 +1492,7 @@ class AuthService {
   static final _googleSignIn = GoogleSignIn(
     scopes: ['email', 'profile'],
     // 웹 클라이언트 ID (Firebase Console → Authentication → Google → 웹 SDK 구성)
-    clientId:
-        '187081765755-hbucij2qnqaqsgvah5lnqdofb7ma7d1s.apps.googleusercontent.com',
+    clientId: '187081765755-hbucij2qnqaqsgvah5lnqdofb7ma7d1s.apps.googleusercontent.com',
   );
 
   static Future<AuthResult> signInWithGoogle() async {

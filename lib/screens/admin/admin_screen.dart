@@ -1,15 +1,21 @@
 // ignore_for_file: deprecated_member_use
 // ignore_for_file: use_build_context_synchronously
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../widgets/net_image.dart';
+
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
+
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../../utils/theme.dart';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
@@ -28,9 +34,11 @@ import '../../services/category_service.dart';
 import '../../services/wishlist_coupon_service.dart';
 import '../../services/inventory_service.dart';
 import '../../services/personal_storage_scope.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
+
 import 'admin_inventory_tab.dart';
 import '../../utils/constants.dart';
 import '../../widgets/image_lightbox.dart';
@@ -58,7 +66,9 @@ import '../orders/group_order_test_screen.dart';
 import '../../services/order_excel_service.dart';
 import '../../utils/web_utils.dart'
     if (dart.library.html) '../../utils/web_utils_html.dart';
+
 import 'package:path_provider/path_provider.dart';
+
 import 'dart:io';
 
 class AdminScreen extends StatefulWidget {
@@ -3436,9 +3446,8 @@ class _AdminScreenState extends State<AdminScreen>
                           color: const Color(0xFF00897B).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: const Color(
-                              0xFF00897B,
-                            ).withValues(alpha: 0.3),
+                            color: const Color(0xFF00897B)
+                                .withValues(alpha: 0.3),
                           ),
                         ),
                         child: const Row(
@@ -6086,9 +6095,8 @@ class _AdminScreenState extends State<AdminScreen>
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('상담 상태 변경에 실패했습니다: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('상담 상태 변경에 실패했습니다: $e')));
     }
   }
 
@@ -6431,13 +6439,12 @@ class _AdminScreenState extends State<AdminScreen>
                                 });
                                 // ── 2. 카카오 알림톡 (배송완료 / 취소) ───────
                                 if (newStatus == OrderStatus.delivered) {
-                                  NotificationService.sendDelivered(
-                                    order,
-                                  ).catchError((e) {
-                                    if (kDebugMode) {
-                                      debugPrint('client_operation_failed');
-                                    }
-                                  });
+                                  NotificationService.sendDelivered(order)
+                                      .catchError((e) {
+                                        if (kDebugMode) {
+                                          debugPrint('client_operation_failed');
+                                        }
+                                      });
                                 } else if (newStatus == OrderStatus.cancelled) {
                                   NotificationService.sendCancelled(
                                     order: order,
@@ -7312,8 +7319,7 @@ class _AdminScreenState extends State<AdminScreen>
                           controller: memoCtrl,
                           maxLines: 4,
                           decoration: InputDecoration(
-                            hintText:
-                                '수정된 내용을 입력하세요 (선택사항)\n(예: 색상 → 네이비, 단체명 → 한국팀)',
+                            hintText: '수정된 내용을 입력하세요 (선택사항)\n(예: 색상 → 네이비, 단체명 → 한국팀)',
                             hintStyle: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textHint,
@@ -10299,17 +10305,16 @@ class _AdminScreenState extends State<AdminScreen>
                                                   );
                                                 }
                                                 if (mounted) {
-                                                  ScaffoldMessenger.of(
-                                                    context,
-                                                  ).showSnackBar(
-                                                    const SnackBar(
-                                                      content: Text(
-                                                        '배너가 삭제되었습니다.',
-                                                      ),
-                                                      backgroundColor:
-                                                          AppColors.primary,
-                                                    ),
-                                                  );
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                        const SnackBar(
+                                                          content: Text(
+                                                            '배너가 삭제되었습니다.',
+                                                          ),
+                                                          backgroundColor:
+                                                              AppColors.primary,
+                                                        ),
+                                                      );
                                                 }
                                               },
                                               child: const Text(
@@ -17072,9 +17077,8 @@ class _AdminScreenState extends State<AdminScreen>
       setState(() => _customSections[index] = before);
     }
     if (saved && mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('섹션 제목이 저장되었습니다')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('섹션 제목이 저장되었습니다')));
     }
   }
 
@@ -17128,9 +17132,8 @@ class _AdminScreenState extends State<AdminScreen>
       setState(() => _customSections[index] = before);
     }
     if (saved && productDescriptionSaved && mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('섹션 제목과 설명이 저장되었습니다')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('섹션 제목과 설명이 저장되었습니다')));
     }
   }
 
@@ -17155,9 +17158,8 @@ class _AdminScreenState extends State<AdminScreen>
       return;
     }
     if (saved && mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('섹션 순서가 저장되었습니다')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('섹션 순서가 저장되었습니다')));
     }
   }
 
@@ -17724,7 +17726,8 @@ class _AdminScreenState extends State<AdminScreen>
                                                     width: double.infinity,
                                                     color: hexColor,
                                                     child:
-                                                        hexColor.computeLuminance() >
+                                                        hexColor
+                                                                .computeLuminance() >
                                                             0.5
                                                         ? Icon(
                                                             Icons.circle,
@@ -19596,13 +19599,12 @@ class _AdminScreenState extends State<AdminScreen>
 
     final orderId = req['orderId'] as String? ?? req['id'] as String;
     try {
-      await FirebaseFirestore.instance
-          .collection('orders')
-          .doc(orderId)
-          .update({
-            'designRevisionRequest.status': fsStatus,
-            'designRevisionRequest.handledAt': FieldValue.serverTimestamp(),
-          });
+      await FirebaseFirestore.instance.collection('orders').doc(orderId).update(
+        {
+          'designRevisionRequest.status': fsStatus,
+          'designRevisionRequest.handledAt': FieldValue.serverTimestamp(),
+        },
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -20419,9 +20421,8 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
     if (!mounted) return;
     if (url.isEmpty) {
       setState(() => _isSavingCardItems = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('원형 이미지 업로드에 실패했습니다')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('원형 이미지 업로드에 실패했습니다')));
       return;
     }
     _cardItems[index]['imageUrl'] = url;
@@ -20494,9 +20495,8 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
     if (!mounted) return;
     if (url.isEmpty) {
       setState(() => _isSavingCardItems = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('구성 이미지 업로드에 실패했습니다')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('구성 이미지 업로드에 실패했습니다')));
       return;
     }
     final items = _constructionGroups[groupIndex]['items'] as List;
@@ -22296,9 +22296,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
 
   Future<void> _save() async {
     if (_nameCtrl.text.trim().isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('상품명을 입력해주세요')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('상품명을 입력해주세요')));
       return;
     }
     // ── 업로드 중이면 완료 대기
@@ -22310,9 +22309,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     }
     final price = double.tryParse(_priceCtrl.text.replaceAll(',', '')) ?? 0;
     if (price <= 0) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('올바른 가격을 입력해주세요')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('올바른 가격을 입력해주세요')));
       return;
     }
     final origPrice = double.tryParse(_origPriceCtrl.text.replaceAll(',', ''));
@@ -22733,9 +22731,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                               color: const Color(0xFFF3F0FF),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: const Color(
-                                  0xFF7E57C2,
-                                ).withValues(alpha: 0.3),
+                                color: const Color(0xFF7E57C2)
+                                    .withValues(alpha: 0.3),
                               ),
                             ),
                             child: DropdownButtonHideUnderline(
@@ -22789,9 +22786,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                                   : const Color(0xFFEEF2FF),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: const Color(
-                                  0xFF3F51B5,
-                                ).withValues(alpha: 0.3),
+                                color: const Color(0xFF3F51B5)
+                                    .withValues(alpha: 0.3),
                               ),
                             ),
                             child: DropdownButtonHideUnderline(
@@ -23793,9 +23789,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                               color: _isGroupOnly && _isReadyMade
                                   ? const Color(0xFFCE93D8)
                                   : _isGroupOnly
-                                  ? const Color(
-                                      0xFF9C27B0,
-                                    ).withValues(alpha: 0.4)
+                                  ? const Color(0xFF9C27B0)
+                                        .withValues(alpha: 0.4)
                                   : AppColors.primary.withValues(alpha: 0.4),
                             ),
                           ),
@@ -25339,9 +25334,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     if (result == null || result.isEmpty) return;
     if (CategoryService.mainCategories.contains(result)) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('이미 존재하는 카테고리입니다: $result')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('이미 존재하는 카테고리입니다: $result')));
       }
       return;
     }
@@ -25445,9 +25439,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     final existing = CategoryService.subCatsFor(_selCat, _selMiddleCat);
     if (existing.contains(result)) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('이미 존재하는 소분류입니다: $result')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('이미 존재하는 소분류입니다: $result')));
       }
       return;
     }
@@ -26214,8 +26207,7 @@ class _NoticeManagementTabState extends State<_NoticeManagementTab> {
                                                 imageCtrl.text = url;
                                                 isUploading = false;
                                                 pickedImageBytes = null;
-                                                autoImage =
-                                                    false; // ← 업로드 완료 시 자동이미지 OFF
+                                                autoImage = false; // ← 업로드 완료 시 자동이미지 OFF
                                               });
                                             },
                                             onError: (e) {
@@ -27929,9 +27921,8 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
     );
     if (result == null || result.isEmpty || !mounted) return;
     if (CategoryService.mainCategories.contains(result)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('이미 존재합니다: $result')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('이미 존재합니다: $result')));
       return;
     }
     try {
@@ -27991,9 +27982,8 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
       if (mounted) setState(() => _selectedMain = value);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('저장 실패: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('저장 실패: $e')));
       }
     }
   }
@@ -28002,9 +27992,8 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
     final value = await _promptCategoryName('대분류 복사', '$sourceName 복사본');
     if (!mounted || value == null || value.isEmpty) return;
     if (CategoryService.mainCategories.contains(value)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('이미 존재합니다: $value')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('이미 존재합니다: $value')));
       return;
     }
     try {
@@ -28020,9 +28009,8 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('복사 실패: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('복사 실패: $e')));
       }
     }
   }
@@ -28049,9 +28037,8 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
     final value = await _promptCategoryName('중분류 복사', '$sourceName 복사본');
     if (!mounted || value == null || value.isEmpty) return;
     if (CategoryService.middleCatsFor(_selectedMain!).contains(value)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('이미 존재합니다: $value')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('이미 존재합니다: $value')));
       return;
     }
     try {
@@ -28068,9 +28055,8 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('복사 실패: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('복사 실패: $e')));
       }
     }
   }
@@ -28101,9 +28087,9 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
     await CategoryService.removeMiddleCategory(_selectedMain!, name);
     if (mounted) {
       setState(
-        () => _selectedMiddle = CategoryService.middleCatsFor(
-          _selectedMain!,
-        ).firstOrNull,
+        () =>
+            _selectedMiddle = CategoryService.middleCatsFor(_selectedMain!)
+                .firstOrNull,
       );
     }
   }
@@ -28196,9 +28182,8 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
       _selectedMiddle ?? '일반',
     );
     if (existing.contains(result)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('이미 존재합니다: $result')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('이미 존재합니다: $result')));
       return;
     }
     try {
@@ -28354,9 +28339,8 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
       _selectedMiddle ?? '일반',
     );
     if (existing.contains(newName)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('이미 존재합니다: $newName')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('이미 존재합니다: $newName')));
       return;
     }
     try {
@@ -28396,9 +28380,8 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
       _selectedMiddle!,
     );
     if (existing.contains(value)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('이미 존재합니다: $value')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('이미 존재합니다: $value')));
       return;
     }
     try {
@@ -28410,15 +28393,13 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
       );
       if (mounted) {
         setState(() {});
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('소분류를 복사했습니다: $value')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('소분류를 복사했습니다: $value')));
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('복사 실패: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('복사 실패: $e')));
       }
     }
   }

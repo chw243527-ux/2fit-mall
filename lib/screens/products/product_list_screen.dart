@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../widgets/net_image.dart';
 import '../../widgets/color_picker_widget.dart';
 import '../../utils/app_localizations.dart';
+
 import 'package:provider/provider.dart';
+
 import '../../utils/constants.dart';
 import '../../utils/responsive.dart';
 import '../../services/category_service.dart';

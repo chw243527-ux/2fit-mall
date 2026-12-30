@@ -1,6 +1,7 @@
 // ignore_for_file: curly_braces_in_flow_control_structures
 // ignore_for_file: deprecated_member_use
 import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -9,7 +10,9 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+
 import 'dart:io';
+
 import '../../models/models.dart';
 import '../../services/order_service.dart';
 import '../../utils/web_utils.dart'
@@ -415,9 +418,8 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
       );
     }
     if (mounted)
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$name 다운로드를 시작했습니다.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('$name 다운로드를 시작했습니다.')));
   }
 
   Future<void> _addPurchase() async {
@@ -490,9 +492,8 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
                     ? '총 매입액은 0보다 큰 숫자로 입력해 주세요.'
                     : null;
                 if (error != null) {
-                  ScaffoldMessenger.of(
-                    ctx,
-                  ).showSnackBar(SnackBar(content: Text(error)));
+                  ScaffoldMessenger.of(ctx)
+                      .showSnackBar(SnackBar(content: Text(error)));
                   return;
                 }
                 Navigator.pop(ctx, true);

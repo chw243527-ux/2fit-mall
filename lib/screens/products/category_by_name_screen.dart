@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../../providers/providers.dart';
 import '../../widgets/app_drawer.dart';
 import 'category_detail_screen.dart';

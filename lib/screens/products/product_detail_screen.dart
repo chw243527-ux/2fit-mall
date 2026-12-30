@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+
 import '../../widgets/net_image.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
+
 import 'dart:convert';
+
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../utils/theme.dart';
 import '../../utils/constants.dart';
 import '../../models/models.dart';
@@ -114,7 +119,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), '');
     // 상품명·카테고리에 싱글렛 표기가 함께 있어도 명시적인
     // 슬리브리스/나시 표기를 우선하여 슬리브리스 상세를 사용합니다.
-    final isExplicitSleeveless = label.contains('슬리브리스') ||
+    final isExplicitSleeveless =
+        label.contains('슬리브리스') ||
         label.contains('나시') ||
         label.contains('민소매') ||
         label.contains('sleeveless') ||
@@ -1083,15 +1089,30 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       ),
       child: Column(
         children: [
-          Text(title, style: TextStyle(fontSize: r.sp(17), fontWeight: FontWeight.w900)),
+          Text(
+            title,
+            style: TextStyle(fontSize: r.sp(17), fontWeight: FontWeight.w900),
+          ),
           SizedBox(height: r.h(4)),
-          Text(subtitle, style: TextStyle(fontSize: r.sp(12), color: AppColors.textSecondary)),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: r.sp(12),
+              color: AppColors.textSecondary,
+            ),
+          ),
           SizedBox(height: r.h(10)),
           Row(
             children: [
               Expanded(child: _buildNativeGarmentDiagram('앞면', fitted: fitted)),
               SizedBox(width: r.w(10)),
-              Expanded(child: _buildNativeGarmentDiagram('뒷면', fitted: fitted, back: true)),
+              Expanded(
+                child: _buildNativeGarmentDiagram(
+                  '뒷면',
+                  fitted: fitted,
+                  back: true,
+                ),
+              ),
             ],
           ),
         ],
@@ -1099,7 +1120,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     );
   }
 
-  Widget _buildNativeGarmentDiagram(String label, {required bool fitted, bool back = false}) {
+  Widget _buildNativeGarmentDiagram(
+    String label, {
+    required bool fitted,
+    bool back = false,
+  }) {
     final r = Responsive.of(context);
     return Column(
       children: [
@@ -1111,7 +1136,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ),
         ),
         SizedBox(height: r.h(4)),
-        Text(label, style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary)),
+        Text(
+          label,
+          style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary),
+        ),
       ],
     );
   }
@@ -1165,9 +1193,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ('심리스 봉제', '봉제선 없이 원단을 접어 안쪽에서 본딩 처리해 피부 자극을 줄이고 깔끔하게 마감합니다.'),
             ('일반 봉제', '안정적인 봉제선으로 형태를 잡아주며 깔끔한 실루엣과 내구성을 갖춥니다.'),
           ]
-        : const [
-            ('일반 봉제', '안정적인 봉제선으로 형태를 잡아주며 깔끔한 실루엣과 내구성을 갖춥니다.'),
-          ];
+        : const [('일반 봉제', '안정적인 봉제선으로 형태를 잡아주며 깔끔한 실루엣과 내구성을 갖춥니다.')];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1175,67 +1201,175 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           spacing: r.w(10),
           runSpacing: r.h(10),
           children: cards
-              .map((card) => SizedBox(
-                    width: sleeveless ? (MediaQuery.sizeOf(context).width - r.w(50)) / 2 : double.infinity,
-                    child: _buildInfoCard(card.$1, card.$2),
-                  ))
+              .map(
+                (card) => SizedBox(
+                  width: sleeveless
+                      ? (MediaQuery.sizeOf(context).width - r.w(50)) / 2
+                      : double.infinity,
+                  child: _buildInfoCard(card.$1, card.$2),
+                ),
+              )
               .toList(),
         ),
         SizedBox(height: r.h(18)),
-        Text('원단 무게 안내', style: TextStyle(fontSize: r.sp(18), fontWeight: FontWeight.w900)),
+        Text(
+          '원단 무게 안내',
+          style: TextStyle(fontSize: r.sp(18), fontWeight: FontWeight.w900),
+        ),
         SizedBox(height: r.h(8)),
         Row(
           children: [
-            Expanded(child: _buildFabricWeightCard('80g · 경량 원단', '가볍고 산뜻한 착용감\n빠른 움직임과 여름철 운동에 적합합니다.')),
+            Expanded(
+              child: _buildFabricWeightCard(
+                '80g · 경량 원단',
+                '가볍고 산뜻한 착용감\n빠른 움직임과 여름철 운동에 적합합니다.',
+              ),
+            ),
             SizedBox(width: r.w(10)),
-            Expanded(child: _buildFabricWeightCard('90g · 밸런스 원단', '가벼움과 안정적인 형태감을 균형 있게 갖춰\n다양한 운동에 활용하기 좋습니다.')),
+            Expanded(
+              child: _buildFabricWeightCard(
+                '90g · 밸런스 원단',
+                '가벼움과 안정적인 형태감을 균형 있게 갖춰\n다양한 운동에 활용하기 좋습니다.',
+              ),
+            ),
           ],
         ),
         SizedBox(height: r.h(8)),
-        Text('※ 80g·90g은 가로 90cm × 세로 90cm(한 마) 기준의 원단 무게입니다.', style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary, height: 1.5)),
+        Text(
+          '※ 80g·90g은 가로 90cm × 세로 90cm(한 마) 기준의 원단 무게입니다.',
+          style: TextStyle(
+            fontSize: r.sp(11),
+            color: AppColors.textSecondary,
+            height: 1.5,
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildInfoCard(String title, String body) => Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: const Color(0xFFF7FBFC), border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(8)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 8),
-          Text(body, style: const TextStyle(color: AppColors.textSecondary, height: 1.55)),
-        ]),
-      );
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: const Color(0xFFF7FBFC),
+      border: Border.all(color: AppColors.border),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          body,
+          style: const TextStyle(color: AppColors.textSecondary, height: 1.55),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildFabricWeightCard(String title, String body) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: const Color(0xFFF7FBFC), border: Border(left: BorderSide(color: AppColors.accent, width: 3))),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
-          const SizedBox(height: 6),
-          Text(body, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, height: 1.5)),
-        ]),
-      );
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: const Color(0xFFF7FBFC),
+      border: Border(left: BorderSide(color: AppColors.accent, width: 3)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+        const SizedBox(height: 6),
+        Text(
+          body,
+          style: const TextStyle(
+            fontSize: 11,
+            color: AppColors.textSecondary,
+            height: 1.5,
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildColorCodeSummary({required bool isRoundTee}) {
     final r = Responsive.of(context);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('원하는 부위에 색상을 표시하고 HEX 색상코드를 함께 전달해 주세요.', style: TextStyle(fontSize: r.sp(13), color: AppColors.textSecondary, height: 1.5)),
-      SizedBox(height: r.h(12)),
-      Row(children: [
-        Expanded(child: _buildColorCodeChip('메인 색상', isRoundTee ? '#141213' : '#DA762A', const Color(0xFF141213))),
-        SizedBox(width: r.w(10)),
-        Expanded(child: _buildColorCodeChip('로고 색상', '#FFFFFF', Colors.white)),
-      ]),
-      SizedBox(height: r.h(10)),
-      Text('메인 색상과 로고 색상을 각각 표시하면 원하는 색상으로 정확하게 제작할 수 있습니다.', style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary)),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '원하는 부위에 색상을 표시하고 HEX 색상코드를 함께 전달해 주세요.',
+          style: TextStyle(
+            fontSize: r.sp(13),
+            color: AppColors.textSecondary,
+            height: 1.5,
+          ),
+        ),
+        SizedBox(height: r.h(12)),
+        Row(
+          children: [
+            Expanded(
+              child: _buildColorCodeChip(
+                '메인 색상',
+                isRoundTee ? '#141213' : '#DA762A',
+                const Color(0xFF141213),
+              ),
+            ),
+            SizedBox(width: r.w(10)),
+            Expanded(
+              child: _buildColorCodeChip('로고 색상', '#FFFFFF', Colors.white),
+            ),
+          ],
+        ),
+        SizedBox(height: r.h(10)),
+        Text(
+          '메인 색상과 로고 색상을 각각 표시하면 원하는 색상으로 정확하게 제작할 수 있습니다.',
+          style: TextStyle(fontSize: r.sp(11), color: AppColors.textSecondary),
+        ),
+      ],
+    );
   }
 
-  Widget _buildColorCodeChip(String label, String code, Color color) => Container(
+  Widget _buildColorCodeChip(String label, String code, Color color) =>
+      Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(8)),
-        child: Row(children: [Container(width: 26, height: 26, decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: AppColors.border))), const SizedBox(width: 8), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: const TextStyle(fontWeight: FontWeight.w800)), Text(code, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary))]))]),
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  Text(
+                    code,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       );
 
   Widget _buildSleevelessNativeSection({
@@ -5937,9 +6071,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                   ),
                                   style: TextStyle(
                                     fontSize: r.sp(11),
-                                    color: const Color(
-                                      0xFFBF360C,
-                                    ).withValues(alpha: 0.8),
+                                    color: const Color(0xFFBF360C)
+                                        .withValues(alpha: 0.8),
                                     height: 1.3,
                                   ),
                                 ),
@@ -6019,9 +6152,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                                         ),
                                   style: TextStyle(
                                     fontSize: r.sp(11),
-                                    color: const Color(
-                                      0xFF1B5E20,
-                                    ).withValues(alpha: 0.8),
+                                    color: const Color(0xFF1B5E20)
+                                        .withValues(alpha: 0.8),
                                     height: 1.3,
                                   ),
                                 ),
@@ -9450,8 +9582,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
         label: 'LOUKES / LIGHTWEIGHT DOWN',
         headline: '안티스태틱 무봉제\n경량 다운 재킷',
         accent: 'IVORY · REGULAR FIT · DESIGNED FOR MOTION.',
-        copy:
-            '오른쪽 가슴의 스포츠 트랙 와펜과 왼쪽 소매의 대한민국 국기 및 TEAM KOREA 패치가 스포티한 유니폼 감성을 완성합니다. 겨울철 야외 훈련·골프·등산부터 일상까지 가볍고 따뜻하게 착용하기 좋은 아이보리 경량 패딩입니다.',
+        copy: '오른쪽 가슴의 스포츠 트랙 와펜과 왼쪽 소매의 대한민국 국기 및 TEAM KOREA 패치가 스포티한 유니폼 감성을 완성합니다. 겨울철 야외 훈련·골프·등산부터 일상까지 가볍고 따뜻하게 착용하기 좋은 아이보리 경량 패딩입니다.',
       );
     }
 
@@ -11411,12 +11542,9 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final notices = [
       if (isQuiltingHoodPadding)
         'S 사이즈는 미출시·생산되지 않아 쇼핑몰 등록 옵션에서 제외해야 합니다. 구매 가능한 옵션은 M~4XL입니다.',
-      if (isQuiltingHoodPadding)
-        '단위: cm · 가슴은 단면 기준입니다. XL(180)은 촬영 제품이며, 실측은 측정 방법에 따라 오차가 발생할 수 있습니다.',
-      if (isDownVest && !isQuiltingHoodPadding)
-        '단위: cm · 가슴은 단면 기준입니다. 다양한 이너 위에 여유롭게 걸치는 레귤러 여유핏으로, 맨투맨·후드티·플리스 위에도 편하게 입을 수 있도록 품과 암홀에 여유를 더했습니다.',
-      if (isDownVest && !isQuiltingHoodPadding)
-        '사이즈 선택 TIP: 평소 남성 100~105를 착용한다면 XL을 추천합니다. 가슴단면 60.5cm로 가을 상의나 플리스 위에 레이어드하기 좋은 사이즈입니다.',
+      if (isQuiltingHoodPadding) '단위: cm · 가슴은 단면 기준입니다. XL(180)은 촬영 제품이며, 실측은 측정 방법에 따라 오차가 발생할 수 있습니다.',
+      if (isDownVest && !isQuiltingHoodPadding) '단위: cm · 가슴은 단면 기준입니다. 다양한 이너 위에 여유롭게 걸치는 레귤러 여유핏으로, 맨투맨·후드티·플리스 위에도 편하게 입을 수 있도록 품과 암홀에 여유를 더했습니다.',
+      if (isDownVest && !isQuiltingHoodPadding) '사이즈 선택 TIP: 평소 남성 100~105를 착용한다면 XL을 추천합니다. 가슴단면 60.5cm로 가을 상의나 플리스 위에 레이어드하기 좋은 사이즈입니다.',
       if (!isDownVest && !isQuiltingHoodPadding && isLoukes)
         '정사이즈 Regular Fit 기준입니다. 두꺼운 맨투맨을 레이어드하면 한 사이즈 업을 권장합니다.',
       if (!isDownVest && !isQuiltingHoodPadding && !isLoukes)
@@ -12525,9 +12653,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
                     ),
                   ] else
                     _orderTypeBtn(
-                      emoji: product.isReadyMade
-                          ? '📦'
-                          : '📝',
+                      emoji: product.isReadyMade ? '📦' : '📝',
                       title: '단체주문하기',
                       description: '주문서를 작성하고 쇼핑몰에서 결제합니다.',
                       tags: product.isReadyMade
@@ -12640,9 +12766,8 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   // ─── 재입고 알림 신청 ───────────────────────────────────────────
   void _showRestockAlert(ProductModel product, UserProvider up) async {
     if (!up.isLoggedIn) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(loc.loginRequired)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(loc.loginRequired)));
       return;
     }
     final user = up.user!;
@@ -15531,9 +15656,8 @@ class _ReadyMadeOptionSheetState extends State<_ReadyMadeOptionSheet> {
                           color: const Color(0xFFE8F5E9),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: const Color(
-                              0xFF4CAF50,
-                            ).withValues(alpha: 0.4),
+                            color: const Color(0xFF4CAF50)
+                                .withValues(alpha: 0.4),
                           ),
                         ),
                         child: Row(
@@ -18982,16 +19106,40 @@ class _SleevelessPatternPainter extends CustomPainter {
     final path = Path()
       ..moveTo(center - shoulder, top + 8)
       ..lineTo(center - size.width * .12, top)
-      ..quadraticBezierTo(center, top + (back ? 13 : 7), center + size.width * .12, top)
+      ..quadraticBezierTo(
+        center,
+        top + (back ? 13 : 7),
+        center + size.width * .12,
+        top,
+      )
       ..lineTo(center + shoulder, top + 8)
-      ..quadraticBezierTo(center + side, top + size.height * .22, center + side * .86, top + size.height * .42)
+      ..quadraticBezierTo(
+        center + side,
+        top + size.height * .22,
+        center + side * .86,
+        top + size.height * .42,
+      )
       ..lineTo(center + side * .82, hem - size.height * .04)
-      ..quadraticBezierTo(center, hem + (fitted ? 5 : 0), center - side * .82, hem - size.height * .04)
+      ..quadraticBezierTo(
+        center,
+        hem + (fitted ? 5 : 0),
+        center - side * .82,
+        hem - size.height * .04,
+      )
       ..lineTo(center - side * .86, top + size.height * .42)
-      ..quadraticBezierTo(center - side, top + size.height * .22, center - shoulder, top + 8)
+      ..quadraticBezierTo(
+        center - side,
+        top + size.height * .22,
+        center - shoulder,
+        top + 8,
+      )
       ..close();
     canvas.drawPath(path, paint);
-    canvas.drawLine(Offset(center - side * .82, hem - size.height * .04), Offset(center + side * .82, hem - size.height * .04), paint);
+    canvas.drawLine(
+      Offset(center - side * .82, hem - size.height * .04),
+      Offset(center + side * .82, hem - size.height * .04),
+      paint,
+    );
   }
 
   @override

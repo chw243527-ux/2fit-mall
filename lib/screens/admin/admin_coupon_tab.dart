@@ -1,6 +1,7 @@
 // admin_coupon_tab.dart — 관리자 쿠폰 관리 탭
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
 import '../../models/models.dart';
 import '../../services/wishlist_coupon_service.dart';
 import '../../utils/theme.dart';
@@ -865,9 +866,8 @@ class _CouponFormDialogState extends State<_CouponFormDialog> {
                             return '코드를 입력하세요';
                           }
                           if (!isEdit &&
-                              !RegExp(
-                                r'^[A-Z0-9_\-]+$',
-                              ).hasMatch(v!.toUpperCase().trim())) {
+                              !RegExp(r'^[A-Z0-9_\-]+$')
+                                  .hasMatch(v!.toUpperCase().trim())) {
                             return '영문·숫자·_·- 만 사용 가능합니다';
                           }
                           return null;

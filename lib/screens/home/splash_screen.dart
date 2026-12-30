@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import '../../utils/theme.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
+
 import '../../providers/providers.dart';
 import '../../models/models.dart';
 import '../../services/auth_service.dart';

@@ -1,16 +1,21 @@
 // ignore_for_file: use_build_context_synchronously
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../widgets/net_image.dart';
+
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
+
 import 'dart:io';
+
 import '../../utils/constants.dart';
 import '../../utils/app_localizations.dart';
 import '../../providers/providers.dart';
@@ -30,7 +35,9 @@ import '../../widgets/color_picker_widget.dart';
 import '../../widgets/pc_layout.dart';
 import '../../services/order_service.dart';
 import '../../services/in_app_update_service.dart';
+
 import 'package:package_info_plus/package_info_plus.dart';
+
 import '../../services/fcm_service.dart';
 import '../../services/secure_checkout_service.dart';
 import '../../services/nextr_payment_link_service.dart';
@@ -39,6 +46,7 @@ import '../../widgets/address_search_widget.dart';
 import 'size_profile_screen.dart';
 import '../../utils/navigation_helper.dart';
 import '../../utils/responsive.dart';
+
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
@@ -2752,8 +2760,7 @@ class _PcOrderCard extends StatelessWidget {
                                       '주문이 취소되었습니다',
                                       '주문이 취소되었습니다.',
                                     ),
-                              if (restoredToCart)
-                                '작성했던 단체주문서를 장바구니에 복구했습니다. 장바구니에서 수정 후 구매할 수 있습니다.',
+                              if (restoredToCart) '작성했던 단체주문서를 장바구니에 복구했습니다. 장바구니에서 수정 후 구매할 수 있습니다.',
                               if (cancellation.noRefundNotice != null)
                                 cancellation.noRefundNotice!,
                               if (cancellation.couponNotice != null)
@@ -3678,9 +3685,8 @@ class _AppVersionSettingsItemsState extends State<_AppVersionSettingsItems> {
         'Google Play에서 설치한 Android 앱에서만 업데이트할 수 있습니다.',
       ManualUpdateResult.failed => '업데이트 확인에 실패했습니다. Play Store에서 직접 확인해 주세요.',
     };
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -5607,8 +5613,7 @@ class _MobileOrderCard extends StatelessWidget {
                                       '주문이 취소되었습니다',
                                       '주문이 취소되었습니다.',
                                     ),
-                              if (restoredToCart)
-                                '작성했던 단체주문서를 장바구니에 복구했습니다. 장바구니에서 수정 후 구매할 수 있습니다.',
+                              if (restoredToCart) '작성했던 단체주문서를 장바구니에 복구했습니다. 장바구니에서 수정 후 구매할 수 있습니다.',
                               if (cancellation.noRefundNotice != null)
                                 cancellation.noRefundNotice!,
                               if (cancellation.couponNotice != null)
@@ -7360,9 +7365,8 @@ class _ProfileEditSheetState extends State<_ProfileEditSheet> {
       _phoneVerificationId = null;
       _phoneOtpCtrl.clear();
       _phoneCtrl.text = result['phoneNumber'] as String? ?? _phoneCtrl.text;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('연락처 본인인증이 완료되었습니다.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('연락처 본인인증이 완료되었습니다.')));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(result['message'] as String? ?? '인증에 실패했습니다.')),
@@ -8350,15 +8354,13 @@ class _AddressFormSheetState extends State<_AddressFormSheet> {
 
   void _submit() {
     if (_addr1Ctrl.text.trim().isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_loc.mypageEnterAddress)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(_loc.mypageEnterAddress)));
       return;
     }
     if (_recipientCtrl.text.trim().isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_loc.mypageEnterRecipient)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(_loc.mypageEnterRecipient)));
       return;
     }
     final addr = AddressModel(
@@ -9412,9 +9414,8 @@ Future<void> _showUserOrderDetail(
                           color: const Color(0xFFFFF3E0),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: const Color(
-                              0xFFFF9800,
-                            ).withValues(alpha: 0.4),
+                            color: const Color(0xFFFF9800)
+                                .withValues(alpha: 0.4),
                           ),
                         ),
                         child: Row(
@@ -10176,9 +10177,8 @@ class _DesignConfirmSheetState extends State<_DesignConfirmSheet> {
                                               vertical: 2,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: const Color(
-                                                0xFFFF8F00,
-                                              ).withValues(alpha: 0.12),
+                                              color: const Color(0xFFFF8F00)
+                                                  .withValues(alpha: 0.12),
                                               borderRadius:
                                                   BorderRadius.circular(6),
                                             ),
@@ -10680,9 +10680,8 @@ class _DesignRevisionSheetState extends State<_DesignRevisionSheet>
       if (match.isNotEmpty) {
         _newColorName = match['name'] as String;
         _newColorValue = Color(match['hex'] as int);
-        _colorLightness = HSLColor.fromColor(
-          _newColorValue!,
-        ).lightness.clamp(0.05, 0.95);
+        _colorLightness = HSLColor.fromColor(_newColorValue!).lightness
+            .clamp(0.05, 0.95);
       } else {
         // ③ 그래도 없으면 그냥 currentColor 이름 그대로 유지
         _newColorName = _currentColor;
@@ -10844,8 +10843,7 @@ class _DesignRevisionSheetState extends State<_DesignRevisionSheet>
       try {
         await EmailService.sendAdminAlert(
           subject: '[NEXTR] 디자인 수정 요청 - 주문 ${widget.order.id}',
-          body:
-              '주문번호: \${widget.order.id}\n고객: \${widget.order.userName}\n남은횟수: \${widget.order.remainingDesignRevisions - 1}회\n응답기한: \${deadline.year}.\${deadline.month}.\${deadline.day}\n\n변경 요청:\n\${changeSummary.toString()}',
+          body: '주문번호: \${widget.order.id}\n고객: \${widget.order.userName}\n남은횟수: \${widget.order.remainingDesignRevisions - 1}회\n응답기한: \${deadline.year}.\${deadline.month}.\${deadline.day}\n\n변경 요청:\n\${changeSummary.toString()}',
         );
       } catch (_) {}
 
@@ -11290,9 +11288,9 @@ class _DesignRevisionSheetState extends State<_DesignRevisionSheet>
                                             _newColorName = name;
                                             _newColorValue = cVal;
                                             _colorLightness =
-                                                HSLColor.fromColor(
-                                                  cVal,
-                                                ).lightness.clamp(0.05, 0.95);
+                                                HSLColor.fromColor(cVal)
+                                                    .lightness
+                                                    .clamp(0.05, 0.95);
                                           }),
                                           child: AnimatedContainer(
                                             duration: const Duration(
@@ -11422,9 +11420,9 @@ class _DesignRevisionSheetState extends State<_DesignRevisionSheet>
                                             _newColorName = '확장 ($hexStr)';
                                             _newColorValue = color;
                                             _colorLightness =
-                                                HSLColor.fromColor(
-                                                  color,
-                                                ).lightness.clamp(0.05, 0.95);
+                                                HSLColor.fromColor(color)
+                                                    .lightness
+                                                    .clamp(0.05, 0.95);
                                           }),
                                           child: AnimatedContainer(
                                             duration: const Duration(

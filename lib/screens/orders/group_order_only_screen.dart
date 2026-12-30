@@ -1,11 +1,15 @@
 import '../../utils/theme.dart';
+
 // group_order_only_screen.dart
 // 단체주문 전용 상품 목록 — 카테고리 탭 + 그리드 뷰
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../widgets/net_image.dart';
+
 import 'package:provider/provider.dart';
+
 import '../../providers/providers.dart';
 import '../../services/product_service.dart';
 import '../../services/group_order_policy_service.dart';

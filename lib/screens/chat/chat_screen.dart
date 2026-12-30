@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../utils/theme.dart';
 import '../../utils/constants.dart';
 import '../../utils/app_localizations.dart';
@@ -481,9 +482,8 @@ class _ChatScreenState extends State<ChatScreen> {
         : opened
         ? '카카오채널을 열었습니다.'
         : '카카오채널을 열지 못했습니다. 아래 버튼을 눌러 다시 시도해 주세요.';
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   // Firestore 채팅방 초기화 및 실시간 메시지 수신
@@ -713,9 +713,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
   void _showLoginRequiredMessage() {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(_loc.loginRequired)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(_loc.loginRequired)));
   }
 
   /// FAQ 질문을 한국어로 변환 (관리자용)

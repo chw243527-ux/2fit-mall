@@ -2,9 +2,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'dart:io';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../../models/models.dart';
 import '../../services/order_excel_service.dart';
 import '../../utils/web_utils.dart'
@@ -312,14 +314,12 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
     try {
       await GroupOrderPolicyService.savePolicy(result);
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('단체주문 정책을 저장했습니다.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('단체주문 정책을 저장했습니다.')));
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('정책 저장 실패: $error')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('정책 저장 실패: $error')));
     }
   }
 
@@ -592,9 +592,8 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('상태 변경에 실패했습니다: $error')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('상태 변경에 실패했습니다: $error')));
     }
   }
 

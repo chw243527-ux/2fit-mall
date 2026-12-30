@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../utils/app_localizations.dart';
 import '../screens/chat/chat_screen.dart';
 

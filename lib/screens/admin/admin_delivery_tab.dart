@@ -4,9 +4,12 @@ import '../../utils/theme.dart';
 // 기능: 배송 현황 요약 / 배송중 주문 목록 / 운송장 일괄 입력 / 배송 상태 변경 / 배송 추적 링크
 
 import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
+
 import '../../utils/app_localizations.dart';
+
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
@@ -862,21 +865,20 @@ class _DeliveryCard extends StatelessWidget {
                                         Clipboard.setData(
                                           ClipboardData(text: order.id),
                                         );
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              context.loc.t(
-                                                '주문번호 복사됨',
-                                                '주문번호 복사됨',
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  context.loc.t(
+                                                    '주문번호 복사됨',
+                                                    '주문번호 복사됨',
+                                                  ),
+                                                ),
+                                                duration: const Duration(
+                                                  seconds: 1,
+                                                ),
                                               ),
-                                            ),
-                                            duration: const Duration(
-                                              seconds: 1,
-                                            ),
-                                          ),
-                                        );
+                                            );
                                       },
                                       child: Text(
                                         order.id,

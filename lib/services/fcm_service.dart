@@ -1,10 +1,12 @@
 // ignore_for_file: curly_braces_in_flow_control_structures
 // fcm_service.dart - Firebase Cloud Messaging + 웹 브라우저 알림
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../models/models.dart';
 import 'notification_web_stub.dart'
     if (dart.library.html) 'notification_web_impl.dart'
@@ -55,8 +57,7 @@ class FcmService {
           if (kIsWeb) {
             // 웹: VAPID 키 없으면 토큰 없이 진행
             _currentToken = await messaging.getToken(
-              vapidKey:
-                  'BNR5gKg1dAUGcgrbSw8MMf0ekkB9zK2mWLM5EqTINWn7CQTpqsQewNo3KtuYJyTZ3OHs05nGBtCydQKCqpSIx-U',
+              vapidKey: 'BNR5gKg1dAUGcgrbSw8MMf0ekkB9zK2mWLM5EqTINWn7CQTpqsQewNo3KtuYJyTZ3OHs05nGBtCydQKCqpSIx-U',
             );
           } else {
             _currentToken = await messaging.getToken();

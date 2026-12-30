@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../utils/app_localizations.dart';
+
 import 'package:provider/provider.dart';
+
 import '../providers/providers.dart';
 import '../screens/products/category_detail_screen.dart';
 import '../screens/chat/chat_screen.dart';
@@ -168,9 +171,8 @@ class _AppDrawerState extends State<AppDrawer> {
         'Google Play에서 설치한 Android 앱에서만 업데이트할 수 있습니다.',
       ManualUpdateResult.failed => '업데이트 확인에 실패했습니다. Play Store에서 직접 확인해 주세요.',
     };
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override

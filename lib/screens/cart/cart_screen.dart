@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../widgets/net_image.dart';
+
 import 'package:provider/provider.dart';
+
 import '../../utils/theme.dart';
 import '../../providers/providers.dart';
 import '../../utils/app_localizations.dart';
@@ -1455,9 +1458,8 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
       Navigator.pop(context);
       if (secureOrder.bankTransfer) {
         widget.cart.clearCart();
-        Navigator.of(
-          context,
-        ).pushNamedAndRemoveUntil('/mypage', (route) => false);
+        Navigator.of(context)
+            .pushNamedAndRemoveUntil('/mypage', (route) => false);
         return;
       }
       Navigator.pushNamed(

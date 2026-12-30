@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+
 import '../services/auth_service.dart';
 import '../models/models.dart';
 import '../utils/app_localizations.dart';
@@ -508,8 +510,7 @@ class UserProvider extends ChangeNotifier {
       if (kIsWeb) {
         token = await messaging
             .getToken(
-              vapidKey:
-                  'BNR5gKg1dAUGcgrbSw8MMf0ekkB9zK2mWLM5EqTINWn7CQTpqsQewNo3KtuYJyTZ3OHs05nGBtCydQKCqpSIx-U',
+              vapidKey: 'BNR5gKg1dAUGcgrbSw8MMf0ekkB9zK2mWLM5EqTINWn7CQTpqsQewNo3KtuYJyTZ3OHs05nGBtCydQKCqpSIx-U',
             )
             .catchError((_) => null);
       } else {
@@ -990,24 +991,15 @@ class NoticeThemeHelper {
 
   // ── B) 테마별 일러스트 이미지 URL (무료 오픈소스 SVG — unDraw / OpenMoji) ──
   static const Map<String, String> themeImageUrl = {
-    'holiday':
-        'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/1f4c5.svg',
-    'event':
-        'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/1f389.svg',
-    'delivery':
-        'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/1f69a.svg',
-    'warning':
-        'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/26a0.svg',
-    'update':
-        'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/2705.svg',
-    'promo':
-        'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/1f6d2.svg',
-    'newitem':
-        'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/1f195.svg',
-    'weather':
-        'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/26c5.svg',
-    'review':
-        'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/2b50.svg',
+    'holiday': 'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/1f4c5.svg',
+    'event': 'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/1f389.svg',
+    'delivery': 'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/1f69a.svg',
+    'warning': 'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/26a0.svg',
+    'update': 'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/2705.svg',
+    'promo': 'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/1f6d2.svg',
+    'newitem': 'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/1f195.svg',
+    'weather': 'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/26c5.svg',
+    'review': 'https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/2b50.svg',
     'general': '', // 일반공지는 이미지 없음
   };
 
@@ -1814,9 +1806,8 @@ class ProductProvider extends ChangeNotifier {
           ? await ProductService.getAllProducts().timeout(
               const Duration(seconds: 12),
             )
-          : await ProductService.getProductsByCategory(
-              category,
-            ).timeout(const Duration(seconds: 12));
+          : await ProductService.getProductsByCategory(category)
+                .timeout(const Duration(seconds: 12));
       _products = prods;
       ProductService.updateCache(prods);
       _isLoading = false;

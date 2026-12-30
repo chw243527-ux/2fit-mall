@@ -125,8 +125,7 @@ class BannerService {
           ctaEn: 'VIEW NEW ARRIVALS',
           imageUrl:
               'https://www.genspark.ai/api/files/s/0A333RJO?cache_control=3600',
-          videoUrl:
-              'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
           accentColor: 0xFFE53935,
           btnAction: 0,
         ),
@@ -220,8 +219,7 @@ class BannerService {
         ctaKo: '싱글렛 제품 보기',
         ctaEn: 'VIEW SINGLET COLLECTION',
         imageUrl: 'assets/images/banners/2fit_singlet_current_style_pc.png',
-        mobileImageUrl:
-            'assets/images/banners/2fit_singlet_current_style_mobile_actual.png',
+        mobileImageUrl: 'assets/images/banners/2fit_singlet_current_style_mobile_actual.png',
         accentColor: 0xFF111827,
         btnAction: 5,
       ),
