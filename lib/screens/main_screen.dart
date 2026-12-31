@@ -1941,19 +1941,14 @@ class _OnlineOpenPopup extends StatelessWidget {
     final width = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final popupWidth = isPc ? 480.0 : width;
-    // 모바일에서는 첫 화면 메인 배너가 계속 보이도록 팝업 높이를 제한합니다.
-    // 하단 시트 기준 약 34%만 사용하고, 내부 포스터는 상단부터 표시합니다.
-    final mobilePopupHeight = screenHeight * 0.34;
     final imageHeight = isPc
         ? popupWidth * 1435 / 1080
-        : (mobilePopupHeight - 24 - 56 - MediaQuery.of(context).padding.bottom)
-              .clamp(120.0, mobilePopupHeight);
+        : popupWidth * 1435 / 1080;
 
     return Container(
       width: popupWidth,
       constraints: BoxConstraints(
-        maxHeight: isPc ? screenHeight * 0.92 : mobilePopupHeight,
-        minHeight: isPc ? 0 : mobilePopupHeight,
+        maxHeight: screenHeight * 0.90,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -1963,9 +1958,12 @@ class _OnlineOpenPopup extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+      child: Scrollbar(
+        thumbVisibility: isPc,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
           if (!isPc)
             Padding(
               padding: const EdgeInsets.only(top: 10, bottom: 10),
@@ -1978,14 +1976,12 @@ class _OnlineOpenPopup extends StatelessWidget {
                 ),
               ),
             ),
-          Flexible(
-            child: Image.asset(
-              'assets/images/nextr_online_open_2027_01_01.png',
-              width: popupWidth,
-              height: imageHeight,
-              fit: isPc ? BoxFit.contain : BoxFit.cover,
-              alignment: Alignment.topCenter,
-            ),
+          Image.asset(
+            'assets/images/nextr_online_open_2027_01_01.png',
+            width: popupWidth,
+            height: imageHeight,
+            fit: BoxFit.contain,
+            alignment: Alignment.topCenter,
           ),
           Container(
             color: Colors.white,
@@ -2030,7 +2026,9 @@ class _OnlineOpenPopup extends StatelessWidget {
             ),
           ),
           if (!isPc) SizedBox(height: MediaQuery.of(context).padding.bottom),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -2132,15 +2130,19 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
 
     return Container(
       width: sheetW,
+      constraints: BoxConstraints(maxHeight: sh * 0.90),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: borderRadius,
       ),
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+        child: Scrollbar(
+          thumbVisibility: widget.isPc,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
             // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
             // ① 이미지 / 그라디언트 배너
             // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -2327,13 +2329,12 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
                       ],
                     ),
                   ),
-                  // iOS 홈 인디케이터 여백 (모바일만)
-                  if (!widget.isPc)
-                    SizedBox(height: MediaQuery.of(context).padding.bottom),
-                ],
-              ),
+              // iOS 홈 인디케이터 여백 (모바일만)
+              if (!widget.isPc)
+                SizedBox(height: MediaQuery.of(context).padding.bottom),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
