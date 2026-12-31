@@ -77,33 +77,39 @@ class AppTheme {
 
     return TextTheme(
       // 대형 제목 (헤로 배너, 섹션 제목)
-      displayLarge: _ts(32 * s, FontWeight.w600, -0.6),
-      displayMedium: _ts(28 * s, FontWeight.w600, -0.5),
-      displaySmall: _ts(24 * s, FontWeight.w600, -0.4),
+      displayLarge: _ts(32 * s, FontWeight.w700, -0.6, 1.15),
+      displayMedium: _ts(28 * s, FontWeight.w700, -0.5, 1.15),
+      displaySmall: _ts(24 * s, FontWeight.w700, -0.4, 1.2),
       // 화면 제목
-      headlineLarge: _ts(22 * s, FontWeight.w600, -0.3),
-      headlineMedium: _ts(20 * s, FontWeight.w600, -0.2),
-      headlineSmall: _ts(18 * s, FontWeight.w600, -0.2),
+      headlineLarge: _ts(22 * s, FontWeight.w700, -0.3, 1.25),
+      headlineMedium: _ts(20 * s, FontWeight.w700, -0.2, 1.25),
+      headlineSmall: _ts(18 * s, FontWeight.w700, -0.2, 1.3),
       // AppBar / 카드 제목
-      titleLarge: _ts(17 * s, FontWeight.w600, -0.2),
-      titleMedium: _ts(15 * s, FontWeight.w600, -0.1),
-      titleSmall: _ts(13 * s, FontWeight.w600, -0.1),
+      titleLarge: _ts(17 * s, FontWeight.w600, -0.2, 1.3),
+      titleMedium: _ts(15 * s, FontWeight.w600, -0.1, 1.35),
+      titleSmall: _ts(13 * s, FontWeight.w600, -0.1, 1.4),
       // 본문
-      bodyLarge: _ts(15 * s, FontWeight.w600, 0.0),
-      bodyMedium: _ts(14 * s, FontWeight.w600, 0.0),
-      bodySmall: _ts(12 * s, FontWeight.w600, 0.0),
+      bodyLarge: _ts(15 * s, FontWeight.w500, 0.0, 1.6),
+      bodyMedium: _ts(14 * s, FontWeight.w500, 0.0, 1.55),
+      bodySmall: _ts(12 * s, FontWeight.w500, 0.0, 1.5),
       // 라벨 (버튼, 탭, 뱃지)
-      labelLarge: _ts(14 * s, FontWeight.w600, -0.1),
-      labelMedium: _ts(12 * s, FontWeight.w600, -0.1),
-      labelSmall: _ts(10 * s, FontWeight.w600, 0.0),
+      labelLarge: _ts(14 * s, FontWeight.w700, -0.1, 1.25),
+      labelMedium: _ts(12 * s, FontWeight.w600, -0.1, 1.3),
+      labelSmall: _ts(10 * s, FontWeight.w600, 0.0, 1.25),
     );
   }
 
-  static TextStyle _ts(double size, FontWeight weight, double ls) => TextStyle(
+  static TextStyle _ts(
+    double size,
+    FontWeight weight,
+    double ls,
+    double height,
+  ) => TextStyle(
     fontFamily: fontFamily,
     fontSize: size,
     fontWeight: weight,
     letterSpacing: ls,
+    height: height,
     color: AppColors.textPrimary,
   );
 
