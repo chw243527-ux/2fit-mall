@@ -2244,7 +2244,7 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
                     title,
                     style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: r.sp(17),
+                      fontSize: r.sp(21),
                       fontWeight: FontWeight.w800,
                       height: 1.4,
                       letterSpacing: -0.3,
@@ -2255,7 +2255,7 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
                     Text(
                       content,
                       style: TextStyle(
-                        fontSize: r.sp(13),
+                        fontSize: r.sp(16),
                         color: AppColors.textSecondary,
                         height: 1.7,
                       ),
@@ -2293,7 +2293,7 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
                             child: Text(
                               widget.loc.noticeDontShowToday,
                               style: TextStyle(
-                                fontSize: r.sp(13),
+                                fontSize: r.sp(15),
                                 fontWeight: FontWeight.w400,
                               ),
                             ),
@@ -2318,7 +2318,7 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
                                   ? widget.loc.noticeNext
                                   : widget.loc.noticeConfirm,
                               style: TextStyle(
-                                fontSize: r.sp(13),
+                                fontSize: r.sp(15),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
