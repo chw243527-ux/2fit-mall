@@ -250,6 +250,29 @@ class AppTheme {
         space: 0,
       ),
 
+      // ── Scrollbar: 공통 팝업/스크롤 영역 스타일 ──
+      // 데스크탑에서는 위치를 항상 인지할 수 있도록 트랙과 thumb을 표시하고,
+      // 모바일에서는 터치 스크롤을 방해하지 않도록 필요할 때만 표시합니다.
+      scrollbarTheme: ScrollbarThemeData(
+        thumbVisibility: WidgetStatePropertyAll(isDesktop),
+        trackVisibility: WidgetStatePropertyAll(isDesktop),
+        thickness: WidgetStatePropertyAll(isDesktop ? 8.0 : 5.0),
+        radius: const Radius.circular(99),
+        mainAxisMargin: isDesktop ? 10.0 : 4.0,
+        crossAxisMargin: isDesktop ? 4.0 : 2.0,
+        minThumbLength: isDesktop ? 48.0 : 36.0,
+        interactive: true,
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.dragged)
+              ? AppColors.accent
+              : AppColors.accent.withAlpha(190),
+        ),
+        trackColor: WidgetStatePropertyAll(
+          AppColors.accentLight.withAlpha(isDesktop ? 80 : 45),
+        ),
+        trackBorderColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+
       // ── BottomNavigationBar: white + subtle top border ──
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.surface,
