@@ -2335,7 +2335,10 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
               ],
             ),
           ),
+          ],
         ),
+        ),
+      ),
       ),
     );
   }
