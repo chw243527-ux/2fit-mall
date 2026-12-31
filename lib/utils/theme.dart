@@ -109,6 +109,7 @@ class AppTheme {
 
   static ThemeData lightTheme({double screenWidth = 390}) {
     final textTheme = responsiveTextTheme(screenWidth);
+    final isDesktop = screenWidth >= 900;
     return ThemeData(
       useMaterial3: true,
       fontFamily: fontFamily,
@@ -276,22 +277,26 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 10,
         shadowColor: const Color(0x22000000),
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        insetPadding: EdgeInsets.symmetric(
+          horizontal: isDesktop ? 64 : 20,
+          vertical: isDesktop ? 40 : 24,
+        ),
+        constraints: BoxConstraints(maxWidth: isDesktop ? 760 : 560),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: const BorderSide(color: AppColors.border, width: 0.7),
         ),
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textPrimary,
-          fontSize: 18,
+          fontSize: isDesktop ? 21 : 18,
           fontWeight: FontWeight.w600,
           letterSpacing: -0.2,
         ),
-        contentTextStyle: const TextStyle(
+        contentTextStyle: TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textSecondary,
-          fontSize: 14,
+          fontSize: isDesktop ? 16 : 14,
           height: 1.45,
           fontWeight: FontWeight.w600,
         ),

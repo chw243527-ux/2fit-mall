@@ -126,11 +126,13 @@ extension ResponsiveContext on BuildContext {
 }
 
 // ── 전역 textScaler 계산 ────────────────────────
-/// main.dart builder에서 사용: 시스템 폰트 크기를 제한된 범위로 클램프
+/// main.dart builder에서 사용: 시스템 폰트 크기를 제한된 범위로 클램프하고
+/// 데스크탑(900px 이상)에서만 가독성을 위해 1.10배 확대합니다.
 TextScaler clampedTextScaler(BuildContext context) {
   final mq = MediaQuery.of(context);
   final sysFactor = mq.textScaler.scale(1.0);
   // 시스템 접근성 설정 최대 1.2배까지만 반영
   final clamped = sysFactor.clamp(0.9, 1.2);
-  return TextScaler.linear(clamped);
+  final desktopBoost = mq.size.width >= kTabletBreakpoint ? 1.10 : 1.0;
+  return TextScaler.linear((clamped * desktopBoost).clamp(0.9, 1.32));
 }
