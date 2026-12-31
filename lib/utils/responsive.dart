@@ -82,10 +82,10 @@ class Responsive {
   double get scaleW => screenWidth / _baseWidth;
   double get scaleH => screenHeight / _baseHeight;
 
-  /// 폰트 스케일: 너비+높이 평균으로 산출, 상하한 클램프 후
-  /// 쇼핑몰 전체의 촘촘한 텍스트 밀도를 위해 5% 축소합니다.
+  /// 폰트 스케일: 너비+높이 평균으로 산출하고 상하한을 적용합니다.
+  /// 주요 화면의 본문과 버튼이 작게 보이지 않도록 축소 보정은 적용하지 않습니다.
   double get fontScale =>
-      ((scaleW + scaleH) / 2).clamp(kMinFontScale, kMaxFontScale) * 0.95;
+      ((scaleW + scaleH) / 2).clamp(kMinFontScale, kMaxFontScale);
 
   // ── 변환 메서드 ──────────────────────────────
   /// 너비 비례 픽셀 (디자인 기준 너비 → 실제 너비)
@@ -127,12 +127,17 @@ extension ResponsiveContext on BuildContext {
 
 // ── 전역 textScaler 계산 ────────────────────────
 /// main.dart builder에서 사용: 시스템 폰트 크기를 제한된 범위로 클램프하고
-/// 데스크탑(900px 이상)에서만 가독성을 위해 1.10배 확대합니다.
+/// 화면 크기별 가독성 보정을 적용합니다.
 TextScaler clampedTextScaler(BuildContext context) {
   final mq = MediaQuery.of(context);
   final sysFactor = mq.textScaler.scale(1.0);
   // 시스템 접근성 설정 최대 1.2배까지만 반영
   final clamped = sysFactor.clamp(0.9, 1.2);
-  final desktopBoost = mq.size.width >= kTabletBreakpoint ? 1.10 : 1.0;
-  return TextScaler.linear((clamped * desktopBoost).clamp(0.9, 1.32));
+  final width = mq.size.width;
+  final readabilityBoost = width >= kTabletBreakpoint
+      ? 1.12
+      : width >= kMobileBreakpoint
+      ? 1.08
+      : 1.05;
+  return TextScaler.linear((clamped * readabilityBoost).clamp(0.95, 1.38));
 }

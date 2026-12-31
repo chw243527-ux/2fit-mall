@@ -380,8 +380,8 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
         // 웹에서 마우스/터치 드래그 스크롤 모두 활성화
         scrollBehavior: const _AppScrollBehavior(),
         // ── 전역 반응형 처리 ──────────────────────────────────
-        // 1) 시스템 textScaler를 0.9~1.2 범위로 클램프
-        //    → 접근성 설정에 의해 레이아웃 깨지는 현상 방지
+        // 1) 시스템 textScaler에 화면 크기별 가독성 보정을 적용
+        //    → 접근성 설정과 주요 UI 글씨 크기를 함께 안정적으로 반영
         // 2) 화면 너비 기반 AppTheme(반응형 TextTheme) 적용
         builder: (context, child) {
           final sw = MediaQuery.of(context).size.width;
