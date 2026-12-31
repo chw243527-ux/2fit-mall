@@ -155,6 +155,7 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: const Text('성과 배분 조건 설정'),
         content: SingleChildScrollView(
           child: Column(
@@ -432,6 +433,7 @@ class _AdminSettlementTabState extends State<AdminSettlementTab> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
+      scrollable: true,
           title: const Text('매입 내역 추가'),
           content: SingleChildScrollView(
             child: Column(

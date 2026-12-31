@@ -315,6 +315,7 @@ class _ProfileCard extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: Text(
           context.loc.t('프로필_삭제', '프로필 삭제'),
           style: const TextStyle(fontWeight: FontWeight.w800),

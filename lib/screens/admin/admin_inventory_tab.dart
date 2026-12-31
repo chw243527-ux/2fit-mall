@@ -992,6 +992,7 @@ class _InventoryDashboardState extends State<_InventoryDashboard> {
     final quantity = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: Text('${inv.productName} 전체 수량 일괄 적용'),
         content: TextField(
           controller: ctrl,
@@ -2785,6 +2786,7 @@ Future<void> _showBarcodeNotFoundDialog(BuildContext context, String barcode) {
   return showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
+      scrollable: true,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),

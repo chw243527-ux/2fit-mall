@@ -56,6 +56,7 @@ class _TeamGalleryAdminState extends State<TeamGalleryAdmin> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+      scrollable: true,
         title: const Text('팀 사진 삭제'),
         content: const Text('이 구매 팀 사진을 갤러리에서 삭제할까요?'),
         actions: [

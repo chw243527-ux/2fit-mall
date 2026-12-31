@@ -235,6 +235,7 @@ class _AdminCouponTabBodyState extends State<_AdminCouponTabBody> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
+      scrollable: true,
         title: const Text('쿠폰 삭제'),
         content: Text(
           '「${c.name}」(${c.code}) 쿠폰을 삭제하시겠습니까?\n이미 적용한 사용자의 쿠폰은 영향을 받지 않습니다.',

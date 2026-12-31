@@ -241,6 +241,7 @@ class _AdminNextrPaymentLinkTabState extends State<AdminNextrPaymentLinkTab> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
+      scrollable: true,
           title: const Text('주문 회원 연결'),
           content: SizedBox(
             width: 480,

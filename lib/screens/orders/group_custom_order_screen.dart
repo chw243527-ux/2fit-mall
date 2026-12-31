@@ -399,6 +399,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
     final leave = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+      scrollable: true,
         title: Text(loc.t('주문서_작성중', '주문서 작성 중')),
         content: Text(loc.t('주문서_임시저장_안내', '작성 중인 내용이 임시 저장되었습니다. 나가시겠습니까?')),
         actions: [
@@ -601,6 +602,7 @@ class _GroupCustomOrderScreenState extends State<GroupCustomOrderScreen> {
         context: context,
         barrierDismissible: false,
         builder: (_) => AlertDialog(
+      scrollable: true,
           title: const Text('주문서 다운로드 준비 완료'),
           content: SelectableText(
             '주문번호: $orderNumber\n\n'

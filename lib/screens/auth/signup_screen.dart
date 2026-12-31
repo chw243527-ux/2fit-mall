@@ -420,6 +420,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
+      scrollable: true,
         title: const Text('인증번호 입력'),
         content: TextField(
           controller: _otpCtrl,

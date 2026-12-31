@@ -114,6 +114,7 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+      scrollable: true,
         title: Text(review.adminReply.isEmpty ? '리뷰 답변 작성' : '리뷰 답변 수정'),
         content: SizedBox(
           width: 420,
@@ -167,6 +168,7 @@ class _AdminReviewTabState extends State<AdminReviewTab> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [

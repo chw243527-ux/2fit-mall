@@ -566,6 +566,7 @@ class _MyPageScreenState extends State<MyPageScreen>
     showDialog(
       context: ctx,
       builder: (_) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -641,6 +642,7 @@ class _MyPageScreenState extends State<MyPageScreen>
       context: ctx,
       builder: (dialogCtx) => StatefulBuilder(
         builder: (dialogCtx, setD) => AlertDialog(
+      scrollable: true,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -807,6 +809,7 @@ class _MyPageScreenState extends State<MyPageScreen>
       context: ctx,
       builder: (dialogCtx) => StatefulBuilder(
         builder: (dialogCtx, setD) => AlertDialog(
+      scrollable: true,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -2076,6 +2079,7 @@ Future<int?> _showConsultationQuantityDialog(
     context: context,
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
+      scrollable: true,
         title: Text('$productLabel 상담 수량 선택'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -2663,6 +2667,7 @@ class _PcOrderCard extends StatelessWidget {
                   final confirm = await showDialog<bool>(
                     context: btnCtx,
                     builder: (_) => AlertDialog(
+      scrollable: true,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -5516,6 +5521,7 @@ class _MobileOrderCard extends StatelessWidget {
                   final confirm = await showDialog<bool>(
                     context: btnCtx,
                     builder: (_) => AlertDialog(
+      scrollable: true,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -9717,6 +9723,7 @@ class _DesignConfirmSheetState extends State<_DesignConfirmSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -12426,6 +12433,7 @@ void _showWriteReviewFromOrder(BuildContext context, OrderModel order) async {
     final pickedItem = await showDialog<OrderItem>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           context.loc.t('리뷰_작성할_상품_선택', '리뷰 작성할 상품 선택'),
@@ -12545,6 +12553,7 @@ void _showConfirmPurchaseDialog(BuildContext context, OrderModel order) {
   showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
+      scrollable: true,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [

@@ -192,6 +192,7 @@ class _ChatScreenState extends State<ChatScreen> {
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
+      scrollable: true,
             title: const Text('문의자 정보 입력'),
             content: Form(
               key: formKey,
@@ -341,6 +342,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         final confirmed = await showDialog<bool>(
                           context: dialogContext,
                           builder: (confirmContext) => AlertDialog(
+      scrollable: true,
                             title: const Text('자동완성 정보 초기화'),
                             content: const Text(
                               '저장된 이름·연락처·이메일과 현재 입력값을 모두 삭제할까요?',
@@ -745,6 +747,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -803,6 +806,7 @@ class _ChatScreenState extends State<ChatScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -891,6 +895,7 @@ class _ChatScreenState extends State<ChatScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(loc.chatPhoneInquiry),
         content: Column(

@@ -301,6 +301,7 @@ class _AdminGroupOrderInquiryTabState extends State<AdminGroupOrderInquiryTab> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
+      scrollable: true,
           title: Text('${d['orderNumber'] ?? '단체주문 상담서'}'),
           content: SizedBox(
             width: 680,

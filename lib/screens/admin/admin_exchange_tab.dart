@@ -640,6 +640,7 @@ class _CompleteDialogState extends State<_CompleteDialog> {
         ? context.loc.t('교환', '교환')
         : context.loc.t('반품', '반품');
     return AlertDialog(
+      scrollable: true,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [

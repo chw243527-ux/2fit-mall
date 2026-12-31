@@ -984,6 +984,7 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
+      scrollable: true,
           title: const Text('직원 계정에 관리자 권한 부여'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1089,6 +1090,7 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
+      scrollable: true,
           title: Text('${staff['name'] ?? '직원'} 직급 설정'),
           content: DropdownButtonFormField<String>(
             initialValue: _staffRoles.contains(staffRole)
@@ -1158,6 +1160,7 @@ class _AdminStaffTabState extends State<AdminStaffTab> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: Text('관리자 권한 해제: ${staff['name'] ?? ''}'),
         content: Text(
           '${staff['email']} 님의 관리자 권한과 관리자 화면 접근을 해제하시겠습니까?\n\n회원 계정과 주문 기록은 삭제되지 않으며 변경 내용은 감사 로그에 기록됩니다.',

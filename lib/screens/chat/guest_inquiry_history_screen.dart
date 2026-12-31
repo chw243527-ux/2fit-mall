@@ -27,6 +27,7 @@ class _GuestInquiryHistoryScreenState extends State<GuestInquiryHistoryScreen> {
     final reset = await showDialog<bool>(
       context: dialogContext,
       builder: (helpContext) => AlertDialog(
+      scrollable: true,
         title: const Text('비밀번호를 잊으셨나요?'),
         content: const Text(
           '비회원 문의 정보와 조회 비밀번호는 이 기기에만 안전하게 저장됩니다.\n\n'
@@ -61,6 +62,7 @@ class _GuestInquiryHistoryScreenState extends State<GuestInquiryHistoryScreen> {
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
           builder: (_, setDialogState) => AlertDialog(
+      scrollable: true,
             title: const Text('문의 내역 잠금 해제'),
             content: Form(
               key: formKey,
@@ -177,6 +179,7 @@ class _GuestInquiryHistoryScreenState extends State<GuestInquiryHistoryScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+      scrollable: true,
         title: const Text('문의 내역 삭제'),
         content: const Text('이 문의 내역을 삭제할까요? 삭제한 내역은 복구할 수 없습니다.'),
         actions: [
@@ -200,6 +203,7 @@ class _GuestInquiryHistoryScreenState extends State<GuestInquiryHistoryScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+      scrollable: true,
         title: const Text('문의 내역 전체 삭제'),
         content: const Text(
           '이 기기에 저장된 비회원 문의 내역을 모두 삭제할까요?\n삭제한 내역은 복구할 수 없습니다.',

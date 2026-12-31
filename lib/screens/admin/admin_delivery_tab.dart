@@ -336,6 +336,7 @@ class _AdminDeliveryTabState extends State<AdminDeliveryTab>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: Text('${newStatus.label} 일괄 변경'),
         content: Text(
           context.loc.t(
@@ -1354,6 +1355,7 @@ class _TrackingDialogState extends State<_TrackingDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
       contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
@@ -1746,6 +1748,7 @@ class _BulkTrackingDialogState extends State<_BulkTrackingDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [

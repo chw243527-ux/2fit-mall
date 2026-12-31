@@ -1426,6 +1426,7 @@ class _HomeScreenState extends State<HomeScreen>
                         final confirm = await showDialog<bool>(
                           context: context,
                           builder: (_) => AlertDialog(
+      scrollable: true,
                             title: Text(context.loc.t('로그아웃', '로그아웃')),
                             content: Text(
                               context.loc.t('로그아웃 하시겠습니까', '로그아웃 하시겠습니까?'),

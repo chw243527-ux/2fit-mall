@@ -113,6 +113,7 @@ class _SectionImageCropEditorState extends State<SectionImageCropEditor> {
     }
 
     return AlertDialog(
+      scrollable: true,
       title: Text(
         '${widget.title} 표시 영역',
         style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),

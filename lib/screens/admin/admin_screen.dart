@@ -611,6 +611,7 @@ class _AdminScreenState extends State<AdminScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: Row(children: [
           Icon(Icons.notifications_off, color: AppColors.error),
           SizedBox(width: 8),
@@ -1783,6 +1784,7 @@ class _AdminScreenState extends State<AdminScreen>
                                 final confirmed = await showDialog<bool>(
                                   context: context,
                                   builder: (_) => AlertDialog(
+      scrollable: true,
                                     title: const Text('로그아웃'),
                                     content: const Text('관리자 계정에서 로그아웃하시겠습니까?'),
                                     actions: [
@@ -2165,6 +2167,7 @@ class _AdminScreenState extends State<AdminScreen>
                 final confirmed = await showDialog<bool>(
                   context: context,
                   builder: (_) => AlertDialog(
+      scrollable: true,
                     title: const Text('로그아웃'),
                     content: const Text('관리자 계정에서 로그아웃하시겠습니까?'),
                     actions: [
@@ -3763,6 +3766,7 @@ class _AdminScreenState extends State<AdminScreen>
                         final ok = await showDialog<bool>(
                           context: context,
                           builder: (_) => AlertDialog(
+      scrollable: true,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
                             ),
@@ -4214,6 +4218,7 @@ class _AdminScreenState extends State<AdminScreen>
           }
 
           return AlertDialog(
+      scrollable: true,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
@@ -4956,6 +4961,7 @@ class _AdminScreenState extends State<AdminScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: const Row(
           children: [
             Icon(Icons.autorenew_rounded, color: AppColors.info),
@@ -5299,6 +5305,7 @@ class _AdminScreenState extends State<AdminScreen>
           }
 
           return AlertDialog(
+      scrollable: true,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
@@ -5961,6 +5968,7 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
+      scrollable: true,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -6973,6 +6981,7 @@ class _AdminScreenState extends State<AdminScreen>
                             final confirmed = await showDialog<bool>(
                               context: context,
                               builder: (c) => AlertDialog(
+      scrollable: true,
                                 title: const Text(
                                   '결제 확인',
                                   style: TextStyle(fontWeight: FontWeight.w800),
@@ -8320,6 +8329,7 @@ class _AdminScreenState extends State<AdminScreen>
                           final confirmed = await showDialog<bool>(
                             context: context,
                             builder: (c) => AlertDialog(
+      scrollable: true,
                               title: const Text(
                                 '결제 확인',
                                 style: TextStyle(fontWeight: FontWeight.w800),
@@ -8868,6 +8878,7 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
+      scrollable: true,
           title: const Text('카테고리 일괄 변경'),
           content: DropdownButtonFormField<String>(
             value: selectedCategory,
@@ -8932,6 +8943,7 @@ class _AdminScreenState extends State<AdminScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+      scrollable: true,
         title: Text('상품 $label 처리'),
         content: Text('선택한 ${ids.length}개 상품을 $label 처리하시겠습니까?'),
         actions: [
@@ -8971,6 +8983,7 @@ class _AdminScreenState extends State<AdminScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+      scrollable: true,
         title: const Text('숨김 상품 일괄 복원'),
         content: Text(
           '선택한 ${ids.length}개 상품의 상품 숨김 상태를 공개로 복원하시겠습니까?\n\n'
@@ -9410,6 +9423,7 @@ class _AdminScreenState extends State<AdminScreen>
                     final ok = await showDialog<bool>(
                       context: context,
                       builder: (_) => AlertDialog(
+      scrollable: true,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -10280,6 +10294,7 @@ class _AdminScreenState extends State<AdminScreen>
                                       showDialog(
                                         context: context,
                                         builder: (_) => AlertDialog(
+      scrollable: true,
                                           title: const Text('배너 삭제'),
                                           content: Text(
                                             '\'${b.title}\' 배너를 삭제하시겠습니까?',
@@ -10554,6 +10569,7 @@ class _AdminScreenState extends State<AdminScreen>
                         final ok = await showDialog<bool>(
                           context: context,
                           builder: (_) => AlertDialog(
+      scrollable: true,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
                             ),
@@ -10967,6 +10983,7 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
+      scrollable: true,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -11166,6 +11183,7 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
+      scrollable: true,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -11960,6 +11978,7 @@ class _AdminScreenState extends State<AdminScreen>
           }
 
           return AlertDialog(
+      scrollable: true,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
@@ -12541,6 +12560,7 @@ class _AdminScreenState extends State<AdminScreen>
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
+      scrollable: true,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -13376,6 +13396,7 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx2, dlgSetState) => AlertDialog(
+      scrollable: true,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -13597,6 +13618,7 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
+      scrollable: true,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -13747,6 +13769,7 @@ class _AdminScreenState extends State<AdminScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           '상품 삭제',
@@ -13794,6 +13817,7 @@ class _AdminScreenState extends State<AdminScreen>
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -13915,6 +13939,7 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx2, setS) => AlertDialog(
+      scrollable: true,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -13985,6 +14010,7 @@ class _AdminScreenState extends State<AdminScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -14054,6 +14080,7 @@ class _AdminScreenState extends State<AdminScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -14119,6 +14146,7 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
+      scrollable: true,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -14230,6 +14258,7 @@ class _AdminScreenState extends State<AdminScreen>
         builder: (ctx, setDlgState) {
           final notifications = AdminNotificationStore.all;
           return AlertDialog(
+      scrollable: true,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
@@ -15464,6 +15493,7 @@ class _AdminScreenState extends State<AdminScreen>
                   final confirm = await showDialog<bool>(
                     context: context,
                     builder: (_) => AlertDialog(
+      scrollable: true,
                       title: const Text('사용자 차단'),
                       content: Text(
                         '${room.userName}님을 차단하시겠습니까?\n차단 후에도 이전 대화 내용은 유지됩니다.',
@@ -15515,6 +15545,7 @@ class _AdminScreenState extends State<AdminScreen>
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (_) => AlertDialog(
+      scrollable: true,
                     title: const Text('채팅 삭제'),
                     content: Text(
                       '${room.userName}님과의 모든 채팅을 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.',
@@ -16796,6 +16827,7 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
+      scrollable: true,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -17252,6 +17284,7 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
+      scrollable: true,
           title: const Text(
             '섹션 수정',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
@@ -17336,6 +17369,7 @@ class _AdminScreenState extends State<AdminScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: const Text(
           '섹션 삭제',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
@@ -18002,6 +18036,7 @@ class _AdminScreenState extends State<AdminScreen>
                                                 showDialog(
                                                   context: context,
                                                   builder: (_) => AlertDialog(
+      scrollable: true,
                                                     title: const Text('색상 삭제'),
                                                     content: Text(
                                                       '"${c['name']}" 색상을 삭제하시겠습니까?',
@@ -18128,6 +18163,7 @@ class _AdminScreenState extends State<AdminScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: const Text(
           '선택 색상 삭제',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
@@ -18193,6 +18229,7 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
+      scrollable: true,
           title: const Text(
             '색상 추가',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
@@ -18421,6 +18458,7 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
+      scrollable: true,
           title: Row(
             children: [
               Container(
@@ -19629,6 +19667,7 @@ class _AdminScreenState extends State<AdminScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: const Text(
           '디자인 요청 보관',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
@@ -19696,6 +19735,7 @@ class _AdminScreenState extends State<AdminScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: const Text(
           '관리자 메모',
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
@@ -20054,6 +20094,7 @@ class _AdminSectionCardState extends State<_AdminSectionCard> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
+      scrollable: true,
         title: Text('${widget.sectionLabel} 이미지 전체 삭제'),
         content: const Text('이 섹션의 모든 이미지를 삭제하시겠습니까?'),
         actions: [
@@ -25037,6 +25078,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                     builder: (_) {
                       final ctrl = TextEditingController(text: '100');
                       return AlertDialog(
+      scrollable: true,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -25270,6 +25312,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Row(
           children: [
@@ -25360,6 +25403,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -25873,6 +25917,7 @@ class _NoticeManagementTabState extends State<_NoticeManagementTab> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
+      scrollable: true,
           backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -26515,6 +26560,7 @@ class _NoticeManagementTabState extends State<_NoticeManagementTab> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Row(
           children: [
@@ -27854,6 +27900,7 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Row(
           children: [
@@ -27953,6 +28000,7 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: Text(title),
         content: TextField(
           controller: ctrl,
@@ -28069,6 +28117,7 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         title: const Text('중분류 삭제'),
         content: Text('"$name"과 그 소분류를 삭제할까요?'),
         actions: [
@@ -28101,6 +28150,7 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -28223,6 +28273,7 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           '대분류 삭제',
@@ -28285,6 +28336,7 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           '소분류 수정',
@@ -28409,6 +28461,7 @@ class _CategoryManagementTabState extends State<_CategoryManagementTab> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+      scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           '소분류 삭제',

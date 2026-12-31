@@ -158,6 +158,7 @@ class InAppUpdateService {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+      scrollable: true,
         title: const Row(
           children: [
             Icon(Icons.new_releases_rounded),
@@ -202,6 +203,7 @@ class InAppUpdateService {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
+      scrollable: true,
         title: const Text('업데이트가 완료되었습니다'),
         content: const Text('새 버전을 적용하려면 앱을 다시 시작해야 합니다. 지금 앱을 다시 시작하시겠습니까?'),
         actions: [

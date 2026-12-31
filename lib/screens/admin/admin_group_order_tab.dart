@@ -249,6 +249,7 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
     final result = await showDialog<GroupOrderPolicy>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+      scrollable: true,
         title: const Text('단체주문 정책 설정'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -458,6 +459,7 @@ class _AdminGroupOrderTabState extends State<AdminGroupOrderTab> {
               .clamp(280.0, 560.0)
               .toDouble();
           return AlertDialog(
+      scrollable: true,
             title: Text(
               order.groupName ?? options['teamName']?.toString() ?? '단체주문 상세',
             ),

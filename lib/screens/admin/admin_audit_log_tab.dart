@@ -127,6 +127,7 @@ class _AdminAuditLogTabState extends State<AdminAuditLogTab> {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
+      scrollable: true,
         title: const Text('감사 로그 상세'),
         content: SizedBox(
           width: 560,

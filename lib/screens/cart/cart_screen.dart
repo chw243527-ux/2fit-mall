@@ -908,6 +908,7 @@ class CartScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+      scrollable: true,
         title: Text(loc.cartClearTitle),
         content: Text(loc.cartClearContent),
         actions: [

@@ -281,7 +281,10 @@ class AppTheme {
           horizontal: isDesktop ? 64 : 20,
           vertical: isDesktop ? 40 : 24,
         ),
-        constraints: BoxConstraints(maxWidth: isDesktop ? 760 : 560),
+        constraints: BoxConstraints(
+          maxWidth: isDesktop ? 760 : 560,
+          maxHeight: isDesktop ? 720 : 640,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: const BorderSide(color: AppColors.border, width: 0.7),

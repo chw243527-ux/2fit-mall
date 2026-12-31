@@ -87,6 +87,7 @@ class _AdminNotificationCenterState extends State<AdminNotificationCenter> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+      scrollable: true,
         title: const Text('알림 Replay 확인'),
         content: Text(
           '주문번호 $orderId의 만료 무통장입금 알림을 다시 발송합니다.\n\n'

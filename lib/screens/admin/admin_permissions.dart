@@ -182,6 +182,7 @@ class _AdminRolePermissionsDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       title: const Text('역할별 메뉴 접근 권한'),
       content: SizedBox(
         width: 560,
