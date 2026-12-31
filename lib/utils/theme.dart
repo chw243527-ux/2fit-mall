@@ -201,7 +201,7 @@ class AppTheme {
           foregroundColor: AppColors.primary,
           textStyle: const TextStyle(
             fontFamily: fontFamily,
-            fontSize: 12,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.1,
           ),
@@ -315,14 +315,14 @@ class AppTheme {
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textPrimary,
-          fontSize: isDesktop ? 21 : 18,
+          fontSize: isDesktop ? 23 : 20,
           fontWeight: FontWeight.w600,
           letterSpacing: -0.2,
         ),
         contentTextStyle: TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textSecondary,
-          fontSize: isDesktop ? 16 : 14,
+          fontSize: isDesktop ? 18 : 16,
           height: 1.45,
           fontWeight: FontWeight.w600,
         ),

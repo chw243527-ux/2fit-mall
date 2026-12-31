@@ -2005,7 +2005,7 @@ class _OnlineOpenPopup extends StatelessWidget {
                     ),
                     child: const Text(
                       '오늘 하루 보지 않기',
-                      style: TextStyle(fontSize: 13),
+                      style: TextStyle(fontSize: 15),
                     ),
                   ),
                 ),
@@ -2020,7 +2020,7 @@ class _OnlineOpenPopup extends StatelessWidget {
                     child: const Text(
                       '닫기',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
