@@ -385,11 +385,16 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
         // 2) 화면 너비 기반 AppTheme(반응형 TextTheme) 적용
         builder: (context, child) {
           final sw = MediaQuery.of(context).size.width;
+          final isDark =
+              MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+          final responsiveTheme = isDark
+              ? AppTheme.darkTheme(screenWidth: sw)
+              : AppTheme.lightTheme(screenWidth: sw);
           return MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: clampedTextScaler(context)),
             child: Theme(
-              data: AppTheme.lightTheme(screenWidth: sw),
+              data: responsiveTheme,
               child: child!,
             ),
           );
@@ -407,6 +412,8 @@ class _TwoFitMallAppState extends State<TwoFitMallApp> {
             },
           ),
         ),
+        darkTheme: AppTheme.darkTheme(),
+        themeMode: ThemeMode.system,
         onGenerateRoute: (settings) {
           final routeName = settings.name ?? '';
           // NEXTR 공개 결제 링크: 로그인 없이 서버에서 링크 상태와 금액을 조회합니다.

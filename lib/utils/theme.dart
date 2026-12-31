@@ -20,6 +20,17 @@ class AppColors {
   static const Color cardBg = Color(0xFFFFFFFF);
   static const Color surfaceGray = Color(0xFFF0F8FB); // utility surface
 
+  // ── Dark mode ──
+  static const Color darkBackground = Color(0xFF101417);
+  static const Color darkSurface = Color(0xFF181E22);
+  static const Color darkCardBg = Color(0xFF20282D);
+  static const Color darkSurfaceGray = Color(0xFF29343A);
+  static const Color darkTextPrimary = Color(0xFFF4F7F8);
+  static const Color darkTextSecondary = Color(0xFFD2DDE1);
+  static const Color darkTextHint = Color(0xFFB7C7CD);
+  static const Color darkBorder = Color(0xFF46565E);
+  static const Color darkDivider = Color(0xFF35434A);
+
   // ── Text ──
   static const Color textPrimary = Color(0xFF17242B);
   static const Color textSecondary = Color(0xFF4D626B);
@@ -413,6 +424,80 @@ class AppTheme {
           side: const BorderSide(color: AppColors.border, width: 0.8),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      ),
+    );
+  }
+
+  /// 기기 시스템 설정이 다크모드일 때 사용하는 고대비 테마입니다.
+  /// 상세페이지의 콘텐츠 색상은 건드리지 않고 공통 Material 표면과
+  /// 텍스트 역할만 어두운 배경에 맞춰 조정합니다.
+  static ThemeData darkTheme({double screenWidth = 390}) {
+    final light = lightTheme(screenWidth: screenWidth);
+    final textTheme = responsiveTextTheme(screenWidth).apply(
+      bodyColor: AppColors.darkTextPrimary,
+      displayColor: AppColors.darkTextPrimary,
+    );
+
+    return light.copyWith(
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: AppColors.darkBackground,
+      canvasColor: AppColors.darkBackground,
+      cardColor: AppColors.darkCardBg,
+      dividerColor: AppColors.darkDivider,
+      textTheme: textTheme,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: AppColors.accent,
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: AppColors.accentLight,
+        onPrimary: AppColors.primary,
+        secondary: AppColors.accent,
+        onSecondary: AppColors.textWhite,
+        surface: AppColors.darkSurface,
+        onSurface: AppColors.darkTextPrimary,
+        outline: AppColors.darkBorder,
+        error: AppColors.error,
+      ),
+      appBarTheme: light.appBarTheme.copyWith(
+        backgroundColor: AppColors.darkSurface,
+        foregroundColor: AppColors.darkTextPrimary,
+        surfaceTintColor: Colors.transparent,
+      ),
+      dialogTheme: light.dialogTheme.copyWith(
+        backgroundColor: AppColors.darkSurface,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: light.dialogTheme.titleTextStyle?.copyWith(
+          color: AppColors.darkTextPrimary,
+        ),
+        contentTextStyle: light.dialogTheme.contentTextStyle?.copyWith(
+          color: AppColors.darkTextSecondary,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AppColors.darkBorder, width: 0.8),
+        ),
+      ),
+      bottomSheetTheme: light.bottomSheetTheme.copyWith(
+        backgroundColor: AppColors.darkSurface,
+        modalBackgroundColor: AppColors.darkSurface,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: AppColors.darkBorder,
+      ),
+      inputDecorationTheme: light.inputDecorationTheme.copyWith(
+        fillColor: AppColors.darkCardBg,
+        hintStyle: const TextStyle(color: AppColors.darkTextHint),
+        labelStyle: const TextStyle(color: AppColors.darkTextSecondary),
+        enabledBorder: const OutlineInputBorder(
+          borderSide: BorderSide(color: AppColors.darkBorder),
+        ),
+        focusedBorder: const OutlineInputBorder(
+          borderSide: BorderSide(color: AppColors.accentLight, width: 1.5),
+        ),
+      ),
+      scrollbarTheme: light.scrollbarTheme.copyWith(
+        thumbColor: WidgetStatePropertyAll(AppColors.darkTextHint),
+        trackColor: WidgetStatePropertyAll(AppColors.darkSurfaceGray),
+        thickness: const WidgetStatePropertyAll(8),
       ),
     );
   }
