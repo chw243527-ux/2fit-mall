@@ -1948,7 +1948,11 @@ class _OnlineOpenPopup extends StatelessWidget {
 
     return Container(
       width: popupWidth,
-      constraints: BoxConstraints(maxHeight: screenHeight * 0.90),
+      constraints: BoxConstraints(
+        // 모바일에서는 팝업이 화면 대부분을 덮지 않도록 제한하고,
+        // 긴 공지 이미지는 내부에서만 스크롤합니다.
+        maxHeight: screenHeight * (isPc ? 0.90 : 0.82),
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(
@@ -1964,15 +1968,31 @@ class _OnlineOpenPopup extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (!isPc)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10, bottom: 10),
-                  child: Container(
-                    width: 42,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.black26,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
+                SizedBox(
+                  height: 46,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.black26,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      Positioned(
+                        right: 8,
+                        top: 5,
+                        child: IconButton(
+                          tooltip: '닫기',
+                          icon: const Icon(Icons.close_rounded, size: 22),
+                          color: AppColors.textSecondary,
+                          splashRadius: 22,
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               GestureDetector(
@@ -1989,7 +2009,7 @@ class _OnlineOpenPopup extends StatelessWidget {
               ),
               Container(
                 color: Colors.white,
-                height: 56,
+                height: isPc ? 60 : 64,
                 child: Row(
                   children: [
                     Expanded(
@@ -2001,7 +2021,7 @@ class _OnlineOpenPopup extends StatelessWidget {
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.textSecondary,
                           shape: const RoundedRectangleBorder(),
-                          minimumSize: const Size(0, 52),
+                          minimumSize: const Size(0, 56),
                         ),
                         child: const Text(
                           '오늘 하루 보지 않기',
@@ -2015,7 +2035,7 @@ class _OnlineOpenPopup extends StatelessWidget {
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.textPrimary,
                           shape: const RoundedRectangleBorder(),
-                          minimumSize: const Size(0, 52),
+                          minimumSize: const Size(0, 56),
                         ),
                         child: const Text(
                           '닫기',
@@ -2029,8 +2049,7 @@ class _OnlineOpenPopup extends StatelessWidget {
                   ],
                 ),
               ),
-              if (!isPc)
-                SizedBox(height: MediaQuery.of(context).padding.bottom),
+              SizedBox(height: isPc ? 0 : MediaQuery.paddingOf(context).bottom),
             ],
           ),
         ),
