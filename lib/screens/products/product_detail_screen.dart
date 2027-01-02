@@ -290,6 +290,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   final GlobalKey _keyWashing = GlobalKey();
   final GlobalKey _keyDesign = GlobalKey(); // 디자인 이미지 섹션 스크롤 대상
   final Map<String, GlobalKey> _pcDetailSectionKeys = {};
+  final Map<String, GlobalKey> _mobileDetailSectionKeys = {};
 
   Future<void> _scrollToPcSection(String key) async {
     final target = _pcDetailSectionKeys[key]?.currentContext;
@@ -1960,7 +1961,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                           KeyedSubtree(child: _buildBasicInfo(product)),
                           // 모든 상품은 제목 고정·관리자 업로드형 롱폼으로 표시합니다.
                           _buildFreshLongformDetail(product, isAdmin),
-                          SizedBox(height: r.h(112)),
+                          SizedBox(
+                            height: r.isMobile
+                                ? 124.0 +
+                                      MediaQuery.viewPaddingOf(context).bottom
+                                : r.h(112),
+                          ),
                         ],
                       ),
                     ),
@@ -1972,6 +1978,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               alignment: Alignment.bottomCenter,
               child: _buildBottomBar(product),
             ),
+            if (r.isMobile)
+              Positioned(
+                right: r.contentGutter,
+                bottom: 92.0 + MediaQuery.viewPaddingOf(context).bottom,
+                child: _buildMobileQuickJumpButton(),
+              ),
           ],
         ),
       ),
@@ -3025,7 +3037,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         final r = Responsive.of(context);
 
         final w = constraints.maxWidth;
-        final imgH = w * (5 / 4); // 4:5 비율 고정
+        final imgH = r.isMobile
+            ? (w * (5 / 4)).clamp(320.0, 520.0).toDouble()
+            : w * (5 / 4); // 4:5 비율 고정, 모바일은 과도한 세로 길이 제한
 
         return Container(
           width: w,
@@ -8475,6 +8489,72 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     return _buildFreshLongformDetail(product, isAdmin);
   }
 
+  Widget _buildMobileQuickJumpButton() {
+    return Material(
+      color: AppColors.primary,
+      borderRadius: BorderRadius.circular(24),
+      elevation: 4,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: () {
+          showModalBottomSheet<void>(
+            context: context,
+            showDragHandle: true,
+            builder: (sheetContext) => SafeArea(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.only(bottom: 12),
+                children: [
+                  const ListTile(
+                    title: Text(
+                      '상세 빠른 이동',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  for (final entry in const [
+                    ('사이즈표', 'size'),
+                    ('세탁 안내', 'washing'),
+                    ('배송·교환·환불 안내', 'shipping'),
+                  ])
+                    ListTile(
+                      leading: const Icon(Icons.arrow_downward_rounded),
+                      title: Text(entry.$1),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        final target =
+                            _mobileDetailSectionKeys[entry.$2]?.currentContext;
+                        if (target != null) {
+                          Scrollable.ensureVisible(
+                            target,
+                            duration: const Duration(milliseconds: 420),
+                            curve: Curves.easeOutCubic,
+                            alignment: 0.08,
+                          );
+                        }
+                      },
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+        child: const Padding(
+          padding: EdgeInsets.all(13),
+          child: Icon(
+            Icons.format_list_bulleted_rounded,
+            color: Colors.white,
+            size: 21,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _mobileAnchor(String id, Widget child) {
+    final key = _mobileDetailSectionKeys.putIfAbsent(id, GlobalKey.new);
+    return KeyedSubtree(key: key, child: child);
+  }
+
   /// 영상형 상품 상세페이지의 단일 원본 템플릿입니다.
   ///
   /// 상품별로 실제 등록된 이미지와 관리자 섹션 데이터만 표시하고,
@@ -8508,15 +8588,21 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
             sectionNumber: i + 1,
             isAdmin: isAdmin,
           ),
-        _buildTitledOriginalDetailSection(
-          '사이즈표',
-          _buildSection6SizeChart(product, isAdmin),
-          sectionNumber: 6,
+        _mobileAnchor(
+          'size',
+          _buildTitledOriginalDetailSection(
+            '사이즈표',
+            _buildSection6SizeChart(product, isAdmin),
+            sectionNumber: 6,
+          ),
         ),
-        _buildTitledOriginalDetailSection(
-          '세탁 안내',
-          _buildWashingTipSection(product),
-          sectionNumber: 7,
+        _mobileAnchor(
+          'washing',
+          _buildTitledOriginalDetailSection(
+            '세탁 안내',
+            _buildWashingTipSection(product),
+            sectionNumber: 7,
+          ),
         ),
         _buildTitledOriginalDetailSection(
           '판매자안내',
@@ -8528,10 +8614,13 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           _buildOriginalFixedDetailAsset(_fixedSingletDetailAssets[8]),
           sectionNumber: 9,
         ),
-        _buildTitledOriginalDetailSection(
-          '배송 교환 환불 안내',
-          _buildShippingReturnNotice(product),
-          sectionNumber: 10,
+        _mobileAnchor(
+          'shipping',
+          _buildTitledOriginalDetailSection(
+            '배송 교환 환불 안내',
+            _buildShippingReturnNotice(product),
+            sectionNumber: 10,
+          ),
         ),
       ],
     );
