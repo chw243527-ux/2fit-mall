@@ -8481,7 +8481,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
   /// 색상 안내 섹션은 의도적으로 포함하지 않습니다. 사이즈표·세탁·후기
   /// 영역은 이 본문 아래의 공통 영역에서 한 번만 렌더링합니다.
   Widget _buildFreshLongformDetail(ProductModel product, bool isAdmin) {
-    const sections = <({String title, String key, List<String> aliases})>[
+    const uploadSections = <({String title, String key, List<String> aliases})>[
       (
         title: '디자인 이미지',
         key: 'design_image',
@@ -8495,28 +8495,125 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
       ),
       (title: '봉제 특징', key: 'sewing', aliases: ['custom_process']),
       (title: '실 제품 사진', key: 'product_photo', aliases: ['product']),
-      (title: '사이즈표', key: 'size_chart', aliases: ['size_guide']),
-      (title: '세탁 안내', key: 'washing', aliases: ['washing_guide']),
-      (title: '판매자안내', key: 'seller', aliases: ['seller_notice']),
-      (title: '고객센터', key: 'customer', aliases: ['customer_center']),
-      (
-        title: '배송 교환 환불 안내',
-        key: 'delivery_exchange_refund',
-        aliases: ['delivery_notice'],
-      ),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final section in sections)
+        for (var i = 0; i < uploadSections.length; i++)
           _buildAdminControlledLongformSection(
-            canonicalKey: section.key,
-            title: section.title,
-            aliases: section.aliases,
+            canonicalKey: uploadSections[i].key,
+            title: uploadSections[i].title,
+            aliases: uploadSections[i].aliases,
+            sectionNumber: i + 1,
             isAdmin: isAdmin,
           ),
+        _buildTitledOriginalDetailSection(
+          '사이즈표',
+          _buildSection6SizeChart(product, isAdmin),
+          sectionNumber: 6,
+        ),
+        _buildTitledOriginalDetailSection(
+          '세탁 안내',
+          _buildWashingTipSection(product),
+          sectionNumber: 7,
+        ),
+        _buildTitledOriginalDetailSection(
+          '판매자안내',
+          _buildOriginalFixedDetailAsset(_fixedSingletDetailAssets[7]),
+          sectionNumber: 8,
+        ),
+        _buildTitledOriginalDetailSection(
+          '고객센터',
+          _buildOriginalFixedDetailAsset(_fixedSingletDetailAssets[8]),
+          sectionNumber: 9,
+        ),
+        _buildTitledOriginalDetailSection(
+          '배송 교환 환불 안내',
+          _buildShippingReturnNotice(product),
+          sectionNumber: 10,
+        ),
       ],
+    );
+  }
+
+  Widget _buildTitledOriginalDetailSection(
+    String title,
+    Widget content, {
+    required int sectionNumber,
+  }) {
+    final r = Responsive.of(context);
+    return Container(
+      color: const Color(0xFFF7F8F8),
+      padding: EdgeInsets.fromLTRB(r.w(12), r.h(14), r.w(12), r.h(14)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildLongformSectionHeader(
+            title: title,
+            sectionNumber: sectionNumber,
+          ),
+          Container(
+            color: Colors.white,
+            padding: EdgeInsets.fromLTRB(r.w(12), r.h(10), r.w(12), r.h(12)),
+            child: content,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLongformSectionHeader({
+    required String title,
+    required int sectionNumber,
+  }) {
+    final r = Responsive.of(context);
+    return Container(
+      padding: EdgeInsets.fromLTRB(r.w(16), r.h(18), r.w(16), r.h(16)),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: AppColors.accent, width: 2)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            sectionNumber.toString().padLeft(2, '0'),
+            style: TextStyle(
+              color: AppColors.accent,
+              fontSize: r.sp(12),
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.1,
+            ),
+          ),
+          SizedBox(width: r.w(12)),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: r.sp(21),
+                fontWeight: FontWeight.w900,
+                height: 1.2,
+                letterSpacing: -0.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOriginalFixedDetailAsset(String asset) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Image.asset(
+        asset,
+        width: double.infinity,
+        fit: BoxFit.fitWidth,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      ),
     );
   }
 
@@ -8524,6 +8621,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     required String canonicalKey,
     required String title,
     required List<String> aliases,
+    required int sectionNumber,
     required bool isAdmin,
   }) {
     final storedKey = <String>[
@@ -8534,30 +8632,27 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     final r = Responsive.of(context);
 
     return Container(
-      color: Colors.white,
-      padding: EdgeInsets.fromLTRB(r.w(16), r.h(28), r.w(16), r.h(30)),
+      color: const Color(0xFFF7F8F8),
+      padding: EdgeInsets.fromLTRB(r.w(12), r.h(14), r.w(12), r.h(14)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: r.sp(22),
-              fontWeight: FontWeight.w800,
-              height: 1.2,
-              letterSpacing: -0.35,
-            ),
+          _buildLongformSectionHeader(
+            title: title,
+            sectionNumber: sectionNumber,
           ),
-          SizedBox(height: r.h(12)),
-          Container(height: 1.5, width: r.w(34), color: AppColors.accent),
-          if (isAdmin)
-            _buildAdminImageSection(storedKey, title, true)
-          else if (images.isNotEmpty)
-            Padding(
-              padding: EdgeInsets.only(top: r.h(18)),
-              child: _buildSectionImageSlider(storedKey, images: images),
-            ),
+          Container(
+            color: Colors.white,
+            padding: EdgeInsets.fromLTRB(r.w(12), r.h(10), r.w(12), r.h(12)),
+            child: isAdmin
+                ? _buildAdminImageSection(storedKey, title, true)
+                : images.isNotEmpty
+                ? Padding(
+                    padding: EdgeInsets.only(top: r.h(6)),
+                    child: _buildSectionImageSlider(storedKey, images: images),
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );
