@@ -5024,7 +5024,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
           ),
           SizedBox(height: r.h(15)),
           GridView.count(
-            crossAxisCount: 3,
+            crossAxisCount: r.isNarrowMobile ? 2 : 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: r.h(18),
@@ -8568,8 +8568,14 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
     required int sectionNumber,
   }) {
     final r = Responsive.of(context);
+    final headerTitleSize = r.isNarrowMobile ? 18.0 : 21.0;
     return Container(
-      padding: EdgeInsets.fromLTRB(r.w(16), r.h(18), r.w(16), r.h(16)),
+      padding: EdgeInsets.fromLTRB(
+        r.contentGutter,
+        r.h(18),
+        r.contentGutter,
+        r.h(16),
+      ),
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: AppColors.accent, width: 2)),
@@ -8592,7 +8598,7 @@ NEXTR에서 최고의 스포츠웨어를 만나보세요!''';
               title,
               style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: r.sp(21),
+                fontSize: r.sp(headerTitleSize),
                 fontWeight: FontWeight.w900,
                 height: 1.2,
                 letterSpacing: -0.5,
