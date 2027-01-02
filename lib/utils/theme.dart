@@ -323,7 +323,9 @@ class AppTheme {
         ),
         constraints: BoxConstraints(
           maxWidth: isDesktop ? 760 : 560,
-          maxHeight: isDesktop ? 720 : 640,
+          // 남는 화면 공간을 팝업 본문에 활용하되, 화면 자체를 넘지 않도록
+          // AlertDialog의 MediaQuery 제약과 함께 동작합니다.
+          maxHeight: isDesktop ? 780 : 720,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
@@ -332,15 +334,15 @@ class AppTheme {
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textPrimary,
-          fontSize: isDesktop ? 25 : 22,
+          fontSize: isDesktop ? 26 : 24,
           fontWeight: FontWeight.w600,
           letterSpacing: -0.2,
         ),
         contentTextStyle: TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textSecondary,
-          fontSize: isDesktop ? 20 : 18,
-          height: 1.45,
+          fontSize: isDesktop ? 21 : 20,
+          height: 1.55,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -445,19 +447,20 @@ class AppTheme {
       cardColor: AppColors.darkCardBg,
       dividerColor: AppColors.darkDivider,
       textTheme: textTheme,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.accent,
-        brightness: Brightness.dark,
-      ).copyWith(
-        primary: AppColors.accentLight,
-        onPrimary: AppColors.primary,
-        secondary: AppColors.accent,
-        onSecondary: AppColors.textWhite,
-        surface: AppColors.darkSurface,
-        onSurface: AppColors.darkTextPrimary,
-        outline: AppColors.darkBorder,
-        error: AppColors.error,
-      ),
+      colorScheme:
+          ColorScheme.fromSeed(
+            seedColor: AppColors.accent,
+            brightness: Brightness.dark,
+          ).copyWith(
+            primary: AppColors.accentLight,
+            onPrimary: AppColors.primary,
+            secondary: AppColors.accent,
+            onSecondary: AppColors.textWhite,
+            surface: AppColors.darkSurface,
+            onSurface: AppColors.darkTextPrimary,
+            outline: AppColors.darkBorder,
+            error: AppColors.error,
+          ),
       appBarTheme: light.appBarTheme.copyWith(
         backgroundColor: AppColors.darkSurface,
         foregroundColor: AppColors.darkTextPrimary,

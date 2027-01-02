@@ -39,21 +39,45 @@ class ImageLightboxDialog extends StatefulWidget {
 class _ImageLightboxDialogState extends State<ImageLightboxDialog> {
   late int _idx;
   late PageController _ctrl;
+  late List<TransformationController> _transforms;
 
   @override
   void initState() {
     super.initState();
     _idx = widget.initialIndex;
     _ctrl = PageController(initialPage: _idx);
+    _transforms = List.generate(
+      widget.images.length,
+      (_) => TransformationController(),
+    );
   }
 
   @override
   void dispose() {
     _ctrl.dispose();
+    for (final controller in _transforms) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
+  void _setZoom(double factor) {
+    final controller = _transforms[_idx];
+    final current = controller.value.getMaxScaleOnAxis();
+    final next = (current * factor).clamp(0.5, 4.0).toDouble();
+    controller.value = Matrix4.identity()..scale(next);
+    setState(() {});
+  }
+
+  void _resetZoom() {
+    _transforms[_idx].value = Matrix4.identity();
+    setState(() {});
+  }
+
   Widget _buildImage(String src) {
+    if (src.startsWith('asset:')) {
+      return Image.asset(src.substring('asset:'.length), fit: BoxFit.contain);
+    }
     if (src.startsWith('data:image')) {
       return Image.memory(
         base64Decode(src.split(',').last),
@@ -87,9 +111,10 @@ class _ImageLightboxDialogState extends State<ImageLightboxDialog> {
                 width: imageViewportWidth,
                 height: imageViewportHeight,
                 child: InteractiveViewer(
+                  transformationController: _transforms[i],
                   minScale: 0.5,
                   maxScale: 4.0,
-                  boundaryMargin: const EdgeInsets.all(24),
+                  boundaryMargin: const EdgeInsets.all(80),
                   child: Center(child: _buildImage(widget.images[i])),
                 ),
               ),
@@ -156,6 +181,34 @@ class _ImageLightboxDialogState extends State<ImageLightboxDialog> {
                 ],
               ),
             ),
+
+          // ── 확대·축소 버튼 (모바일 핀치줌과 함께 사용 가능)
+          Positioned(
+            right: 16,
+            bottom: total > 1 ? 92 : 40,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _ZoomButton(
+                  icon: Icons.remove_rounded,
+                  label: '축소',
+                  onTap: () => _setZoom(0.8),
+                ),
+                const SizedBox(width: 8),
+                _ZoomButton(
+                  icon: Icons.refresh_rounded,
+                  label: '원본',
+                  onTap: _resetZoom,
+                ),
+                const SizedBox(width: 8),
+                _ZoomButton(
+                  icon: Icons.add_rounded,
+                  label: '확대',
+                  onTap: () => _setZoom(1.25),
+                ),
+              ],
+            ),
+          ),
 
           // ── 이전 버튼
           if (total > 1)
@@ -231,6 +284,38 @@ class _ImageLightboxDialogState extends State<ImageLightboxDialog> {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _ZoomButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ZoomButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: label,
+      child: Material(
+        color: Colors.black.withValues(alpha: 0.62),
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 42,
+            height: 42,
+            child: Icon(icon, color: Colors.white, size: 22),
+          ),
+        ),
       ),
     );
   }

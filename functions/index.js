@@ -1183,6 +1183,7 @@ exports.exchangeKakaoToken = onRequest(
       res.status(400).json({ error: 'Kakao access token is required' });
       return;
     }
+    let stage = 'profile-request';
     try {
       const profileResponse = await fetch('https://kapi.kakao.com/v2/user/me', {
         headers: { Authorization: `Bearer ${accessToken}` },
@@ -1199,12 +1200,15 @@ exports.exchangeKakaoToken = onRequest(
       const name = String(properties.nickname || '카카오 사용자').slice(0, 100);
       const photoUrl = String(properties.profile_image || '').slice(0, 2000);
       let user;
+      stage = 'firebase-user-lookup';
       try {
         user = await getAuth().getUserByEmail(email);
       } catch (error) {
         if (error.code !== 'auth/user-not-found') throw error;
+        stage = 'firebase-user-create';
         user = await getAuth().createUser({ email, displayName: name, photoURL: photoUrl || undefined });
       }
+      stage = 'firebase-custom-token';
       const customToken = await getAuth().createCustomToken(user.uid, {
         provider: 'kakao',
         kakaoId,
@@ -1212,10 +1216,13 @@ exports.exchangeKakaoToken = onRequest(
       res.json({ customToken, email, name, photoUrl, kakaoId });
     } catch (error) {
       console.error('exchangeKakaoToken error', {
+        stage,
         code: _errorCode(error, 'kakao-token-exchange-failed'),
       });
       res.status(500).json({
         error: 'Kakao login failed',
+        code: _errorCode(error, 'kakao-token-exchange-failed'),
+        stage,
       });
     }
   }

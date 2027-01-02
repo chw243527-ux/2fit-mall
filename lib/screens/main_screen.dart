@@ -23,6 +23,7 @@ import 'cart/cart_screen.dart';
 import 'mypage/mypage_screen.dart';
 import 'auth/login_screen.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/image_lightbox.dart';
 import 'orders/order_guide_screen.dart';
 import 'chat/chat_screen.dart';
 import '../utils/responsive.dart';
@@ -1941,15 +1942,13 @@ class _OnlineOpenPopup extends StatelessWidget {
     final width = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final popupWidth = isPc ? 480.0 : width;
-    final imageHeight = isPc
-        ? popupWidth * 1435 / 1080
-        : popupWidth * 1435 / 1080;
+    // 원본 파일은 1080×1050입니다. 이전에는 존재하지 않는 1080×1435
+    // 비율을 사용해 하단에 불필요한 여백이 생기고 상세 내용이 작아 보였습니다.
+    final imageHeight = popupWidth * 1050 / 1080;
 
     return Container(
       width: popupWidth,
-      constraints: BoxConstraints(
-        maxHeight: screenHeight * 0.90,
-      ),
+      constraints: BoxConstraints(maxHeight: screenHeight * 0.90),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(
@@ -1964,68 +1963,74 @@ class _OnlineOpenPopup extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-          if (!isPc)
-            Padding(
-              padding: const EdgeInsets.only(top: 10, bottom: 10),
-              child: Container(
-                width: 42,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.black26,
-                  borderRadius: BorderRadius.circular(4),
+              if (!isPc)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 10),
+                  child: Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.black26,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+              GestureDetector(
+                onTap: () => showImageLightbox(context, const [
+                  'asset:assets/images/nextr_online_open_2027_01_01.png',
+                ]),
+                child: Image.asset(
+                  'assets/images/nextr_online_open_2027_01_01.png',
+                  width: popupWidth,
+                  height: imageHeight,
+                  fit: BoxFit.fitWidth,
+                  alignment: Alignment.topCenter,
                 ),
               ),
-            ),
-          Image.asset(
-            'assets/images/nextr_online_open_2027_01_01.png',
-            width: popupWidth,
-            height: imageHeight,
-            fit: BoxFit.contain,
-            alignment: Alignment.topCenter,
-          ),
-          Container(
-            color: Colors.white,
-            height: 56,
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextButton(
-                    onPressed: () {
-                      onDismissToday();
-                      Navigator.of(context).pop();
-                    },
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.textSecondary,
-                      shape: const RoundedRectangleBorder(),
-                      minimumSize: const Size(0, 52),
-                    ),
-                    child: const Text(
-                      '오늘 하루 보지 않기',
-                      style: TextStyle(fontSize: 15),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.textPrimary,
-                      shape: const RoundedRectangleBorder(),
-                      minimumSize: const Size(0, 52),
-                    ),
-                    child: const Text(
-                      '닫기',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+              Container(
+                color: Colors.white,
+                height: 56,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () {
+                          onDismissToday();
+                          Navigator.of(context).pop();
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.textSecondary,
+                          shape: const RoundedRectangleBorder(),
+                          minimumSize: const Size(0, 52),
+                        ),
+                        child: const Text(
+                          '오늘 하루 보지 않기',
+                          style: TextStyle(fontSize: 15),
+                        ),
                       ),
                     ),
-                  ),
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.textPrimary,
+                          shape: const RoundedRectangleBorder(),
+                          minimumSize: const Size(0, 52),
+                        ),
+                        child: const Text(
+                          '닫기',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          if (!isPc) SizedBox(height: MediaQuery.of(context).padding.bottom),
+              ),
+              if (!isPc)
+                SizedBox(height: MediaQuery.of(context).padding.bottom),
             ],
           ),
         ),
@@ -2143,202 +2148,207 @@ class _NoticePopupDialogState extends State<_NoticePopupDialog> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            // ① 이미지 / 그라디언트 배너
-            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            Stack(
-              children: [
-                // 배경: 이미지 or 그라디언트
-                // 이미지: 정확한 비율 높이로 컨테이너 고정 → 위아래 여백 없음
-                SizedBox(
-                  width: sheetW,
-                  height: imgH,
-                  child: hasImage
-                      ? NetImage(
-                          notice.imageUrl,
-                          width: sheetW,
-                          height: imgH,
-                          fit: BoxFit.fill, // 컨테이너=이미지 비율 → fill로 딱 맞춤
-                          alignment: Alignment.topCenter,
-                        )
-                      : _buildGradientBg(gradColors, emoji, title),
-                ),
+                // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                // ① 이미지 / 그라디언트 배너
+                // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                Stack(
+                  children: [
+                    // 배경: 이미지 or 그라디언트
+                    // 이미지: 정확한 비율 높이로 컨테이너 고정 → 위아래 여백 없음
+                    SizedBox(
+                      width: sheetW,
+                      height: imgH,
+                      child: hasImage
+                          ? NetImage(
+                              notice.imageUrl,
+                              width: sheetW,
+                              height: imgH,
+                              fit: BoxFit.fill, // 컨테이너=이미지 비율 → fill로 딱 맞춤
+                              alignment: Alignment.topCenter,
+                            )
+                          : _buildGradientBg(gradColors, emoji, title),
+                    ),
 
-                // ── 드래그 핸들: 모바일 + 이미지 위에 오버레이 ──
-                if (!widget.isPc)
-                  Positioned(
-                    top: 10,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.7),
-                          borderRadius: BorderRadius.circular(2),
+                    // ── 드래그 핸들: 모바일 + 이미지 위에 오버레이 ──
+                    if (!widget.isPc)
+                      Positioned(
+                        top: 10,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: Container(
+                            width: 40,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                    // 우상단 X 닫기 버튼
+                    Positioned(
+                      top: 12,
+                      right: 12,
+                      child: GestureDetector(
+                        onTap: () => Navigator.of(context).pop(),
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.32),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.close_rounded,
+                            color: Colors.white,
+                            size: 17,
+                          ),
                         ),
                       ),
                     ),
-                  ),
 
-                // 우상단 X 닫기 버튼
-                Positioned(
-                  top: 12,
-                  right: 12,
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.32),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.close_rounded,
-                        color: Colors.white,
-                        size: 17,
-                      ),
-                    ),
-                  ),
-                ),
-
-                // 좌하단 '01 / 01' 캡슐
-                Positioned(
-                  left: 16,
-                  bottom: 14,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: r.w(11),
-                      vertical: r.h(5),
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.50),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      '${(_page + 1).toString().padLeft(2, '0')} / ${total.toString().padLeft(2, '0')}',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: r.sp(11),
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            // ② 제목 + 본문 텍스트 영역
-            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            Container(
-              color: Colors.white,
-              width: double.infinity,
-              padding: EdgeInsets.fromLTRB(r.w(20), r.h(16), r.w(20), r.h(14)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: r.sp(21),
-                      fontWeight: FontWeight.w800,
-                      height: 1.4,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  if (content.isNotEmpty) ...[
-                    SizedBox(height: r.h(6)),
-                    Text(
-                      content,
-                      style: TextStyle(
-                        fontSize: r.sp(16),
-                        color: AppColors.textSecondary,
-                        height: 1.7,
+                    // 좌하단 '01 / 01' 캡슐
+                    Positioned(
+                      left: 16,
+                      bottom: 14,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: r.w(11),
+                          vertical: r.h(5),
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.50),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '${(_page + 1).toString().padLeft(2, '0')} / ${total.toString().padLeft(2, '0')}',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: r.sp(11),
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
                       ),
                     ),
                   ],
-                ],
-              ),
-            ),
+                ),
 
-            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            // ③ 하단 버튼 바
-            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            Container(
-              color: Colors.white,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(height: 1, color: AppColors.border),
-                  SizedBox(
-                    height: 44,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () {
-                              widget.onDismissToday();
-                              Navigator.of(context).pop();
-                            },
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.textSecondary,
-                              padding: EdgeInsets.zero,
-                              shape: const RoundedRectangleBorder(),
-                              minimumSize: const Size(0, 52),
-                            ),
-                            child: Text(
-                              widget.loc.noticeDontShowToday,
-                              style: TextStyle(
-                                fontSize: r.sp(15),
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ),
+                // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                // ② 제목 + 본문 텍스트 영역
+                // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                Container(
+                  color: Colors.white,
+                  width: double.infinity,
+                  padding: EdgeInsets.fromLTRB(
+                    r.w(20),
+                    r.h(16),
+                    r.w(20),
+                    r.h(14),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: r.sp(21),
+                          fontWeight: FontWeight.w800,
+                          height: 1.4,
+                          letterSpacing: -0.3,
                         ),
-                        Expanded(
-                          child: TextButton(
-                            onPressed: total > 1 && _page < total - 1
-                                ? () {
-                                    setState(() => _page++);
-                                    _loadImageSize();
-                                  }
-                                : () => Navigator.of(context).pop(),
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.textPrimary,
-                              padding: EdgeInsets.zero,
-                              shape: const RoundedRectangleBorder(),
-                              minimumSize: const Size(0, 52),
-                            ),
-                            child: Text(
-                              total > 1 && _page < total - 1
-                                  ? widget.loc.noticeNext
-                                  : widget.loc.noticeConfirm,
-                              style: TextStyle(
-                                fontSize: r.sp(15),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                      ),
+                      if (content.isNotEmpty) ...[
+                        SizedBox(height: r.h(6)),
+                        Text(
+                          content,
+                          style: TextStyle(
+                            fontSize: r.sp(16),
+                            color: AppColors.textSecondary,
+                            height: 1.7,
                           ),
                         ),
                       ],
-                    ),
+                    ],
                   ),
-              // iOS 홈 인디케이터 여백 (모바일만)
-              if (!widget.isPc)
-                SizedBox(height: MediaQuery.of(context).padding.bottom),
+                ),
+
+                // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                // ③ 하단 버튼 바
+                // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                Container(
+                  color: Colors.white,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(height: 1, color: AppColors.border),
+                      SizedBox(
+                        height: 44,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextButton(
+                                onPressed: () {
+                                  widget.onDismissToday();
+                                  Navigator.of(context).pop();
+                                },
+                                style: TextButton.styleFrom(
+                                  foregroundColor: AppColors.textSecondary,
+                                  padding: EdgeInsets.zero,
+                                  shape: const RoundedRectangleBorder(),
+                                  minimumSize: const Size(0, 52),
+                                ),
+                                child: Text(
+                                  widget.loc.noticeDontShowToday,
+                                  style: TextStyle(
+                                    fontSize: r.sp(15),
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: TextButton(
+                                onPressed: total > 1 && _page < total - 1
+                                    ? () {
+                                        setState(() => _page++);
+                                        _loadImageSize();
+                                      }
+                                    : () => Navigator.of(context).pop(),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: AppColors.textPrimary,
+                                  padding: EdgeInsets.zero,
+                                  shape: const RoundedRectangleBorder(),
+                                  minimumSize: const Size(0, 52),
+                                ),
+                                child: Text(
+                                  total > 1 && _page < total - 1
+                                      ? widget.loc.noticeNext
+                                      : widget.loc.noticeConfirm,
+                                  style: TextStyle(
+                                    fontSize: r.sp(15),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // iOS 홈 인디케이터 여백 (모바일만)
+                      if (!widget.isPc)
+                        SizedBox(height: MediaQuery.of(context).padding.bottom),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-          ],
         ),
-        ),
-      ),
       ),
     );
   }

@@ -73,23 +73,7 @@
     <priority>0.7</priority>
   </url>
 
-  <!-- ⑦ 장바구니 -->
-  <url>
-    <loc>https://nextr.co.kr/cart</loc>
-    <lastmod>2026-12-25</lastmod>
-    <changefreq>never</changefreq>
-    <priority>0.4</priority>
-  </url>
-
-  <!-- ⑧ 로그인 -->
-  <url>
-    <loc>https://nextr.co.kr/login</loc>
-    <lastmod>2026-12-25</lastmod>
-    <changefreq>never</changefreq>
-    <priority>0.3</priority>
-  </url>
-
-  <!-- ⑨ 개인정보처리방침 -->
+  <!-- ⑦ 개인정보처리방침 -->
   <url>
     <loc>https://nextr.co.kr/privacy-policy</loc>
     <lastmod>2026-12-25</lastmod>
@@ -97,7 +81,7 @@
     <priority>0.5</priority>
   </url>
 
-  <!-- ⑩ 이용약관 -->
+  <!-- ⑧ 이용약관 -->
   <url>
     <loc>https://nextr.co.kr/terms-of-service</loc>
     <lastmod>2026-12-25</lastmod>
@@ -105,7 +89,7 @@
     <priority>0.5</priority>
   </url>
 
-  <!-- ⑪ 단체 맞춤 주문 -->
+  <!-- ⑨ 단체 맞춤 주문 -->
   <url>
     <loc>https://nextr.co.kr/group-custom-order</loc>
     <lastmod>2026-12-25</lastmod>
@@ -114,4 +98,3 @@
   </url>
 
 </urlset>
-
